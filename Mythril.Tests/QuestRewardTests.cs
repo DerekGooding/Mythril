@@ -5,6 +5,7 @@ namespace Mythril.Tests;
 [TestClass]
 public class QuestRewardTests
 {
+    private GameContent _content = null!;
     private ResourceManager? _resourceManager;
     private GameStore? _gameStore;
     private Items? _items;
@@ -14,36 +15,13 @@ public class QuestRewardTests
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _items = ContentHost.GetContent<Items>();
-        _quests = ContentHost.GetContent<Quests>();
-        _questDetails = ContentHost.GetContent<QuestDetails>();
-
-        _gameStore = new GameStore();
-        var inventory = new InventoryManager(_gameStore);
-        var cadences = ContentHost.GetContent<Cadences>();
-        var junctionManager = new JunctionManager(_gameStore, inventory, ContentHost.GetContent<StatAugments>(), cadences);
-
-        var pathfinding = new PathfindingService(
-            ContentHost.GetContent<Locations>(),
-            _quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            _questDetails,
-            cadences,
-            ContentHost.GetContent<QuestToCadenceUnlocks>()
-        );
-
-        _resourceManager = new ResourceManager(_gameStore, _items, _quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            _questDetails,
-            cadences,
-            ContentHost.GetContent<Locations>(),
-            junctionManager,
-            inventory,
-            ContentHost.GetContent<ItemRefinements>(),
-            pathfinding);
-        _resourceManager.Initialize();
+        var engine = TestEngineFactory.Create();
+        _content = engine.Content;
+        _items = _content.Items;
+        _quests = _content.Quests;
+        _questDetails = _content.QuestDetails;
+        _gameStore = engine.Store;
+        _resourceManager = engine.Resources;
     }
 
     [TestMethod]
@@ -168,7 +146,7 @@ public class QuestRewardTests
     [TestMethod]
     public async Task ReceiveRewards_CadenceUnlock_Works()
     {
-        var recruit = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Recruit);
+        var recruit = _content.Cadences.All.First(c => c.Name == SandboxContent.Recruit);
         // Use RefineScrap because it's a refinement and will trigger HasUnseenWorkshop
         var ability = recruit.Abilities.First(a => a.Ability.Name == SandboxContent.RefineScrap).Ability;
         var unlock = new CadenceUnlock(SandboxContent.Recruit, ability, [], SandboxContent.Strength);

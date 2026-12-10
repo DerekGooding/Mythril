@@ -1,5 +1,5 @@
 # Environment Knowledge
-🛡️ **Last Reviewed:** March 3, 2026 (UI scrolling & layout finalized).
+🛡️ **Last Reviewed:** December 10, 2026 (Pure DI `GameContent`, `DashboardViewModel`, `TreatWarningsAsErrors`, zero-exemption DevOps & hard-gated CI).
 🛡️ **Stable Fallback:** `v1.1-stable` (Tag) is the verified stable build for UI layout and core systems.
 🛡️ **Shell:** PowerShell is used. Standard Unix utilities like `grep` and `cat` are not available. Use `grep_search` tool or PowerShell equivalents (e.g., `Select-String`, `Get-Content`).
 🛡️ **Syntax:** Use `;` for command chaining instead of `&&` (which is not supported in the current PowerShell environment).

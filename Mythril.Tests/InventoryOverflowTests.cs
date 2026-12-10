@@ -5,6 +5,7 @@ namespace Mythril.Tests;
 [TestClass]
 public class InventoryOverflowTests
 {
+    private GameContent _content = null!;
     private ResourceManager? _resourceManager;
     private Items? _items;
     private InventoryManager? _inventory;
@@ -13,36 +14,12 @@ public class InventoryOverflowTests
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _items = ContentHost.GetContent<Items>();
-        _gameStore = new GameStore();
-        _inventory = new InventoryManager(_gameStore);
-
-        var cadences = ContentHost.GetContent<Cadences>();
-        var junctionManager = new JunctionManager(_gameStore, _inventory, ContentHost.GetContent<StatAugments>(), cadences);
-
-        var pathfinding = new PathfindingService(
-            ContentHost.GetContent<Locations>(),
-            ContentHost.GetContent<Quests>(),
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestDetails>(),
-            cadences,
-            ContentHost.GetContent<QuestToCadenceUnlocks>()
-        );
-
-        var quests = ContentHost.GetContent<Quests>();
-
-        _resourceManager = new ResourceManager(_gameStore, _items, quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            ContentHost.GetContent<QuestDetails>(),
-            cadences,
-            ContentHost.GetContent<Locations>(),
-            junctionManager,
-            _inventory,
-            ContentHost.GetContent<ItemRefinements>(),
-            pathfinding);
-        _resourceManager.Initialize();
+        var engine = TestEngineFactory.Create();
+        _content = engine.Content;
+        _items = _content.Items;
+        _gameStore = engine.Store;
+        _inventory = engine.Inventory;
+        _resourceManager = engine.Resources;
     }
 
     [TestMethod]
@@ -71,7 +48,7 @@ public class InventoryOverflowTests
     [TestMethod]
     public async Task ReceiveRewards_TriggersOverflowEvent_ForQuests()
     {
-        var quest = ContentHost.GetContent<Quests>().All.First(q => q.Name == SandboxContent.Prologue);
+        var quest = _content.Quests.All.First(q => q.Name == SandboxContent.Prologue);
 
         string? overflowItem = null;
         var overflowQty = 0;
@@ -96,11 +73,11 @@ public class InventoryOverflowTests
     public async Task ReceiveRewards_TriggersOverflowEvent_ForRefinements()
     {
         var basicGem = _items!.All.First(i => i.Name == SandboxContent.BasicGem);
-        var student = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Student);
+        var student = _content.Cadences.All.First(c => c.Name == SandboxContent.Student);
 
         // Find the specific ability object from the cadence content
         var ability = student.Abilities.First(a => a.Ability.Name == SandboxContent.RefineFire).Ability;
-        var recipe = ContentHost.GetContent<ItemRefinements>().ByKey[ability].Recipes[basicGem];
+        var recipe = _content.Refinements.ByKey[ability].Recipes[basicGem];
         // Recipe produces 5x Fire I
 
         var refinement = new RefinementData(ability, basicGem, recipe, SandboxContent.Magic);

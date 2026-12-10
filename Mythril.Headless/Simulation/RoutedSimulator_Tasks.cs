@@ -66,11 +66,10 @@ public partial class RoutedSimulator
         }
         state.MagicCapacity = cap;
 
-        if (state.CurrentStats.GetValueOrDefault("Strength", 0) >= 60) state.UnlockedCadences.Add("Geologist");
-        if (state.CurrentStats.GetValueOrDefault("Speed", 0) >= 60) state.UnlockedCadences.Add("Tide-Caller");
-        if (state.CurrentStats.GetValueOrDefault("Vitality", 0) >= 60) state.UnlockedCadences.Add("The Sentinel");
-        if (state.CurrentStats.GetValueOrDefault("Magic", 0) >= 100) state.UnlockedCadences.Add("Scholar");
-        if (state.CurrentStats.GetValueOrDefault("Strength", 0) >= 100 && state.CurrentStats.GetValueOrDefault("Speed", 0) >= 100) state.UnlockedCadences.Add("Slayer");
+        foreach (var cad in HiddenCadenceRules.GetEligibleCadences(s => state.CurrentStats.GetValueOrDefault(s, 0)))
+        {
+            state.UnlockedCadences.Add(cad);
+        }
 
         foreach (var stat in stats.All)
         {

@@ -8,49 +8,17 @@ public class ModelTests
     [TestMethod]
     public void DTO_Instantiation_Tests()
     {
-        // Testing DTOs for coverage
-        var itemQty = new ItemQuantityDTO { Item = "Test", Quantity = 5 };
-        Assert.AreEqual("Test", itemQty.Item);
-        Assert.AreEqual(5, itemQty.Quantity);
+        var node = new ContentNode { Id = "item_test", Type = "Item", Name = "Test" };
+        Assert.AreEqual("item_test", node.Id);
+        Assert.AreEqual("Item", node.Type);
 
-        var loc = new LocationDTO { Name = "Loc", Quests = ["Q1"] };
-        Assert.AreEqual("Loc", loc.Name);
-        Assert.HasCount(1, loc.Quests);
-
-        var ability = new CadenceAbilityUnlockDTO { Ability = "Ab", Requirements = [itemQty], PrimaryStat = "Magic" };
-        Assert.AreEqual("Ab", ability.Ability);
-        Assert.HasCount(1, ability.Requirements);
-        Assert.AreEqual("Magic", ability.PrimaryStat);
-
-        var cadence = new CadenceDTO { Name = "Cad", Description = "Desc", Abilities = [ability] };
-        Assert.AreEqual("Cad", cadence.Name);
-        Assert.HasCount(1, cadence.Abilities);
-
-        var detail = new QuestDetailDTO { Quest = "Q", DurationSeconds = 10, Type = "Single", Requirements = [], Rewards = [], PrimaryStat = "Vitality", RequiredStats = new Dictionary<string, int> { { "Strength", 10 } } };
-        Assert.AreEqual("Q", detail.Quest);
-        Assert.AreEqual(10, detail.DurationSeconds);
-        Assert.HasCount(1, detail.RequiredStats);
-
-        var unlock = new QuestUnlockDTO { Quest = "Q2", Requires = ["Q1"] };
-        Assert.AreEqual("Q2", unlock.Quest);
-        Assert.HasCount(1, unlock.Requires);
-
-        var questCadence = new QuestCadenceUnlockDTO { Quest = "Q", Cadences = ["C"] };
-        Assert.AreEqual("Q", questCadence.Quest);
-        Assert.HasCount(1, questCadence.Cadences);
-
-        var recipe = new RecipeDTO { InputItem = "I", InputQuantity = 1, OutputItem = "O", OutputQuantity = 2 };
-        Assert.AreEqual("I", recipe.InputItem);
-
-        var refinement = new RefinementDTO { Ability = "A", Recipes = [recipe], PrimaryStat = "Strength" };
-        Assert.AreEqual("A", refinement.Ability);
-        Assert.AreEqual("Strength", refinement.PrimaryStat);
+        var edge = new ContentEdge { TargetId = "quest_1", Quantity = 2 };
+        Assert.AreEqual("quest_1", edge.TargetId);
+        Assert.AreEqual(2, edge.Quantity);
 
         var statEntry = new StatAugmentEntryDTO { Stat = "S", ModifierAtFull = 10 };
         Assert.AreEqual("S", statEntry.Stat);
-
-        var statItem = new StatAugmentItemDTO { Item = "I", Augments = [statEntry] };
-        Assert.AreEqual("I", statItem.Item);
+        Assert.AreEqual(10, statEntry.ModifierAtFull);
 
         var save = new SaveData { Inventory = [], UnlockedCadences = [], UnlockedAbilities = [], CompletedQuests = [], ActiveQuests = [], Junctions = [], AssignedCadences = [], LastSaveTime = DateTime.Now };
         Assert.IsNotNull(save.Inventory);

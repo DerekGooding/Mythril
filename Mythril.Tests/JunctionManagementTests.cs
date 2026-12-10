@@ -83,8 +83,8 @@ public class JunctionManagementTests : ResourceManagerTestBase
     {
         var character = _resourceManager!.Characters[0];
         var recruit = _cadences!.All.First(c => c.Name == "Recruit");
-        var strStat = ContentHost.GetContent<Stats>().All.First(s => s.Name == "Strength");
-        var fire = ContentHost.GetContent<Items>().All.First(i => i.Name == "Fire I");
+        var strStat = _content.Stats.All.First(s => s.Name == "Strength");
+        var fire = _content.Items.All.First(i => i.Name == "Fire I");
 
         _resourceManager.UnlockAbility("Recruit", "J-Str");
         _resourceManager.JunctionManager.AssignCadence(recruit, character, _resourceManager.UnlockedAbilities);
@@ -100,8 +100,8 @@ public class JunctionManagementTests : ResourceManagerTestBase
     public void JunctionManager_JunctionMagic_DoesNothingWithoutAbility()
     {
         var character = _resourceManager!.Characters[0];
-        var strStat = ContentHost.GetContent<Stats>().All.First(s => s.Name == "Strength");
-        var fire = ContentHost.GetContent<Items>().All.First(i => i.Name == "Fire I");
+        var strStat = _content.Stats.All.First(s => s.Name == "Strength");
+        var fire = _content.Items.All.First(i => i.Name == "Fire I");
 
         _resourceManager!.JunctionManager.JunctionMagic(character, strStat, fire, _resourceManager!.UnlockedAbilities);
         Assert.IsEmpty(_resourceManager.JunctionManager.Junctions);
@@ -111,8 +111,8 @@ public class JunctionManagementTests : ResourceManagerTestBase
     public void JunctionManager_Unassign_OnlyClearsInvalidJunctions()
     {
         var character = _resourceManager!.Characters[0];
-        var abilities = ContentHost.GetContent<CadenceAbilities>();
-        var stats = ContentHost.GetContent<Stats>();
+        var abilities = _content.Abilities;
+        var stats = _content.Stats;
         var abilityJStr = abilities.All.First(a => a.Name == SandboxContent.JStr);
         var cadence1 = _cadences!.All.First(c => c.Abilities.Any(a => a.Ability.Name == SandboxContent.JStr));
         var cadence2 = new Cadence("Extra Cadence", "Desc", [new CadenceUnlock("Extra Cadence", abilityJStr, [])]);
@@ -141,7 +141,7 @@ public class JunctionManagementTests : ResourceManagerTestBase
     public void JunctionManager_JunctionMagic_ChecksAllAssignedCadences()
     {
         var character = _resourceManager!.Characters[0];
-        var stats = ContentHost.GetContent<Stats>();
+        var stats = _content.Stats;
         var cadenceWithoutJStr = _cadences!.All.First(c => c.Name == SandboxContent.Apprentice);
         var cadenceWithJStr = _cadences!.All.First(c => c.Abilities.Any(a => a.Ability.Name == SandboxContent.JStr));
         var strengthStat = stats.All.First(s => s.Name == SandboxContent.Strength);

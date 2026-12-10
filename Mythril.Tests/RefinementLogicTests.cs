@@ -32,7 +32,7 @@ public class RefinementLogicTests : ResourceManagerTestBase
     [TestMethod]
     public void WorkshopAbility_Logic_Works()
     {
-        var student = ContentHost.GetContent<Cadences>().All.First(c => c.Name == "Student");
+        var student = _content.Cadences.All.First(c => c.Name == "Student");
         var ability = student.Abilities.First(a => a.Ability.Name == "Refine Fire").Ability;
         var character = _resourceManager!.Characters[0];
 
@@ -54,10 +54,10 @@ public class RefinementLogicTests : ResourceManagerTestBase
     [TestMethod]
     public async Task RefinementExecution_AddsItemsToInventory()
     {
-        var student = ContentHost.GetContent<Cadences>().All.First(c => c.Name == "Student");
+        var student = _content.Cadences.All.First(c => c.Name == "Student");
         var ability = student.Abilities.First(a => a.Ability.Name == "Refine Fire").Ability;
-        var basicGem = ContentHost.GetContent<Items>().All.First(i => i.Name == "Basic Gem");
-        var fireI = ContentHost.GetContent<Items>().All.First(i => i.Name == "Fire I");
+        var basicGem = _content.Items.All.First(i => i.Name == "Basic Gem");
+        var fireI = _content.Items.All.First(i => i.Name == "Fire I");
         var recipe = _resourceManager!.Refinements.ByKey[ability].Recipes[basicGem];
 
         var refinementData = new RefinementData(ability, basicGem, recipe, "Magic");

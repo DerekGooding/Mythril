@@ -12,10 +12,10 @@ public class InventoryManagerTests
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _items = ContentHost.GetContent<Items>();
-        _gameStore = new GameStore();
-        _inventoryManager = new InventoryManager(_gameStore);
+        var engine = TestEngineFactory.Create();
+        _items = engine.Content.Items;
+        _gameStore = engine.Store;
+        _inventoryManager = engine.Inventory;
     }
 
     [TestMethod]

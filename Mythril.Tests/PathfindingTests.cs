@@ -11,17 +11,9 @@ public class PathfindingTests
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _quests = ContentHost.GetContent<Quests>();
-
-        _pathfinding = new PathfindingService(
-            ContentHost.GetContent<Locations>(),
-            _quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestDetails>(),
-            ContentHost.GetContent<Cadences>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>()
-        );
+        var content = SandboxContent.Create();
+        _quests = content.Quests;
+        _pathfinding = new PathfindingService(content);
     }
 
     [TestMethod]

@@ -14,7 +14,7 @@ public class ProgressionTests : BunitTestBase
         var magic = new Item("Strength Magic", "Desc", ItemType.Spell);
 
         // Setup character with J-Str
-        var recruit = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Recruit);
+        var recruit = Content.Cadences.All.First(c => c.Name == SandboxContent.Recruit);
         ResourceManager.UnlockCadence(recruit);
         ResourceManager.UnlockAbility(SandboxContent.Recruit, SandboxContent.JStr);
         JunctionManager.AssignCadence(recruit, character, ResourceManager.UnlockedAbilities);
@@ -42,8 +42,8 @@ public class ProgressionTests : BunitTestBase
         var spdMagic = new Item("Spd Magic", "Desc", ItemType.Spell);
 
         // Setup character with J-Str and J-Speed
-        var recruit = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Recruit);
-        var student = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Student);
+        var recruit = Content.Cadences.All.First(c => c.Name == SandboxContent.Recruit);
+        var student = Content.Cadences.All.First(c => c.Name == SandboxContent.Student);
         ResourceManager.UnlockCadence(recruit);
         ResourceManager.UnlockCadence(student);
         ResourceManager.UnlockAbility(SandboxContent.Recruit, SandboxContent.JStr);
@@ -73,7 +73,7 @@ public class ProgressionTests : BunitTestBase
         var spdStat = Stats.All.First(s => s.Name == SandboxContent.Speed);
         var spdMagic = new Item("Spd Magic", "Desc", ItemType.Spell);
 
-        var student = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Student);
+        var student = Content.Cadences.All.First(c => c.Name == SandboxContent.Student);
         ResourceManager.UnlockCadence(student);
         ResourceManager.UnlockAbility(SandboxContent.Student, SandboxContent.JSpd);
         JunctionManager.AssignCadence(student, character, ResourceManager.UnlockedAbilities);
@@ -93,7 +93,7 @@ public class ProgressionTests : BunitTestBase
         var vitStat = Stats.All.First(s => s.Name == SandboxContent.Vitality);
         var vitMagic = new Item("Vit Magic", "Desc", ItemType.Spell);
 
-        var weaver = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Weaver);
+        var weaver = Content.Cadences.All.First(c => c.Name == SandboxContent.Weaver);
         ResourceManager.UnlockCadence(weaver);
         ResourceManager.UnlockAbility(SandboxContent.Weaver, SandboxContent.JVit);
         JunctionManager.AssignCadence(weaver, character, ResourceManager.UnlockedAbilities);
@@ -113,7 +113,7 @@ public class ProgressionTests : BunitTestBase
         var magStat = Stats.All.First(s => s.Name == SandboxContent.Magic);
         var magMagic = new Item("Mag Magic", "Desc", ItemType.Spell);
 
-        var arcanist = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Arcanist);
+        var arcanist = Content.Cadences.All.First(c => c.Name == SandboxContent.Arcanist);
         ResourceManager.UnlockCadence(arcanist);
         ResourceManager.UnlockAbility(SandboxContent.Arcanist, SandboxContent.JMag);
         JunctionManager.AssignCadence(arcanist, character, ResourceManager.UnlockedAbilities);
@@ -145,16 +145,16 @@ public class ProgressionTests : BunitTestBase
     {
         ResourceManager.UpdateUsableLocations();
         // Greenwood Forest is not in sandbox, use Forest
-        var forest = ContentHost.GetContent<Locations>().All.First(l => l.Name == "Forest");
+        var forest = Content.Locations.All.First(l => l.Name == "Forest");
         var reqQuestName = forest.RequiredQuest;
         Assert.IsNotNull(reqQuestName, "RequiredQuest should not be null for Forest");
 
         Assert.DoesNotContain("Forest", ResourceManager.UnlockedLocationNames, "Forest should not be unlocked initially");
 
         // Complete the required quest
-        var quests = ContentHost.GetContent<Quests>();
+        var quests = Content.Quests;
         var quest = quests.All.First(q => q.Name == reqQuestName);
-        var questDetails = ContentHost.GetContent<QuestDetails>();
+        var questDetails = Content.QuestDetails;
         var questData = new QuestData(quest, questDetails[quest]);
 
         ResourceManager.ReceiveRewards(questData).Wait(TestContext.CancellationToken);
@@ -178,7 +178,7 @@ public class ProgressionTests : BunitTestBase
         var magStat = Stats.All.First(s => s.Name == SandboxContent.Magic);
         var magMagic = new Item("Mag Magic", "Desc", ItemType.Spell);
 
-        var arcanist = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Arcanist);
+        var arcanist = Content.Cadences.All.First(c => c.Name == SandboxContent.Arcanist);
         ResourceManager.UnlockCadence(arcanist);
         ResourceManager.UnlockAbility(SandboxContent.Arcanist, SandboxContent.JMag);
         JunctionManager.AssignCadence(arcanist, character, ResourceManager.UnlockedAbilities);
@@ -198,8 +198,8 @@ public class ProgressionTests : BunitTestBase
     public void IsInProgress_QuestData_Works()
     {
         var character = ResourceManager.Characters[0];
-        var quest = ContentHost.GetContent<Quests>().All[0];
-        var data = new QuestData(quest, ContentHost.GetContent<QuestDetails>()[quest]);
+        var quest = Content.Quests.All[0];
+        var data = new QuestData(quest, Content.QuestDetails[quest]);
 
         Assert.IsFalse(ResourceManager.IsInProgress(data));
 

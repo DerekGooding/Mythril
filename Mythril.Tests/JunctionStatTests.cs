@@ -14,35 +14,12 @@ public class JunctionStatTests
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _items = ContentHost.GetContent<Items>();
-        _stats = ContentHost.GetContent<Stats>();
-        _cadences = ContentHost.GetContent<Cadences>();
-
-        var gameStore = new GameStore();
-        var inventory = new InventoryManager(gameStore);
-        _junctionManager = new JunctionManager(gameStore, inventory, ContentHost.GetContent<StatAugments>(), _cadences);
-
-        var pathfinding = new PathfindingService(
-            ContentHost.GetContent<Locations>(),
-            ContentHost.GetContent<Quests>(),
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestDetails>(),
-            _cadences,
-            ContentHost.GetContent<QuestToCadenceUnlocks>()
-        );
-
-        _resourceManager = new ResourceManager(gameStore, _items, ContentHost.GetContent<Quests>(),
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            ContentHost.GetContent<QuestDetails>(),
-            _cadences,
-            ContentHost.GetContent<Locations>(),
-            _junctionManager,
-            inventory,
-            ContentHost.GetContent<ItemRefinements>(),
-            pathfinding);
-        _resourceManager.Initialize();
+        var engine = TestEngineFactory.Create();
+        _items = engine.Content.Items;
+        _stats = engine.Content.Stats;
+        _cadences = engine.Content.Cadences;
+        _junctionManager = engine.Junction;
+        _resourceManager = engine.Resources;
         _resourceManager.Inventory.Clear();
     }
 

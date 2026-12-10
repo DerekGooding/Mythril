@@ -30,9 +30,9 @@ public class WorkshopComponentTests : BunitTestBase
     {
         // Arrange
         // Use an ability that already exists in SandboxContent for Recruit
-        var ability = ContentHost.GetContent<CadenceAbilities>().All.First(a => a.Name == SandboxContent.RefineScrap);
-        var input = ContentHost.GetContent<Items>().All.First(i => i.Name == SandboxContent.Scrap);
-        var output = ContentHost.GetContent<Items>().All.First(i => i.Name == SandboxContent.Gold);
+        var ability = Content.Abilities.All.First(a => a.Name == SandboxContent.RefineScrap);
+        var input = Content.Items.All.First(i => i.Name == SandboxContent.Scrap);
+        var output = Content.Items.All.First(i => i.Name == SandboxContent.Gold);
         var recipe = new Recipe(5, output, 10);
         var refinement = new RefinementData(ability, input, recipe);
 
@@ -40,7 +40,7 @@ public class WorkshopComponentTests : BunitTestBase
         var character = resourceManager.Characters[0]; // Protagonist
 
         // Ensure Recruit is unlocked so we can find it in UnlockedCadences
-        var recruit = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Recruit);
+        var recruit = Content.Cadences.All.First(c => c.Name == SandboxContent.Recruit);
         resourceManager.UnlockCadence(recruit);
 
         resourceManager.UnlockAbility(SandboxContent.Recruit, SandboxContent.RefineScrap);
@@ -71,7 +71,7 @@ public class WorkshopComponentTests : BunitTestBase
     {
         // Arrange
         var resourceManager = Services.GetRequiredService<ResourceManager>();
-        var items = ContentHost.GetContent<Items>().All;
+        var items = Content.Items.All;
         var scrap = items.First(i => i.Name == SandboxContent.Scrap);
         var gold = items.First(i => i.Name == SandboxContent.Gold);
         var basicGem = items.First(i => i.Name == SandboxContent.BasicGem);

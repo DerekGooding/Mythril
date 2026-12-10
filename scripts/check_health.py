@@ -16,7 +16,7 @@ from checks.tests_runner   import run_tests, parse_trx_results
 from checks.mutation       import check_mutation, check_mutation_staleness
 from checks.monolith       import check_monoliths
 from checks.coverage       import parse_coverage
-from checks.razor          import check_razor_has_test, check_key_usage, check_data_testid
+from checks.razor          import check_razor_has_test, check_key_usage, check_data_testid, check_razor_complexity
 from checks.docs_staleness import check_docs_staleness
 from checks.reachability   import check_reachability
 from checks.content        import check_content_graph, check_visualization
@@ -48,6 +48,7 @@ def main() -> None:
     missing_tests        = check_razor_has_test()
     key_violations       = check_key_usage()
     testid_violations    = check_data_testid()
+    complexity_violations = check_razor_complexity()
     stale_docs           = check_docs_staleness()
     stale_mutation       = check_mutation_staleness()
     reachability_result  = check_reachability()
@@ -65,6 +66,7 @@ def main() -> None:
         "missing_tests":      missing_tests,
         "key_violations":     key_violations,
         "testid_violations":  testid_violations,
+        "complexity_violations": complexity_violations,
         "stale_docs":         stale_docs,
         "stale_mutation":     stale_mutation,
         "reachability_passed": reachability_result,

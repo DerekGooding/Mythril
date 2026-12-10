@@ -2,14 +2,13 @@ namespace Mythril.Data;
 
 public partial class ResourceManager
 {
-    public void StartQuest(object item, Character character, double initialSecondsElapsed = 0, int? targetSlot = null)
+    public void StartQuest(IGameTask item, Character character, double initialSecondsElapsed = 0, int? targetSlot = null)
     {
         lock (_questLock)
         {
             if (ActiveQuests.Count(p => p.Character.Name == character.Name) >= GetTaskLimit(character)) return;
 
-            // Single tasks can only be active once
-            if (item is QuestData questData && (questData.Type == QuestType.Single || questData.Type == QuestType.Unlock))
+            if (item is QuestData questData && questData.Type is QuestType.Single or QuestType.Unlock)
             {
                 if (IsInProgress(questData) || _gameStore.State.CompletedQuests.Contains(questData.Name)) return;
             }
@@ -22,15 +21,9 @@ public partial class ResourceManager
 
             PayCosts(item);
 
-            var description = item is QuestData qd ? qd.Description : (item is CadenceUnlock cu ? cu.Ability.Description : (item is RefinementData rd ? rd.Description : ""));
-            var baseDuration = item is QuestData q ? q.DurationSeconds : (item is CadenceUnlock u ? 30 : (item is RefinementData r ? 15 : 10));
+            double statValue = JunctionManager.GetStatValue(character, item.PrimaryStat);
+            var duration = Math.Max(1, (int)(item.BaseDurationSeconds * Math.Pow(0.75, (statValue - 10) / 10.0)));
 
-            // Apply stat-based duration scaling
-            var primaryStat = item is QuestData q2 ? q2.PrimaryStat : (item is CadenceUnlock u2 ? u2.PrimaryStat : (item is RefinementData r2 ? r2.PrimaryStat : "Vitality"));
-            double statValue = JunctionManager.GetStatValue(character, primaryStat);
-            var duration = Math.Max(1, (int)(baseDuration * Math.Pow(0.75, (statValue - 10) / 10.0)));
-
-            // Find free slot
             var slot = targetSlot ?? 0;
             if (targetSlot == null)
             {
@@ -38,7 +31,7 @@ public partial class ResourceManager
                 while (usedSlots.Contains(slot)) slot++;
             }
 
-            var progress = new QuestProgress(item, description, duration, character, slot) { SecondsElapsed = initialSecondsElapsed };
+            var progress = new QuestProgress(item, item.Description, duration, character, slot) { SecondsElapsed = initialSecondsElapsed };
             _gameStore.Dispatch(new StartQuestAction(progress));
         }
     }
@@ -50,11 +43,9 @@ public partial class ResourceManager
             _gameStore.Dispatch(new CancelQuestAction(progress));
             RefundCosts(progress.Item);
         }
-
-        //TODO: Send a singal to whatever is managing autoquest for the character
     }
 
-    public bool CanAfford(object item, Character? character = null)
+    public bool CanAfford(IDroppable item, Character? character = null)
     {
         if (item is Cadence) return true;
         if (item is QuestData quest)
@@ -75,7 +66,7 @@ public partial class ResourceManager
             }
             return true;
         }
-        else if (item is CadenceUnlock unlock)
+        if (item is CadenceUnlock unlock)
         {
             if (unlock.Requirements != null)
             {
@@ -86,7 +77,7 @@ public partial class ResourceManager
             }
             return true;
         }
-        else if (item is RefinementData refinement)
+        if (item is RefinementData refinement)
         {
             if (!Inventory.Has(refinement.InputItem, refinement.Recipe.InputQuantity)) return false;
             if (refinement.Recipe.AdditionalInputs != null)
@@ -96,21 +87,17 @@ public partial class ResourceManager
                     if (Inventory.GetQuantity(req.Item) < req.Quantity) return false;
                 }
             }
-
-            // If it produces a spell, check against Magic Capacity
             if (refinement.Recipe.OutputItem.ItemType == ItemType.Spell)
             {
                 if (Inventory.GetQuantity(refinement.Recipe.OutputItem) >= Inventory.MagicCapacity) return false;
             }
-
-            // Refinements require the ability to be UNLOCKED and the cadence ASSIGNED
             if (character == null) return false;
             return HasAbility(character.Value, refinement.Ability);
         }
         return false;
     }
 
-    public void PayCosts(object item)
+    public void PayCosts(IGameTask item)
     {
         if (item is QuestData quest && quest.Requirements != null)
         {
@@ -130,7 +117,7 @@ public partial class ResourceManager
         }
     }
 
-    private void RefundCosts(object item)
+    private void RefundCosts(IGameTask item)
     {
         if (item is QuestData quest && quest.Requirements != null)
         {
@@ -150,14 +137,14 @@ public partial class ResourceManager
         }
     }
 
-    public bool IsInProgress(object item)
+    public bool IsInProgress(IGameTask item)
     {
         if (item is QuestData q) return ActiveQuests.Any(p => p.Item is QuestData qd && qd.Name == q.Name);
         if (item is CadenceUnlock u) return ActiveQuests.Any(p => p.Item is CadenceUnlock ud && ud.Ability.Name == u.Ability.Name && ud.CadenceName == u.CadenceName);
         return false;
     }
 
-    public bool MeetsRequirements(object item, Character character)
+    public bool MeetsRequirements(IDroppable item, Character character)
     {
         if (item is Cadence) return true;
         if (item is QuestData quest)
@@ -171,14 +158,8 @@ public partial class ResourceManager
             }
             return true;
         }
-        else if (item is CadenceUnlock unlock)
-        {
-            return true; // Cadence unlocks only have item requirements which are upfront costs
-        }
-        else if (item is RefinementData refinement)
-        {
-            return HasAbility(character, refinement.Ability);
-        }
+        if (item is CadenceUnlock) return true;
+        if (item is RefinementData refinement) return HasAbility(character, refinement.Ability);
         return false;
     }
 }

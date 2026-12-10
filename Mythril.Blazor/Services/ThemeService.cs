@@ -20,24 +20,7 @@ public class ThemeService(IJSRuntime jsRuntime, ILogger<ThemeService> logger)
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("setTheme interop failed, attempting re-injection. Error: {Msg}", ex.Message);
-            try
-            {
-                // If it's missing, re-inject the core logic directly via eval
-                await _jsRuntime.InvokeVoidAsync("eval", $@"
-                    window.setTheme = function(t) {{
-                        var link = document.getElementById('theme');
-                        if (link) link.setAttribute('href', 'css/' + t + '.css');
-                        localStorage.setItem('theme', t);
-                    }};
-                    window.setTheme('{theme}');
-                ");
-                OnThemeChanged?.Invoke();
-            }
-            catch (Exception fallbackEx)
-            {
-                _logger.LogError(fallbackEx, "Critical theme failure: Re-injection failed for {Theme}", theme);
-            }
+            _logger.LogError(ex, "Failed to invoke window.setTheme for {Theme}", theme);
         }
     }
 

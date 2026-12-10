@@ -17,27 +17,20 @@ public partial class ResourceManager
 
     public ResourceManager(
         GameStore gameStore,
-        Items items,
-        Quests quests,
-        QuestUnlocks questUnlocks,
-        QuestToCadenceUnlocks questToCadenceUnlocks,
-        QuestDetails questDetails,
-        Cadences cadences,
-        Locations locations,
+        GameContent content,
         JunctionManager junctionManager,
         InventoryManager inventory,
-        ItemRefinements refinements,
         PathfindingService pathfinding)
     {
         _gameStore = gameStore;
-        _items = items;
-        _quests = quests;
-        _questUnlocks = questUnlocks;
-        _questToCadenceUnlocks = questToCadenceUnlocks;
-        _questDetails = questDetails;
-        _cadences = cadences;
-        _locations = locations;
-        _refinements = refinements;
+        _items = content.Items;
+        _quests = content.Quests;
+        _questUnlocks = content.QuestUnlocks;
+        _questToCadenceUnlocks = content.QuestToCadenceUnlocks;
+        _questDetails = content.QuestDetails;
+        _cadences = content.Cadences;
+        _locations = content.Locations;
+        _refinements = content.Refinements;
         _pathfinding = pathfinding;
         JunctionManager = junctionManager;
         Inventory = inventory;

@@ -130,56 +130,16 @@
             </div>
         </div>
         
-        @if (QuestProgresses.Any())
-        {
-            <div class="character-card-progress-container">
-                @foreach (var progress in QuestProgresses.OrderBy(p => p.SlotIndex))
-                {
-                    <div class="character-card-progress" @key="progress">
-                        @{
-                            var progressValue = progress.Progress;
-                            if (double.IsNaN(progressValue) || double.IsInfinity(progressValue)) progressValue = 0.0;
-                            var progressPercent = Math.Clamp(progressValue * 100, 0, 100);
-                            var progressStyle = $"width: {progressPercent.ToString("0.##", CultureInfo.InvariantCulture)}%";
-                        }
-                        <div class="progress-bar" style="@progressStyle"></div>
-                    </div>
-                }
-            </div>
-        }
+        <CharacterProgressBars QuestProgresses="QuestProgresses" />
 
         @if (_showJunctionMenu)
         {
-            <div class="junction-menu card p-2">
-                <h6>Junction Magic</h6>
-                <div class="junction-grid">
-                    @foreach (var stat in statsContent.All)
-                    {
-                        bool canJunction = CanJunction(stat);
-                        var currentJ = JunctionManager.Junctions.FirstOrDefault(j => j.Character.Name == Character.Name && j.Stat.Name == stat.Name);
-                        
-                        <div @key="stat.Name" class="junction-row d-flex justify-content-between align-items-center mb-1">
-                            <span class="small @(canJunction ? "" : "text-muted")">@stat.Name</span>
-                            @if (canJunction)
-                            {
-                                <select class="form-select form-select-sm w-auto" data-testid="junction-select" @onchange="(e) => HandleJunctionChange(stat, e)">
-                                    <option value="">None</option>
-                                    @foreach (var spell in resourceManager.Inventory.GetSpells())
-                                    {
-                                        <option @key="spell.Item.Name" value="@spell.Item.Name" selected="@(currentJ?.Magic.Name == spell.Item.Name)">
-                                            @spell.Item.Name (@spell.Quantity)
-                                        </option>
-                                    }
-                                </select>
-                            }
-                            else
-                            {
-                                <span class="badge bg-light text-dark small">Locked</span>
-                            }
-                        </div>
-                    }
-                </div>
-            </div>
+            <JunctionMenu Character="Character"
+                          Stats="statsContent.All"
+                          Junctions="JunctionManager.Junctions"
+                          Spells="resourceManager.Inventory.GetSpells()"
+                          CanJunction="CanJunction"
+                          OnJunctionChange="(args) => HandleJunctionChange(args.Stat, args.Args)" />
         }
     </div>
 </DropZone>

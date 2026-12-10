@@ -1,13 +1,13 @@
 namespace Mythril.Data;
 
-public class PathfindingService(
-    Locations locations,
-    Quests quests,
-    QuestUnlocks questUnlocks,
-    QuestDetails questDetails,
-    Cadences cadences,
-    QuestToCadenceUnlocks questToCadenceUnlocks)
+public class PathfindingService(GameContent content)
 {
+    private readonly Locations locations = content.Locations;
+    private readonly Quests quests = content.Quests;
+    private readonly QuestUnlocks questUnlocks = content.QuestUnlocks;
+    private readonly QuestDetails questDetails = content.QuestDetails;
+    private readonly Cadences cadences = content.Cadences;
+    private readonly QuestToCadenceUnlocks questToCadenceUnlocks = content.QuestToCadenceUnlocks;
     public HashSet<string> GetPrerequisitePath(string targetId, IEnumerable<string> completedQuests, IEnumerable<string> unlockedAbilities)
     {
         var completedSet = completedQuests.ToHashSet();

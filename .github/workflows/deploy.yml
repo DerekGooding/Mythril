@@ -1,13 +1,16 @@
-name: Deploy Blazor to GitHub Pages
+name: CI & Deploy Blazor to GitHub Pages
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
 
 jobs:
-  build-and-deploy:
+  build-test-deploy:
     runs-on: ubuntu-latest
 
     permissions:
@@ -17,49 +20,71 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Needed for staleness check (git history)
+          fetch-depth: 0
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+          cache: true
 
       - name: Setup Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+          cache: 'pip'
 
-      - name: Restore dependencies
-        run: dotnet restore Mythril.Blazor/Mythril.Blazor.csproj
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      - name: Cache Playwright Browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('.github/workflows/deploy.yml') }}
+
+      - name: Restore .NET dependencies
+        run: dotnet restore Mythril.sln
 
       - name: Install Playwright & Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install playwright pytest
-          playwright install chromium
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            playwright install chromium --with-deps
+          else
+            playwright install-deps chromium
+          fi
 
-      - name: Health Check & Tests
-        id: health_check
-        continue-on-error: true
+      - name: Publish Blazor Release (Single Build)
+        run: |
+          dotnet publish Mythril.Blazor/Mythril.Blazor.csproj -c Release -o output/blazor_publish
+          touch output/blazor_publish/wwwroot/.nojekyll
+          cp output/blazor_publish/wwwroot/index.html output/blazor_publish/wwwroot/404.html
+
+      - name: Run Hard-Gated Health Check & Tests
+        env:
+          MYTHRIL_PUBLISHED_WWWROOT: output/blazor_publish/wwwroot
         run: |
           python scripts/check_health.py
 
-      - name: Build Blazor App
-        if: always()
+      - name: Package Health Shields & Version Metadata
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
-          dotnet publish Mythril.Blazor/Mythril.Blazor.csproj -c Release -o output
-          # Ensure .nojekyll exists
-          touch output/wwwroot/.nojekyll
-          # Create 404.html for routing
-          cp output/wwwroot/index.html output/wwwroot/404.html
-          # Copy health metrics to hosted directory
-          mkdir -p output/wwwroot/health
-          cp scripts/data/*.json output/wwwroot/health/
-          echo "{\"version\": \"${{ github.sha }}\", \"timestamp\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\"}" > output/wwwroot/version.json
+          mkdir -p output/blazor_publish/wwwroot/health
+          cp scripts/data/*.json output/blazor_publish/wwwroot/health/
+          echo "{\"version\": \"${{ github.sha }}\", \"timestamp\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\"}" > output/blazor_publish/wwwroot/version.json
 
       - name: Deploy to GitHub Pages
-        if: always()
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./output/wwwroot
+          publish_dir: ./output/blazor_publish/wwwroot

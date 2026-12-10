@@ -30,13 +30,13 @@
     public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
-    public EventCallback<object> OnQuestDrop { get; set; }
+    public EventCallback<IDroppable> OnQuestDrop { get; set; }
 
     [Parameter]
-    public EventCallback<object> OnDropFailed { get; set; }
+    public EventCallback<IDroppable> OnDropFailed { get; set; }
 
     [Parameter]
-    public Func<object, bool>? Accepts { get; set; }
+    public Func<IDroppable, bool>? Accepts { get; set; }
 
     [Parameter]
     public string Message { get; set; } = "Drop here to assign";
@@ -61,35 +61,30 @@
 
     private bool IsValidDrop()
     {
-        var data = DragDropService.Data;
-        if (data == null) return false;
-        
-        // Check if it's one of our accepted types
-        bool isCorrectType = data is QuestData || data is CadenceUnlock || data is Cadence || data is RefinementData;
-        if (!isCorrectType) return false;
-
-        // Check if the specific component accepts this instance
-        if (Accepts != null)
-        {
-            return Accepts(data);
-        }
-
-        return true;
+        if (DragDropService.Data is not IDroppable droppable) return false;
+        return Accepts == null || Accepts(droppable);
     }
 
     private async Task HandleDrop()
     {
-        if (IsValidDrop())
+        if (DragDropService.Data is IDroppable droppable)
         {
-            await OnQuestDrop.InvokeAsync(DragDropService.Data);
+            if (IsValidDrop())
+            {
+                await OnQuestDrop.InvokeAsync(droppable);
+            }
+            else
+            {
+                await Shake();
+                if (OnDropFailed.HasDelegate)
+                {
+                    await OnDropFailed.InvokeAsync(droppable);
+                }
+            }
         }
         else if (DragDropService.Data != null)
         {
             await Shake();
-            if (OnDropFailed.HasDelegate)
-            {
-                await OnDropFailed.InvokeAsync(DragDropService.Data);
-            }
         }
 
         DragDropService.Data = null;

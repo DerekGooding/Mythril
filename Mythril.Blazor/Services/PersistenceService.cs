@@ -8,7 +8,8 @@ namespace Mythril.Blazor.Services;
 public class PersistenceService(
     IJSRuntime js,
     ResourceManager resourceManager,
-    GameStore gameStore)
+    GameStore gameStore,
+    GameContent content)
 {
     private const string STORAGE_KEY = "mythril_save_v3"; // Bump version since format changed
 
@@ -83,12 +84,12 @@ public class PersistenceService(
         if (saveData == null) return;
 
         // Reconstruct GameState from DTOs
-        var quests = ContentHost.GetContent<Quests>();
-        var details = ContentHost.GetContent<QuestDetails>();
-        var cadences = ContentHost.GetContent<Cadences>();
-        var items = ContentHost.GetContent<Items>();
-        var stats = ContentHost.GetContent<Stats>();
-        var refinements = ContentHost.GetContent<ItemRefinements>();
+        var quests = content.Quests;
+        var details = content.QuestDetails;
+        var cadences = content.Cadences;
+        var items = content.Items;
+        var stats = content.Stats;
+        var refinements = content.Refinements;
 
         var inventory = saveData.Inventory.ToImmutableDictionary();
         var pinnedItems = saveData.PinnedItems.ToImmutableHashSet();
@@ -107,11 +108,11 @@ public class PersistenceService(
             var character = resourceManager.Characters.FirstOrDefault(c => c.Name == dto.CharacterName);
             if (character.Name == null) return null;
 
-            object? item = dto.ItemType switch
+            IGameTask? item = dto.ItemType switch
             {
                 "Quest" => quests.All.FirstOrDefault(q => q.Name == dto.ItemName) is var q && q.Name != null ? new QuestData(q, details[q]) : null,
-                "CadenceUnlock" => cadences.All.SelectMany(c => c.Abilities).FirstOrDefault(u => u.Ability.Name == dto.ItemName && u.CadenceName == dto.AbilityName),
-                "Refinement" => refinements.ByKey.SelectMany(kvp => kvp.Value.Recipes.Select(r => new RefinementData(kvp.Key, r.Key, r.Value, kvp.Value.PrimaryStat))).FirstOrDefault(r => r.Name == dto.ItemName),
+                "CadenceUnlock" => cadences.All.SelectMany(c => c.Abilities).FirstOrDefault(u => u.Ability.Name == dto.ItemName && u.CadenceName == dto.AbilityName) is var u && u.Ability.Name != null ? u : null,
+                "Refinement" => refinements.ByKey.SelectMany(kvp => kvp.Value.Recipes.Select(r => new RefinementData(kvp.Key, r.Key, r.Value, kvp.Value.PrimaryStat))).FirstOrDefault(r => r.Name == dto.ItemName) is var rd && rd.Ability.Name != null ? rd : null,
                 _ => null
             };
             if (item == null) return null;

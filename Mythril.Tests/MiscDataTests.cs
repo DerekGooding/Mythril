@@ -5,8 +5,10 @@ namespace Mythril.Tests;
 [TestClass]
 public class MiscDataTests
 {
+    private GameContent _content = null!;
+
     [TestInitialize]
-    public void Setup() => SandboxContent.Load();
+    public void Setup() => _content = SandboxContent.Create();
 
     [TestMethod]
     public void Quest_Equality_WorksCorrectly()
@@ -20,8 +22,8 @@ public class MiscDataTests
     public void StatAugments_ReturnsCorrectValue()
     {
         // Sandbox initializes this as empty, so we test that it's empty
-        var items = ContentHost.GetContent<Items>();
-        var statAugments = ContentHost.GetContent<StatAugments>();
+        var items = _content.Items;
+        var statAugments = _content.StatAugments;
 
         var potion = items.All.First(i => i.Name == SandboxContent.Potion);
         var augs = statAugments[potion];
@@ -31,8 +33,8 @@ public class MiscDataTests
     [TestMethod]
     public void AbilityAugments_ReturnsCorrectValue()
     {
-        var abilities = ContentHost.GetContent<CadenceAbilities>();
-        var abilityAugments = ContentHost.GetContent<AbilityAugments>();
+        var abilities = _content.Abilities;
+        var abilityAugments = _content.AbilityAugments;
 
         var autoQuest = abilities.All.First(a => a.Name == SandboxContent.AutoQuestI);
         var stat = abilityAugments[autoQuest];
@@ -43,8 +45,8 @@ public class MiscDataTests
     public void QuestProgress_Properties_ReturnCorrectValues()
     {
         var character = new Character("Hero");
-        var quest = ContentHost.GetContent<Quests>().All[0];
-        var detail = ContentHost.GetContent<QuestDetails>()[quest];
+        var quest = _content.Quests.All[0];
+        var detail = _content.QuestDetails[quest];
         var questData = new QuestData(quest, detail);
 
         var progress = new QuestProgress(questData, "Testing", 10, character);
@@ -69,7 +71,7 @@ public class MiscDataTests
     [TestMethod]
     public void Locations_All_ContainsCorrectLocations()
     {
-        var locations = ContentHost.GetContent<Locations>();
+        var locations = _content.Locations;
         Assert.HasCount(2, locations.All);
         Assert.Contains(l => l.Name == "Starting Area", locations.All);
     }
@@ -77,7 +79,7 @@ public class MiscDataTests
     [TestMethod]
     public void Location_Name_ReturnsCorrectValue()
     {
-        var quests = ContentHost.GetContent<Quests>();
+        var quests = _content.Quests;
         var location = new Location("Test", [quests.All[0]]);
         Assert.AreEqual("Test", location.Name);
         Assert.AreEqual(1, location.Quests.Count());
@@ -87,7 +89,7 @@ public class MiscDataTests
     public void QuestProgress_WithCadenceUnlock_Properties_ReturnCorrectValues()
     {
         var character = new Character("Hero");
-        var cadence = ContentHost.GetContent<Cadences>().All[0];
+        var cadence = _content.Cadences.All[0];
         var unlock = cadence.Abilities[0];
 
         var progress = new QuestProgress(unlock, "Unlocking", 5, character);
@@ -101,8 +103,8 @@ public class MiscDataTests
     [TestMethod]
     public void QuestData_RequirementsAndRewards_ReturnCorrectValues()
     {
-        var quest = ContentHost.GetContent<Quests>().All.First(q => q.Name == SandboxContent.BuyPotion);
-        var detail = ContentHost.GetContent<QuestDetails>()[quest];
+        var quest = _content.Quests.All.First(q => q.Name == SandboxContent.BuyPotion);
+        var detail = _content.QuestDetails[quest];
         var questData = new QuestData(quest, detail);
 
         Assert.HasCount(1, questData.Requirements);
@@ -114,7 +116,7 @@ public class MiscDataTests
     [TestMethod]
     public void ItemQuantity_Properties_ReturnCorrectValues()
     {
-        var items = ContentHost.GetContent<Items>();
+        var items = _content.Items;
         var iq = new ItemQuantity(items.All[0], 100);
         Assert.AreEqual(items.All[0], iq.Item);
         Assert.AreEqual(100, iq.Quantity);

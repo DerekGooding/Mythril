@@ -20,7 +20,10 @@ public class FlowSimulator(
     QuestDetails questDetails,
     ItemRefinements refinements)
 {
-    public QuantitativeFlowState Solve(GameState reachabilityResult, SimulationSeed seed)
+    public QuantitativeFlowState Solve(GameState reachabilityResult, SimulationSeed seed) =>
+        SolveWithFlows(reachabilityResult, seed).State;
+
+    public (QuantitativeFlowState State, List<ActivityFlow> Flows) SolveWithFlows(GameState reachabilityResult, SimulationSeed seed)
     {
         var flows = ExtractFlows(reachabilityResult);
         var flowMap = flows.ToDictionary(f => f.Name);
@@ -41,11 +44,10 @@ public class FlowSimulator(
         }
         while (iterations <= 1000);
 
-        // Identify reachable but unsustainable activities
         var allReachableRecurring = flows.Select(f => f.Name).ToHashSet();
         var unsustainable = allReachableRecurring.Except(state.SustainableActivities).ToImmutableHashSet();
 
-        return state with { UnsustainableActivities = unsustainable };
+        return (state with { UnsustainableActivities = unsustainable }, flows);
     }
 
     private List<ActivityFlow> ExtractFlows(GameState reachabilityResult)

@@ -1,6 +1,5 @@
 namespace Mythril.Data;
 
-[Singleton]
 public class ItemRefinements : ISubContent<CadenceAbility, (string PrimaryStat, Dictionary<Item, Recipe> Recipes)>
 {
     public (string PrimaryStat, Dictionary<Item, Recipe> Recipes) this[CadenceAbility key] => ByKey.TryGetValue(key, out var item) ? item : ("Strength", []);

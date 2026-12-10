@@ -4,53 +4,46 @@ using System.Text.Json.Serialization;
 
 namespace Mythril.Data;
 
-public class ContentLoader(
-    HttpClient http,
-    Items items,
-    Stats stats,
-    CadenceAbilities abilities,
-    Quests quests,
-    Locations locations,
-    Cadences cadences,
-    QuestDetails questDetails,
-    QuestUnlocks questUnlocks,
-    ItemRefinements refinements,
-    StatAugments statAugments,
-    AbilityAugments abilityAugments,
-    QuestToCadenceUnlocks questToCadenceUnlocks)
+public class ContentLoader(GameContent content, HttpClient? http = null)
 {
-    private readonly JsonSerializerOptions _options = new()
+    private static readonly JsonSerializerOptions _options = new()
     {
         Converters = { new JsonStringEnumConverter() },
         PropertyNameCaseInsensitive = true
     };
 
-    public async Task LoadAllAsync()
+    public async Task LoadAllAsync(string graphUrl = "data/content_graph.json")
     {
-        Console.WriteLine("Starting Content Graph Load...");
-        try
-        {
-            var nodes = await http.GetFromJsonAsync<List<ContentNode>>("data/content_graph.json", _options) ?? [];
-            Console.WriteLine($"Loaded {nodes.Count} nodes from graph.");
+        if (http is null)
+            throw new InvalidOperationException("HttpClient is required for LoadAllAsync. Use LoadFromGraphJson for file/string loading.");
 
-            var nodeMap = nodes.ToDictionary(n => n.Id);
+        var nodes = await http.GetFromJsonAsync<List<ContentNode>>(graphUrl, _options) ?? [];
+        LoadFromNodes(nodes);
+    }
 
-            LoadBaseEntities(nodes);
+    public void LoadFromGraphJson(string graphJson)
+    {
+        var nodes = JsonSerializer.Deserialize<List<ContentNode>>(graphJson, _options) ?? [];
+        LoadFromNodes(nodes);
+    }
 
-            var (locationList, cadenceList, questDetailDict, questUnlockDict, refinementDict, abilityAugmentsDict) = ProcessRelationships(nodes, nodeMap);
+    public void LoadFromNodes(List<ContentNode> nodes)
+    {
+        var nodeMap = nodes.ToDictionary(n => n.Id);
+        LoadBaseEntities(nodes);
 
-            locations.Load(locationList);
-            cadences.Load(cadenceList);
-            questDetails.Load(questDetailDict);
-            questUnlocks.Load(questUnlockDict);
-            refinements.Load(refinementDict);
-            abilityAugments.Load(abilityAugmentsDict);
+        var (locationList, cadenceList, questDetailDict, questUnlockDict, refinementDict, abilityAugmentsDict) =
+            ProcessRelationships(nodes, nodeMap);
 
-            LoadQuestCadenceUnlocks(nodes, nodeMap);
-            await LoadLegacyStatAugments();
-        }
-        catch (Exception ex) { Console.WriteLine($"CRITICAL CONTENT LOAD ERROR: {ex.Message}"); throw; }
-        Console.WriteLine("Content Graph Load Complete.");
+        content.Locations.Load(locationList);
+        content.Cadences.Load(cadenceList);
+        content.QuestDetails.Load(questDetailDict);
+        content.QuestUnlocks.Load(questUnlockDict);
+        content.Refinements.Load(refinementDict);
+        content.AbilityAugments.Load(abilityAugmentsDict);
+
+        LoadQuestCadenceUnlocks(nodes, nodeMap);
+        LoadStatAugments(nodes);
     }
 
     private void LoadBaseEntities(List<ContentNode> nodes)
@@ -69,35 +62,26 @@ public class ContentLoader(
                     var itemType = Enum.Parse<ItemType>(data["item_type"].ToString() ?? "Material");
                     loadedItems.Add(new Item(node.Name, data["description"].ToString() ?? "", itemType));
                     break;
-
                 case "Stat":
                     loadedStats.Add(new Stat(node.Name, data["description"].ToString() ?? ""));
                     break;
-
                 case "Ability":
                     var metaDict = new Dictionary<string, string>();
                     if (data.TryGetValue("metadata", out var metaObj) && metaObj is JsonElement metaElem)
                         foreach (var prop in metaElem.EnumerateObject()) metaDict[prop.Name] = prop.Value.ToString();
-
-                    var effectList = node.Effects ?? [];
-                    var ability = new CadenceAbility(node.Name, "") { Metadata = metaDict, Effects = [.. effectList] };
-                    
-                    // Only add if not already present by NAME in the unique collection
-                    // Wait, CadenceAbilities uses name as key. 
-                    // We need to keep the collection distinct by name for UI/logic, 
-                    // but we can load them all and the collection handles uniqueness if it's a ToDictionary.
-                    loadedAbilities.Add(ability);
+                    var desc = data.TryGetValue("description", out var dObj) ? dObj?.ToString() ?? "" : "";
+                    loadedAbilities.Add(new CadenceAbility(node.Name, desc) { Metadata = metaDict, Effects = [.. (node.Effects ?? [])] });
                     break;
-
                 case "Quest":
                     loadedQuests.Add(new Quest(node.Name, data["description"].ToString() ?? ""));
                     break;
             }
         }
-        items.Load(loadedItems);
-        stats.Load(loadedStats);
-        abilities.Load(loadedAbilities);
-        quests.Load(loadedQuests);
+
+        content.Items.Load(loadedItems);
+        content.Stats.Load(loadedStats);
+        content.Abilities.Load(loadedAbilities);
+        content.Quests.Load(loadedQuests);
     }
 
     private (List<Location>, List<Cadence>, Dictionary<Quest, QuestDetail>, Dictionary<Quest, Quest[]>, Dictionary<CadenceAbility, (string, Dictionary<Item, Recipe>)>, Dictionary<CadenceAbility, Stat>)
@@ -114,14 +98,14 @@ public class ContentLoader(
         {
             if (node.Type == "Ability")
             {
-                var ability = abilities.All.First(a => a.Name == node.Name);
+                var ability = content.Abilities.All.First(a => a.Name == node.Name);
                 var statName = node.Data.TryGetValue("primary_stat", out var ps) ? ps.ToString() ?? "Magic" : "Magic";
-                abilityAugmentsDict[ability] = stats.All.First(s => s.Name == statName);
+                abilityAugmentsDict[ability] = content.Stats.All.First(s => s.Name == statName);
             }
             else if (node.Type == "Location")
             {
                 var questsInLoc = node.OutEdges.TryGetValue("contains", out var edges)
-                    ? edges.ConvertAll(e => quests.All.First(q => q.Name == nodeMap[e.TargetId].Name)) : [];
+                    ? edges.ConvertAll(e => content.Quests.All.First(q => q.Name == nodeMap[e.TargetId].Name)) : [];
                 var reqQuest = node.InEdges.TryGetValue("requires_quest", out var inEdges) && inEdges.Count != 0 ? nodeMap[inEdges[0]].Name : null;
                 locationList.Add(new Location(node.Name, questsInLoc, reqQuest, node.Data["region_type"].ToString()));
             }
@@ -133,9 +117,10 @@ public class ContentLoader(
                     foreach (var edge in edges)
                     {
                         var abNode = nodeMap[edge.TargetId];
-                        var ability = abilities.All.First(a => a.Name == abNode.Name);
+                        var baseAbility = content.Abilities.All.First(a => a.Name == abNode.Name);
+                        var ability = baseAbility with { Effects = [.. (abNode.Effects ?? [])] };
                         var reqs = abNode.OutEdges.TryGetValue("consumes", out var costs)
-                            ? costs.Select(c => new ItemQuantity(items.All.First(i => i.Name == nodeMap[c.TargetId].Name), c.Quantity)).ToArray()
+                            ? costs.Select(c => new ItemQuantity(content.Items.All.First(i => i.Name == nodeMap[c.TargetId].Name), c.Quantity)).ToArray()
                             : [];
                         unlocks.Add(new CadenceUnlock(node.Name, ability, reqs, abNode.Data.TryGetValue("primary_stat", out var ps) ? ps.ToString() ?? "Magic" : "Magic"));
                     }
@@ -144,63 +129,67 @@ public class ContentLoader(
             }
             else if (node.Type == "Quest")
             {
-                var quest = quests.All.First(q => q.Name == node.Name);
+                var quest = content.Quests.All.First(q => q.Name == node.Name);
                 if (node.InEdges.TryGetValue("requires_quest", out var inEdges))
-                    questUnlockDict[quest] = [.. inEdges.Select(id => quests.All.First(q => q.Name == nodeMap[id].Name))];
+                    questUnlockDict[quest] = [.. inEdges.Select(id => content.Quests.All.First(q => q.Name == nodeMap[id].Name))];
 
-                var reqs = node.OutEdges.TryGetValue("consumes", out var costs) ? costs.Select(c => new ItemQuantity(items.All.First(i => i.Name == nodeMap[c.TargetId].Name), c.Quantity)).ToArray() : [];
-                var rews = node.OutEdges.TryGetValue("rewards", out var rewards) ? rewards.Select(r => new ItemQuantity(items.All.First(i => i.Name == nodeMap[r.TargetId].Name), r.Quantity)).ToArray() : [];
+                var reqs = node.OutEdges.TryGetValue("consumes", out var costs) ? costs.Select(c => new ItemQuantity(content.Items.All.First(i => i.Name == nodeMap[c.TargetId].Name), c.Quantity)).ToArray() : [];
+                var rews = node.OutEdges.TryGetValue("rewards", out var rewards) ? rewards.Select(r => new ItemQuantity(content.Items.All.First(i => i.Name == nodeMap[r.TargetId].Name), r.Quantity)).ToArray() : [];
 
-                var reqStats = node.Data.TryGetValue("required_stats", out var rs) && rs is JsonElement rsElem ? rsElem.EnumerateObject().ToDictionary(p => propName(p), p => p.Value.GetInt32()) : null;
-                var statRews = node.Data.TryGetValue("stat_rewards", out var sr) && sr is JsonElement srElem ? srElem.EnumerateObject().ToDictionary(p => propName(p), p => p.Value.GetInt32()) : null;
+                var reqStats = node.Data.TryGetValue("required_stats", out var rs) && rs is JsonElement rsElem && rsElem.ValueKind == JsonValueKind.Object
+                    ? rsElem.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt32()) : null;
+                var statRews = node.Data.TryGetValue("stat_rewards", out var sr) && sr is JsonElement srElem && srElem.ValueKind == JsonValueKind.Object
+                    ? srElem.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt32()) : null;
 
-                var questEffects = new List<EffectDefinition>();
-                if (node.Data.TryGetValue("effects", out var effObj) && effObj is JsonElement effElem && effElem.ValueKind == JsonValueKind.Array)
-                    questEffects = JsonSerializer.Deserialize<List<EffectDefinition>>(effElem.GetRawText(), _options) ?? [];
-
+                var questEffects = node.Effects ?? [];
                 questDetailDict[quest] = new QuestDetail(int.Parse(node.Data["duration"].ToString() ?? "10"), reqs, rews,
                     Enum.Parse<QuestType>(node.Data.TryGetValue("quest_type", out var qt) ? qt.ToString() ?? "Single" : "Single"),
                     node.Data["primary_stat"].ToString() ?? "Vitality", reqStats, statRews, [.. questEffects]);
             }
-            else if (node.Type == "Refinement" && node.InEdges.TryGetValue("requires_ability", out var abIds))
+            else if (node.Type == "Refinement" && node.InEdges.TryGetValue("requires_ability", out var abIds) && abIds.Count > 0)
             {
                 var abNode = nodeMap[abIds[0]];
-                var ability = abilities.All.First(a => a.Name == abNode.Name);
-                if (!refinementDict.ContainsKey(ability)) refinementDict[ability] = (node.Data.TryGetValue("primary_stat", out var ps) ? ps.ToString() ?? "Strength" : "Strength", []);
-                if (node.OutEdges.TryGetValue("consumes", out var ins) && node.OutEdges.TryGetValue("produces", out var outs))
-                    refinementDict[ability].Recipes[items.All.First(i => i.Name == nodeMap[ins[0].TargetId].Name)] = new Recipe(ins[0].Quantity, items.All.First(i => i.Name == nodeMap[outs[0].TargetId].Name), outs[0].Quantity);
+                var ability = content.Abilities.All.First(a => a.Name == abNode.Name);
+                if (!refinementDict.ContainsKey(ability))
+                    refinementDict[ability] = (node.Data.TryGetValue("primary_stat", out var ps) ? ps.ToString() ?? "Strength" : "Strength", []);
+
+                if (node.OutEdges.TryGetValue("consumes", out var ins) && ins.Count > 0 &&
+                    node.OutEdges.TryGetValue("produces", out var outs) && outs.Count > 0)
+                {
+                    var extras = ins.Count > 1
+                        ? ins.Skip(1).Select(c => new ItemQuantity(content.Items.All.First(i => i.Name == nodeMap[c.TargetId].Name), c.Quantity)).ToArray()
+                        : null;
+                    refinementDict[ability].Recipes[content.Items.All.First(i => i.Name == nodeMap[ins[0].TargetId].Name)] =
+                        new Recipe(ins[0].Quantity, content.Items.All.First(i => i.Name == nodeMap[outs[0].TargetId].Name), outs[0].Quantity, extras);
+                }
             }
         }
         return (locationList, cadenceList, questDetailDict, questUnlockDict, refinementDict, abilityAugmentsDict);
     }
-
-    private string propName(JsonProperty p) => p.Name;
 
     private void LoadQuestCadenceUnlocks(List<ContentNode> nodes, Dictionary<string, ContentNode> nodeMap)
     {
         var dict = new Dictionary<Quest, Cadence[]>();
         foreach (var node in nodes.Where(n => n.Type == "Quest" && n.OutEdges.ContainsKey("unlocks_cadence")))
         {
-            var quest = quests.All.First(q => q.Name == node.Name);
-            dict[quest] = [.. node.OutEdges["unlocks_cadence"].Select(e => cadences.All.First(c => c.Name == nodeMap[e.TargetId].Name))];
+            var quest = content.Quests.All.First(q => q.Name == node.Name);
+            dict[quest] = [.. node.OutEdges["unlocks_cadence"].Select(e => content.Cadences.All.First(c => c.Name == nodeMap[e.TargetId].Name))];
         }
-        questToCadenceUnlocks.Load(dict);
+        content.QuestToCadenceUnlocks.Load(dict);
     }
 
-    private async Task LoadLegacyStatAugments()
+    private void LoadStatAugments(List<ContentNode> nodes)
     {
-        try
+        var dict = new Dictionary<Item, StatAugment[]>();
+        foreach (var node in nodes.Where(n => n.Type == "Item"))
         {
-            var dtos = await http.GetFromJsonAsync<List<StatAugmentItemDTO>>("data/stat_augments.json", _options) ?? [];
-            var dict = new Dictionary<Item, StatAugment[]>();
-            foreach (var d in dtos)
-            {
-                var i = items.All.FirstOrDefault(x => x.Name == d.Item);
-                if (i.Name == null) continue;
-                dict[i] = [.. d.Augments.Select(a => new StatAugment(stats.All.First(s => s.Name == a.Stat), a.ModifierAtFull))];
-            }
-            statAugments.Load(dict);
+            if (!node.Data.TryGetValue("augments", out var augObj) || augObj is not JsonElement augElem || augElem.ValueKind != JsonValueKind.Array)
+                continue;
+            var item = content.Items.All.FirstOrDefault(x => x.Name == node.Name);
+            if (item.Name == null) continue;
+            var dtos = JsonSerializer.Deserialize<List<StatAugmentEntryDTO>>(augElem.GetRawText(), _options) ?? [];
+            dict[item] = [.. dtos.Select(a => new StatAugment(content.Stats.All.First(s => s.Name == a.Stat), a.ModifierAtFull))];
         }
-        catch (Exception ex) { Console.WriteLine($"Error loading legacy stat augments: {ex.Message}"); }
+        content.StatAugments.Load(dict);
     }
 }

@@ -17,24 +17,7 @@ public partial class CharacterDisplay
         if (draggedMagic == null || !CanJunction(stat))
             return 0;
 
-        Item activeMagic = (Item)draggedMagic;
-        var currentVal = JunctionManager.GetStatValue(Character, stat.Name);
-
-        var newVal = 10;
-        var qty = resourceManager.Inventory.GetQuantity(activeMagic);
-        var augments = ContentHost.GetContent<StatAugments>()[activeMagic];
-        var augment = augments.FirstOrDefault(a => a.Stat.Name == stat.Name);
-        if (augment.Stat.Name != null)
-        {
-            newVal += (int)(qty * (augment.ModifierAtFull / 100.0));
-        }
-        else
-        {
-            newVal += qty / 10;
-        }
-
-        newVal = Math.Min(255, newVal);
-        return newVal - currentVal;
+        return JunctionManager.GetPredictedStatDelta(Character, stat, (Item)draggedMagic);
     }
 
     private void HandleStatDragStart(Stat stat, Junction? junction)
@@ -91,5 +74,5 @@ public partial class CharacterDisplay
         DragDropService.Data = null;
     }
 
-    private void HandleTaskDrop(object task) => OnQuestDrop.InvokeAsync(task);
+    private void HandleTaskDrop(IDroppable task) => OnQuestDrop.InvokeAsync(task);
 }

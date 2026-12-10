@@ -3,13 +3,15 @@ using System.Text.Json.Serialization;
 
 namespace Mythril.Data;
 
-public partial class GameStore
+public partial class GameStore(GameContent content)
 {
     private static readonly JsonSerializerOptions _options = new()
     {
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() }
     };
+
+    private readonly GameContent _content = content;
 
     public GameState State { get; private set; } = GameState.Initial;
 
@@ -34,7 +36,7 @@ public partial class GameStore
 
     public void Dispatch(IGameAction action)
     {
-        State = Reduce(State, action, out var overflowItem, out var overflowQty);
+        State = Reduce(State, action, _content, out var overflowItem, out var overflowQty);
         OnStateChanged?.Invoke(State);
         if (overflowItem != null && overflowQty > 0)
         {

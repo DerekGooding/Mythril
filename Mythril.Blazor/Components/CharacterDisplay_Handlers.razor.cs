@@ -50,7 +50,7 @@ public partial class CharacterDisplay
         StateHasChanged();
     }
 
-    private void HandleDropFailed(object data)
+    private void HandleDropFailed(IDroppable data)
     {
         if (data is RefinementData refinement)
         {

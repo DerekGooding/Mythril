@@ -1,16 +1,17 @@
 # How to Play Mythril 
-🛡️ **Last Reviewed:** March 6, 2026
+🛡️ **Last Reviewed:** December 10, 2026
 
 Mythril is a job-based incremental RPG where you manage a party of characters, unlock powerful abilities (Cadences), and tactically manage stats through Junctioning.
 
 ## 🕹️ Core Gameplay Loop
 
 ### Characters & Stats
-You control multiple characters, each with four primary stats:
+You control multiple characters, each with five primary stats:
 - **Strength (STR)**: Influences gathering and combat task duration.
 - **Vitality (VIT)**: Influences physical endurance and survival tasks.
 - **Magic (MAG)**: Influences research and refinement speed.
 - **Speed (SPD)**: Influences exploration and movement tasks.
+- **Spirit (SPI)**: Influences umbral/rift encounters and advanced late-game quests.
 
 ### Quests & Tasks
 - **Starting Tasks**: Drag a Quest card from the **Locations** tab onto a character to start it.

@@ -45,10 +45,11 @@ def generate_shields(metrics: dict) -> None:
     write_shield("docs", "docs", "stale" if stale > 0 else "up-to-date",
                  "orange" if stale > 0 else "brightgreen")
 
-    missing  = metrics.get("missing_tests",       0)
+    missing  = metrics.get("missing_tests",        0)
     key_v    = metrics.get("key_violations",       0)
     testid_v = metrics.get("testid_violations",    0)
-    ui_ok    = missing == 0 and key_v == 0 and testid_v == 0
+    comp_v   = metrics.get("complexity_violations", 0)
+    ui_ok    = missing == 0 and key_v == 0 and testid_v == 0 and comp_v == 0
     write_shield("ui", "UI integrity", "passed" if ui_ok else "failed",
                  "brightgreen" if ui_ok else "red")
 

@@ -5,6 +5,7 @@ namespace Mythril.Tests;
 [TestClass]
 public class ResourceManagerCoreTests
 {
+    private GameContent _content = null!;
     private ResourceManager? _resourceManager;
     private Items? _items;
     private Quests? _quests;
@@ -13,34 +14,12 @@ public class ResourceManagerCoreTests
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _items = ContentHost.GetContent<Items>();
-        _quests = ContentHost.GetContent<Quests>();
-        _questDetails = ContentHost.GetContent<QuestDetails>();
-
-        var gameStore = new GameStore();
-        var inventory = new InventoryManager(gameStore);
-        var cadences = ContentHost.GetContent<Cadences>();
-        var pathfinding = new PathfindingService(
-            ContentHost.GetContent<Locations>(),
-            _quests!,
-            ContentHost.GetContent<QuestUnlocks>(),
-            _questDetails!,
-            cadences,
-            ContentHost.GetContent<QuestToCadenceUnlocks>()
-        );
-        var junctionManager = new JunctionManager(gameStore, inventory, ContentHost.GetContent<StatAugments>(), cadences);
-        _resourceManager = new ResourceManager(gameStore, _items, _quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            _questDetails,
-            cadences,
-            ContentHost.GetContent<Locations>(),
-            junctionManager,
-            inventory,
-            ContentHost.GetContent<ItemRefinements>(),
-            pathfinding);
-        _resourceManager.Initialize();
+        var engine = TestEngineFactory.Create();
+        _content = engine.Content;
+        _items = _content.Items;
+        _quests = _content.Quests;
+        _questDetails = _content.QuestDetails;
+        _resourceManager = engine.Resources;
     }
 
     [TestMethod]
@@ -78,7 +57,7 @@ public class ResourceManagerCoreTests
     [TestMethod]
     public void ResourceManager_CadenceAssignment_WorksCorrectly()
     {
-        var cadence = ContentHost.GetContent<Cadences>().All[0];
+        var cadence = _content.Cadences.All[0];
         var character = _resourceManager!.Characters[0];
 
         _resourceManager.JunctionManager.AssignCadence(cadence, character, _resourceManager.UnlockedAbilities);
@@ -95,7 +74,7 @@ public class ResourceManagerCoreTests
     [TestMethod]
     public void Stats_All_ContainsAllStats()
     {
-        var stats = ContentHost.GetContent<Stats>();
+        var stats = _content.Stats;
         Assert.HasCount(4, stats.All);
         Assert.Contains(s => s.Name == SandboxContent.Vitality, stats.All);
     }
@@ -103,7 +82,7 @@ public class ResourceManagerCoreTests
     [TestMethod]
     public void ResourceManager_UnlockCadence_UpdatesUnlockedList()
     {
-        var cadence = ContentHost.GetContent<Cadences>().All[0];
+        var cadence = _content.Cadences.All[0];
 
         _resourceManager!.UnlockCadence(cadence);
 
@@ -113,7 +92,7 @@ public class ResourceManagerCoreTests
     [TestMethod]
     public void ResourceManager_CanAfford_CadenceUnlock_ReturnsCorrectValue()
     {
-        var cadence = ContentHost.GetContent<Cadences>().All[0];
+        var cadence = _content.Cadences.All[0];
         var unlock = cadence.Abilities[0];
 
         _resourceManager!.Inventory.Clear();
@@ -137,7 +116,7 @@ public class ResourceManagerCoreTests
         var area = _resourceManager!.UsableLocations.First(l => l.Name == "Starting Area");
         var initialQuestCount = area.Quests.Count;
 
-        var allAreaQuests = ContentHost.GetContent<Locations>().All.First(l => l.Name == "Starting Area").Quests;
+        var allAreaQuests = _content.Locations.All.First(l => l.Name == "Starting Area").Quests;
         var locked = area.LockedQuests.ToList();
 
         Assert.HasCount(allAreaQuests.Count() - initialQuestCount, locked);
@@ -146,7 +125,7 @@ public class ResourceManagerCoreTests
     [TestMethod]
     public void ResourceManager_ReceiveRewards_CadenceAbility_AddsToUnlocked()
     {
-        var cadence = ContentHost.GetContent<Cadences>().All[0];
+        var cadence = _content.Cadences.All[0];
         var unlock = cadence.Abilities[0];
 
         _resourceManager!.ReceiveRewards(unlock).Wait(TestContext.CancellationToken);
@@ -157,7 +136,7 @@ public class ResourceManagerCoreTests
     [TestMethod]
     public void ResourceManager_StartQuest_CadenceUnlock_AddsToActiveQuests()
     {
-        var cadence = ContentHost.GetContent<Cadences>().All[0];
+        var cadence = _content.Cadences.All[0];
         var unlock = cadence.Abilities[0];
         var character = _resourceManager!.Characters[0];
 
@@ -173,7 +152,7 @@ public class ResourceManagerCoreTests
     [TestMethod]
     public void ResourceManager_PayCosts_CadenceUnlock_RemovesItems()
     {
-        var cadence = ContentHost.GetContent<Cadences>().All[0];
+        var cadence = _content.Cadences.All[0];
         var ability = cadence.Abilities[0].Ability;
         var unlock = new CadenceUnlock(cadence.Name, ability, [new ItemQuantity(_items!.All.First(i => i.Name == SandboxContent.Gold), 100)], "Magic");
 
@@ -190,12 +169,12 @@ public class ResourceManagerCoreTests
     {
         // Setup a junction
         var character = _resourceManager!.Characters[0];
-        var stat = ContentHost.GetContent<Stats>().All[0];
+        var stat = _content.Stats.All[0];
         var magic = _items!.All.First(i => i.Name == SandboxContent.FireI);
 
         // Mock ability unlock
         _resourceManager.UnlockAbility(SandboxContent.Recruit, SandboxContent.JStr);
-        var recruit = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Recruit);
+        var recruit = _content.Cadences.All.First(c => c.Name == SandboxContent.Recruit);
         _resourceManager.JunctionManager.AssignCadence(recruit, character, _resourceManager.UnlockedAbilities);
 
         _resourceManager.JunctionManager.JunctionMagic(character, stat, magic, _resourceManager.UnlockedAbilities);

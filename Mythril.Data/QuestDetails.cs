@@ -1,6 +1,5 @@
 namespace Mythril.Data;
 
-[Singleton]
 public class QuestDetails : ISubContent<Quest, QuestDetail>
 {
     public QuestDetail this[Quest key] => ByKey.TryGetValue(key, out var item) ? item : new(3, [], [], QuestType.Single);

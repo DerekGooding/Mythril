@@ -1,8 +1,9 @@
 namespace Mythril.Data;
 
-public class InventoryManager(GameStore gameStore)
+public class InventoryManager(GameStore gameStore, GameContent content)
 {
     private readonly GameStore _gameStore = gameStore;
+    private readonly Items _items = content.Items;
 
     public int MagicCapacity => _gameStore.State.MagicCapacity;
 
@@ -10,14 +11,11 @@ public class InventoryManager(GameStore gameStore)
 
     public bool IsPinned(string itemName) => _gameStore.State.PinnedItems.Contains(itemName);
 
-    public IEnumerable<ItemQuantity> GetPinnedItems()
-    {
-        var items = ContentHost.GetContent<Items>();
-        return _gameStore.State.PinnedItems
-            .Select(name => items.All.FirstOrDefault(i => i.Name == name))
+    public IEnumerable<ItemQuantity> GetPinnedItems() =>
+        _gameStore.State.PinnedItems
+            .Select(name => _items.All.FirstOrDefault(i => i.Name == name))
             .Where(i => i.Name != null)
             .Select(i => new ItemQuantity(i, _gameStore.State.Inventory.GetValueOrDefault(i.Name!)));
-    }
 
     public void Add(Item item, int quantity = 1)
     {
@@ -44,30 +42,21 @@ public class InventoryManager(GameStore gameStore)
 
     public void Clear() => _gameStore.Dispatch(new ClearInventoryAction());
 
-    public IEnumerable<ItemQuantity> GetAll()
-    {
-        var items = ContentHost.GetContent<Items>();
-        return _gameStore.State.Inventory
-            .Select(kv => new { Item = items.All.FirstOrDefault(i => i.Name == kv.Key), Quantity = kv.Value })
+    public IEnumerable<ItemQuantity> GetAll() =>
+        _gameStore.State.Inventory
+            .Select(kv => new { Item = _items.All.FirstOrDefault(i => i.Name == kv.Key), Quantity = kv.Value })
             .Where(x => x.Item.Name != null)
             .Select(x => new ItemQuantity(x.Item, x.Quantity));
-    }
 
-    public IEnumerable<ItemQuantity> GetItems()
-    {
-        var items = ContentHost.GetContent<Items>();
-        return _gameStore.State.Inventory
-            .Select(kv => items.All.FirstOrDefault(i => i.Name == kv.Key))
+    public IEnumerable<ItemQuantity> GetItems() =>
+        _gameStore.State.Inventory
+            .Select(kv => _items.All.FirstOrDefault(i => i.Name == kv.Key))
             .Where(i => i.Name != null && i.ItemType != ItemType.Spell)
             .Select(i => new ItemQuantity(i, _gameStore.State.Inventory[i.Name!]));
-    }
 
-    public IEnumerable<ItemQuantity> GetSpells()
-    {
-        var items = ContentHost.GetContent<Items>();
-        return _gameStore.State.Inventory
-            .Select(kv => items.All.FirstOrDefault(i => i.Name == kv.Key))
+    public IEnumerable<ItemQuantity> GetSpells() =>
+        _gameStore.State.Inventory
+            .Select(kv => _items.All.FirstOrDefault(i => i.Name == kv.Key))
             .Where(i => i.Name != null && i.ItemType == ItemType.Spell)
             .Select(i => new ItemQuantity(i, _gameStore.State.Inventory[i.Name!]));
-    }
 }

@@ -12,18 +12,11 @@ public class LatticeSimulatorTests : BunitTestBase
     [TestInitialize]
     public void SetupLattice()
     {
-        SandboxContent.Load();
         _lattice = new LatticeSimulator(
-            ContentHost.GetContent<Items>(),
-            ContentHost.GetContent<Quests>(),
-            ContentHost.GetContent<QuestDetails>(),
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            ContentHost.GetContent<Cadences>(),
-            ContentHost.GetContent<Locations>(),
-            ContentHost.GetContent<ItemRefinements>(),
-            ContentHost.GetContent<StatAugments>(),
-            ContentHost.GetContent<Stats>()
+            Content.Items, Content.Quests, Content.QuestDetails,
+            Content.QuestUnlocks, Content.QuestToCadenceUnlocks,
+            Content.Cadences, Content.Locations, Content.Refinements,
+            Content.StatAugments, Content.Stats
         );
     }
 

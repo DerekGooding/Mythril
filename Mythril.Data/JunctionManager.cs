@@ -3,13 +3,12 @@ namespace Mythril.Data;
 public class JunctionManager(
     GameStore gameStore,
     InventoryManager inventory,
-    StatAugments statAugments,
-    Cadences cadences)
+    GameContent content)
 {
     private readonly GameStore _gameStore = gameStore;
     private readonly InventoryManager _inventory = inventory;
-    private readonly StatAugments _statAugments = statAugments;
-    private readonly Cadences _cadences = cadences;
+    private readonly StatAugments _statAugments = content.StatAugments;
+    private readonly Cadences _cadences = content.Cadences;
 
     public List<Junction> Junctions => [.. _gameStore.State.Junctions];
 
@@ -134,6 +133,17 @@ public class JunctionManager(
         }
 
         return Math.Min(255, baseValue);
+    }
+
+    public int GetPredictedStatDelta(Character character, Stat stat, Item magic)
+    {
+        var currentVal = GetStatValue(character, stat.Name);
+        var qty = _inventory.GetQuantity(magic);
+        var augments = _statAugments[magic];
+        var augment = augments.FirstOrDefault(a => a.Stat.Name == stat.Name);
+        var bonus = augment.Stat.Name != null ? (int)(qty * (augment.ModifierAtFull / 100.0)) : qty / 10;
+        var predicted = Math.Min(255, 10 + bonus);
+        return predicted - currentVal;
     }
 
     public void RestoreAssignment(Cadence cadence, Character character) => _gameStore.Dispatch(new AssignCadenceAction(cadence.Name, character.Name));

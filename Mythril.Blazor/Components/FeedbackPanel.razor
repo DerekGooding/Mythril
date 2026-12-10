@@ -1,6 +1,6 @@
 @using Mythril.Blazor.Services
 @using Microsoft.JSInterop
-@using Newtonsoft.Json
+@using System.Text.Json
 @inject FeedbackService FeedbackService
 @inject SnackbarService SnackbarService
 @inject IJSRuntime JS
@@ -131,7 +131,7 @@
     private async Task CopySyncString()
     {
         var all = await FeedbackService.GetPendingFeedback();
-        var json = JsonConvert.SerializeObject(all);
+        var json = JsonSerializer.Serialize(all);
         await JS.InvokeVoidAsync("navigator.clipboard.writeText", json);
         SnackbarService.Show("Sync string copied to clipboard!", "success");
     }

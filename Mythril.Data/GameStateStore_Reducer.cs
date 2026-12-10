@@ -4,28 +4,30 @@ namespace Mythril.Data;
 
 public partial class GameStore
 {
-    private static GameState Reduce(GameState state, IGameAction action, out string? overflowItem, out int overflowQty)
+    private static GameState Reduce(GameState state, IGameAction action, GameContent content, out string? overflowItem, out int overflowQty)
     {
         overflowItem = null;
         overflowQty = 0;
 
         return action switch
         {
-            AddResourceAction a => AddResource(state, a, out overflowItem, out overflowQty),
+            AddResourceAction a => AddResource(state, a, content, out overflowItem, out overflowQty),
             SpendResourceAction a => SpendResource(state, a),
             CompleteQuestAction a => state with { CompletedQuests = state.CompletedQuests.Add(a.Quest.Name) },
             LockQuestAction a => state with { CompletedQuests = state.CompletedQuests.Remove(a.Quest.Name) },
-            StartQuestAction a => StartQuest(state, a),
-            CancelQuestAction a => state with 
-            { 
+            StartQuestAction a => state with { ActiveQuests = state.ActiveQuests.Add(a.Progress) },
+            CancelQuestAction a => state with
+            {
                 ActiveQuests = state.ActiveQuests.RemoveAll(q => q.StartTime == a.Progress.StartTime && q.Character.Name == a.Progress.Character.Name),
                 LastFinishedActivity = state.LastFinishedActivity.Remove($"{a.Progress.Character.Name}_{a.Progress.SlotIndex}")
             },
-            AssignCadenceAction a => AssignCadence(state, a),
-            UnassignCadenceAction a => UnassignCadence(state, a),
+            AssignCadenceAction a => AssignCadence(state, a, content),
+            UnassignCadenceAction a => UnassignCadence(state, a, content),
             JunctionMagicAction a => state with
             {
-                Junctions = state.Junctions.RemoveAll(j => j.Character.Name == a.Character.Name && j.Stat.Name == a.Stat.Name).Add(new Junction(a.Character, a.Stat, a.Magic))
+                Junctions = state.Junctions
+                    .RemoveAll(j => j.Character.Name == a.Character.Name && j.Stat.Name == a.Stat.Name)
+                    .Add(new Junction(a.Character, a.Stat, a.Magic))
             },
             UnjunctionAction a => state with
             {
@@ -37,62 +39,25 @@ public partial class GameStore
                 ActiveQuests = [.. state.ActiveQuests.Select(q => q.IsCompleted ? q : q with { SecondsElapsed = q.SecondsElapsed + a.DeltaSeconds })]
             },
             SkipTimeAction a => state with { CurrentTime = state.CurrentTime + a.Seconds },
-            UnlockAbilityAction a => UnlockAbility(state, a),
+            UnlockAbilityAction a => UnlockAbility(state, a, content),
             UnlockCadenceAction a => state with { UnlockedCadenceNames = state.UnlockedCadenceNames.Add(a.CadenceName), HasUnseenCadence = true },
             ToggleAutoQuestAction a => state with { AutoQuestEnabled = state.AutoQuestEnabled.SetItem(a.CharacterName, a.Enabled) },
             TogglePinAction a => state with { PinnedItems = state.PinnedItems.Contains(a.ItemName) ? state.PinnedItems.Remove(a.ItemName) : state.PinnedItems.Add(a.ItemName) },
             ToggleRecipeStarAction a => state with { StarredRecipes = state.StarredRecipes.Contains(a.RecipeKey) ? state.StarredRecipes.Remove(a.RecipeKey) : state.StarredRecipes.Add(a.RecipeKey) },
             SetMagicCapacityAction a => state with { MagicCapacity = a.Capacity },
-            ClearInventoryAction a => state with { Inventory = [] },
+            ClearInventoryAction => state with { Inventory = [] },
             SetStateAction a => a.NewState,
             AddStatBoostAction a => AddStatBoost(state, a.CharacterName, a.StatName, a.Amount),
             UnlockLocationAction a => state with { UnlockedLocationNames = state.UnlockedLocationNames.Add(a.LocationName) },
             SetHighlightedPathAction a => state with { HighlightedPath = a.Path },
-            ClearHighlightedPathAction a => state with { HighlightedPath = [] },
-            FinishQuestAction a => FinishQuest(state, a, out overflowItem, out overflowQty),
+            ClearHighlightedPathAction => state with { HighlightedPath = [] },
+            FinishQuestAction a => FinishQuest(state, a, content, out overflowItem, out overflowQty),
             SetActiveTabAction a => state with { ActiveTab = a.TabName },
             SetUnseenFlagsAction a => state with { HasUnseenCadence = a.Cadence, HasUnseenWorkshop = a.Workshop },
             SetTestModeAction a => state with { IsTestMode = a.IsTestMode },
             MarkContentSeenAction a => state with { SeenContent = state.SeenContent.Add(a.ContentId) },
             _ => state
         };
-    }
-
-    private static GameState StartQuest(GameState state, StartQuestAction a) =>
-        // Costs are already paid in manager for now to keep it simple, but we could move it here
-        state with { ActiveQuests = state.ActiveQuests.Add(a.Progress) };
-
-    private static GameState UnlockAbility(GameState state, UnlockAbilityAction a)
-    {
-        var newState = state with { UnlockedAbilities = state.UnlockedAbilities.Add(a.AbilityKey) };
-
-        // Update Magic Capacity
-        var cadences = ContentHost.GetContent<Cadences>();
-        var capacity = 30;
-        foreach (var abilityKey in newState.UnlockedAbilities)
-        {
-            var parts = abilityKey.Split(':');
-            if (parts.Length < 2) continue;
-            var cadenceName = parts[0];
-            var abilityName = parts[1];
-
-            var cadence = cadences.All.FirstOrDefault(c => c.Name == cadenceName);
-            if (cadence.Name == null) continue;
-
-            var unlock = cadence.Abilities.FirstOrDefault(au => au.Ability.Name == abilityName);
-            if (unlock.Ability.Name != null && unlock.Ability.Effects != null)
-            {
-                foreach (var effect in unlock.Ability.Effects)
-                {
-                    if (effect.Type == EffectType.MagicCapacity)
-                    {
-                        capacity = Math.Max(capacity, effect.Value);
-                    }
-                }
-            }
-        }
-
-        return newState with { MagicCapacity = capacity };
     }
 
     private static GameState AddStatBoost(GameState state, string characterName, string statName, int amount)
@@ -105,104 +70,12 @@ public partial class GameStore
         };
     }
 
-    private static GameState FinishQuest(GameState state, FinishQuestAction a, out string? overflowItem, out int overflowQty)
+    private static GameState AddResource(GameState state, AddResourceAction a, GameContent content, out string? overflowItem, out int overflowQty)
     {
         overflowItem = null;
         overflowQty = 0;
 
-        var progress = a.Progress;
-        var item = progress.Item;
-        var taskName = "Unknown";
-        var characterName = progress.Character.Name;
-        var details = "";
-
-        var nextState = state;
-
-        if (item is QuestData questData)
-        {
-            taskName = questData.Name;
-            details = "Completed " + questData.Name;
-
-            // Add rewards
-            if (questData.Rewards != null)
-            {
-                foreach (var reward in questData.Rewards)
-                {
-                    nextState = AddResource(nextState, new AddResourceAction(reward.Item.Name, reward.Quantity), out var oI, out var oQ);
-                    if (oI != null) { overflowItem = oI; overflowQty = oQ; }
-                }
-            }
-
-            // Stat rewards
-            if (questData.StatRewards != null)
-            {
-                foreach (var statRew in questData.StatRewards)
-                {
-                    nextState = AddStatBoost(nextState, characterName, statRew.Key, statRew.Value);
-                }
-            }
-
-            // Unlocks
-            nextState = nextState with { CompletedQuests = nextState.CompletedQuests.Add(questData.Quest.Name) };
-
-            if (questData.Type is QuestType.Single or QuestType.Unlock)
-            {
-                // Unlock Cadences
-                var qToC = ContentHost.GetContent<QuestToCadenceUnlocks>();
-                var unlockedCadences = qToC[questData.Quest];
-                foreach (var cadence in unlockedCadences)
-                {
-                    nextState = nextState with { UnlockedCadenceNames = nextState.UnlockedCadenceNames.Add(cadence.Name) };
-                }
-
-                // Discover locations
-                var locations = ContentHost.GetContent<Locations>();
-
-                foreach (var loc in locations.All)
-                {
-                    if (!nextState.UnlockedLocationNames.Contains(loc.Name))
-                    {
-                        var isUsable = string.IsNullOrEmpty(loc.RequiredQuest) || nextState.CompletedQuests.Contains(loc.RequiredQuest);
-                        if (isUsable)
-                        {
-                            nextState = nextState with { UnlockedLocationNames = nextState.UnlockedLocationNames.Add(loc.Name) };
-                        }
-                    }
-                }
-            }
-        }
-        else if (item is CadenceUnlock unlock)
-        {
-            taskName = unlock.Ability.Name;
-            details = $"Researched {unlock.Ability.Name} for {unlock.CadenceName}";
-
-            var abilityKey = $"{unlock.CadenceName}:{unlock.Ability.Name}";
-            nextState = UnlockAbility(nextState, new UnlockAbilityAction(abilityKey));
-        }
-        else if (item is RefinementData refinement)
-        {
-            taskName = refinement.Name;
-            details = refinement.Description;
-
-            nextState = AddResource(nextState, new AddResourceAction(refinement.Recipe.OutputItem.Name, refinement.Recipe.OutputQuantity), out var oI, out var oQ);
-            if (oI != null) { overflowItem = oI; overflowQty = oQ; }
-        }
-
-        return nextState with
-        {
-            ActiveQuests = nextState.ActiveQuests.RemoveAll(q => q.StartTime == progress.StartTime && q.Character.Name == progress.Character.Name),
-            LastFinishedActivity = nextState.LastFinishedActivity.SetItem($"{characterName}_{progress.SlotIndex}", taskName)
-        };
-    }
-
-    private static GameState AddResource(GameState state, AddResourceAction a, out string? overflowItem, out int overflowQty)
-    {
-        overflowItem = null;
-        overflowQty = 0;
-
-        var items = ContentHost.GetContent<Items>();
-        var item = items.All.FirstOrDefault(i => i.Name == a.ItemName);
-
+        var item = content.Items.All.FirstOrDefault(i => i.Name == a.ItemName);
         var current = state.Inventory.GetValueOrDefault(a.ItemName);
         var next = current + a.Quantity;
 
@@ -216,28 +89,41 @@ public partial class GameStore
         return state with { Inventory = state.Inventory.SetItem(a.ItemName, next) };
     }
 
-    private static GameState AssignCadence(GameState state, AssignCadenceAction a)
+    private static GameState SpendResource(GameState state, SpendResourceAction a)
     {
-        // Get previous owner if any
-        var prevOwner = state.AssignedCadences.GetValueOrDefault(a.CadenceName);
+        var current = state.Inventory.GetValueOrDefault(a.ItemName);
+        var next = current - a.Quantity;
+        if (next <= 0) return state with { Inventory = state.Inventory.Remove(a.ItemName) };
+        return state with { Inventory = state.Inventory.SetItem(a.ItemName, next) };
+    }
 
+    private static GameState AssignCadence(GameState state, AssignCadenceAction a, GameContent content)
+    {
+        var prevOwner = state.AssignedCadences.GetValueOrDefault(a.CadenceName);
         var newState = state with { AssignedCadences = state.AssignedCadences.SetItem(a.CadenceName, a.CharacterName) };
 
-        // If it was "stolen", cleanup junctions for previous owner
         if (prevOwner != null && prevOwner != a.CharacterName)
         {
-            newState = CleanupJunctions(newState, prevOwner);
+            newState = CleanupJunctions(newState, prevOwner, content);
         }
 
         return newState;
     }
 
-    private static GameState CleanupJunctions(GameState state, string owner)
+    private static GameState UnassignCadence(GameState state, UnassignCadenceAction a, GameContent content)
     {
-        var cadences = ContentHost.GetContent<Cadences>();
+        if (!state.AssignedCadences.TryGetValue(a.CadenceName, out var owner) || owner == null)
+            return state;
+
+        var newState = state with { AssignedCadences = state.AssignedCadences.SetItem(a.CadenceName, null) };
+        return CleanupJunctions(newState, owner, content);
+    }
+
+    private static GameState CleanupJunctions(GameState state, string owner, GameContent content)
+    {
         var remainingCadences = state.AssignedCadences
             .Where(x => x.Value == owner)
-            .Select(x => cadences.All.FirstOrDefault(c => c.Name == x.Key))
+            .Select(x => content.Cadences.All.FirstOrDefault(c => c.Name == x.Key))
             .Where(c => c.Name != null)
             .ToList();
 
@@ -258,23 +144,6 @@ public partial class GameStore
         }
 
         return state;
-    }
-
-    private static GameState UnassignCadence(GameState state, UnassignCadenceAction a)
-    {
-        if (!state.AssignedCadences.TryGetValue(a.CadenceName, out var owner) || owner == null)
-            return state;
-
-        var newState = state with { AssignedCadences = state.AssignedCadences.SetItem(a.CadenceName, null) };
-        return CleanupJunctions(newState, owner);
-    }
-
-    private static GameState SpendResource(GameState state, SpendResourceAction a)
-    {
-        var current = state.Inventory.GetValueOrDefault(a.ItemName);
-        var next = current - a.Quantity;
-        if (next <= 0) return state with { Inventory = state.Inventory.Remove(a.ItemName) };
-        return state with { Inventory = state.Inventory.SetItem(a.ItemName, next) };
     }
 
     private static string GetJunctionAbilityName(string statName) => statName switch

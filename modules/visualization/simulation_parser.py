@@ -3,7 +3,7 @@ import re
 import json
 
 def parse_simulation_report():
-    report_path = "simulation_report.md"
+    report_path = "output/simulation_report.md" if os.path.exists("output/simulation_report.md") else "simulation_report.md"
     if not os.path.exists(report_path):
         return {}
     
@@ -44,7 +44,7 @@ def parse_simulation_report():
     return data
 
 def load_simulation_data():
-    sim_path = "simulation_report.json"
+    sim_path = "output/simulation_report.json" if os.path.exists("output/simulation_report.json") else "simulation_report.json"
     if not os.path.exists(sim_path):
         return {}
     try:

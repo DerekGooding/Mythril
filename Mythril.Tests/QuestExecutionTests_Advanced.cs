@@ -5,6 +5,7 @@ namespace Mythril.Tests;
 [TestClass]
 public class QuestExecutionTests_Advanced
 {
+    private GameContent _content = null!;
     private ResourceManager? _resourceManager;
     private Items? _items;
     private Quests? _quests;
@@ -13,27 +14,12 @@ public class QuestExecutionTests_Advanced
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _items = ContentHost.GetContent<Items>();
-        _quests = ContentHost.GetContent<Quests>();
-        _questDetails = ContentHost.GetContent<QuestDetails>();
-
-        var gameStore = new GameStore();
-        var inventory = new InventoryManager(gameStore);
-        var cadences = ContentHost.GetContent<Cadences>();
-        var pathfinding = new PathfindingService(ContentHost.GetContent<Locations>(), _quests!, ContentHost.GetContent<QuestUnlocks>(), _questDetails!, cadences, ContentHost.GetContent<QuestToCadenceUnlocks>());
-        var junctionManager = new JunctionManager(gameStore, inventory, ContentHost.GetContent<StatAugments>(), cadences);
-        _resourceManager = new ResourceManager(gameStore, _items, _quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            _questDetails,
-            cadences,
-            ContentHost.GetContent<Locations>(),
-            junctionManager,
-            inventory,
-            ContentHost.GetContent<ItemRefinements>(),
-            pathfinding);
-        _resourceManager.Initialize();
+        var engine = TestEngineFactory.Create();
+        _content = engine.Content;
+        _items = _content.Items;
+        _quests = _content.Quests;
+        _questDetails = _content.QuestDetails;
+        _resourceManager = engine.Resources;
     }
 
     [TestMethod]
@@ -134,7 +120,7 @@ public class QuestExecutionTests_Advanced
     [TestMethod]
     public void ResourceManager_StartQuest_Refinement_Works()
     {
-        var refinements = ContentHost.GetContent<ItemRefinements>();
+        var refinements = _content.Refinements;
         var ability = refinements.ByKey.Keys.First(a => a.Name == SandboxContent.RefineScrap);
         var inputItem = _items!.All.First(x => x.Name == SandboxContent.Scrap);
         var recipe = refinements.ByKey[ability].Recipes[inputItem];
@@ -143,7 +129,7 @@ public class QuestExecutionTests_Advanced
         var character = _resourceManager!.Characters[0];
 
         // Assign Recruit cadence to character so they have the ability
-        var recruit = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Recruit);
+        var recruit = _content.Cadences.All.First(c => c.Name == SandboxContent.Recruit);
         _resourceManager.UnlockCadence(recruit);
         _resourceManager.UnlockAbility(SandboxContent.Recruit, SandboxContent.RefineScrap);
         _resourceManager.JunctionManager.AssignCadence(recruit, character, _resourceManager.UnlockedAbilities);

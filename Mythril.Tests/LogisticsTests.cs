@@ -14,36 +14,12 @@ public class LogisticsTests
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _items = ContentHost.GetContent<Items>();
-        _quests = ContentHost.GetContent<Quests>();
-        _questDetails = ContentHost.GetContent<QuestDetails>();
-        _cadences = ContentHost.GetContent<Cadences>();
-
-        var gameStore = new GameStore();
-        var inventory = new InventoryManager(gameStore);
-        var junctionManager = new JunctionManager(gameStore, inventory, ContentHost.GetContent<StatAugments>(), _cadences);
-
-        var pathfinding = new PathfindingService(
-            ContentHost.GetContent<Locations>(),
-            _quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            _questDetails,
-            _cadences,
-            ContentHost.GetContent<QuestToCadenceUnlocks>()
-        );
-
-        _resourceManager = new ResourceManager(gameStore, _items, _quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            _questDetails,
-            _cadences,
-            ContentHost.GetContent<Locations>(),
-            junctionManager,
-            inventory,
-            ContentHost.GetContent<ItemRefinements>(),
-            pathfinding);
-        _resourceManager.Initialize();
+        var engine = TestEngineFactory.Create();
+        _items = engine.Content.Items;
+        _quests = engine.Content.Quests;
+        _questDetails = engine.Content.QuestDetails;
+        _cadences = engine.Content.Cadences;
+        _resourceManager = engine.Resources;
     }
 
     [TestMethod]

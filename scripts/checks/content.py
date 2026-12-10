@@ -1,5 +1,5 @@
 """
-Content graph and visualization health checks.
+Content graph sync, schema verification, and visualization health checks.
 """
 import sys
 import subprocess
@@ -8,8 +8,22 @@ from .config import record_failure
 
 
 def check_content_graph() -> bool:
-    print("--- Verifying Content Graph Integrity ---")
+    print("--- Verifying Content Graph Sync & Integrity ---")
     try:
+        sync_result = subprocess.run(
+            [sys.executable, "scripts/migrate_to_graph.py", "--check"],
+            capture_output=True, text=True,
+        )
+        if sync_result.returncode != 0:
+            record_failure(
+                "content_graph_sync",
+                "content_graph.json is out of sync with flat JSON files",
+                {"output": (sync_result.stdout + sync_result.stderr).strip()},
+            )
+            print(sync_result.stdout + sync_result.stderr)
+            return False
+        print(sync_result.stdout.strip())
+
         result = subprocess.run(
             [sys.executable, "scripts/verify_graph.py"],
             capture_output=True, text=True,

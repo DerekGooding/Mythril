@@ -1,0 +1,41 @@
+@using Mythril.Data
+
+<div class="junction-menu card p-2" data-testid="junction-menu">
+    <h6>Junction Magic</h6>
+    <div class="junction-grid">
+        @foreach (var stat in Stats)
+        {
+            var canJunction = CanJunction(stat);
+            var currentJ = Junctions.FirstOrDefault(j => j.Character.Name == Character.Name && j.Stat.Name == stat.Name);
+
+            <div @key="stat.Name" class="junction-row d-flex justify-content-between align-items-center mb-1">
+                <span class="small @(canJunction ? "" : "text-muted")">@stat.Name</span>
+                @if (canJunction)
+                {
+                    <select class="form-select form-select-sm w-auto" data-testid="junction-select" @onchange="(e) => OnJunctionChange.InvokeAsync((stat, e))">
+                        <option value="">None</option>
+                        @foreach (var spell in Spells)
+                        {
+                            <option @key="spell.Item.Name" value="@spell.Item.Name" selected="@(currentJ?.Magic.Name == spell.Item.Name)">
+                                @spell.Item.Name (@spell.Quantity)
+                            </option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <span class="badge bg-light text-dark small">Locked</span>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public Character Character { get; set; }
+    [Parameter] public IEnumerable<Stat> Stats { get; set; } = [];
+    [Parameter] public IEnumerable<Junction> Junctions { get; set; } = [];
+    [Parameter] public IEnumerable<ItemQuantity> Spells { get; set; } = [];
+    [Parameter] public Func<Stat, bool> CanJunction { get; set; } = _ => false;
+    [Parameter] public EventCallback<(Stat Stat, ChangeEventArgs Args)> OnJunctionChange { get; set; }
+}

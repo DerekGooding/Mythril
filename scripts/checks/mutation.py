@@ -53,14 +53,14 @@ def check_mutation_staleness() -> int:
             ["git", "rev-parse", "--is-inside-work-tree"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
-        last_commit = subprocess.check_output(
-            ["git", "log", "-1", "--format=%ct", str(latest_report)], text=True
+        last_sha = subprocess.check_output(
+            ["git", "log", "-1", "--format=%H", "--", str(latest_report)], text=True
         ).strip()
-        if not last_commit:
+        if not last_sha:
             return 0
 
         changed_files = subprocess.check_output(
-            ["git", "diff", "--name-only", f"HEAD@{{{last_commit}}}"], text=True
+            ["git", "diff", "--name-only", f"{last_sha}..HEAD"], text=True
         ).splitlines()
         test_changes = [
             f for f in changed_files

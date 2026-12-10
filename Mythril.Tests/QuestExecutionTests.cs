@@ -5,6 +5,7 @@ namespace Mythril.Tests;
 [TestClass]
 public class QuestExecutionTests
 {
+    private GameContent _content = null!;
     private ResourceManager? _resourceManager;
     private Items? _items;
     private Quests? _quests;
@@ -13,36 +14,12 @@ public class QuestExecutionTests
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _items = ContentHost.GetContent<Items>();
-        _quests = ContentHost.GetContent<Quests>();
-        _questDetails = ContentHost.GetContent<QuestDetails>();
-
-        var gameStore = new GameStore();
-        var inventory = new InventoryManager(gameStore);
-        var cadences = ContentHost.GetContent<Cadences>();
-        var junctionManager = new JunctionManager(gameStore, inventory, ContentHost.GetContent<StatAugments>(), cadences);
-
-        var pathfinding = new PathfindingService(
-            ContentHost.GetContent<Locations>(),
-            _quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            _questDetails,
-            cadences,
-            ContentHost.GetContent<QuestToCadenceUnlocks>()
-        );
-
-        _resourceManager = new ResourceManager(gameStore, _items, _quests,
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            _questDetails,
-            cadences,
-            ContentHost.GetContent<Locations>(),
-            junctionManager,
-            inventory,
-            ContentHost.GetContent<ItemRefinements>(),
-            pathfinding);
-        _resourceManager.Initialize();
+        var engine = TestEngineFactory.Create();
+        _content = engine.Content;
+        _items = _content.Items;
+        _quests = _content.Quests;
+        _questDetails = _content.QuestDetails;
+        _resourceManager = engine.Resources;
     }
 
     [TestMethod]
@@ -147,7 +124,7 @@ public class QuestExecutionTests
     [TestMethod]
     public void ResourceManager_StartQuest_Wifu_Stat10IsBaselineForCadence()
     {
-        var cadence = ContentHost.GetContent<Cadences>().All.First(c => c.Name == SandboxContent.Recruit);
+        var cadence = _content.Cadences.All.First(c => c.Name == SandboxContent.Recruit);
         var unlock = cadence.Abilities[0];
 
         var wifu = _resourceManager!.Characters.First(c => c.Name == "Wifu");
@@ -164,7 +141,7 @@ public class QuestExecutionTests
     [TestMethod]
     public void ResourceManager_StartQuest_MultipleCadencesCanResearchSameAbility()
     {
-        var cadences = ContentHost.GetContent<Cadences>();
+        var cadences = _content.Cadences;
         var recruit = cadences.All.First(c => c.Name == SandboxContent.Recruit);
         var apprentice = cadences.All.First(c => c.Name == SandboxContent.Apprentice);
 

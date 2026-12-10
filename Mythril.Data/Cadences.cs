@@ -2,7 +2,6 @@ namespace Mythril.Data;
 
 public readonly partial record struct Cadence;
 
-[Singleton]
 public partial class Cadences : IContent<Cadence>
 {
     public Cadence[] All { get; private set; } = [new("Placeholder", "Dummy", [])];

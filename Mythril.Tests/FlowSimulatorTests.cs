@@ -13,23 +13,12 @@ public class FlowSimulatorTests : BunitTestBase
     [TestInitialize]
     public void SetupFlow()
     {
-        var items = ContentHost.GetContent<Items>();
-        var quests = ContentHost.GetContent<Quests>();
-        var details = ContentHost.GetContent<QuestDetails>();
-        var refinements = ContentHost.GetContent<ItemRefinements>();
-        var cadences = ContentHost.GetContent<Cadences>();
-
-        _flow = new FlowSimulator(items, quests, details, refinements);
-
+        _flow = new FlowSimulator(Content.Items, Content.Quests, Content.QuestDetails, Content.Refinements);
         _lattice = new LatticeSimulator(
-            items, quests, details,
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            cadences,
-            ContentHost.GetContent<Locations>(),
-            refinements,
-            ContentHost.GetContent<StatAugments>(),
-            ContentHost.GetContent<Stats>()
+            Content.Items, Content.Quests, Content.QuestDetails,
+            Content.QuestUnlocks, Content.QuestToCadenceUnlocks,
+            Content.Cadences, Content.Locations, Content.Refinements,
+            Content.StatAugments, Content.Stats
         );
     }
 

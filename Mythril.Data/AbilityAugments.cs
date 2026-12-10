@@ -1,6 +1,5 @@
 namespace Mythril.Data;
 
-[Singleton]
 public class AbilityAugments : ISubContent<CadenceAbility, Stat>
 {
     public Stat this[CadenceAbility key] => ByKey.TryGetValue(key, out var item) ? item : new("None", "");

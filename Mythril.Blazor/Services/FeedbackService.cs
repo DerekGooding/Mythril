@@ -1,6 +1,6 @@
 using Microsoft.JSInterop;
-using Newtonsoft.Json;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace Mythril.Blazor.Services;
 
@@ -45,8 +45,9 @@ public class FeedbackService(IJSRuntime js, AuthService auth, HttpClient http)
     private async Task SyncToDevBridge(FeedbackEntry entry)
     {
 #if !DEBUG
-        return;
-#endif
+        _ = http;
+        await Task.CompletedTask;
+#else
         try
         {
             Console.WriteLine($"[FeedbackService] Syncing {entry.Type} to bridge...");
@@ -69,6 +70,7 @@ public class FeedbackService(IJSRuntime js, AuthService auth, HttpClient http)
         {
             Console.WriteLine($"[FeedbackService] Bridge sync exception: {ex.Message}");
         }
+#endif
     }
 
     public async Task CaptureError(string message, string? stackTrace = null)
@@ -97,12 +99,12 @@ public class FeedbackService(IJSRuntime js, AuthService auth, HttpClient http)
     {
         var json = await js.InvokeAsync<string>("localStorage.getItem", STORAGE_KEY);
         if (string.IsNullOrEmpty(json)) return [];
-        return JsonConvert.DeserializeObject<List<FeedbackEntry>>(json) ?? [];
+        return JsonSerializer.Deserialize<List<FeedbackEntry>>(json) ?? [];
     }
 
     private async Task SaveAll(List<FeedbackEntry> entries)
     {
-        var json = JsonConvert.SerializeObject(entries);
+        var json = JsonSerializer.Serialize(entries);
         await js.InvokeVoidAsync("localStorage.setItem", STORAGE_KEY, json);
     }
 

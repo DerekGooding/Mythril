@@ -1,14 +1,17 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using Mythril.Data;
-using Newtonsoft.Json;
 
 namespace Mythril.Headless;
 
+[ExcludeFromCodeCoverage]
 public class CommandFile
 {
     public List<Command> Commands { get; set; } = [];
     public List<Assertion> Assertions { get; set; } = [];
 }
 
+[ExcludeFromCodeCoverage]
 public class Command
 {
     public string Action { get; set; } = string.Empty;
@@ -17,6 +20,7 @@ public class Command
     public string Character { get; set; } = string.Empty;
 }
 
+[ExcludeFromCodeCoverage]
 public class Assertion
 {
     public string Type { get; set; } = string.Empty;
@@ -24,14 +28,22 @@ public class Assertion
     public int ExpectedValue { get; set; }
 }
 
+[ExcludeFromCodeCoverage]
 public class HeadlessGameState
 {
     public List<KeyValuePair<string, int>> Inventory { get; set; } = [];
     public List<string> UnlockedCadences { get; set; } = [];
 }
 
+[ExcludeFromCodeCoverage]
 internal static class Program
 {
+    private static readonly JsonSerializerOptions _jsonOptions = new()
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true
+    };
+
     private static void Main(string[] args)
     {
         if (args.Length < 1)
@@ -43,22 +55,9 @@ internal static class Program
 
         var isSimMode = args[0].Equals("--run-sim", StringComparison.OrdinalIgnoreCase);
         var commandFilePath = isSimMode ? "" : args[0];
-        var outputFilePath = args.Length > 1 ? args[1] : "state.json";
+        var outputFilePath = args.Length > 1 ? args[1] : Path.Combine("output", "state.json");
 
-        // 1. Initialize Content (Manual load for Headless)
-        var items = ContentHost.GetContent<Items>();
-        var quests = ContentHost.GetContent<Quests>();
-        var stats = ContentHost.GetContent<Stats>();
-        var abilities = ContentHost.GetContent<CadenceAbilities>();
-        var locations = ContentHost.GetContent<Locations>();
-        var questDetails = ContentHost.GetContent<QuestDetails>();
-        var questUnlocks = ContentHost.GetContent<QuestUnlocks>();
-        var questToCadenceUnlocks = ContentHost.GetContent<QuestToCadenceUnlocks>();
-        var cadences = ContentHost.GetContent<Cadences>();
-        var statAugments = ContentHost.GetContent<StatAugments>();
-
-        var currentDir = AppDomain.CurrentDomain.BaseDirectory;
-        var rootDir = currentDir;
+        var rootDir = AppDomain.CurrentDomain.BaseDirectory;
         while (rootDir != null && !File.Exists(Path.Combine(rootDir, "Mythril.sln")))
         {
             rootDir = Path.GetDirectoryName(rootDir);
@@ -70,96 +69,29 @@ internal static class Program
             Environment.Exit(1);
         }
 
-        var dataDir = Path.Combine(rootDir, "Mythril.Blazor/wwwroot/data");
+        var graphPath = Path.Combine(rootDir, "Mythril.Blazor", "wwwroot", "data", "content_graph.json");
+        var content = new GameContent();
+        new ContentLoader(content).LoadFromGraphJson(File.ReadAllText(graphPath));
 
-        items.Load(JsonConvert.DeserializeObject<List<Item>>(File.ReadAllText(Path.Combine(dataDir, "items.json"))) ?? []);
-        quests.Load(JsonConvert.DeserializeObject<List<Quest>>(File.ReadAllText(Path.Combine(dataDir, "quests.json"))) ?? []);
-        stats.Load(JsonConvert.DeserializeObject<List<Stat>>(File.ReadAllText(Path.Combine(dataDir, "stats.json"))) ?? []);
-        abilities.Load(JsonConvert.DeserializeObject<List<CadenceAbility>>(File.ReadAllText(Path.Combine(dataDir, "cadence_abilities.json"))) ?? []);
-
-        var locDTOs = JsonConvert.DeserializeObject<List<LocationDTO>>(File.ReadAllText(Path.Combine(dataDir, "locations.json"))) ?? [];
-        locations.Load(locDTOs.ConvertAll(d => new Location(d.Name, d.Quests.Select(qn => quests.All.First(q => q.Name == qn)), d.RequiredQuest, d.Type)));
-
-        var cadDTOs = JsonConvert.DeserializeObject<List<CadenceDTO>>(File.ReadAllText(Path.Combine(dataDir, "cadences.json"))) ?? [];
-        cadences.Load(cadDTOs.ConvertAll(d => new Cadence(d.Name, d.Description, [.. d.Abilities.Select(a => {
-            var baseAbility = abilities.All.First(ab => ab.Name == a.Ability);
-            var abilityWithMeta = baseAbility with {
-                Metadata = a.Metadata ?? [],
-                Effects = [.. (a.Effects ?? [])]
-            };
-            return new CadenceUnlock(
-                d.Name,
-                abilityWithMeta,
-                [.. a.Requirements.Select(r => new ItemQuantity(items.All.First(i => i.Name == r.Item), r.Quantity))],
-                a.PrimaryStat ?? "Magic"
-            );
-        })])));
-
-        var detailDTOs = JsonConvert.DeserializeObject<List<QuestDetailDTO>>(File.ReadAllText(Path.Combine(dataDir, "quest_details.json"))) ?? [];
-        questDetails.Load(detailDTOs.ToDictionary(
-            d => quests.All.First(q => q.Name == d.Quest),
-            d => new QuestDetail(d.DurationSeconds,
-                [.. d.Requirements.Select(r => new ItemQuantity(items.All.First(i => i.Name == r.Item), r.Quantity))],
-                [.. d.Rewards.Select(r => new ItemQuantity(items.All.First(i => i.Name == r.Item), r.Quantity))],
-                Enum.Parse<QuestType>(d.Type),
-                d.PrimaryStat ?? "Vitality",
-                d.RequiredStats,
-                d.StatRewards,
-                [.. (d.Effects ?? [])]
-            )
-        ));
-
-        var unlockDTOs = JsonConvert.DeserializeObject<List<QuestUnlockDTO>>(File.ReadAllText(Path.Combine(dataDir, "quest_unlocks.json"))) ?? [];
-        questUnlocks.Load(unlockDTOs.ToDictionary(
-            d => quests.All.First(q => q.Name == d.Quest),
-            d => d.Requires.Select(rn => quests.All.First(q => q.Name == rn)).ToArray()
-        ));
-
-        var questCadenceDTOs = JsonConvert.DeserializeObject<List<QuestCadenceUnlockDTO>>(File.ReadAllText(Path.Combine(dataDir, "quest_cadence_unlocks.json"))) ?? [];
-        questToCadenceUnlocks.Load(questCadenceDTOs.ToDictionary(
-            d => quests.All.First(q => q.Name == d.Quest),
-            d => d.Cadences.Select(cn => cadences.All.First(c => c.Name == cn)).ToArray()
-        ));
-
-        var statAugmentDTOs = JsonConvert.DeserializeObject<List<StatAugmentItemDTO>>(File.ReadAllText(Path.Combine(dataDir, "stat_augments.json"))) ?? [];
-        statAugments.Load(statAugmentDTOs
-            .Where(d => items.All.Any(i => i.Name == d.Item))
-            .ToDictionary(
-                d => items.All.First(i => i.Name == d.Item),
-                d => d.Augments.Select(a => new StatAugment(stats.All.First(s => s.Name == a.Stat), a.ModifierAtFull)).ToArray()
-            ));
-
-        var refinements = ContentHost.GetContent<ItemRefinements>();
-        var refinementDTOs = JsonConvert.DeserializeObject<List<RefinementDTO>>(File.ReadAllText(Path.Combine(dataDir, "refinements.json"))) ?? [];
-        refinements.Load(refinementDTOs.ToDictionary(
-            d => abilities.All.First(a => a.Name == d.Ability),
-            d => (d.PrimaryStat ?? "Strength", d.Recipes.ToDictionary(
-                r => items.All.First(i => i.Name == r.InputItem),
-                r => new Recipe(r.InputQuantity, items.All.First(i => i.Name == r.OutputItem), r.OutputQuantity)
-            ))
-        ));
-
-        // 2. Initialize Engine
-        var gameStore = new GameStore();
-        var inventory = new InventoryManager(gameStore);
-        var pathfinding = new PathfindingService(locations, quests, questUnlocks, questDetails, cadences, questToCadenceUnlocks);
-        var junctionManager = new JunctionManager(gameStore, inventory, statAugments, cadences);
-        var resourceManager = new ResourceManager(gameStore, items, quests, questUnlocks, questToCadenceUnlocks, questDetails, cadences, locations, junctionManager, inventory, refinements, pathfinding);
-
+        var gameStore = new GameStore(content);
+        var inventory = new InventoryManager(gameStore, content);
+        var pathfinding = new PathfindingService(content);
+        var junctionManager = new JunctionManager(gameStore, inventory, content);
+        var resourceManager = new ResourceManager(gameStore, content, junctionManager, inventory, pathfinding);
         resourceManager.Initialize();
 
         if (isSimMode)
         {
             var simulator = new Simulation.ReachabilitySimulator(
-                items, quests, questDetails, questUnlocks, questToCadenceUnlocks,
-                cadences, locations, refinements, statAugments, stats);
-            simulator.Run();
+                content.Items, content.Quests, content.QuestDetails, content.QuestUnlocks,
+                content.QuestToCadenceUnlocks, content.Cadences, content.Locations,
+                content.Refinements, content.StatAugments, content.Stats);
+            var passed = simulator.Run();
+            if (!passed) Environment.Exit(1);
             return;
         }
 
-        var json = File.ReadAllText(commandFilePath);
-        var commandFile = JsonConvert.DeserializeObject<CommandFile>(json);
-
+        var commandFile = JsonSerializer.Deserialize<CommandFile>(File.ReadAllText(commandFilePath), _jsonOptions);
         if (commandFile == null)
         {
             Console.WriteLine("Error: Failed to parse command file.");
@@ -169,72 +101,53 @@ internal static class Program
         foreach (var cmd in commandFile.Commands)
         {
             Console.WriteLine($"Executing: {cmd.Action} {cmd.Target}");
-
-            switch (cmd.Action.ToLower())
+            switch (cmd.Action.ToLowerInvariant())
             {
                 case "add_item":
-                    var item = items.All.FirstOrDefault(i => i.Name.Equals(cmd.Target, StringComparison.OrdinalIgnoreCase));
+                    var item = content.Items.All.FirstOrDefault(i => i.Name.Equals(cmd.Target, StringComparison.OrdinalIgnoreCase));
                     if (item.Name != null) resourceManager.Inventory.Add(item, cmd.Quantity);
                     break;
-
                 case "complete_quest":
-                    var quest = quests.All.FirstOrDefault(q => q.Name.Equals(cmd.Target, StringComparison.OrdinalIgnoreCase));
+                    var quest = content.Quests.All.FirstOrDefault(q => q.Name.Equals(cmd.Target, StringComparison.OrdinalIgnoreCase));
                     if (quest.Name != null)
                     {
-                        var detail = questDetails[quest];
+                        var detail = content.QuestDetails[quest];
                         var questData = new QuestData(quest, detail);
                         var progress = new QuestProgress(questData, questData.Description, questData.DurationSeconds, resourceManager.Characters[0], 0);
                         resourceManager.ReceiveRewards(progress).Wait();
                     }
                     break;
-
                 case "unlock_cadence":
-                    var cadence = cadences.All.FirstOrDefault(c => c.Name.Equals(cmd.Target, StringComparison.OrdinalIgnoreCase));
+                    var cadence = content.Cadences.All.FirstOrDefault(c => c.Name.Equals(cmd.Target, StringComparison.OrdinalIgnoreCase));
                     if (cadence.Name != null) resourceManager.UnlockCadence(cadence);
                     break;
             }
         }
+
+        var outDir = Path.GetDirectoryName(outputFilePath);
+        if (!string.IsNullOrEmpty(outDir)) Directory.CreateDirectory(outDir);
 
         var finalState = new HeadlessGameState
         {
             Inventory = [.. resourceManager.Inventory.GetItems().Select(i => new KeyValuePair<string, int>(i.Item.Name, i.Quantity))],
             UnlockedCadences = [.. resourceManager.UnlockedCadences.Select(c => c.Name)],
         };
-
-        File.WriteAllText(outputFilePath, JsonConvert.SerializeObject(finalState, Formatting.Indented));
+        File.WriteAllText(outputFilePath, JsonSerializer.Serialize(finalState, _jsonOptions));
         Console.WriteLine($"Final state saved to {outputFilePath}");
 
-        // Assertions
         var allPassed = true;
         foreach (var assertion in commandFile.Assertions)
         {
-            var passed = false;
-            switch (assertion.Type.ToLower())
+            var passed = assertion.Type.ToLowerInvariant() switch
             {
-                case "inventorycount":
-                    var item = items.All.FirstOrDefault(i => i.Name.Equals(assertion.Target, StringComparison.OrdinalIgnoreCase));
-                    var count = resourceManager.Inventory.GetQuantity(item);
-                    passed = count == assertion.ExpectedValue;
-                    Console.WriteLine($"Assertion: InventoryCount {assertion.Target} expected {assertion.ExpectedValue}, got {count} - {(passed ? "PASS" : "FAIL")}");
-                    break;
-
-                case "cadenceunlocked":
-                    var unlocked = resourceManager.UnlockedCadences.Any(c => c.Name.Equals(assertion.Target, StringComparison.OrdinalIgnoreCase));
-                    passed = unlocked == (assertion.ExpectedValue == 1);
-                    Console.WriteLine($"Assertion: CadenceUnlocked {assertion.Target} expected {assertion.ExpectedValue == 1}, got {unlocked} - {(passed ? "PASS" : "FAIL")}");
-                    break;
-
-                default:
-                    Console.WriteLine($"Warning: Unknown assertion type '{assertion.Type}'");
-                    break;
-            }
+                "inventorycount" => resourceManager.Inventory.GetQuantity(content.Items.All.FirstOrDefault(i => i.Name.Equals(assertion.Target, StringComparison.OrdinalIgnoreCase))) == assertion.ExpectedValue,
+                "cadenceunlocked" => resourceManager.UnlockedCadences.Any(c => c.Name.Equals(assertion.Target, StringComparison.OrdinalIgnoreCase)) == (assertion.ExpectedValue == 1),
+                _ => false
+            };
+            Console.WriteLine($"Assertion: {assertion.Type} {assertion.Target} - {(passed ? "PASS" : "FAIL")}");
             if (!passed) allPassed = false;
         }
 
-        if (!allPassed)
-        {
-            Console.WriteLine("One or more assertions failed.");
-            Environment.Exit(1);
-        }
+        if (!allPassed) Environment.Exit(1);
     }
 }

@@ -4,7 +4,6 @@ namespace Mythril.Tests;
 
 public static class SandboxContent
 {
-    // Items
     public const string Gold = "Gold";
     public const string Scrap = "Scrap";
     public const string Potion = "Potion";
@@ -18,7 +17,6 @@ public static class SandboxContent
     public const string Web = "Web";
     public const string Log = "Log";
 
-    // Quests
     public const string Prologue = "Prologue";
     public const string Tutorial = "Tutorial";
     public const string BuyPotion = "Buy Potion";
@@ -28,13 +26,11 @@ public static class SandboxContent
     public const string HuntBats = "Hunt Bats";
     public const string HuntSpiders = "Hunt Spiders";
 
-    // Stats
     public const string Strength = "Strength";
     public const string Vitality = "Vitality";
     public const string Magic = "Magic";
     public const string Speed = "Speed";
 
-    // Cadences & Abilities
     public const string Recruit = "Recruit";
     public const string Apprentice = "Apprentice";
     public const string Arcanist = "Arcanist";
@@ -59,9 +55,9 @@ public static class SandboxContent
     public const string MagicPocketI = "Magic Pocket I";
     public const string MagicPocketII = "Magic Pocket II";
 
-    public static void Load()
+    public static GameContent Create()
     {
-        // 1. Items
+        var content = new GameContent();
         var items = new List<Item>
         {
             new(Gold, "Currency", ItemType.Currency),
@@ -77,9 +73,8 @@ public static class SandboxContent
             new(Web, "Material", ItemType.Material),
             new(Log, "Material", ItemType.Material)
         };
-        ContentHost.GetContent<Items>().Load(items);
+        content.Items.Load(items);
 
-        // 2. Stats
         var stats = new List<Stat>
         {
             new(Strength, "Physical power"),
@@ -87,9 +82,8 @@ public static class SandboxContent
             new(Magic, "Mystical power"),
             new(Speed, "Agility")
         };
-        ContentHost.GetContent<Stats>().Load(stats);
+        content.Stats.Load(stats);
 
-        // 3. Abilities
         var abilities = new List<CadenceAbility>
         {
             new(AutoQuestI, "Unlocks Auto-Questing") { Effects = [new EffectDefinition(EffectType.AutoQuest, 1)] },
@@ -105,65 +99,24 @@ public static class SandboxContent
             new(MagicPocketI, "Bag space") { Effects = [new EffectDefinition(EffectType.MagicCapacity, 60)] },
             new(MagicPocketII, "More bag space") { Effects = [new EffectDefinition(EffectType.MagicCapacity, 100)] }
         };
-        ContentHost.GetContent<CadenceAbilities>().Load(abilities);
+        content.Abilities.Load(abilities);
 
-        // 4. Cadences
-        var recruitUnlocks = new List<CadenceUnlock>
-        {
-            new(Recruit, abilities.First(a => a.Name == AutoQuestI), [], Magic),
-            new(Recruit, abilities.First(a => a.Name == RefineScrap), [], Strength),
-            new(Recruit, abilities.First(a => a.Name == JStr), [], Strength)
-        };
-        var apprenticeUnlocks = new List<CadenceUnlock>
-        {
-            new(Apprentice, abilities.First(a => a.Name == AutoQuestI), [], Magic),
-            new(Apprentice, abilities.First(a => a.Name == RefineFire), [], Magic)
-        };
-        var arcanistUnlocks = new List<CadenceUnlock>
-        {
-            new(Arcanist, abilities.First(a => a.Name == JStr), [], Magic),
-            new(Arcanist, abilities.First(a => a.Name == JMag), [], Magic),
-            new(Arcanist, abilities.First(a => a.Name == MagicPocketI), [], Magic)
-        };
-        var sentinelUnlocks = new List<CadenceUnlock>
-        {
-            new(Sentinel, abilities.First(a => a.Name == JStr), [], Vitality),
-            new(Sentinel, abilities.First(a => a.Name == JVit), [], Vitality),
-            new(Sentinel, abilities.First(a => a.Name == MagicPocketII), [], Vitality)
-        };
-        var weaverUnlocks = new List<CadenceUnlock>
-        {
-            new(Weaver, abilities.First(a => a.Name == LogisticsI), [], Vitality),
-            new(Weaver, abilities.First(a => a.Name == JVit), [], Vitality)
-        };
-        var scholarUnlocks = new List<CadenceUnlock>
-        {
-            new(Scholar, abilities.First(a => a.Name == LogisticsII), [], Magic),
-            new(Scholar, abilities.First(a => a.Name == AutoQuestII), [], Magic)
-        };
-        var studentUnlocks = new List<CadenceUnlock>
-        {
-            new(Student, abilities.First(a => a.Name == AutoQuestI), [], Magic),
-            new(Student, abilities.First(a => a.Name == RefineFire), [], Magic),
-            new(Student, abilities.First(a => a.Name == JSpd), [], Speed)
-        };
-
+        CadenceAbility Ab(string n) => abilities.First(a => a.Name == n);
         var cadences = new List<Cadence>
         {
-            new(Recruit, "Entry level cadence", [.. recruitUnlocks]),
-            new(Apprentice, "Apprentice level cadence", [.. apprenticeUnlocks]),
-            new(Arcanist, "Magic user", [.. arcanistUnlocks]),
-            new(Sentinel, "Defender", [.. sentinelUnlocks]),
-            new(Weaver, "Advanced craft cadence", [.. weaverUnlocks]),
-            new(Scholar, "Master of systems", [.. scholarUnlocks]),
-            new(Student, "Eager learner", [.. studentUnlocks]),
+            new(Recruit, "Entry level cadence", [new(Recruit, Ab(AutoQuestI), [], Magic), new(Recruit, Ab(RefineScrap), [], Strength), new(Recruit, Ab(JStr), [], Strength)]),
+            new(Apprentice, "Apprentice level cadence", [new(Apprentice, Ab(AutoQuestI), [], Magic), new(Apprentice, Ab(RefineFire), [], Magic)]),
+            new(Arcanist, "Magic user", [new(Arcanist, Ab(JStr), [], Magic), new(Arcanist, Ab(JMag), [], Magic), new(Arcanist, Ab(MagicPocketI), [], Magic)]),
+            new(Sentinel, "Defender", [new(Sentinel, Ab(JStr), [], Vitality), new(Sentinel, Ab(JVit), [], Vitality), new(Sentinel, Ab(MagicPocketII), [], Vitality)]),
+            new(Weaver, "Advanced craft cadence", [new(Weaver, Ab(LogisticsI), [], Vitality), new(Weaver, Ab(JVit), [], Vitality)]),
+            new(Scholar, "Master of systems", [new(Scholar, Ab(LogisticsII), [], Magic), new(Scholar, Ab(AutoQuestII), [], Magic)]),
+            new(Student, "Eager learner", [new(Student, Ab(AutoQuestI), [], Magic), new(Student, Ab(RefineFire), [], Magic), new(Student, Ab(JSpd), [], Speed)]),
             new(Geologist, "Rock expert", []),
             new(Slayer, "Monster hunter", []),
             new(TideCaller, "Ocean mage", [])
         };
-        ContentHost.GetContent<Cadences>().Load(cadences);
+        content.Cadences.Load(cadences);
 
-        // 5. Quests
         var qs = new List<Quest>
         {
             new(Prologue, "The beginning"),
@@ -175,74 +128,52 @@ public static class SandboxContent
             new(HuntBats, "Clear mine entrance"),
             new(HuntSpiders, "Clear deeper webs")
         };
-        ContentHost.GetContent<Quests>().Load(qs);
+        content.Quests.Load(qs);
 
-        // 6. Quest Details
-#pragma warning disable TND001
-        var details = new Dictionary<Quest, QuestDetail>();
         var qMap = qs.ToDictionary(q => q.Name);
         var iMap = items.ToDictionary(i => i.Name);
-#pragma warning restore TND001
 
-        details[qMap[Prologue]] = new QuestDetail(5, [], [], QuestType.Single, Vitality);
-        details[qMap[Tutorial]] = new QuestDetail(10, [], [new ItemQuantity(iMap[Scrap], 5)], QuestType.Single, Vitality);
-        // Make BuyPotion Recurring so multiple can be started for SlotAllocation test
-        details[qMap[BuyPotion]] = new QuestDetail(1, [new ItemQuantity(iMap[Gold], 100)], [new ItemQuantity(iMap[Potion], 1)], QuestType.Recurring, Magic);
-        details[qMap[ChopWood]] = new QuestDetail(20, [], [new ItemQuantity(iMap[Wood], 2)], QuestType.Recurring, Strength, new Dictionary<string, int> { { Strength, 10 } });
-        details[qMap[RekindlingTheSpark]] = new QuestDetail(60, [new ItemQuantity(iMap[IronOre], 10)], [], QuestType.Single, Magic);
-        details[qMap[HuntGoblins]] = new QuestDetail(60, [], [new ItemQuantity(iMap[Slime], 1)], QuestType.Recurring, Strength);
-        details[qMap[HuntBats]] = new QuestDetail(45, [], [], QuestType.Recurring, Speed);
-        details[qMap[HuntSpiders]] = new QuestDetail(75, [], [], QuestType.Recurring, Vitality);
-
-        ContentHost.GetContent<QuestDetails>().Load(details);
-
-        // 7. Quest Unlocks (Dependencies)
-        var unlocks = new Dictionary<Quest, Quest[]>
+        content.QuestDetails.Load(new Dictionary<Quest, QuestDetail>
         {
-            { qMap[Tutorial], [qMap[Prologue]] },
-            { qMap[BuyPotion], [qMap[Tutorial]] }
-        };
-        ContentHost.GetContent<QuestUnlocks>().Load(unlocks);
+            [qMap[Prologue]] = new(5, [], [], QuestType.Single, Vitality),
+            [qMap[Tutorial]] = new(10, [], [new(iMap[Scrap], 5)], QuestType.Single, Vitality),
+            [qMap[BuyPotion]] = new(1, [new(iMap[Gold], 100)], [new(iMap[Potion], 1)], QuestType.Recurring, Magic),
+            [qMap[ChopWood]] = new(20, [], [new(iMap[Wood], 2)], QuestType.Recurring, Strength, new Dictionary<string, int> { { Strength, 10 } }),
+            [qMap[RekindlingTheSpark]] = new(60, [new(iMap[IronOre], 10)], [], QuestType.Single, Magic),
+            [qMap[HuntGoblins]] = new(60, [], [new(iMap[Slime], 1)], QuestType.Recurring, Strength),
+            [qMap[HuntBats]] = new(45, [], [], QuestType.Recurring, Speed),
+            [qMap[HuntSpiders]] = new(75, [], [], QuestType.Recurring, Vitality)
+        });
 
-        // 8. Locations
-        var locations = new List<Location>
+        content.QuestUnlocks.Load(new Dictionary<Quest, Quest[]>
         {
+            [qMap[Tutorial]] = [qMap[Prologue]],
+            [qMap[BuyPotion]] = [qMap[Tutorial]]
+        });
+
+        content.Locations.Load([
             new("Starting Area", [qMap[Prologue], qMap[Tutorial], qMap[BuyPotion]]),
             new("Forest", [qMap[ChopWood]], Tutorial)
-        };
-        ContentHost.GetContent<Locations>().Load(locations);
+        ]);
 
-        // 9. Quest to Cadence Unlocks
-        var qToCad = new Dictionary<Quest, Cadence[]>
+        content.QuestToCadenceUnlocks.Load(new Dictionary<Quest, Cadence[]>
         {
-            { qMap[Prologue], [cadences.First(c => c.Name == Recruit)] }
-        };
-        ContentHost.GetContent<QuestToCadenceUnlocks>().Load(qToCad);
-
-        // 10. Item Refinements
-        var refinementDict = new Dictionary<CadenceAbility, (string PrimaryStat, Dictionary<Item, Recipe> Recipes)>();
-        var refineScrapAb = abilities.First(a => a.Name == RefineScrap);
-        refinementDict[refineScrapAb] = (Strength, new Dictionary<Item, Recipe>
-        {
-            { iMap[Scrap], new Recipe(5, iMap[Gold], 10) }
+            [qMap[Prologue]] = [cadences.First(c => c.Name == Recruit)]
         });
 
-        var refineFireAb = abilities.First(a => a.Name == RefineFire);
-        refinementDict[refineFireAb] = (Magic, new Dictionary<Item, Recipe>
+        content.Refinements.Load(new Dictionary<CadenceAbility, (string PrimaryStat, Dictionary<Item, Recipe> Recipes)>
         {
-            { iMap[BasicGem], new Recipe(1, iMap[FireI], 10) }
+            [Ab(RefineScrap)] = (Strength, new Dictionary<Item, Recipe> { [iMap[Scrap]] = new(5, iMap[Gold], 10) }),
+            [Ab(RefineFire)] = (Magic, new Dictionary<Item, Recipe> { [iMap[BasicGem]] = new(1, iMap[FireI], 10) })
         });
-        ContentHost.GetContent<ItemRefinements>().Load(refinementDict);
 
-        // 11. Stat Augments (Empty for now)
-        ContentHost.GetContent<StatAugments>().Load([]);
-
-        // 12. Ability Augments
-        var abAugDict = new Dictionary<CadenceAbility, Stat>
+        content.StatAugments.Load([]);
+        content.AbilityAugments.Load(new Dictionary<CadenceAbility, Stat>
         {
-            { abilities.First(a => a.Name == AutoQuestI), stats.First(s => s.Name == Magic) },
-            { abilities.First(a => a.Name == RefineScrap), stats.First(s => s.Name == Strength) }
-        };
-        ContentHost.GetContent<AbilityAugments>().Load(abAugDict);
+            [Ab(AutoQuestI)] = stats.First(s => s.Name == Magic),
+            [Ab(RefineScrap)] = stats.First(s => s.Name == Strength)
+        });
+
+        return content;
     }
 }

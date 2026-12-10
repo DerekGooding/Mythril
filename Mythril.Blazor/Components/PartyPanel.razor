@@ -32,7 +32,7 @@
     public List<QuestProgress>? QuestProgresses { get; set; }
 
     [Parameter]
-    public EventCallback<(object, Character)> OnQuestDrop { get; set; }
+    public EventCallback<(IDroppable, Character)> OnQuestDrop { get; set; }
 
     [Parameter]
     public EventCallback<QuestProgress> OnCompletionAnimationEnd { get; set; }
@@ -41,5 +41,5 @@
     public EventCallback<Cadence> OnUnequip { get; set; }
 
     [Parameter]
-    public Func<object, bool>? Accepts { get; set; }
+    public Func<IDroppable, bool>? Accepts { get; set; }
 }

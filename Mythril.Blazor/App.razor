@@ -1,13 +1,7 @@
-@using Mythril.Data
-@inject ContentLoader ContentLoader
-@inject ResourceManager ResourceManager
-@inject JunctionManager JunctionManager
-@inject VersionService VersionService
-@inject FeedbackService FeedbackService
-@inject AuthService AuthService
-@inject SnackbarService SnackbarService
+@using Mythril.Blazor.Services
+@inject AppInitializerService Initializer
 
-@if (_isLoaded)
+@if (Initializer.IsLoaded)
 {
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
@@ -33,31 +27,5 @@ else
 }
 
 @code {
-    private bool _isLoaded = false;
-
-    protected override async Task OnInitializedAsync()
-    {
-        await AuthService.InitializeAsync();
-        VersionService.Initialize();
-        VersionService.OnUpdateAvailable += () => {
-            SnackbarService.Show("New Update Available! Refresh to see changes.", "info");
-        };
-
-        await Task.Delay(1);
-        try
-        {
-            await ContentLoader.LoadAllAsync();
-            ResourceManager.Initialize();
-            _isLoaded = true;
-        }
-        catch (Exception ex)
-        {
-            if (AuthService.IsAuthenticated)
-            {
-                await FeedbackService.CaptureError(ex.Message, ex.StackTrace);
-            }
-            Console.WriteLine($"Critical Load Error: {ex.Message}");
-            Console.WriteLine(ex.StackTrace);
-        }
-    }
+    protected override async Task OnInitializedAsync() => await Initializer.InitializeAsync();
 }

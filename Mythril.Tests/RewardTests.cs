@@ -59,7 +59,7 @@ public class RewardTests : BunitTestBase
 
         // Ensure character HAS the ability and inventory HAS the input
         var cadence = new Cadence("Refiner", "Desc", [new CadenceUnlock("Refiner", ability, [], "Strength")]);
-        var cadences = ContentHost.GetContent<Cadences>();
+        var cadences = Content.Cadences;
         cadences.Load(cadences.All.Concat([cadence]));
 
         ResourceManager.UnlockCadence(cadence);

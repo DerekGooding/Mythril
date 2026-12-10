@@ -12,34 +12,10 @@ public class WorkshopTests
     [TestInitialize]
     public void Setup()
     {
-        SandboxContent.Load();
-        _refinements = ContentHost.GetContent<ItemRefinements>();
-        _cadences = ContentHost.GetContent<Cadences>();
-
-        var gameStore = new GameStore();
-        var inventory = new InventoryManager(gameStore);
-        var junctionManager = new JunctionManager(gameStore, inventory, ContentHost.GetContent<StatAugments>(), _cadences);
-
-        var pathfinding = new PathfindingService(
-            ContentHost.GetContent<Locations>(),
-            ContentHost.GetContent<Quests>(),
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestDetails>(),
-            _cadences,
-            ContentHost.GetContent<QuestToCadenceUnlocks>()
-        );
-
-        _resourceManager = new ResourceManager(gameStore, ContentHost.GetContent<Items>(), ContentHost.GetContent<Quests>(),
-            ContentHost.GetContent<QuestUnlocks>(),
-            ContentHost.GetContent<QuestToCadenceUnlocks>(),
-            ContentHost.GetContent<QuestDetails>(),
-            _cadences,
-            ContentHost.GetContent<Locations>(),
-            junctionManager,
-            inventory,
-            _refinements,
-            pathfinding);
-        _resourceManager.Initialize();
+        var engine = TestEngineFactory.Create();
+        _refinements = engine.Content.Refinements;
+        _cadences = engine.Content.Cadences;
+        _resourceManager = engine.Resources;
     }
 
     [TestMethod]

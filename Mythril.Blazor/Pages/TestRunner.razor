@@ -48,8 +48,8 @@
             };
             _snapshotJson = System.Text.Json.JsonSerializer.Serialize(snapshot, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
             
-            _currentThemeHref = await JS.InvokeAsync<string>("eval", "document.getElementById('theme')?.getAttribute('href') || 'none'");
-            _jsSetThemeType = await JS.InvokeAsync<string>("eval", "typeof window.setTheme");
+            _currentThemeHref = await JS.InvokeAsync<string>("window.getThemeHref");
+            _jsSetThemeType = await JS.InvokeAsync<string>("window.getSetThemeType");
         } catch (Exception ex) {
             _snapshotJson = "Snapshot Error: " + ex.Message;
         }

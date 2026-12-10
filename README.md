@@ -54,11 +54,10 @@ Mythril features a job-based progression system where you manage a party of char
 
 *For detailed gameplay mechanics, see the [How to Play](docs/instructions.md) guide.*
 
-## 🚀 Recent Updates (April 23, 2026)
-- **Content Manager Overhaul**: Implemented `deepcopy` persistence and unique Streamlit keys to fix data leaking between refinements and ensure all fields (including Effects) are preserved.
-- **UI Polish & Accessibility**: Added animated "in-process" icons (active-dot) for quests and unlocks with standardized margins for better readability.
-- **Visual Determinism**: Refactored `Expander` and `QuestCard` headers to flexbox-based layouts for consistent icon positioning.
-- **Agentic Health Verification**: Integrated real-time content manager integrity checks directly into the DevOps pipeline.
+## 🚀 Recent Updates (December 2026)
+- **Pure DI & Unified Content Graph**: Replaced static `ContentHost` (`SimpleInjection`) and `Newtonsoft.Json` with an injected `GameContent` aggregate and unified `System.Text.Json` `ContentLoader` shared across Blazor, Headless, and parallel MSTest suites.
+- **ViewModel & Component Hardening**: Introduced `DashboardViewModel` (single-threaded `PeriodicTimer` game loop, zero JS `eval()`), `AppInitializerService`, typed `IGameTask`/`IDroppable` contracts, and decomposed `Home.razor` / `CharacterDisplay.razor` to satisfy strict 150/100/5-inject limits.
+- **Zero-Exemption Agentic DevOps & Hard-Gated CI**: Eliminated `IGNORED_FILES`, enabled `TreatWarningsAsErrors`, wired real `FlowSimulator.DetectInfiniteLoops()`, fixed the `items.json` schema bug unlocking all 48/48 quests, and hard-gated GitHub Actions CI/CD with Playwright console-error assertions.
 
 ## 🚀 Getting Started
 1. **Build**: `dotnet build`

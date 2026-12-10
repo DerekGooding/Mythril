@@ -1,6 +1,5 @@
 namespace Mythril.Data;
 
-[Singleton]
 public class QuestUnlocks : ISubContent<Quest, Quest[]>
 {
     public Quest[] this[Quest key] => ByKey.TryGetValue(key, out var item) ? item : [];

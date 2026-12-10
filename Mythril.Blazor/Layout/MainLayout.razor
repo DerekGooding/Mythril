@@ -1,9 +1,7 @@
 @inherits LayoutComponentBase
 @using Mythril.Blazor.Services
-@inject PersistenceService Persistence
 @inject SnackbarService Snackbar
 @inject VersionService VersionService
-@inject NavigationManager Navigation
 @inject AuthService AuthService
 
 <main>
@@ -37,31 +35,13 @@
 
 @code {
     private bool _showFeedback = false;
-    private int _versionClicks = 0;
 
     protected override void OnInitialized()
     {
         VersionService.OnUpdateAvailable += async () => await InvokeAsync(StateHasChanged);
     }
 
-    private void ToggleFeedback() 
-    {
-        _showFeedback = !_showFeedback;
-    }
-
-    private async Task OnVersionClick()
-    {
-        if (AuthService.IsAuthenticated) return;
-
-        _versionClicks++;
-        if (_versionClicks >= 3)
-        {
-            await AuthService.SetDevMode(true);
-            _versionClicks = 0;
-            Snackbar.Show("Developer mode unlocked!", "success");
-            StateHasChanged();
-        }
-    }
+    private void ToggleFeedback() => _showFeedback = !_showFeedback;
 
     private async Task Logout()
     {
@@ -69,6 +49,4 @@
         Snackbar.Show("Developer mode disabled.", "info");
         StateHasChanged();
     }
-
-    private void RefreshPage() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true);
 }

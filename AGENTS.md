@@ -23,9 +23,7 @@ This project uses agentic workflows to maintain its health and quality.
 - **Headless Testing**: `Mythril.Headless` verifies game logic and data integrity.
 - **Live Diagnostics**: `TestRunner.razor` provides runtime state snapshots and automated visual theme audits.
 
-## Recent Improvements (March 1, 2026)
-- **UI Stability**: Migrated expanders to CSS Grid and stabilized progress bars by removing problematic transitions.
-- **Layout Integrity**: Standardized the 2-column layout and enforced horizontal stats.
-- **Integrated Progress**: Integrated UI progress bars directly onto character cards for assigned tasks, providing better visibility for active character states.
-- **Theming**: Completed a universal theme variable audit and switched the system-wide default theme to dark-mode.
-- **Drag-and-Drop**: Fixed Cadence equipping/unequipping logic and UI.
+## Recent Improvements (December 2026)
+- **Pure DI & Zero-Dependency Domain**: Replaced `ContentHost` (`SimpleInjection`) and `Newtonsoft.Json` with injected `GameContent`, pure `GameStore` reducers, typed `IGameTask`, and `HiddenCadenceRules`.
+- **ViewModel & Component Limits**: Added `DashboardViewModel` (`PeriodicTimer` loop, no JS `eval`), `AppInitializerService`, and decomposed `Home.razor` & `CharacterDisplay.razor` below 150 markup / 100 code-behind / 5 inject limits.
+- **Zero-Exemption DevOps**: Removed `IGNORED_FILES`, enforced `TreatWarningsAsErrors`, branch coverage (`>=60%`), 100% quest reachability + 0 infinite loops, and hard-gated GitHub Pages CI/CD.

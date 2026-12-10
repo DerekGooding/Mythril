@@ -49,20 +49,14 @@ public partial class LatticeSimulator
             var nextCadences = state.UnlockedCadences;
             var changed = false;
 
-            void Check(string cad, bool condition)
+            foreach (var cad in HiddenCadenceRules.GetEligibleCadences(s => state.StatMax.GetValueOrDefault(s, 0)))
             {
-                if (condition && !nextCadences.Contains(cad))
+                if (!nextCadences.Contains(cad))
                 {
                     nextCadences = nextCadences.Add(cad);
                     changed = true;
                 }
             }
-
-            Check("Geologist", state.StatMax.GetValueOrDefault("Strength", 0) >= 60);
-            Check("Tide-Caller", state.StatMax.GetValueOrDefault("Speed", 0) >= 60);
-            Check("The Sentinel", state.StatMax.GetValueOrDefault("Vitality", 0) >= 60);
-            Check("Scholar", state.StatMax.GetValueOrDefault("Magic", 0) >= 100);
-            Check("Slayer", state.StatMax.GetValueOrDefault("Strength", 0) >= 100 && state.StatMax.GetValueOrDefault("Speed", 0) >= 100);
 
             if (changed) return (true, state with { UnlockedCadences = nextCadences });
         }
