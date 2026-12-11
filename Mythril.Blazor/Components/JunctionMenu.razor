@@ -16,8 +16,10 @@
                         <option value="">None</option>
                         @foreach (var spell in Spells)
                         {
+                            var owner = Junctions.FirstOrDefault(j => j.Magic.Name == spell.Item.Name && (j.Character.Name != Character.Name || j.Stat.Name != stat.Name));
+                            var ownerTag = owner != null ? $" [{owner.Character.Name} {owner.Stat.Name[..Math.Min(3, owner.Stat.Name.Length)].ToUpperInvariant()}]" : "";
                             <option @key="spell.Item.Name" value="@spell.Item.Name" selected="@(currentJ?.Magic.Name == spell.Item.Name)">
-                                @spell.Item.Name (@spell.Quantity)
+                                @spell.Item.Name (@spell.Quantity)@ownerTag
                             </option>
                         }
                     </select>

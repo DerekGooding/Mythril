@@ -71,42 +71,38 @@ public partial class RoutedSimulator
             state.UnlockedCadences.Add(cad);
         }
 
+        var allocatedSpells = new HashSet<string>();
         foreach (var stat in stats.All)
         {
             var jAbil = stat.Name switch { "Strength" => "J-Str", "Magic" => "J-Magic", "Vitality" => "J-Vit", "Speed" => "J-Speed", "Spirit" => "J-Spirit", _ => "J-" + stat.Name };
             var jAbilitiesCount = state.UnlockedAbilities.Count(ua => ua.EndsWith($":{jAbil}"));
             if (jAbilitiesCount > 0)
             {
-                // Proactively try to farm the BEST spell we can eventually afford for this stat
-                var potentialSpells = items.All.Where(i => i.ItemType == ItemType.Spell)
+                // Proactively try to farm the BEST unallocated spell we can eventually afford for this stat
+                var potentialSpells = items.All.Where(i => i.ItemType == ItemType.Spell && !allocatedSpells.Contains(i.Name))
                     .Select(i => (Item: i, Augment: statAugments[i].FirstOrDefault(a => a.Stat.Name == stat.Name)))
                     .OrderByDescending(x => x.Augment.Stat.Name != null ? x.Augment.ModifierAtFull : 10.0).ToList();
 
                 foreach (var spell in potentialSpells)
                 {
-                    // If we can eventually afford it, farm it (just 1)
                     var source = GetBestSource(state, spell.Item);
                     if (source.Quest?.Name != null || source.Ability?.Name != null)
                     {
                         FarmResource(state, spell.Item, 1, steps);
-                        if (GetFromInventory(state, spell.Item.Name) > 0) break; // Got it
+                        if (GetFromInventory(state, spell.Item.Name) > 0) break;
                     }
                 }
 
-                var bestSpells = items.All.Where(i => i.ItemType == ItemType.Spell && GetFromInventory(state, i.Name) > 0)
+                var bestSpells = items.All.Where(i => i.ItemType == ItemType.Spell && GetFromInventory(state, i.Name) > 0 && !allocatedSpells.Contains(i.Name))
                     .Select(i => (Item: i, Augment: statAugments[i].FirstOrDefault(a => a.Stat.Name == stat.Name)))
                     .OrderByDescending(x => x.Augment.Stat.Name != null ? x.Augment.ModifierAtFull : 10.0).Take(jAbilitiesCount).ToList();
 
                 if (bestSpells.Count > 0)
                 {
+                    foreach (var s in bestSpells) allocatedSpells.Add(s.Item.Name);
                     var totalBonus = bestSpells.Sum(s => s.Augment.Stat.Name != null ? (int)(state.MagicCapacity * (s.Augment.ModifierAtFull / 100.0)) : state.MagicCapacity / 10);
                     var val = 10 + totalBonus;
                     state.CurrentStats[stat.Name] = Math.Max(state.CurrentStats.GetValueOrDefault(stat.Name, 25), Math.Min(255, val));
-                }
-                else
-                {
-                    // Log if we have J-Stat but no spell for it
-                    if (steps > 0 && steps % 100 == 0) Console.WriteLine($"[DEBUG] Character has {jAbil} but no spells in inventory for it.");
                 }
             }
         }

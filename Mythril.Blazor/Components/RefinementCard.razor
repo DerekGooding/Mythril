@@ -31,6 +31,17 @@
                     }
                 </div>
             </div>
+            @if (affectedJunctions.Count > 0)
+            {
+                <div class="d-flex flex-wrap gap-1 mt-1" data-testid="spend-to-weaken-warning">
+                    @foreach (var j in affectedJunctions)
+                    {
+                        <span @key="@($"{j.Character.Name}-{j.Stat.Name}")" class="badge bg-warning text-dark" style="font-size: 0.65rem;" title="Consuming this spell lowers the character's junctioned stat">
+                            ⚠ Uses @j.Magic.Name (@j.Character.Name @j.Stat.Name[..Math.Min(3, j.Stat.Name.Length)].ToUpperInvariant())
+                        </span>
+                    }
+                </div>
+            }
         </div>
     </div>
 </div>
@@ -42,6 +53,11 @@
     private bool isStarred => ResourceManager.StarredRecipes.Contains(Refinement.Name);
 
     private IEnumerable<Character> charactersWithAccess => ResourceManager.Characters.Where(c => ResourceManager.HasAbility(c, Refinement.Ability));
+
+    private IReadOnlyList<Junction> affectedJunctions => ResourceManager.JunctionManager.GetAffectedJunctions(
+        Refinement.Recipe.AdditionalInputs is { Length: > 0 } extras
+            ? [new ItemQuantity(Refinement.InputItem, Refinement.Recipe.InputQuantity), .. extras]
+            : [new ItemQuantity(Refinement.InputItem, Refinement.Recipe.InputQuantity)]);
 
     private void ToggleStar()
     {

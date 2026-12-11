@@ -57,23 +57,44 @@ public class JunctionManager(
             .Select(x => _cadences.All.FirstOrDefault(c => c.Name == x.Key))
             .Where(c => c.Name != null);
 
-    public void JunctionMagic(Character character, Stat stat, Item magic, HashSet<string> unlockedAbilities)
+    public Junction? GetSpellOwner(string magicName) =>
+        _gameStore.State.Junctions.FirstOrDefault(j => j.Magic.Name == magicName);
+
+    public IReadOnlyList<Junction> GetAffectedJunctions(IEnumerable<ItemQuantity> costs)
+    {
+        var costNames = costs.Select(c => c.Item.Name).ToHashSet();
+        return [.. _gameStore.State.Junctions.Where(j => costNames.Contains(j.Magic.Name))];
+    }
+
+    public Junction? JunctionMagic(Character character, Stat stat, Item magic, HashSet<string> unlockedAbilities)
     {
         var abilityName = GetJunctionAbilityName(stat.Name);
         var cadencesWithAbility = CurrentlyAssigned(character)
             .Where(c => c.Abilities.Any(a => a.Ability.Name == abilityName && unlockedAbilities.Contains($"{c.Name}:{a.Ability.Name}")));
 
-        if (!cadencesWithAbility.Any()) return;
+        if (!cadencesWithAbility.Any()) return null;
 
+        Junction? previousOwner = null;
         if (magic.Name != null)
         {
+            var existing = GetSpellOwner(magic.Name);
+            if (existing != null && (existing.Character.Name != character.Name || existing.Stat.Name != stat.Name))
+            {
+                previousOwner = existing;
+            }
             _gameStore.Dispatch(new JunctionMagicAction(character, stat, magic));
         }
         else
         {
             _gameStore.Dispatch(new UnjunctionAction(character, stat));
         }
+
+        if (previousOwner != null && previousOwner.Character.Name != character.Name)
+        {
+            OnJunctionChanged?.Invoke(previousOwner.Character);
+        }
         OnJunctionChanged?.Invoke(character);
+        return previousOwner;
     }
 
     private string GetJunctionAbilityName(string statName) => statName switch

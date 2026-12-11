@@ -26,7 +26,9 @@ public partial class GameStore
             JunctionMagicAction a => state with
             {
                 Junctions = state.Junctions
-                    .RemoveAll(j => j.Character.Name == a.Character.Name && j.Stat.Name == a.Stat.Name)
+                    .RemoveAll(j =>
+                        (j.Character.Name == a.Character.Name && j.Stat.Name == a.Stat.Name) ||
+                        j.Magic.Name == a.Magic.Name)
                     .Add(new Junction(a.Character, a.Stat, a.Magic))
             },
             UnjunctionAction a => state with

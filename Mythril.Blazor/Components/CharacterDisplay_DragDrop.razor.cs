@@ -66,7 +66,12 @@ public partial class CharacterDisplay
 
             if (droppedMagic != null)
             {
-                JunctionManager.JunctionMagic(Character, stat, (Item)droppedMagic, resourceManager.UnlockedAbilities);
+                var magic = (Item)droppedMagic;
+                var prevOwner = JunctionManager.JunctionMagic(Character, stat, magic, resourceManager.UnlockedAbilities);
+                if (prevOwner != null)
+                {
+                    SnackbarService.Show($"Moved {magic.Name} from {prevOwner.Character.Name} ({prevOwner.Stat.Name}) to {Character.Name} ({stat.Name})", "info");
+                }
             }
         }
 

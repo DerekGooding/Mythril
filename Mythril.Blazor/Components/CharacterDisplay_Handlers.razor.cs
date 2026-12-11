@@ -46,7 +46,11 @@ public partial class CharacterDisplay
     {
         var magicName = e.Value?.ToString() ?? "";
         var magic = resourceManager.Inventory.GetSpells().FirstOrDefault(s => s.Item.Name == magicName).Item;
-        JunctionManager.JunctionMagic(Character, stat, magic, resourceManager.UnlockedAbilities);
+        var prevOwner = JunctionManager.JunctionMagic(Character, stat, magic, resourceManager.UnlockedAbilities);
+        if (prevOwner != null && magic.Name != null)
+        {
+            SnackbarService.Show($"Moved {magic.Name} from {prevOwner.Character.Name} ({prevOwner.Stat.Name}) to {Character.Name} ({stat.Name})", "info");
+        }
         StateHasChanged();
     }
 

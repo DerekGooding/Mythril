@@ -38,6 +38,20 @@
         <div class="card-main">
             <p>@QuestData.Description</p>
             <p>@QuestData.DurationSeconds s <span class="text-info small ms-2" title="Stat used to improve task time">⚡ @QuestData.PrimaryStat</span></p>
+            @{
+                var affectedJunctions = ResourceManager.JunctionManager.GetAffectedJunctions(QuestData.Requirements);
+            }
+            @if (affectedJunctions.Count > 0)
+            {
+                <div class="d-flex flex-wrap gap-1 mt-1" data-testid="spend-to-weaken-warning">
+                    @foreach (var j in affectedJunctions)
+                    {
+                        <span @key="@($"{j.Character.Name}-{j.Stat.Name}")" class="badge bg-warning text-dark small" title="Consuming this spell lowers the character's junctioned stat">
+                            ⚠ Uses @j.Magic.Name (@j.Character.Name @j.Stat.Name[..Math.Min(3, j.Stat.Name.Length)].ToUpperInvariant())
+                        </span>
+                    }
+                </div>
+            }
         </div>
         <div class="card-side">
             @{
