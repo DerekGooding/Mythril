@@ -13,6 +13,15 @@ window.setTheme = function (theme) {
     localStorage.setItem('theme', theme);
 };
 
+window.getThemeHref = function () {
+    var link = document.getElementById('theme');
+    return link ? (link.getAttribute('href') || 'none') : 'none';
+};
+
+window.getSetThemeType = function () {
+    return typeof window.setTheme;
+};
+
 // Console log interceptor for error reporting
 (function () {
     var originalLog = console.log;
@@ -38,8 +47,8 @@ window.setTheme = function (theme) {
     console.error = function () { addLog('ERROR', arguments); originalError.apply(console, arguments); };
 
     window.getRecentLogs = function () {
-        return logs.join('
-'); };
+        return logs.join('\n');
+    };
 }) ();
 
     // Confetti utility

@@ -136,54 +136,67 @@
   },
   {
     "Name": "Void Shard",
-    "Type": "Material"
+    "Description": "A jagged crystal humming with rift energy.",
+    "ItemType": "Material"
   },
   {
     "Name": "Void Essence",
-    "Type": "Material"
+    "Description": "Condensed dark energy harvested from the Void Rift.",
+    "ItemType": "Material"
   },
   {
     "Name": "Mythril Aegis",
-    "Type": "KeyItem"
+    "Description": "A legendary shield forged to withstand the Void Sovereign.",
+    "ItemType": "KeyItem"
   },
   {
     "Name": "Sovereign Core",
-    "Type": "KeyItem"
+    "Description": "The crystallized heart of the defeated Void Sovereign.",
+    "ItemType": "KeyItem"
   },
   {
     "Name": "Luminous Algae",
-    "Type": "Material"
+    "Description": "Bioluminescent flora gathered from the Hidden Oasis.",
+    "ItemType": "Material"
   },
   {
     "Name": "Oasis Scale",
-    "Type": "Material"
+    "Description": "An iridescent scale shed by an Oasis Guardian.",
+    "ItemType": "Material"
   },
   {
     "Name": "Pure Water Crystal",
-    "Type": "Material"
+    "Description": "A flawless prism of elemental water.",
+    "ItemType": "Material"
   },
   {
     "Name": "Shadow I",
-    "Type": "Spell"
+    "Description": "A spirit-attuned spell drawn from umbral essence.",
+    "ItemType": "Spell"
   },
   {
     "Name": "Fire II",
-    "Type": "Spell"
+    "Description": "An intensified flame spell forged through synthesis.",
+    "ItemType": "Spell"
   },
   {
     "Name": "Ice II",
-    "Type": "Spell"
+    "Description": "A glacial spell of concentrated frost.",
+    "ItemType": "Spell"
   },
   {
     "Name": "Lightning II",
-    "Type": "Spell"
+    "Description": "A high-voltage storm spell forged through synthesis.",
+    "ItemType": "Spell"
   },
   {
     "Name": "Earth II",
-    "Type": "Spell"
+    "Description": "A tectonic spell of immense weight and strength.",
+    "ItemType": "Spell"
   },
   {
     "Name": "Water II",
-    "Type": "Spell"
+    "Description": "A surging tidal spell of restorative depth.",
+    "ItemType": "Spell"
   }
 ]

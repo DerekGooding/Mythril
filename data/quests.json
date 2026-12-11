@@ -132,48 +132,63 @@
     "Description": "Push your body to achieve permanent physical growth."
   },
   {
-    "Name": "Breach the Rift"
+    "Name": "Breach the Rift",
+    "Description": "Tear open a stable passage into the Void Rift."
   },
   {
-    "Name": "Attune Void Crystals"
+    "Name": "Attune Void Crystals",
+    "Description": "Stabilize resonating shards drawn from the rift."
   },
   {
-    "Name": "Harvest Void Essence"
+    "Name": "Harvest Void Essence",
+    "Description": "Siphon concentrated umbral energy from rift fissures."
   },
   {
-    "Name": "Seal Lesser Rift Nodes"
+    "Name": "Seal Lesser Rift Nodes",
+    "Description": "Close unstable tears spilling shadow creatures into the realm."
   },
   {
-    "Name": "Commune with the Fallen"
+    "Name": "Commune with the Fallen",
+    "Description": "Channel spirit energy to glean wisdom from ancient echoes."
   },
   {
-    "Name": "Forge the Mythril Aegis"
+    "Name": "Forge the Mythril Aegis",
+    "Description": "Temper a legendary barrier capable of resisting the Sovereign."
   },
   {
-    "Name": "Defeat the Void Sovereign"
+    "Name": "Defeat the Void Sovereign",
+    "Description": "Confront and vanquish the supreme ruler of the Void Rift."
   },
   {
-    "Name": "Forage for Reagents"
+    "Name": "Forage for Reagents",
+    "Description": "Gather wild alchemical herbs and tonics from the forest floor."
   },
   {
-    "Name": "Gather Luminous Algae"
+    "Name": "Gather Luminous Algae",
+    "Description": "Collect glowing aquatic flora along the oasis shallows."
   },
   {
-    "Name": "Hunt Oasis Guardians"
+    "Name": "Hunt Oasis Guardians",
+    "Description": "Best the armored beasts patrolling the hidden sanctuary."
   },
   {
-    "Name": "Channel Oasis Waters"
+    "Name": "Channel Oasis Waters",
+    "Description": "Condense the pure springs of the oasis into crystalline form."
   },
   {
-    "Name": "Spirit Walk"
+    "Name": "Spirit Walk",
+    "Description": "Step beyond the material veil to attune your spirit."
   },
   {
-    "Name": "Master the Void"
+    "Name": "Master the Void",
+    "Description": "Achieve complete spiritual command over umbral energies."
   },
   {
-    "Name": "Harvest Geodes"
+    "Name": "Harvest Geodes",
+    "Description": "Crack open mineral-rich formations along the Crystal Peaks."
   },
   {
-    "Name": "Defeat the Crystal Warden"
+    "Name": "Defeat the Crystal Warden",
+    "Description": "Overcome the prismatic sentinel guarding the summit."
   }
 ]
