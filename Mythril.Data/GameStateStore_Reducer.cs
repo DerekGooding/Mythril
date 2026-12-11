@@ -58,6 +58,7 @@ public partial class GameStore
             SetUnseenFlagsAction a => state with { HasUnseenCadence = a.Cadence, HasUnseenWorkshop = a.Workshop },
             SetTestModeAction a => state with { IsTestMode = a.IsTestMode },
             MarkContentSeenAction a => state with { SeenContent = state.SeenContent.Add(a.ContentId) },
+            SetCharacterLocationAction a => state with { CharacterLocations = state.CharacterLocations.SetItem(a.CharacterName, a.LocationName) },
             _ => state
         };
     }

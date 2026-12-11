@@ -47,6 +47,7 @@
                     <div class="d-flex align-items-center gap-2">
                         <span class="material-icons" style="color: @Character.Color; font-size: 1.5rem;">@Character.Icon</span>
                         <h4 class="character-name text-truncate m-0">@Character.Name</h4>
+                        <span class="badge bg-secondary-subtle text-body border small" data-testid="character-location-badge" title="Current Location">📍 @resourceManager.GetCharacterLocation(Character)</span>
                     </div>
                     <div class="cadence-info small text-muted">                        @if (assignedCadences.Any())
                         {

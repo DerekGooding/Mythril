@@ -251,6 +251,26 @@
           }
         ],
         "PrimaryStat": "Speed"
+      },
+      {
+        "Ability": "Wayfinder",
+        "Requirements": [
+          {
+            "Item": "Leather",
+            "Quantity": 10
+          },
+          {
+            "Item": "Gold",
+            "Quantity": 300
+          }
+        ],
+        "PrimaryStat": "Speed",
+        "Effects": [
+          {
+            "Type": "TravelReduction",
+            "Value": 50
+          }
+        ]
       }
     ]
   },
@@ -333,6 +353,26 @@
           {
             "Item": "Gold",
             "Quantity": 10000
+          }
+        ]
+      },
+      {
+        "Ability": "Riftstep",
+        "PrimaryStat": "Magic",
+        "Requirements": [
+          {
+            "Item": "Mythril Spark",
+            "Quantity": 1
+          },
+          {
+            "Item": "Gold",
+            "Quantity": 5000
+          }
+        ],
+        "Effects": [
+          {
+            "Type": "TravelReduction",
+            "Value": 100
           }
         ]
       }
@@ -479,7 +519,13 @@
           }
         ],
         "PrimaryStat": "Speed",
-        "Effects": []
+        "Effects": [
+          {
+            "Type": "TravelReduction",
+            "Value": 75,
+            "Target": "Water"
+          }
+        ]
       },
       {
         "Ability": "Refine Water",

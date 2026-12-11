@@ -24,9 +24,12 @@ public record GameState(
     bool IsTestMode,
     bool HasUnseenCadence,
     bool HasUnseenWorkshop,
-    string ActiveTab
+    string ActiveTab,
+    ImmutableDictionary<string, string>? CharacterLocations = null
 )
 {
+    public ImmutableDictionary<string, string> CharacterLocations { get; init; } = CharacterLocations ?? [];
+
     public static GameState Initial => new(
         Inventory: [],
         MagicCapacity: 30,

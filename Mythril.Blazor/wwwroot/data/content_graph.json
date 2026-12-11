@@ -2957,6 +2957,35 @@
     }
   },
   {
+    "id": "ability_student_wayfinder",
+    "type": "Ability",
+    "name": "Wayfinder",
+    "data": {
+      "description": "Halves overland travel time between locations",
+      "primary_stat": "Speed",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_leather",
+          "quantity": 10
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 300
+        }
+      ]
+    },
+    "effects": [
+      {
+        "Type": "TravelReduction",
+        "Value": 50
+      }
+    ]
+  },
+  {
     "id": "cadence_student",
     "type": "Cadence",
     "name": "Student",
@@ -2976,6 +3005,10 @@
         },
         {
           "targetId": "ability_student_j_speed",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_student_wayfinder",
           "quantity": 1
         }
       ]
@@ -3114,6 +3147,35 @@
     }
   },
   {
+    "id": "ability_mythril_weaver_riftstep",
+    "type": "Ability",
+    "name": "Riftstep",
+    "data": {
+      "description": "Allows instant travel between any unlocked locations",
+      "primary_stat": "Magic",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_mythril_spark",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 5000
+        }
+      ]
+    },
+    "effects": [
+      {
+        "Type": "TravelReduction",
+        "Value": 100
+      }
+    ]
+  },
+  {
     "id": "cadence_mythril_weaver",
     "type": "Cadence",
     "name": "Mythril Weaver",
@@ -3145,6 +3207,10 @@
         },
         {
           "targetId": "ability_mythril_weaver_synthesis_i",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_mythril_weaver_riftstep",
           "quantity": 1
         }
       ]
@@ -3429,7 +3495,7 @@
     "type": "Ability",
     "name": "Deep Dive",
     "data": {
-      "description": "Explore the depths with high speed",
+      "description": "Reduces travel time to and from Water biomes by 75%",
       "primary_stat": "Speed",
       "metadata": {}
     },
@@ -3442,7 +3508,13 @@
         }
       ]
     },
-    "effects": []
+    "effects": [
+      {
+        "Type": "TravelReduction",
+        "Value": 75,
+        "Target": "Water"
+      }
+    ]
   },
   {
     "id": "ability_tide_caller_refine_water",

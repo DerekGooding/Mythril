@@ -24,6 +24,7 @@ public class SaveData
     public Dictionary<string, Dictionary<string, int>> CharacterStatBoosts { get; set; } = [];
     public Dictionary<string, string?> LastFinishedActivities { get; set; } = [];
     public List<string> EverPerformedActivities { get; set; } = [];
+    public Dictionary<string, string> CharacterLocations { get; set; } = [];
 }
 
 public class AssignedCadenceDTO
@@ -53,4 +54,7 @@ public class QuestProgressDTO
     public int SlotIndex { get; set; }
     public string Description { get; set; } = string.Empty;
     public int DurationSeconds { get; set; }
+    public string OriginLocation { get; set; } = string.Empty;
+    public string DestinationLocation { get; set; } = string.Empty;
+    public string PendingQuestName { get; set; } = string.Empty;
 }

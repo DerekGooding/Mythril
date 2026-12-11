@@ -1,0 +1,36 @@
+namespace Mythril.Data;
+
+public partial class ResourceManager
+{
+    public string DefaultLocationName =>
+        _locations.All.Length > 0 ? _locations.All[0].Name : "Village";
+
+    public string GetCharacterLocation(Character character) =>
+        _gameStore.State.CharacterLocations.TryGetValue(character.Name, out var loc) && !string.IsNullOrEmpty(loc)
+            ? loc
+            : DefaultLocationName;
+
+    public void SetCharacterLocation(Character character, string locationName) =>
+        _gameStore.Dispatch(new SetCharacterLocationAction(character.Name, locationName));
+
+    public IEnumerable<Character> GetCharactersAtLocation(string locationName) =>
+        Characters.Where(c => string.Equals(GetCharacterLocation(c), locationName, StringComparison.OrdinalIgnoreCase));
+
+    public string? GetLocationForQuest(Quest quest)
+    {
+        var loc = _locations.All.FirstOrDefault(l => l.Quests.Any(q => q.Name == quest.Name));
+        return string.IsNullOrEmpty(loc.Name) ? null : loc.Name;
+    }
+
+    public int GetTravelSeconds(Character character, string destinationLocation)
+    {
+        var origin = GetCharacterLocation(character);
+        if (string.Equals(origin, destinationLocation, StringComparison.OrdinalIgnoreCase))
+            return 0;
+
+        var originType = GetLocation(origin).Type;
+        var destType = GetLocation(destinationLocation).Type;
+        var assigned = JunctionManager.CurrentlyAssigned(character);
+        return TravelService.GetTravelSeconds(origin, destinationLocation, originType, destType, assigned, UnlockedAbilities);
+    }
+}

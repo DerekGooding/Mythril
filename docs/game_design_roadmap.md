@@ -22,7 +22,7 @@ Each item in this roadmap **must** be executed one at a time (or as an explicitl
 
 ### I. Game Design (Core Trade-Offs & Tactical Tension)
 - [x] **1. FF8 "Spend-to-Weaken" Spell Consumption & Exclusive Spell Allocation** *(Completed 2026-12-11)*
-- [ ] **2. Spatial Party Presence, Travel Time & Mobility Cadence Abilities**
+- [x] **2. Spatial Party Presence, Travel Time & Mobility Cadence Abilities**
 - [ ] **3. Location-Wide Cadence Auras & Co-Location Synergies**
 
 ### II. Systems & Logic (Mechanical Depth & Pacing Formulas)

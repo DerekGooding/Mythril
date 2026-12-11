@@ -41,6 +41,7 @@ public enum EffectType
     AutoQuest,
     Logistics,
     StatBoost,
+    TravelReduction,
 }
 
 public record EffectDefinition(EffectType Type, int Value, string? Target = null);
@@ -151,4 +152,19 @@ public readonly record struct RefinementData(CadenceAbility Ability, Item InputI
         : $"Refine {Recipe.InputQuantity}x {InputItem.Name} into {Recipe.OutputQuantity}x {Recipe.OutputItem.Name}";
     public int BaseDurationSeconds => 15;
     public string TaskTypeKey => "Refinement";
+}
+
+public record TravelTask(
+    string OriginLocation,
+    string DestinationLocation,
+    int TravelDurationSeconds,
+    QuestData? PendingQuest = null) : IGameTask
+{
+    public string Name => $"Travel to {DestinationLocation}";
+    public string Description => PendingQuest != null
+        ? $"{OriginLocation} -> {DestinationLocation} (Next: {PendingQuest.Name})"
+        : $"{OriginLocation} -> {DestinationLocation}";
+    public string PrimaryStat => string.Empty;
+    public int BaseDurationSeconds => TravelDurationSeconds;
+    public string TaskTypeKey => "Travel";
 }

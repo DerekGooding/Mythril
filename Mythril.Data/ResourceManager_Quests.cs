@@ -2,7 +2,7 @@ namespace Mythril.Data;
 
 public partial class ResourceManager
 {
-    public void StartQuest(IGameTask item, Character character, double initialSecondsElapsed = 0, int? targetSlot = null)
+    public void StartQuest(IGameTask item, Character character, double initialSecondsElapsed = 0, int? targetSlot = null, bool skipCostPayment = false)
     {
         lock (_questLock)
         {
@@ -17,18 +17,44 @@ public partial class ResourceManager
                 if (IsInProgress(unlock) || _gameStore.State.UnlockedAbilities.Contains($"{unlock.CadenceName}:{unlock.Ability.Name}")) return;
             }
 
-            if (!CanAfford(item, character)) return;
+            if (!skipCostPayment && !CanAfford(item, character)) return;
 
-            PayCosts(item);
-
-            double statValue = JunctionManager.GetStatValue(character, item.PrimaryStat);
-            var duration = Math.Max(1, (int)(item.BaseDurationSeconds * Math.Pow(0.75, (statValue - 10) / 10.0)));
+            if (!skipCostPayment) PayCosts(item);
 
             var slot = targetSlot ?? 0;
             if (targetSlot == null)
             {
                 var usedSlots = ActiveQuests.Where(p => p.Character.Name == character.Name).Select(p => p.SlotIndex).ToHashSet();
                 while (usedSlots.Contains(slot)) slot++;
+            }
+
+            if (item is QuestData targetQuest)
+            {
+                var questLoc = GetLocationForQuest(targetQuest.Quest);
+                var originLoc = GetCharacterLocation(character);
+                if (questLoc != null && !string.Equals(originLoc, questLoc, StringComparison.OrdinalIgnoreCase))
+                {
+                    var travelSeconds = GetTravelSeconds(character, questLoc);
+                    if (travelSeconds > 0)
+                    {
+                        var travelTask = new TravelTask(originLoc, questLoc, travelSeconds, targetQuest);
+                        var travelProgress = new QuestProgress(travelTask, travelTask.Description, travelSeconds, character, slot) { SecondsElapsed = initialSecondsElapsed };
+                        _gameStore.Dispatch(new StartQuestAction(travelProgress));
+                        return;
+                    }
+                    SetCharacterLocation(character, questLoc);
+                }
+            }
+
+            int duration;
+            if (item is TravelTask travel)
+            {
+                duration = Math.Max(1, travel.BaseDurationSeconds);
+            }
+            else
+            {
+                double statValue = JunctionManager.GetStatValue(character, item.PrimaryStat);
+                duration = Math.Max(1, (int)(item.BaseDurationSeconds * Math.Pow(0.75, (statValue - 10) / 10.0)));
             }
 
             var progress = new QuestProgress(item, item.Description, duration, character, slot) { SecondsElapsed = initialSecondsElapsed };
@@ -135,11 +161,17 @@ public partial class ResourceManager
                 foreach (var req in refinement.Recipe.AdditionalInputs) Inventory.Add(req.Item, req.Quantity);
             }
         }
+        else if (item is TravelTask { PendingQuest: not null } travel)
+        {
+            RefundCosts(travel.PendingQuest);
+        }
     }
 
     public bool IsInProgress(IGameTask item)
     {
-        if (item is QuestData q) return ActiveQuests.Any(p => p.Item is QuestData qd && qd.Name == q.Name);
+        if (item is QuestData q) return ActiveQuests.Any(p =>
+            (p.Item is QuestData qd && qd.Name == q.Name) ||
+            (p.Item is TravelTask { PendingQuest: not null } tt && tt.PendingQuest.Name == q.Name));
         if (item is CadenceUnlock u) return ActiveQuests.Any(p => p.Item is CadenceUnlock ud && ud.Ability.Name == u.Ability.Name && ud.CadenceName == u.CadenceName);
         return false;
     }
@@ -147,6 +179,7 @@ public partial class ResourceManager
     public bool MeetsRequirements(IDroppable item, Character character)
     {
         if (item is Cadence) return true;
+        if (item is TravelTask travel) return travel.PendingQuest == null || MeetsRequirements(travel.PendingQuest, character);
         if (item is QuestData quest)
         {
             if (quest.RequiredStats != null)

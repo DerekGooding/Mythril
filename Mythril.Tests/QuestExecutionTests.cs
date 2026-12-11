@@ -96,6 +96,7 @@ public class QuestExecutionTests
         var questData = new QuestData(quest, detail);
 
         var himbo = _resourceManager!.Characters.First(c => c.Name == "Himbo");
+        _resourceManager.SetCharacterLocation(himbo, "Forest");
 
         _resourceManager.StartQuest(questData, himbo);
 
@@ -112,6 +113,7 @@ public class QuestExecutionTests
         var questData = new QuestData(quest, detail);
 
         var himbo = _resourceManager!.Characters.First(c => c.Name == "Himbo");
+        _resourceManager.SetCharacterLocation(himbo, "Forest");
         _resourceManager.JunctionManager.AddStatBoost(himbo, SandboxContent.Strength, 10); // 10 + 10 = 20
 
         _resourceManager.StartQuest(questData, himbo);

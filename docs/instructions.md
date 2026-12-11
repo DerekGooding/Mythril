@@ -1,5 +1,5 @@
 # How to Play Mythril 
-🛡️ **Last Reviewed:** December 10, 2026
+🛡️ **Last Reviewed:** December 11, 2026
 
 Mythril is a job-based incremental RPG where you manage a party of characters, unlock powerful abilities (Cadences), and tactically manage stats through Junctioning.
 
@@ -20,6 +20,7 @@ You control multiple characters, each with five primary stats:
   - **Recurring**: Repeatable tasks for farming resources.
   - **Unlock**: Special tasks that grant permanent access to new systems or locations.
 - **Duration**: High stats relevant to a task will reduce its completion time.
+- **Spatial Presence & Travel**: Each character occupies a current location (starting in `Village`, shown by the `📍` badge on their card and party icons in the **Locations** tab). Assigning a quest in a different location automatically inserts a **Travel** (`🧭`) leg based on shortest-path biome distance—travel time is **not** reduced by Speed or stats, only by Mobility Cadence abilities (*Deep Dive* for Water biomes, *Wayfinder* for -50% overland travel, and *Riftstep* for instant `0s` teleport). Canceling mid-travel refunds the queued quest's upfront costs. Workshop refinements and Cadence research remain portable (`0s` travel).
 
 ### The Workshop (Refinement)
 Once you unlock refinement abilities, you can use the **Workshop** to turn raw materials (like Iron Ore or Moonberries) into refined magic (like Fire I or Life I). These are essential for Junctioning.

@@ -133,6 +133,15 @@ public partial class RoutedSimulator
             foreach (var req in detail.Requirements) FarmResource(state, req.Item, req.Quantity, steps);
             foreach (var req in detail.Requirements) SubtractFromInventory(state, req.Item.Name, req.Quantity);
         }
+        var questLoc = locations.All.FirstOrDefault(l => l.Quests != null && l.Quests.Any(x => x.Name == q.Name));
+        if (questLoc.Name != null && !string.Equals(state.CurrentLocation, questLoc.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            var originLoc = locations.All.FirstOrDefault(l => string.Equals(l.Name, state.CurrentLocation, StringComparison.OrdinalIgnoreCase));
+            var unlockedCadences = cadences.All.Where(c => state.UnlockedCadences.Contains(c.Name));
+            state.CurrentTime += TravelService.GetTravelSeconds(
+                state.CurrentLocation, questLoc.Name, originLoc.Type, questLoc.Type, unlockedCadences, state.UnlockedAbilities);
+            state.CurrentLocation = questLoc.Name;
+        }
         state.CurrentTime += Math.Max(0.5, detail.DurationSeconds * Math.Pow(0.75, (state.CurrentStats.GetValueOrDefault(detail.PrimaryStat ?? "Vitality", 10) - 10) / 10.0));
         state.CompletedQuests.Add(q.Name);
         if (detail.Rewards != null) foreach (var rew in detail.Rewards) state.Inventory[rew.Item.Name] = GetFromInventory(state, rew.Item.Name) + rew.Quantity;

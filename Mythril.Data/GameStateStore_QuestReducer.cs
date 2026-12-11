@@ -93,6 +93,17 @@ public partial class GameStore
             nextState = AddResource(nextState, new AddResourceAction(refinement.Recipe.OutputItem.Name, refinement.Recipe.OutputQuantity), content, out var oI, out var oQ);
             if (oI != null) { overflowItem = oI; overflowQty = oQ; }
         }
+        else if (item is TravelTask travel)
+        {
+            nextState = nextState with
+            {
+                CharacterLocations = nextState.CharacterLocations.SetItem(characterName, travel.DestinationLocation)
+            };
+            return nextState with
+            {
+                ActiveQuests = nextState.ActiveQuests.RemoveAll(q => q.StartTime == progress.StartTime && q.Character.Name == progress.Character.Name)
+            };
+        }
 
         return nextState with
         {

@@ -89,7 +89,7 @@
   },
   {
     "Name": "Deep Dive",
-    "Description": "Explore the depths with high speed"
+    "Description": "Reduces travel time to and from Water biomes by 75%"
   },
   {
     "Name": "Master Slayer",
@@ -138,5 +138,13 @@
   {
     "Name": "Synthesis I",
     "Description": "Master the art of compounding elemental spells into Tier 2 magic"
+  },
+  {
+    "Name": "Wayfinder",
+    "Description": "Halves overland travel time between locations"
+  },
+  {
+    "Name": "Riftstep",
+    "Description": "Allows instant travel between any unlocked locations"
   }
 ]

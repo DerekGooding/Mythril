@@ -11,6 +11,7 @@ public class SimulationState(Stats stats)
     public HashSet<string> UnlockedAbilities { get; } = [];
     public Dictionary<string, int> CurrentStats { get; } = InitializeStats(stats);
     public int MagicCapacity { get; set; } = 30;
+    public string CurrentLocation { get; set; } = "Village";
 
     private static Dictionary<string, int> InitializeStats(Stats stats)
     {

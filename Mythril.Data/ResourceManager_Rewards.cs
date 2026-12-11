@@ -9,6 +9,12 @@ public partial class ResourceManager
 
         _gameStore.Dispatch(new FinishQuestAction(progress));
 
+        if (progress.Item is TravelTask { PendingQuest: not null } travel)
+        {
+            StartQuest(travel.PendingQuest, progress.Character, 0, progress.SlotIndex, skipCostPayment: true);
+            return Task.CompletedTask;
+        }
+
         if (progress.Item is QuestData questData && questData.Type is QuestType.Single or QuestType.Unlock)
         {
             UpdateUsableLocations();

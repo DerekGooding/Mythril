@@ -29,6 +29,7 @@
                           TotalCount="@stats.Total"
                           OnToggle="@(() => ResourceManager.MarkLocationAsSeen(location))">
                     @{
+                        var stationed = ResourceManager.GetCharactersAtLocation(location.Name).ToList();
                         var quests = location.Quests.ToList();
                         if (_hideCompletedQuests)
                         {
@@ -40,6 +41,16 @@
                             }).ToList();
                         }
                         var sortedQuests = quests.OrderBy(q => ResourceManager.GetQuestDetails(q).Type == QuestType.Recurring).ToList();
+                    }
+                    @if (stationed.Count > 0)
+                    {
+                        <div class="d-flex align-items-center gap-1 px-2 py-1 small text-muted border-bottom" data-testid="location-stationed-party">
+                            <span>Party here:</span>
+                            @foreach (var ch in stationed)
+                            {
+                                <CharacterMiniIcon @key="ch.Name" Character="ch" />
+                            }
+                        </div>
                     }
                     @foreach (var quest in sortedQuests)
                     {
@@ -91,7 +102,8 @@
     private bool IsLocationActive(LocationData data)
     {
         var activeQuestNames = ResourceManager.ActiveQuests.Select(q => q.Name).ToHashSet();
-        return data.Quests.Any(q => activeQuestNames.Contains(q.Name));
+        return data.Quests.Any(q => activeQuestNames.Contains(q.Name))
+            || ResourceManager.ActiveQuests.Any(q => q.Item is TravelTask tt && tt.DestinationLocation == data.Name);
     }
 
     private (int Completed, int Total) GetCompletionStats(LocationData location)

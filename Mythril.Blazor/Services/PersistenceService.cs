@@ -32,13 +32,16 @@ public class PersistenceService(
             ActiveQuests = [.. state.ActiveQuests.Select(q => new QuestProgressDTO {
                 ItemName = q.Name,
                 AbilityName = q.Item is CadenceUnlock cu ? cu.CadenceName : "",
-                ItemType = q.Item is QuestData ? "Quest" : (q.Item is CadenceUnlock ? "CadenceUnlock" : "Refinement"),
+                ItemType = q.Item is QuestData ? "Quest" : (q.Item is CadenceUnlock ? "CadenceUnlock" : (q.Item is TravelTask ? "Travel" : "Refinement")),
                 CharacterName = q.Character.Name,
                 SecondsElapsed = q.SecondsElapsed,
                 StartTime = q.StartTime,
                 SlotIndex = q.SlotIndex,
                 Description = q.Description,
-                DurationSeconds = q.DurationSeconds
+                DurationSeconds = q.DurationSeconds,
+                OriginLocation = q.Item is TravelTask tt ? tt.OriginLocation : string.Empty,
+                DestinationLocation = q.Item is TravelTask tt2 ? tt2.DestinationLocation : string.Empty,
+                PendingQuestName = q.Item is TravelTask { PendingQuest: not null } tt3 ? tt3.PendingQuest.Quest.Name : string.Empty
             })],
             Junctions = [.. state.Junctions.Select(j => new JunctionDTO {
                 CharacterName = j.Character.Name,
@@ -59,7 +62,8 @@ public class PersistenceService(
             IsTestMode = state.IsTestMode,
             ActiveTab = state.ActiveTab,
             LastSaveTime = DateTime.Now,
-            CharacterStatBoosts = state.CharacterPermanentStatBoosts.ToDictionary(k => k.Key, v => v.Value.ToDictionary(ik => ik.Key, iv => iv.Value))
+            CharacterStatBoosts = state.CharacterPermanentStatBoosts.ToDictionary(k => k.Key, v => v.Value.ToDictionary(ik => ik.Key, iv => iv.Value)),
+            CharacterLocations = state.CharacterLocations.ToDictionary(k => k.Key, v => v.Value)
         };
 
         var json = JsonSerializer.Serialize(saveData, _options);
@@ -115,6 +119,14 @@ public class PersistenceService(
                 "Quest" => quests.All.FirstOrDefault(q => q.Name == dto.ItemName) is var q && q.Name != null ? new QuestData(q, details[q]) : null,
                 "CadenceUnlock" => cadences.All.SelectMany(c => c.Abilities).FirstOrDefault(u => u.Ability.Name == dto.ItemName && u.CadenceName == dto.AbilityName) is var u && u.Ability.Name != null ? u : null,
                 "Refinement" => refinements.ByKey.SelectMany(kvp => kvp.Value.Recipes.Select(r => new RefinementData(kvp.Key, r.Key, r.Value, kvp.Value.PrimaryStat))).FirstOrDefault(r => r.Name == dto.ItemName) is var rd && rd.Ability.Name != null ? rd : null,
+                "Travel" => !string.IsNullOrEmpty(dto.OriginLocation) && !string.IsNullOrEmpty(dto.DestinationLocation)
+                    ? new TravelTask(
+                        dto.OriginLocation,
+                        dto.DestinationLocation,
+                        dto.DurationSeconds,
+                        !string.IsNullOrEmpty(dto.PendingQuestName) && quests.All.FirstOrDefault(q => q.Name == dto.PendingQuestName) is var tq && tq.Name != null
+                            ? new QuestData(tq, details[tq]) : null)
+                    : null,
                 _ => null
             };
             if (item == null) return null;
@@ -151,7 +163,8 @@ public class PersistenceService(
             IsTestMode: saveData.IsTestMode,
             HasUnseenCadence: saveData.HasUnseenCadence,
             HasUnseenWorkshop: saveData.HasUnseenWorkshop,
-            ActiveTab: saveData.ActiveTab
+            ActiveTab: saveData.ActiveTab,
+            CharacterLocations: saveData.CharacterLocations.ToImmutableDictionary()
         );
 
         gameStore.Dispatch(new SetStateAction(state));
