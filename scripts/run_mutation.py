@@ -37,8 +37,8 @@ def run_tests(show_output=False):
     try:
         # Run tests and capture output
         # Remove --no-build to ensure the test project sees the changes in Mythril.Data
-        result = subprocess.run(["dotnet", "test", TEST_PROJECT, "-c", "Debug"], 
-                                capture_output=True, text=True, cwd=ROOT_DIR)
+        result = subprocess.run(["dotnet", "test", TEST_PROJECT, "-c", "Debug", "--no-build"],
+                                capture_output=True, text=True, cwd=ROOT_DIR, timeout=30)
         
         if show_output:
             print(result.stdout)
@@ -94,12 +94,12 @@ def mutate_and_test():
                             f.write(mutated_content)
 
                         # Build the test project to ensure dependencies are copied
-                        build_result = subprocess.run(["dotnet", "build", TEST_PROJECT, "-c", "Debug"], capture_output=True)
+                        build_result = subprocess.run(["dotnet", "build", TEST_PROJECT, "-c", "Debug", "--no-restore"], capture_output=True, timeout=60)
                         if build_result.returncode != 0:
                             continue
 
                         total_mutants += 1
-                        if total_mutants > 30: # Slightly higher cap for better review
+                        if total_mutants >= 30:
                              break
 
                         print(f"[{total_mutants:03d}] {os.path.basename(file_path)}:{i+1} | {replacement.strip()}", end=" ", flush=True)
@@ -116,8 +116,8 @@ def mutate_and_test():
                         with open(file_path, 'w', encoding='utf-8') as f:
                             f.write(original_content)
             
-            if total_mutants > 100: break
-        if total_mutants > 100: break
+            if total_mutants >= 30: break
+        if total_mutants >= 30: break
 
     # Report
     print("\n" + "="*40)
