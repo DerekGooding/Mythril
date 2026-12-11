@@ -39,9 +39,21 @@
     height: calc(1.5em + 0.25rem + 2px);
     padding: 0.125rem 0.25rem;
     font-size: 0.75rem;
-    background-color: var(--item-bg);
-    border-color: var(--panel-border);
-    color: var(--text-color);
+    background-color: var(--input-bg);
+    border-color: var(--input-border);
+    color: var(--input-text);
+    caret-color: var(--input-text);
+}
+
+.form-control-xs::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+.form-control-xs:focus {
+    background-color: var(--input-bg);
+    border-color: var(--primary-color);
+    color: var(--input-text);
 }
 
 .btn-xs {
