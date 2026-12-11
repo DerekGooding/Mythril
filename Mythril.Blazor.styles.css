@@ -332,53 +332,6 @@
     box-shadow: 0 0 8px var(--secondary-color);
 }
 
-.character-card-progress-container[b-tzawi3ksml] {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.character-card-progress[b-tzawi3ksml] {
-    height: 3px;
-    background: rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-}
-
-    .character-card-progress:last-child[b-tzawi3ksml] {
-        border-bottom-left-radius: 8px;
-        border-bottom-right-radius: 8px;
-    }
-
-    .character-card-progress .progress-bar[b-tzawi3ksml] {
-        height: 100%;
-        background-color: var(--secondary-color);
-        transition: width 0.1s linear;
-    }
-
-.junction-menu[b-tzawi3ksml] {
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    color: var(--text-color);
-    max-height: 250px;
-    overflow-y: auto;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    z-index: 1000;
-    width: 280px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    margin-top: 5px;
-}
-
-.junction-grid[b-tzawi3ksml] {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
 .character-name[b-tzawi3ksml] {
     margin: 0;
     font-size: 1.1rem;
@@ -396,6 +349,33 @@
 
 .text-muted[b-tzawi3ksml] {
     color: var(--text-muted) !important;
+}
+/* /Components/CharacterProgressBars.razor.rz.scp.css */
+.character-card-progress-container[b-25y8pyoxrh] {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+}
+
+.character-card-progress[b-25y8pyoxrh] {
+    height: 4px;
+    background: rgba(128, 128, 128, 0.25);
+    overflow: hidden;
+}
+
+.character-card-progress:last-child[b-25y8pyoxrh] {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.character-card-progress .progress-bar[b-25y8pyoxrh] {
+    height: 100%;
+    background-color: var(--secondary-color, #00adb5);
+    transition: width 0.1s linear;
 }
 /* /Components/DropZone.razor.rz.scp.css */
 .drop-zone[b-51y69rrxcv] {
@@ -997,6 +977,27 @@
     background: radial-gradient(circle, #ff44aa, #ff88aa);
     clip-path: polygon(50% 15%, 61% 0%, 80% 0%, 100% 20%, 100% 45%, 50% 95%, 0% 45%, 0% 20%, 20% 0%, 39% 0%); /* Heart */
     color: #ff44aa;
+}
+/* /Components/JunctionMenu.razor.rz.scp.css */
+.junction-menu[b-tcq1jpnssm] {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    max-height: 250px;
+    overflow-y: auto;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    width: 280px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    margin-top: 5px;
+}
+
+.junction-grid[b-tcq1jpnssm] {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 /* /Components/PartyPanel.razor.rz.scp.css */
 .party-panel[b-fgj0qpkv83] {

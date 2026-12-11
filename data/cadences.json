@@ -251,6 +251,26 @@
           }
         ],
         "PrimaryStat": "Speed"
+      },
+      {
+        "Ability": "Wayfinder",
+        "Requirements": [
+          {
+            "Item": "Leather",
+            "Quantity": 10
+          },
+          {
+            "Item": "Gold",
+            "Quantity": 300
+          }
+        ],
+        "PrimaryStat": "Speed",
+        "Effects": [
+          {
+            "Type": "TravelReduction",
+            "Value": 50
+          }
+        ]
       }
     ]
   },
@@ -300,7 +320,14 @@
             "Quantity": 50
           }
         ],
-        "PrimaryStat": "Vitality"
+        "PrimaryStat": "Vitality",
+        "Effects": [
+          {
+            "Type": "LocationAura",
+            "Value": 25,
+            "Target": "DropBonus"
+          }
+        ]
       },
       {
         "Ability": "J-Vit",
@@ -333,6 +360,26 @@
           {
             "Item": "Gold",
             "Quantity": 10000
+          }
+        ]
+      },
+      {
+        "Ability": "Riftstep",
+        "PrimaryStat": "Magic",
+        "Requirements": [
+          {
+            "Item": "Mythril Spark",
+            "Quantity": 1
+          },
+          {
+            "Item": "Gold",
+            "Quantity": 5000
+          }
+        ],
+        "Effects": [
+          {
+            "Type": "TravelReduction",
+            "Value": 100
           }
         ]
       }
@@ -373,6 +420,27 @@
           {
             "Type": "MagicCapacity",
             "Value": 100
+          }
+        ]
+      },
+      {
+        "Ability": "Bastion",
+        "Requirements": [
+          {
+            "Item": "Iron Ore",
+            "Quantity": 25
+          },
+          {
+            "Item": "Gold",
+            "Quantity": 1500
+          }
+        ],
+        "PrimaryStat": "Vitality",
+        "Effects": [
+          {
+            "Type": "LocationAura",
+            "Value": 10,
+            "Target": "StatGateReduction"
           }
         ]
       }
@@ -479,7 +547,13 @@
           }
         ],
         "PrimaryStat": "Speed",
-        "Effects": []
+        "Effects": [
+          {
+            "Type": "TravelReduction",
+            "Value": 75,
+            "Target": "Water"
+          }
+        ]
       },
       {
         "Ability": "Refine Water",
@@ -580,6 +654,13 @@
           {
             "Item": "Mythril Spark",
             "Quantity": 1
+          }
+        ],
+        "Effects": [
+          {
+            "Type": "LocationAura",
+            "Value": 15,
+            "Target": "QuestSpeed"
           }
         ]
       }

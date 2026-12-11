@@ -45,7 +45,7 @@
   },
   {
     "Name": "Essence Harvest",
-    "Description": "Increases drop rates."
+    "Description": "Location Aura: +25% quest item drops for all party members in the same location."
   },
   {
     "Name": "J-Str",
@@ -89,7 +89,7 @@
   },
   {
     "Name": "Deep Dive",
-    "Description": "Explore the depths with high speed"
+    "Description": "Reduces travel time to and from Water biomes by 75%"
   },
   {
     "Name": "Master Slayer",
@@ -133,10 +133,22 @@
   },
   {
     "Name": "Lethal Cadence",
-    "Description": "Enhances combat quest speed through perfected technique"
+    "Description": "Location Aura: Reduces quest duration by 15% for all party members in the same location."
   },
   {
     "Name": "Synthesis I",
     "Description": "Master the art of compounding elemental spells into Tier 2 magic"
+  },
+  {
+    "Name": "Wayfinder",
+    "Description": "Halves overland travel time between locations"
+  },
+  {
+    "Name": "Riftstep",
+    "Description": "Allows instant travel between any unlocked locations"
+  },
+  {
+    "Name": "Bastion",
+    "Description": "Location Aura: Lowers quest stat requirements by 10% for all party members in the same location."
   }
 ]
