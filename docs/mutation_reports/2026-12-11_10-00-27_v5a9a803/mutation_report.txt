@@ -1,0 +1,39 @@
+Starting Custom Mutation Testing Pipeline...
+Building project...
+[001] JunctionManager.cs:33 | == -> [SURVIVED]
+[002] JunctionManager.cs:56 | != -> [KILLED]
+[003] JunctionManager.cs:57 | != -> [KILLED]
+[004] JunctionManager.cs:58 | == -> [KILLED]
+[005] JunctionManager.cs:61 | != -> [KILLED]
+[006] JunctionManager.cs:73 | != -> [KILLED]
+[007] JunctionManager.cs:131 | != -> [KILLED]
+[008] JunctionManager.cs:140 | != -> [KILLED]
+[009] JunctionManager.cs:145 | != -> [SURVIVED]
+[010] JunctionManager.cs:146 | == -> [KILLED]
+[011] JunctionManager.cs:148 | / -> [SURVIVED]
+[012] JunctionManager.cs:164 | != -> [SURVIVED]
+[013] JunctionManager.cs:165 | / -> [SURVIVED]
+[014] JunctionManager.cs:165 | == -> [KILLED]
+[015] JunctionManager.cs:166 | - -> [KILLED]
+[016] JunctionManager.cs:167 | + -> [KILLED]
+[017] ResourceManager_Quests.cs:9 | != -> [KILLED]
+[018] ResourceManager_Quests.cs:9 | < -> [KILLED]
+[019] ResourceManager_Quests.cs:25 | != -> [KILLED]
+[020] ResourceManager_Quests.cs:27 | != -> [KILLED]
+[021] ResourceManager_Quests.cs:38 | < -> [KILLED]
+[022] ResourceManager_Quests.cs:57 | + -> [KILLED]
+[023] ResourceManager_Quests.cs:57 | / -> [KILLED]
+[024] ResourceManager_Quests.cs:89 | > -> [KILLED]
+[025] ResourceManager_Quests.cs:97 | > -> [KILLED]
+[026] ResourceManager_Quests.cs:108 | > -> [KILLED]
+[027] ResourceManager_Quests.cs:120 | > -> [SURVIVED]
+[028] ResourceManager_Quests.cs:123 | != -> [SURVIVED]
+[029] ResourceManager_Quests.cs:125 | < -> [KILLED]
+
+========================================
+Mutation Report Summary
+Total Mutants:  30
+Killed:         22
+Survived:       7
+Mutation Score: 73.33%
+========================================

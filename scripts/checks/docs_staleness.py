@@ -39,9 +39,13 @@ def check_docs_staleness() -> int:
             if not last_sha:
                 continue
 
-            changed_files = subprocess.check_output(
+            changed_files = set(subprocess.check_output(
                 ["git", "diff", "--name-only", f"{last_sha}..HEAD"], text=True
-            ).splitlines()
+            ).splitlines())
+            wt_lines = subprocess.check_output(["git", "status", "--porcelain"], text=True).splitlines()
+            for line in wt_lines:
+                if len(line) > 3:
+                    changed_files.add(line[3:].strip().strip('"'))
             source_changes = [f for f in changed_files if Path(f).suffix in SOURCE_EXTENSIONS]
 
             if len(source_changes) > DOCS_STALENESS_THRESHOLD:

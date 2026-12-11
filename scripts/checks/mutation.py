@@ -59,9 +59,13 @@ def check_mutation_staleness() -> int:
         if not last_sha:
             return 0
 
-        changed_files = subprocess.check_output(
+        changed_files = set(subprocess.check_output(
             ["git", "diff", "--name-only", f"{last_sha}..HEAD"], text=True
-        ).splitlines()
+        ).splitlines())
+        wt_lines = subprocess.check_output(["git", "status", "--porcelain"], text=True).splitlines()
+        for line in wt_lines:
+            if len(line) > 3:
+                changed_files.add(line[3:].strip().strip('"'))
         test_changes = [
             f for f in changed_files
             if ("Mythril.Tests" in f or "Tests.cs" in f) and f.endswith(".cs")
