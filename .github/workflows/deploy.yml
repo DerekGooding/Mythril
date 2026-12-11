@@ -71,11 +71,8 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install playwright pytest
-          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
-            playwright install chromium --with-deps
-          else
-            playwright install-deps chromium
-          fi
+          playwright install chromium --with-deps
+          npx playwright install chromium
 
       - name: Publish Blazor Release (Single Build)
         run: |
@@ -87,7 +84,14 @@ jobs:
         env:
           MYTHRIL_PUBLISHED_WWWROOT: output/blazor_publish/wwwroot
         run: |
-          python scripts/check_health.py
+          python -u scripts/check_health.py
+
+      - name: Print Health Summary on Failure
+        if: failure()
+        run: |
+          if [ -f scripts/data/health_summary.json ]; then
+            cat scripts/data/health_summary.json
+          fi
 
       - name: Package Health Shields & Version Metadata
         if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

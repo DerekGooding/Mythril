@@ -46,7 +46,7 @@ def check_mutation_staleness() -> int:
     if not report_dirs:
         return 0
 
-    latest_report = max(report_dirs, key=lambda p: p.stat().st_mtime)
+    latest_report = max(report_dirs, key=lambda p: p.name)
 
     try:
         subprocess.check_call(
