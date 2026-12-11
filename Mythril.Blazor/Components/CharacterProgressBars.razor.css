@@ -1,0 +1,26 @@
+.character-card-progress-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+}
+
+.character-card-progress {
+    height: 4px;
+    background: rgba(128, 128, 128, 0.25);
+    overflow: hidden;
+}
+
+.character-card-progress:last-child {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.character-card-progress .progress-bar {
+    height: 100%;
+    background-color: var(--secondary-color, #00adb5);
+    transition: width 0.1s linear;
+}

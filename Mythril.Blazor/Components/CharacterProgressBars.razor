@@ -10,7 +10,7 @@
             if (double.IsNaN(progressValue) || double.IsInfinity(progressValue)) progressValue = 0.0;
             var progressPercent = Math.Clamp(progressValue * 100, 0, 100);
             var progressStyle = $"width: {progressPercent.ToString("0.##", CultureInfo.InvariantCulture)}%";
-            <div class="character-card-progress" @key="progress">
+            <div class="character-card-progress" @key="progress.SlotIndex">
                 <div class="progress-bar" style="@progressStyle"></div>
             </div>
         }
