@@ -1,4 +1,5 @@
 :root {
+    color-scheme: dark;
     --bg-color: #121212;
     --text-color: #e0e0e0;
     --text-muted: #b0b0b0;
@@ -64,7 +65,13 @@ a, .btn-link {
     background-color: var(--input-bg);
     color: var(--input-text);
     border-color: var(--input-border);
+    caret-color: var(--input-text);
 }
+
+    .form-control::placeholder {
+        color: var(--text-muted);
+        opacity: 1;
+    }
 
     .form-control:focus {
         background-color: var(--input-bg);
@@ -72,6 +79,12 @@ a, .btn-link {
         border-color: var(--primary-color);
         box-shadow: 0 0 0 0.25rem rgba(187, 134, 252, 0.25);
     }
+
+.form-select {
+    background-color: var(--input-bg);
+    color: var(--input-text);
+    border-color: var(--input-border);
+}
 
 .card {
     background-color: var(--card-bg);
