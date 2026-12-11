@@ -33,4 +33,15 @@ public partial class ResourceManager
         var assigned = JunctionManager.CurrentlyAssigned(character);
         return TravelService.GetTravelSeconds(origin, destinationLocation, originType, destType, assigned, UnlockedAbilities);
     }
+
+    public IReadOnlyList<ActiveLocationAura> GetActiveAurasAtLocation(string locationName) =>
+        LocationAuraService.GetActiveAurasAtLocation(_gameStore.State, _content, locationName);
+
+    public int GetEffectiveRequiredStat(QuestData quest, Character character, int baseRequired)
+    {
+        var questLoc = GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character);
+        var locReduction = LocationAuraService.GetAuraBonus(_gameStore.State, _content, questLoc, LocationAuraService.StatGateReductionTarget);
+        var personalReduction = LocationAuraService.GetPersonalAuraBonus(_gameStore.State, _content, character.Name, LocationAuraService.StatGateReductionTarget);
+        return LocationAuraService.GetEffectiveRequiredStat(baseRequired, Math.Max(locReduction, personalReduction));
+    }
 }

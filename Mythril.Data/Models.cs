@@ -42,9 +42,11 @@ public enum EffectType
     Logistics,
     StatBoost,
     TravelReduction,
+    LocationAura,
 }
 
 public record EffectDefinition(EffectType Type, int Value, string? Target = null);
+public record ActiveLocationAura(string AbilityName, string CadenceName, string SourceCharacterName, string Target, int Value);
 
 public partial record struct CadenceAbility(string Name, string Description) : INamed
 {

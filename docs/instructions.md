@@ -21,6 +21,7 @@ You control multiple characters, each with five primary stats:
   - **Unlock**: Special tasks that grant permanent access to new systems or locations.
 - **Duration**: High stats relevant to a task will reduce its completion time.
 - **Spatial Presence & Travel**: Each character occupies a current location (starting in `Village`, shown by the `📍` badge on their card and party icons in the **Locations** tab). Assigning a quest in a different location automatically inserts a **Travel** (`🧭`) leg based on shortest-path biome distance—travel time is **not** reduced by Speed or stats, only by Mobility Cadence abilities (*Deep Dive* for Water biomes, *Wayfinder* for -50% overland travel, and *Riftstep* for instant `0s` teleport). Canceling mid-travel refunds the queued quest's upfront costs. Workshop refinements and Cadence research remain portable (`0s` travel).
+- **Location-Wide Cadence Auras**: Characters carrying unlocked Aura abilities (*Mythril Weaver*'s *Essence Harvest* for `+25%` quest drops, *The Sentinel*'s *Bastion* for `-10%` stat gates, and *Slayer*'s *Lethal Cadence* for `-15%` quest duration) buff **every party member currently stationed in the same location** (shown as aura badges in the **Locations** tab).
 
 ### The Workshop (Refinement)
 Once you unlock refinement abilities, you can use the **Workshop** to turn raw materials (like Iron Ore or Moonberries) into refined magic (like Fire I or Life I). These are essential for Junctioning.

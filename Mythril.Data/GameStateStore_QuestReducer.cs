@@ -46,9 +46,12 @@ public partial class GameStore
         {
             if (questData.Rewards != null)
             {
+                var charLoc = LocationAuraService.GetCharacterLocation(nextState, content, characterName);
+                var dropBonus = LocationAuraService.GetAuraBonus(nextState, content, charLoc, LocationAuraService.DropBonusTarget);
                 foreach (var reward in questData.Rewards)
                 {
-                    nextState = AddResource(nextState, new AddResourceAction(reward.Item.Name, reward.Quantity), content, out var oI, out var oQ);
+                    var qty = LocationAuraService.GetBoostedRewardQuantity(reward.Quantity, dropBonus);
+                    nextState = AddResource(nextState, new AddResourceAction(reward.Item.Name, qty), content, out var oI, out var oQ);
                     if (oI != null) { overflowItem = oI; overflowQty = oQ; }
                 }
             }

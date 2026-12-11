@@ -3067,7 +3067,7 @@
     "type": "Ability",
     "name": "Essence Harvest",
     "data": {
-      "description": "Increases drop rates.",
+      "description": "Location Aura: +25% quest item drops for all party members in the same location.",
       "primary_stat": "Vitality",
       "metadata": {}
     },
@@ -3083,7 +3083,14 @@
           "quantity": 50
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "Type": "LocationAura",
+        "Value": 25,
+        "Target": "DropBonus"
+      }
+    ]
   },
   {
     "id": "ability_mythril_weaver_j_vit",
@@ -3269,6 +3276,36 @@
     ]
   },
   {
+    "id": "ability_the_sentinel_bastion",
+    "type": "Ability",
+    "name": "Bastion",
+    "data": {
+      "description": "Location Aura: Lowers quest stat requirements by 10% for all party members in the same location.",
+      "primary_stat": "Vitality",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_iron_ore",
+          "quantity": 25
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 1500
+        }
+      ]
+    },
+    "effects": [
+      {
+        "Type": "LocationAura",
+        "Value": 10,
+        "Target": "StatGateReduction"
+      }
+    ]
+  },
+  {
     "id": "cadence_the_sentinel",
     "type": "Cadence",
     "name": "The Sentinel",
@@ -3291,6 +3328,10 @@
         },
         {
           "targetId": "ability_the_sentinel_magic_pocket_ii",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_the_sentinel_bastion",
           "quantity": 1
         }
       ]
@@ -3706,7 +3747,7 @@
     "type": "Ability",
     "name": "Lethal Cadence",
     "data": {
-      "description": "Enhances combat quest speed through perfected technique",
+      "description": "Location Aura: Reduces quest duration by 15% for all party members in the same location.",
       "primary_stat": "Strength",
       "metadata": {}
     },
@@ -3722,7 +3763,14 @@
           "quantity": 1
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "Type": "LocationAura",
+        "Value": 15,
+        "Target": "QuestSpeed"
+      }
+    ]
   },
   {
     "id": "cadence_slayer",

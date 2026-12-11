@@ -3,7 +3,7 @@
     "failure_count": 0,
     "metrics": {
         "monoliths": 0,
-        "coverage": 82.88,
+        "coverage": 83.19,
         "mutation_score": 0.0,
         "missing_tests": 0,
         "key_violations": 0,
@@ -100,8 +100,8 @@
         },
         "test_passed": true,
         "test_counts": {
-            "total": 235,
-            "passed": 235,
+            "total": 240,
+            "passed": 240,
             "failed": 0
         },
         "self_integrity": 0

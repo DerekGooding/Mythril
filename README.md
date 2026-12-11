@@ -31,8 +31,8 @@ From architectural design and core logic implementation to the Blazor frontend a
 ## 🛠️ Technical Stack & Architecture
 - **Frontend**: Blazor WebAssembly (.NET 10) utilizing advanced Flexbox/Grid layouts for full-viewport stability.
 - **Core Logic**: C# 13 / .NET 10 Libraries with a clean separation of concerns:
-    - `ResourceManager`: The orchestrator of game state and asynchronous progression.
-    - `JunctionManager`: Handles the complex stat-calculation logic and magic assignments.
+    - `ResourceManager`: The orchestrator of game state, spatial travel (`TravelService`), location auras (`LocationAuraService`), and asynchronous progression.
+    - `JunctionManager`: Handles exclusive 1-to-1 FF8 spell junctioning, Cadence assignments, and stat calculations.
     - `InventoryManager`: Manages resource collection, pinning, and capacity limits.
 - **State Management**: Serialized state preservation via `PersistenceService` in `LocalStorage`.
 - **Content Management**: A Python-based **Content Manager Module** (`modules/contentManager`) provides a GUI for rapidly editing game data (Quests, Items, Cadences, Refinements) with built-in validation and automated backups.

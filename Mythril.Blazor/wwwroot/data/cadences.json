@@ -320,7 +320,14 @@
             "Quantity": 50
           }
         ],
-        "PrimaryStat": "Vitality"
+        "PrimaryStat": "Vitality",
+        "Effects": [
+          {
+            "Type": "LocationAura",
+            "Value": 25,
+            "Target": "DropBonus"
+          }
+        ]
       },
       {
         "Ability": "J-Vit",
@@ -413,6 +420,27 @@
           {
             "Type": "MagicCapacity",
             "Value": 100
+          }
+        ]
+      },
+      {
+        "Ability": "Bastion",
+        "Requirements": [
+          {
+            "Item": "Iron Ore",
+            "Quantity": 25
+          },
+          {
+            "Item": "Gold",
+            "Quantity": 1500
+          }
+        ],
+        "PrimaryStat": "Vitality",
+        "Effects": [
+          {
+            "Type": "LocationAura",
+            "Value": 10,
+            "Target": "StatGateReduction"
           }
         ]
       }
@@ -626,6 +654,13 @@
           {
             "Item": "Mythril Spark",
             "Quantity": 1
+          }
+        ],
+        "Effects": [
+          {
+            "Type": "LocationAura",
+            "Value": 15,
+            "Target": "QuestSpeed"
           }
         ]
       }

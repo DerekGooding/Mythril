@@ -55,6 +55,12 @@ public partial class ResourceManager
             {
                 double statValue = JunctionManager.GetStatValue(character, item.PrimaryStat);
                 duration = Math.Max(1, (int)(item.BaseDurationSeconds * Math.Pow(0.75, (statValue - 10) / 10.0)));
+                if (item is QuestData qd)
+                {
+                    var activeLoc = GetLocationForQuest(qd.Quest) ?? GetCharacterLocation(character);
+                    var speedAura = LocationAuraService.GetAuraBonus(_gameStore.State, _content, activeLoc, LocationAuraService.QuestSpeedTarget);
+                    duration = LocationAuraService.GetBoostedDuration(duration, speedAura);
+                }
             }
 
             var progress = new QuestProgress(item, item.Description, duration, character, slot) { SecondsElapsed = initialSecondsElapsed };
@@ -87,7 +93,8 @@ public partial class ResourceManager
             {
                 foreach (var stat in quest.RequiredStats)
                 {
-                    if (JunctionManager.GetStatValue(character.Value, stat.Key) < stat.Value) return false;
+                    var required = GetEffectiveRequiredStat(quest, character.Value, stat.Value);
+                    if (JunctionManager.GetStatValue(character.Value, stat.Key) < required) return false;
                 }
             }
             return true;
@@ -186,7 +193,8 @@ public partial class ResourceManager
             {
                 foreach (var stat in quest.RequiredStats)
                 {
-                    if (JunctionManager.GetStatValue(character, stat.Key) < stat.Value) return false;
+                    var required = GetEffectiveRequiredStat(quest, character, stat.Value);
+                    if (JunctionManager.GetStatValue(character, stat.Key) < required) return false;
                 }
             }
             return true;

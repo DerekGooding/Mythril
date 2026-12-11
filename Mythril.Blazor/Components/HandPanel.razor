@@ -30,6 +30,7 @@
                           OnToggle="@(() => ResourceManager.MarkLocationAsSeen(location))">
                     @{
                         var stationed = ResourceManager.GetCharactersAtLocation(location.Name).ToList();
+                        var activeAuras = ResourceManager.GetActiveAurasAtLocation(location.Name);
                         var quests = location.Quests.ToList();
                         if (_hideCompletedQuests)
                         {
@@ -44,11 +45,20 @@
                     }
                     @if (stationed.Count > 0)
                     {
-                        <div class="d-flex align-items-center gap-1 px-2 py-1 small text-muted border-bottom" data-testid="location-stationed-party">
+                        <div class="d-flex flex-wrap align-items-center gap-1 px-2 py-1 small text-muted border-bottom" data-testid="location-stationed-party">
                             <span>Party here:</span>
                             @foreach (var ch in stationed)
                             {
                                 <CharacterMiniIcon @key="ch.Name" Character="ch" />
+                            }
+                            @foreach (var aura in activeAuras)
+                            {
+                                <span @key="@($"{aura.SourceCharacterName}:{aura.AbilityName}")"
+                                      class="badge bg-info-subtle text-body border small ms-1"
+                                      data-testid="location-aura-badge"
+                                      title="@($"{aura.AbilityName} ({aura.SourceCharacterName})")">
+                                    @FormatAuraLabel(aura)
+                                </span>
                             }
                         </div>
                     }
@@ -91,6 +101,14 @@
     }
 
     public QuestData QuestToData(Quest quest) => new QuestData(quest, ResourceManager.GetQuestDetails(quest));
+
+    private static string FormatAuraLabel(ActiveLocationAura aura) => aura.Target switch
+    {
+        LocationAuraService.DropBonusTarget => $"✨ {aura.AbilityName} +{aura.Value}% Drops",
+        LocationAuraService.StatGateReductionTarget => $"🛡️ {aura.AbilityName} -{aura.Value}% Gates",
+        LocationAuraService.QuestSpeedTarget => $"⚔️ {aura.AbilityName} -{aura.Value}% Time",
+        _ => $"✨ {aura.AbilityName}"
+    };
 
     private string GetLocationType(LocationData data)
     {

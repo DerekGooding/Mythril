@@ -45,7 +45,7 @@
   },
   {
     "Name": "Essence Harvest",
-    "Description": "Increases drop rates."
+    "Description": "Location Aura: +25% quest item drops for all party members in the same location."
   },
   {
     "Name": "J-Str",
@@ -133,7 +133,7 @@
   },
   {
     "Name": "Lethal Cadence",
-    "Description": "Enhances combat quest speed through perfected technique"
+    "Description": "Location Aura: Reduces quest duration by 15% for all party members in the same location."
   },
   {
     "Name": "Synthesis I",
@@ -146,5 +146,9 @@
   {
     "Name": "Riftstep",
     "Description": "Allows instant travel between any unlocked locations"
+  },
+  {
+    "Name": "Bastion",
+    "Description": "Location Aura: Lowers quest stat requirements by 10% for all party members in the same location."
   }
 ]

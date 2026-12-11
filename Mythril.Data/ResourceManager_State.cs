@@ -3,6 +3,7 @@ namespace Mythril.Data;
 public partial class ResourceManager
 {
     private readonly GameStore _gameStore;
+    private readonly GameContent _content;
     private readonly Items _items;
     private readonly Quests _quests;
     private readonly QuestUnlocks _questUnlocks;
@@ -23,6 +24,7 @@ public partial class ResourceManager
         PathfindingService pathfinding)
     {
         _gameStore = gameStore;
+        _content = content;
         _items = content.Items;
         _quests = content.Quests;
         _questUnlocks = content.QuestUnlocks;
