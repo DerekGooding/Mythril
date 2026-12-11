@@ -85,8 +85,15 @@ public class DashboardViewModelTests : BunitTestBase
         await DashboardViewModel.OnVersionClickAsync();
         Assert.IsTrue(AuthService.IsAuthenticated);
 
+        SnackbarService.Show("Stale 1", "info");
+        SnackbarService.Show("Stale 2", "warning");
+
         await DashboardViewModel.ResetGameAsync();
         Assert.IsFalse(ResourceManager.IsTestMode);
+
+        Assert.IsTrue(SnackbarService.TryDequeue(out var first));
+        Assert.AreEqual("Game Reset", first.Message);
+        Assert.IsFalse(SnackbarService.TryDequeue(out _), "Backlogged snackbars should be cleared on reset.");
     }
 
     [TestMethod]

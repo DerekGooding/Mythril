@@ -91,6 +91,7 @@ public sealed class DashboardViewModel(
     {
         await persistenceService.ClearSaveAsync();
         resourceManager.Initialize();
+        snackbarService.Clear();
         snackbarService.Show("Game Reset", "warning");
         NotifyChanged();
     }

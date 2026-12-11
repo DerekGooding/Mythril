@@ -1,9 +1,10 @@
+@implements IDisposable
 @inject Services.SnackbarService SnackbarService
 
 <div class="snackbar-container">
     @if (visible)
     {
-        <div class="snackbar @severity" key="@message">
+        <div class="snackbar @severity" data-testid="snackbar-message" @key="message">
             @message
         </div>
     }
@@ -14,10 +15,20 @@
     private string severity = "info";
     private bool visible;
     private bool isProcessing;
+    private CancellationTokenSource? _delayCts;
 
     protected override void OnInitialized()
     {
         SnackbarService.OnChange += ProcessQueue;
+        SnackbarService.OnClear += HandleClear;
+    }
+
+    private void HandleClear()
+    {
+        _delayCts?.Cancel();
+        visible = false;
+        message = string.Empty;
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private async Task ProcessQueue()
@@ -27,25 +38,53 @@
 
         isProcessing = true;
 
-        while (SnackbarService.TryDequeue(out var item))
+        try
         {
-            message = item.Message;
-            severity = item.Severity;
-            visible = true;
-            StateHasChanged();
+            while (SnackbarService.TryDequeue(out var item))
+            {
+                _delayCts?.Dispose();
+                _delayCts = new CancellationTokenSource();
+                var token = _delayCts.Token;
 
-            await Task.Delay(3000); // show per message
-            visible = false;
-            StateHasChanged();
+                message = item.Message;
+                severity = item.Severity;
+                visible = true;
+                await InvokeAsync(StateHasChanged);
 
-            await Task.Delay(250); // gap between snackbars
+                try
+                {
+                    await Task.Delay(3000, token);
+                }
+                catch (OperationCanceledException)
+                {
+                    visible = false;
+                    await InvokeAsync(StateHasChanged);
+                    continue;
+                }
+
+                visible = false;
+                await InvokeAsync(StateHasChanged);
+
+                try
+                {
+                    await Task.Delay(250, token);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            }
         }
-
-        isProcessing = false;
+        finally
+        {
+            isProcessing = false;
+        }
     }
 
     public void Dispose()
     {
         SnackbarService.OnChange -= ProcessQueue;
+        SnackbarService.OnClear -= HandleClear;
+        _delayCts?.Cancel();
+        _delayCts?.Dispose();
     }
 }
