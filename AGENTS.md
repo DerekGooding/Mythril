@@ -26,4 +26,5 @@ This project uses agentic workflows to maintain its health and quality.
 ## Recent Improvements (December 2026)
 - **Pure DI & Zero-Dependency Domain**: Replaced `ContentHost` (`SimpleInjection`) and `Newtonsoft.Json` with injected `GameContent`, pure `GameStore` reducers, typed `IGameTask`, and `HiddenCadenceRules`.
 - **ViewModel & Component Limits**: Added `DashboardViewModel` (`PeriodicTimer` loop, no JS `eval`), `AppInitializerService`, and decomposed `Home.razor` & `CharacterDisplay.razor` below 150 markup / 100 code-behind / 5 inject limits.
+- **FF8 Exclusive Spells & Reset Polish**: Enforced 1-to-1 global spell-to-stat junctioning with Spend-to-Weaken warnings and immediate snackbar queue clearing on reset.
 - **Zero-Exemption DevOps**: Removed `IGNORED_FILES`, enforced `TreatWarningsAsErrors`, branch coverage (`>=60%`), 100% quest reachability + 0 infinite loops, and hard-gated GitHub Pages CI/CD.

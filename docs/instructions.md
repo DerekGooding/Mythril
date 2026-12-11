@@ -27,6 +27,8 @@ Once you unlock refinement abilities, you can use the **Workshop** to turn raw m
 ### Junctioning Magic
 Junctioning allows you to assign refined magic to your character's stats for significant bonuses.
 - **Tactile Junctioning**: Drag magic items directly from your **Inventory** onto a character's stat badge (e.g., S for Strength).
+- **Exclusive Spell Allocation**: Each spell stack can only be junctioned to **one character and stat globally** at a time. Assigning an already-junctioned spell moves it from its previous owner (shown by the colored owner badge in Inventory).
+- **Spend-to-Weaken**: Quests and Workshop syntheses that consume a currently junctioned spell display a `⚠ Uses <Spell>` warning and lower the bound stat until you replenish the spell (your junction slot stays bound at `0` so refarming restores it automatically).
 - **Stat Preview**: While dragging, you will see a preview of how the stat will change (↑ for increase, ↓ for decrease).
 - **Removal**: Use the "Link Off" icon on the character display to enter Removal Mode, then click any junctioned stat to clear it.
 - **Limits**: Stats are capped at a maximum of **255**.

@@ -57,6 +57,7 @@ Mythril features a job-based progression system where you manage a party of char
 ## 🚀 Recent Updates (December 2026)
 - **Pure DI & Unified Content Graph**: Replaced static `ContentHost` (`SimpleInjection`) and `Newtonsoft.Json` with an injected `GameContent` aggregate and unified `System.Text.Json` `ContentLoader` shared across Blazor, Headless, and parallel MSTest suites.
 - **ViewModel & Component Hardening**: Introduced `DashboardViewModel` (single-threaded `PeriodicTimer` game loop, zero JS `eval()`), `AppInitializerService`, typed `IGameTask`/`IDroppable` contracts, and decomposed `Home.razor` / `CharacterDisplay.razor` to satisfy strict 150/100/5-inject limits.
+- **FF8 Exclusive Spell Allocation & Spend-to-Weaken**: Enforced global 1-to-1 spell-to-stat junctioning with owner badges, steal notifications, Spend-to-Weaken card warnings, and immediate snackbar queue clearing on game reset.
 - **Zero-Exemption Agentic DevOps & Hard-Gated CI**: Eliminated `IGNORED_FILES`, enabled `TreatWarningsAsErrors`, wired real `FlowSimulator.DetectInfiniteLoops()`, fixed the `items.json` schema bug unlocking all 48/48 quests, and hard-gated GitHub Actions CI/CD with Playwright console-error assertions.
 
 ## 🚀 Getting Started
