@@ -24,6 +24,9 @@ jobs:
         run: |
           dotnet tool restore
           dotnet stryker
+        env:
+          # In seconds. If a replacement test runner misses the default of 90, Stryker crashes and loses the whole run.
+          VSTEST_CONNECTION_TIMEOUT: 300
 
       - uses: actions/upload-artifact@v7
         if: always()
