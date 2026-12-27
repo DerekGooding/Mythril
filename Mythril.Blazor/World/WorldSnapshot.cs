@@ -52,7 +52,7 @@ public sealed record WorldHero(string Name, string Label, string Color, string L
 {
     public string Status => Task switch
     {
-        null when IsWaiting => $"Waiting in {Location}",
+        null when IsWaiting => "Waiting",
         null => $"Idle in {Location}",
         { To: { } destination } => $"Walking to {destination}",
         _ => Task.Name,

@@ -334,7 +334,7 @@ public class PartyQuestTests : BunitTestBase
 
         await screen.InvokeAsync(() => PassAsync(TravelSeconds + 1));
         await screen.InvokeAsync(() => DashboardViewModel.CloseStory());
-        Assert.Contains("Waiting in Forest", screen.Find(Id("world-party-protagonist")).TextContent);
+        Assert.Contains("Waiting", screen.Find(Id("world-party-protagonist")).TextContent);
         screen.Find(Id("world-party-protagonist")).Click();
         Assert.AreEqual("waiting for Rowan and Wren", screen.Find(Id("world-wait")).TextContent);
     }

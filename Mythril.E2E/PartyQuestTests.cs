@@ -11,7 +11,7 @@ public class PartyQuestTests : WorldTestBase
         """;
 
     private static string Save(string place) => $$"""
-        { "CompletedQuests": ["Prologue", "Tutorial Section", "Rekindling the Spark", "Power the Forge", "Defeat the Crystal Warden"], "HasSeenPaceNote": true,
+        { "CompletedQuests": ["Prologue", "Tutorial Section", "Rekindling the Spark", "Power the Forge", "Defeat the Crystal Warden", "Set the Four Notes"], "HasSeenPaceNote": true,
           "MagicCapacity": 100, "Inventory": { "Fire I": 100, "Ice I": 100, "Earth I": 100, "Water I": 100 }, {{Boosts}},
           "CharacterLocations": { "Protagonist": "{{place}}", "Wifu": "{{place}}", "Himbo": "{{place}}" }, "LastSaveTime": "{{DateTime.Now:O}}" }
         """;
@@ -31,7 +31,7 @@ public class PartyQuestTests : WorldTestBase
         await Assertions.Expect(quest.GetByTestId("party-strength")).ToContainTextAsync("100 Strength: Ash");
         await ShootAsync("picked");
         await PressAsync(page.GetByTestId("world-party-protagonist"), phone);
-        await Assertions.Expect(page.GetByTestId("world-party-protagonist")).ToContainTextAsync("Waiting in Mythril Sanctum");
+        await Assertions.Expect(page.GetByTestId("world-party-protagonist")).ToContainTextAsync("Waiting");
         await Assertions.Expect(page.GetByTestId("world-hint")).ToContainTextAsync("Who else joins");
 
         // Put the quest back, and give it to the second hero by drag.

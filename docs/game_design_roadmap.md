@@ -21,7 +21,7 @@ Work on one item at a time, and agree a plan with the owner before starting it. 
 ### II. Systems & Logic (Mechanical Depth & Pacing Formulas)
 - [ ] **4. Dual-Formula Scaling: Multiplicative Quests + Stat-Bracket Refinements**
 - [ ] **5. Charge-Based & Migrating "Surge" Quests (3/3 Cooldown Pool)**
-- [ ] **6. Multi-Character "Party Quests" (Milestone Encounters)**
+- [x] **6. Multi-Character "Party Quests" (Milestone Encounters)**
 
 ### III. Content (Mid-Game Economy, Reworks & Progression Chains)
 - [ ] **7. Elemental & Industrial Mid-Game Rework (Lightning Early-Speed + Ore Smelting Chain)**

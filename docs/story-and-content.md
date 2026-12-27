@@ -62,6 +62,17 @@ The miners are missing, the forest is sick, and an old book teaches the first ca
 
 The forge has woken the Founders' machines. The party reopens the Foundry, raises a line of conduits to the summit, and pulls bells out of the sea. In the library they learn that the Forge was put out on purpose, but not why. Three more wardens fall and each leaves a note. With root, stone, tide and storm in the door, the Mythril Construct wakes. Behind it, the rift is already open.
 
+Built on 2026-12-27. The tables show the game as it is. It differs from the first plan in these points:
+
+- **Both wardens take 12 minutes, not 14,** and need a third stat, one for each hero.
+- **Catch the Lightning and Set the Four Notes take 8 minutes, not 10,** and use fewer conduits. Raise the Lesser Bells uses less bronze. The new abilities and Synthesis I cost about half the planned gold, and fewer feathers. At the planned prices, the last third of the act had long waits.
+- **Gather Archive Fragments also waits for Rekindling the Spark,** so the library work starts with the act.
+- **Ring the Evening Bell comes after Raise the Lesser Bells,** not after the first crab hunt.
+- **Heavy Training now comes after Raise the Lesser Bells, and Ascetic Meditation after Catch the Lightning.** Both used to come after the Construct. They give free heroes something to do around the fights.
+- **The Construct costs 60 of each spell instead of 100,** and also needs Set the Four Notes.
+
+**Opening lines:** *"The forge has woken the Founders' machines. The strange wall in the mine is warm to the touch. Four notes are missing from the world, and each has a warden."*
+
 **Closing lines:** *"The wardens weren't keeping us out. They were keeping it in."*
 
 | Quest | Place | Time | Stats | Costs | Gives | After | Opens |
@@ -72,19 +83,19 @@ The forge has woken the Founders' machines. The party reopens the Foundry, raise
 | Repair the Ore Rail | Old Foundry | 9 min | **Strength 80** | 20 Iron Ingot | 2 Mythril Component, 30 Crystal Shards | Light the First Crucible | Raise the Conduit Line |
 | Raise the Conduit Line | Crystal Peaks | 9 min | **Strength 85**, Speed 70 | 4 Conduit | 8,000 Gold | Repair the Ore Rail, High Altitude Survey | Stormspire |
 | Climb the Spire | Stormspire | 8 min | **Speed 85** | – | 10 Storm Feather, 5,000 Gold | Hunt Storm Kites | Catch the Lightning |
-| Catch the Lightning | Stormspire | 10 min | **Magic 90** | 80 Lightning I, 4 Conduit | 1 Mythril Spark | Climb the Spire | Defeat the Storm Warden |
-| Defeat the Storm Warden (boss, party) | Stormspire | 14 min | **Speed 100**, Magic 90 | 30 Potion | 20 Storm Feather, 10,000 Gold | Catch the Lightning | Listen to the Storm |
+| Catch the Lightning | Stormspire | 8 min | **Magic 90** | 60 Lightning I, 2 Conduit | 1 Mythril Spark | Climb the Spire | Defeat the Storm Warden |
+| Defeat the Storm Warden (boss, party) | Stormspire | 12 min | Speed 100, Magic 90, **Vitality 80** | 30 Potion | 20 Storm Feather, 10,000 Gold | Catch the Lightning | Listen to the Storm |
 | Listen to the Storm | Stormspire | 7 min | **Magic 95** | – | 1 Storm Note | Defeat the Storm Warden | Storm Note |
 | Listen to the Stone | Crystal Peaks | 7 min | **Strength 90** | – | 1 Stone Note | Defeat the Crystal Warden | Stone Note |
 | Rebuild the Index | Ancient Library | 8 min | **Magic 80** | 40 Archive Fragment | 1 Cipher Tome, 5,000 Gold | Hunt Page Moths | The Oath; the way to the Belfry |
 | Decipher the Founders' Oath | Ancient Library | 10 min | **Magic 95** | 5 Cipher Tome | 8,000 Gold | Rebuild the Index, Read the Cracked Murals | Open the Locked Wing |
 | Open the Locked Wing | Ancient Library | 9 min | **Vitality 80** | 5 Cipher Tome, 10 Iron Ingot | 40 Lost Parchment, 1 Mythril Spark | Decipher the Founders' Oath | Set the Four Notes |
 | Swim to the Belfry | Tidal Caverns | 8 min | **Vitality 85**, Speed 80 | 60 Water I | 30 Blue Coral | Chart the Drowned Stair, Rebuild the Index | Drowned Belfry |
-| Raise the Lesser Bells | Drowned Belfry | 9 min | **Strength 95** | 15 Bell Bronze, 2 Conduit | 8,000 Gold | Hunt Bell Crabs | Defeat the Tide Warden |
-| Defeat the Tide Warden (boss, party) | Drowned Belfry | 14 min | **Vitality 100**, Strength 90 | 30 Potion | 15 Bell Bronze, 10,000 Gold | Raise the Lesser Bells | Listen to the Tide |
+| Raise the Lesser Bells | Drowned Belfry | 9 min | **Strength 95** | 10 Bell Bronze, 2 Conduit | 8,000 Gold | Hunt Bell Crabs | Defeat the Tide Warden |
+| Defeat the Tide Warden (boss, party) | Drowned Belfry | 12 min | Vitality 100, Strength 90, **Speed 80** | 30 Potion | 15 Bell Bronze, 10,000 Gold | Raise the Lesser Bells | Listen to the Tide |
 | Listen to the Tide | Drowned Belfry | 7 min | **Speed 95** | – | 1 Tide Note | Defeat the Tide Warden | Tide Note |
-| Ring the Evening Bell | Village | 7 min | **Vitality 85** | 10 Bell Bronze | 10,000 Gold | Hunt Bell Crabs | Find the Lost Miners |
-| Set the Four Notes | Mythril Sanctum | 10 min | **Magic 110** | 6 Conduit | 2 Mythril Spark | Listen to the Root, Listen to the Storm, Listen to the Stone, Listen to the Tide, Open the Locked Wing | The Mythril Construct |
+| Ring the Evening Bell | Village | 7 min | **Vitality 85** | 10 Bell Bronze | 10,000 Gold | Raise the Lesser Bells | Find the Lost Miners |
+| Set the Four Notes | Mythril Sanctum | 8 min | **Magic 110** | 4 Conduit | 2 Mythril Spark | Listen to the Root, Listen to the Storm, Listen to the Stone, Listen to the Tide, Open the Locked Wing | The Mythril Construct |
 
 ## Act 3: What was taken (minutes 270 to 420)
 
@@ -162,26 +173,26 @@ Every existing cadence gets at least one new ability. Every stat can now be rais
 | Recruit | Refine Scrap | 1 | Strength | 40 Web, 20 Slime, 1,000 Gold |
 | Student | Refine Mixology | 1 | Strength | 60 Herb, 40 Log, 20 Moonberry |
 | Tide-Caller | Refine Life | 1 | Vitality | 20 Luminous Algae, 3,000 Gold |
-| Geologist | Smelting | 2 | Strength | 10 Slag, 4,000 Gold |
-| Recruit | Smelting | 2 | Strength | 30 Slag, 6,000 Gold |
+| Geologist | Smelting | 2 | Strength | 10 Slag, 2,000 Gold |
+| Recruit | Smelting | 2 | Strength | 20 Slag, 3,000 Gold |
 | Mythril Weaver | Mythril Work | 2 | Magic | 10 Iron Ingot, 30 Crystal Shards |
 | Scholar | Cipher Reading | 2 | Magic | 30 Archive Fragment |
-| Scholar | J-Magic | 2 | Magic | 4 Cipher Tome, 8,000 Gold |
-| Slayer | J-Speed | 2 | Speed | 20 Storm Feather, 8,000 Gold |
+| Scholar | J-Magic | 2 | Magic | 4 Cipher Tome, 4,000 Gold |
+| Slayer | J-Speed | 2 | Speed | 12 Storm Feather, 4,000 Gold |
 | Apprentice | Alchemy III | 2 | Speed | 10 Storm Feather, 10 Bell Bronze |
 | The Sentinel | J-Spirit | 3 | Vitality | 15 Hollow Ash, 15,000 Gold |
 | Student | Shardcraft | 3 | Magic | 6 Cipher Tome, 60 Fire Shard, 60 Ice Shard, 10 Hollow Ash |
 | Mythril Weaver | Synthesis II | 3 | Magic | 2 Mythril Spark, 40,000 Gold, 10 Hollow Ash |
 | Arcanist | Compound Magic | 3 | Magic | 10 Cipher Tome, 3 Void Essence |
 
-**Synthesis I** now costs 1 Mythril Spark, 10,000 Gold, 3 Cipher Tome, 10 Storm Feather, which moves the Tier II spells into the middle of Act 2. Before this, they made most of the act trivial.
+**Synthesis I** now costs 1 Mythril Spark, 5,000 Gold, 3 Cipher Tome, 5 Storm Feather, which moves the Tier II spells into the middle of Act 2. Before this, they made most of the act trivial.
 
 | Ability | Uses | Makes |
 |---|---|---|
 | Refine Life | 1 Luminous Algae | 5 Cure I |
 | Smelting | 5 Iron Ore | 1 Iron Ingot |
 | Mythril Work | 2 Iron Ingot, 5 Crystal Shards | 1 Mythril Component |
-| Mythril Work | 1 Mythril Component, 3 Slag | 1 Conduit |
+| Mythril Work | 1 Mythril Component, 3 Slag | 2 Conduit |
 | Cipher Reading | 5 Archive Fragment | 1 Cipher Tome |
 | Alchemy III | 1 Storm Feather | 1,500 Gold |
 | Alchemy III | 1 Bell Bronze | 1,500 Gold |
@@ -276,10 +287,19 @@ Slag Hound and Echo Stag can share a four-legged skeleton, and Page Moth and Sto
 | Time on one-time tasks | 14% | 22% |
 | Unlimited loops | none | none |
 
-Three things are still open:
+With Acts 1 and 2 built, before Act 3, the simulator shows:
 
-- **Slower players still hit long waits.** With 15-second pauses there is one of 33 minutes, around minute 240. Fixing that is part of building Act 2.
-- **One-time tasks are at 22%, below the 25% to 40% target.** The rest is mostly spare heroes hunting bats for gold. Party quests take three heroes instead of one and should close most of the gap, but the prototype doesn't include them.
+| | No pauses | 5 s | 10 s | 15 s |
+|---|---|---|---|---|
+| Act 1 ends | 141 | 146 | 154 | 157 |
+| Act 2 ends | 238 | 247 | 260 | 274 |
+| Whole game | 255 | 265 | 279 | 295 |
+| Longest wait | 12 | 10 | 10 | 12 |
+| Time on one-time tasks | 26% | 26% | 24% | 24% |
+
+Two things are still open:
+
+- **One-time tasks are at 22%, below the 25% to 40% target.** The rest is mostly spare heroes hunting bats for gold. With Act 2 and its party quests built, the share is 24%.
 - **Pacing in Act 1 changes.** Nine new quests bring the end of the current early game from about minute 112 to about 158. Tune this against the owner's own playthrough.
 
 ## Building it
