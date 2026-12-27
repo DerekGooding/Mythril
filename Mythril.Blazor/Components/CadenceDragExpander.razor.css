@@ -38,7 +38,21 @@
     color: var(--accent-color);
 }
 
+.expander-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: -12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
+    .expander-toggle:focus-visible {
+        outline: 2px solid var(--accent-color);
+    }
+
 .expander-icon {
+    display: inline-block;
     transition: transform 0.2s;
     opacity: 0.5;
 }
@@ -63,13 +77,15 @@
 .expander-content {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 0.3s ease-out, opacity 0.2s ease-out;
+    transition: grid-template-rows 0.3s ease-out, opacity 0.2s ease-out, visibility 0.3s;
+    visibility: hidden; /* The keyboard and screen readers skip what is closed. */
     opacity: 0;
     overflow: hidden;
     background-color: var(--panel-bg);
 }
 
     .expander-content.open {
+        visibility: visible;
         grid-template-rows: 1fr;
         opacity: 1;
     }

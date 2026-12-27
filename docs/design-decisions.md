@@ -18,6 +18,10 @@ The owner approved all eight recommendations of the progression review. Where th
 - **Unknown abilities**: An ability that costs an item the player has never seen shows as "???".
 - **After the ending**: An end screen first. Later, three optional Encore fights that give no power.
 - **Measuring**: "6 to 8 hours" is checked for two simulated players, one who buys first and one who does quests first.
+- **Spell tiers**: Tier II spells take a stat to 210 at most. Only the three compound spells reach 255, each best at two stats. This also lowers heroes in existing saves, as an exception to "They keep everything", and a note tells the player once.
+- **Party bonuses**: The six "Tune the…" jobs in the Village improve the whole party for good, such as more ore or faster travel. They are the one exception to "Permanent growth: None", and never raise stats.
+- **Sacrifices in Act 3**: The five quests that cost 60 of a Tier II spell stay. The quest shows who gets weaker, and two in a row never ask for the same stat.
+- **New content**: The content list in `docs/progression-review.md` is approved: 18 one-time quests, 2 party jobs, 6 Village jobs, 6 repeatable and 4 surge quests, all optional. It is built and measured one place at a time, and adds nothing to the first ten minutes.
 
 ---
 ## [2026-12-27] Progression: late-game targets, research and a full review
