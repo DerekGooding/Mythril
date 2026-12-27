@@ -1,8 +1,8 @@
 namespace Mythril.Blazor.World;
 
-public enum WorldPanel { None, Location, Locations, Inventory, Cadences, Workshop, Hero, Menu, Journal, Feedback }
+public enum WorldPanel { None, Location, Locations, Inventory, Cadences, Workshop, Hero, Menu, Journal, Feedback, Item }
 
-/// <param name="Name">Which location or hero, for the panels that show one.</param>
+/// <param name="Name">Which location, hero, item or page, for the panels that show one.</param>
 public readonly record struct WorldView(WorldPanel Panel, string? Name = null);
 
 /// <summary>What the player opened, one from the other, to get where they are. The map comes before all of it and isn't part of it.</summary>
@@ -19,6 +19,8 @@ public static class WorldTrail
             WorldPanel.Hero when last == WorldPanel.Hero => [.. Back(trail), view],
             WorldPanel.Hero => [.. trail, view],
             WorldPanel.Location when last == WorldPanel.Locations => [.. trail, view],
+            WorldPanel.Item when last == WorldPanel.Item => [.. Back(trail), view],
+            WorldPanel.Item => [.. trail, view],
             WorldPanel.Journal or WorldPanel.Feedback when last == WorldPanel.Menu => [.. trail, view],
             _ => [view],
         };

@@ -10,7 +10,7 @@
         if (loss is { } moved && moved.From == junction) delta = moved.Delta; // The spell stays there or leaves it.
         <button @key="stat.Name" type="button" class="@(open ? "" : "locked") @(_removing && junction is not null ? "removing" : "")"
                 data-world-stat="@stat.Name" data-testid="@($"world-stat-{WorldScreen.Slug(stat.Name)}")"
-                title="@stat.Description" @onclick="() => TapStatAsync(stat)">
+                title="@(open ? stat.Description : DescribeLock(stat))" @onclick="() => TapStatAsync(stat)">
             <small>@stat.Name</small>
             <strong>
                 @ViewModel.Junctions.GetStatValue(Hero, stat.Name)
@@ -21,6 +21,10 @@
             </strong>
             <small>@(junction?.Magic.Name ?? (open ? "Empty" : "🔒"))</small>
         </button>
+    }
+    @if (_locked is { } locked && !ViewModel.Junctions.CanJunction(Hero, locked.Name))
+    {
+        <p data-testid="world-stat-locked">@DescribeLock(locked)</p>
     }
     @if (loss is { } taken)
     {
@@ -68,6 +72,10 @@
                 {
                     <small class="hero-wait" data-testid="world-wait">@wait</small>
                 }
+                else if (!task.IsCompleted)
+                {
+                    <small data-testid="@($"world-time-left-{task.SlotIndex}")">@WorldScreen.DescribeTime(task.SecondsLeft) left</small>
+                }
                 <progress max="@task.DurationSeconds" value="@((int)Math.Clamp(task.SecondsElapsed, 0, task.DurationSeconds))"></progress>
             </div>
             @if (!task.IsCompleted)
@@ -95,8 +103,13 @@
     }
 
     <h3>Magic</h3>
+    @if (!Spells.Any())
+    {
+        <p>No magic yet. Refine it from materials in the Workshop.</p>
+        <button type="button" data-testid="world-magic-workshop" @onclick="OnWorkshop">Open the Workshop</button>
+    }
     <div class="hero-magic">
-        @foreach (var spell in ViewModel.Resources.Inventory.GetSpells().Where(s => s.Quantity > 0))
+        @foreach (var spell in Spells)
         {
             <InventoryItem @key="spell.Item.Name" Item="spell" />
         }

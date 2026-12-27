@@ -5,6 +5,7 @@
 @{
     var isDone = Resources.IsCompleted(Quest.Name);
     var isPaid = Quest.Type is QuestType.Single or QuestType.Unlock && Resources.IsInProgress(Quest) && !Resources.IsGathering(Quest);
+    var (time, who) = WorldScreen.DescribeFastest(Resources, Quest);
 }
 <span class="quest">
     <strong>
@@ -16,7 +17,7 @@
         <em>@(Quest.Kind is { } kind ? $"{kind.ToLowerInvariant()}, " : "")@(Quest.Type switch { QuestType.Recurring => "repeats", QuestType.Surge => "surge", _ => "once" })</em>
     </strong>
     <small>@Quest.Description</small>
-    <small><span data-testid="quest-duration">@Seconds</span> @(Quest.IsParty ? "for your party · the slowest hero decides" : $"for your fastest hero · uses {Quest.PrimaryStat}")</small>
+    <small><span data-testid="quest-duration">@time</span>@(Quest.IsParty ? " for your party · the slowest hero decides" : $"{who} · uses {Quest.PrimaryStat}")</small>
     <SurgeStatus Quest="Quest" />
     <PartyStatus Quest="Quest" />
     @foreach (var bonus in Resources.DescribeBonuses(Quest))
@@ -72,13 +73,4 @@
         [var only] => only,
         [.. var most, var last] => $"{string.Join(", ", most)} and {last}",
     };
-
-    private string Seconds
-    {
-        get
-        {
-            var seconds = Resources.Characters.Min(c => Resources.GetTaskDurationSeconds(Quest, c));
-            return seconds < 120 ? $"{seconds} s" : $"{seconds / 60} min {seconds % 60:00} s";
-        }
-    }
 }

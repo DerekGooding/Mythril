@@ -20,19 +20,21 @@ public sealed record WorldSnapshot(string? Scene, string? Region, bool IsRestore
             resources.UsableLocations.FirstOrDefault(l => l.Name == scene) is not { } place || resources.IsRestored(place),
             [.. resources.Characters.Select(c => new WorldHero(
                 c.Name, resources.GetHeroName(c), c.Color, resources.GetCharacterLocation(c),
-                [.. resources.JunctionManager.CurrentlyAssigned(c).Select(cadence => cadence.Name)], CurrentTask(tasks, c),
+                [.. resources.JunctionManager.CurrentlyAssigned(c).Select(cadence => cadence.Name)], CurrentTask(resources, tasks, c),
                 tasks.Any(t => t.Character.Name == c.Name && t.IsWaiting)))],
-            [.. resources.UsableLocations.Where(l => IsOpen(resources, l)).Select(l => l.Name)]);
+            [.. resources.UsableLocations.Where(resources.IsOpen).Select(l => l.Name)]);
     }
 
-    /// <summary>
-    /// Whether there is or was something to do there. A location can become usable before any of its quests do.
-    /// </summary>
-    private static bool IsOpen(ResourceManager resources, LocationData location) =>
-        location.Quests.Any() || location.AllQuests.Any(q => resources.IsCompleted(q.Name));
+    private static IEnumerable<ItemQuantity> RewardsOf(ResourceManager resources, QuestProgress task) => task.Item switch
+    {
+        QuestData quest => resources.GetRewards(quest, task.Character),
+        TravelTask { PendingQuest: { } next } => resources.GetRewards(next, task.Character),
+        RefinementData { Recipe: var recipe } => [new(recipe.OutputItem, recipe.OutputQuantity)],
+        _ => [],
+    };
 
     // A hero with several tasks can only be shown doing one, and a journey changes where they are.
-    private static WorldTask? CurrentTask(List<QuestProgress> tasks, Character hero) => tasks
+    private static WorldTask? CurrentTask(ResourceManager resources, List<QuestProgress> tasks, Character hero) => tasks
         .Where(t => t.Character.Name == hero.Name && !t.IsWaiting)
         .OrderByDescending(t => t.Item is TravelTask)
         .ThenBy(t => t.SlotIndex)
@@ -42,7 +44,8 @@ public sealed record WorldSnapshot(string? Scene, string? Region, bool IsRestore
             (t.Item as TravelTask)?.OriginLocation,
             (t.Item as TravelTask)?.DestinationLocation,
             t.SecondsElapsed,
-            t.DurationSeconds))
+            t.DurationSeconds,
+            [.. RewardsOf(resources, t).Select(r => r.Item.Name)]))
         .FirstOrDefault();
 }
 
@@ -63,4 +66,5 @@ public sealed record WorldHero(string Name, string Label, string Color, string L
 
 /// <param name="From">Where a journey starts, or null when the task is not a journey.</param>
 /// <param name="To">Where a journey ends, or null when the task is not a journey.</param>
-public sealed record WorldTask(string Id, string Name, string? From, string? To, double Elapsed, int Duration);
+/// <param name="Rewards">The items whose pictures will be shown when it ends.</param>
+public sealed record WorldTask(string Id, string Name, string? From, string? To, double Elapsed, int Duration, string[] Rewards);

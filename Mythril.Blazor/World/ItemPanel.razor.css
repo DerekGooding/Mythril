@@ -1,0 +1,50 @@
+.item {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.about {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+}
+
+h3 {
+    margin: 0 0 0.4rem;
+    color: #ffd166;
+    font-size: 0.95rem;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+button {
+    width: 100%;
+    min-height: 48px;
+    margin-bottom: 0.4rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+}
+
+    button:focus-visible {
+        outline: 2px solid #ffd166;
+    }
+
+strong,
+small {
+    display: block;
+    font-size: 0.8rem;
+}
+
+small {
+    opacity: 0.85;
+}
