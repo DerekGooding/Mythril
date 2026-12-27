@@ -65,7 +65,17 @@ public class GameTests
         Assert.IsLessThanOrEqualTo(2, overflow, "The page scrolls sideways.");
 
         var column = await page.Locator(".main-tab-column").BoundingBoxAsync();
-        Assert.IsGreaterThanOrEqualTo(240f, column!.Width, "The main column is squashed.");
+        var singleColumn = width <= 820;
+        Assert.IsGreaterThanOrEqualTo(width * (singleColumn ? 0.95f : 0.6f), column!.Width, "The main column is squashed.");
+        await page.ScreenshotAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, $"layout-{width}x{height}.png") });
+        if (singleColumn)
+        {
+            await Assertions.Expect(page.Locator(".party-column")).ToBeHiddenAsync();
+            await page.GetByTestId("party-tab").ClickAsync();
+            await Assertions.Expect(page.Locator("[data-testid=character-location-badge]:visible")).ToHaveCountAsync(3);
+            await page.GetByTestId("locations-tab").ClickAsync();
+            await WaitUntilPlayableAsync(page);
+        }
 
         if (mobile)
         {

@@ -49,6 +49,21 @@ public partial class SourceConventionTests
         Assert.IsEmpty(offenders, string.Join(Environment.NewLine, offenders));
     }
 
+    // An unclosed rule swallows everything after it, and neither the build nor the browser reports it.
+    [TestMethod]
+    public void Stylesheets_HaveBalancedBraces()
+    {
+        var unbalanced = BlazorFiles(".css")
+            .Where(f => !f.Contains(Path.Combine("wwwroot", "lib")))
+            .Where(f =>
+            {
+                var css = CssComment().Replace(File.ReadAllText(f), "");
+                return css.Count(c => c == '{') != css.Count(c => c == '}');
+            })
+            .ToList();
+        Assert.IsEmpty(unbalanced, string.Join(Environment.NewLine, unbalanced));
+    }
+
     // cache.addAll is all-or-nothing: one missing file leaves the whole offline cache empty.
     [TestMethod]
     public void ServiceWorker_OnlyCachesFilesThatExist()
@@ -72,6 +87,9 @@ public partial class SourceConventionTests
 
     [GeneratedRegex(@"ASSETS_TO_CACHE\s*=\s*\[(.*?)\]", RegexOptions.Singleline)]
     private static partial Regex AssetList();
+
+    [GeneratedRegex(@"/\*.*?\*/", RegexOptions.Singleline)]
+    private static partial Regex CssComment();
 
     [GeneratedRegex("'([^']+)'")]
     private static partial Regex Quoted();
