@@ -6,7 +6,7 @@ using Mythril.Data;
 
 namespace Mythril.Blazor.World;
 
-public enum WorldPanel { None, Location, Locations, Inventory, Cadences, Workshop, Hero }
+public enum WorldPanel { None, Location, Locations, Inventory, Cadences, Workshop, Hero, Menu, Feedback }
 
 /// <summary>
 /// Prototype of the new main screen, opened with ?world=1. It renders only when something other than the progress of a
@@ -19,6 +19,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     [Inject] public DashboardViewModel ViewModel { get; set; } = null!;
     [Inject] public GameStore Store { get; set; } = null!;
     [Inject] public IJSRuntime JS { get; set; } = null!;
+    [Inject] public NavigationManager Navigation { get; set; } = null!;
 
     private ElementReference _root;
     private DotNetObjectReference<WorldScreen>? _self;
@@ -26,6 +27,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private WorldPick _pick = null!;
     private WorldSnapshot _snapshot = null!;
     private GameState? _rendered;
+    private bool _hasUpdate;
     private long _lastSent;
 
     private WorldPanel _panel;
@@ -62,6 +64,22 @@ public sealed partial class WorldScreen : IAsyncDisposable
         _pick.PickUp(key);
         if (stat is not null) Junction(stat);
         else if (hero is not null) TapHero(hero);
+        Update();
+    }
+
+    /// <summary>Called by world.js for the keys that do something here, unless the player is typing.</summary>
+    [JSInvokable]
+    public void PressKey(string key)
+    {
+        switch (key)
+        {
+            case "1": Open(WorldPanel.Locations); break;
+            case "2": Open(WorldPanel.Cadences); break;
+            case "3": Open(WorldPanel.Workshop); break;
+            case "Escape" when ViewModel.ShowHelp: ViewModel.CloseHelp(); break;
+            case "Escape": Open(WorldPanel.None); break;
+            default: ViewModel.HandleKeyDown(key); break;
+        }
         Update();
     }
 
@@ -118,11 +136,19 @@ public sealed partial class WorldScreen : IAsyncDisposable
         Update();
     }
 
+    private async Task ResetAsync()
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", "Are you sure you want to reset all progress? This cannot be undone.")) return;
+        await ViewModel.ResetGameAsync();
+        Open(WorldPanel.None);
+    }
+
     private void HandleChanged() => _ = InvokeAsync(async () =>
     {
         var isDue = Stopwatch.GetElapsedTime(_lastSent) >= _resyncInterval;
-        // The panel of a working hero shows the progress of their tasks.
-        var showsProgress = _panel == WorldPanel.Hero && ViewModel.Resources.ActiveQuests.Any(t => t.Character.Name == _hero);
+        // The panel of a working hero shows the progress of their tasks, and the menu shows the play time.
+        var showsProgress = _panel == WorldPanel.Menu
+            || (_panel == WorldPanel.Hero && ViewModel.Resources.ActiveQuests.Any(t => t.Character.Name == _hero));
         if (Refresh() || (isDue && showsProgress)) StateHasChanged();
         else if (isDue) await SendAsync();
     });
@@ -140,8 +166,9 @@ public sealed partial class WorldScreen : IAsyncDisposable
         _snapshot = WorldSnapshot.Create(ViewModel.Resources, _scene);
         // The snapshot's key covers the tasks. Every other part of the state keeps its reference until it changes.
         var state = Store.State with { CurrentTime = 0, ActiveQuests = [] };
-        var changed = _snapshot.Key != before || state != _rendered;
+        var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate;
         _rendered = state;
+        _hasUpdate = ViewModel.Version.IsUpdateAvailable;
         return changed;
     }
 

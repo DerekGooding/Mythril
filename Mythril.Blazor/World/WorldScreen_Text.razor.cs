@@ -11,6 +11,7 @@ public sealed partial class WorldScreen
         (WorldPanel.Inventory, "Inventory", false),
         (WorldPanel.Cadences, "Cadences", ViewModel.Resources.HasUnseenCadence || ViewModel.Resources.HasAnyUnseenCadence),
         (WorldPanel.Workshop, "Workshop", ViewModel.Resources.HasUnseenWorkshop),
+        (WorldPanel.Menu, "Menu", false),
     ];
 
     private string Title => _panel switch

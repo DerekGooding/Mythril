@@ -8,7 +8,10 @@ public abstract class WorldTestBase : GameTestBase
     protected const string Forest = "Greenwood Forest";
 
     protected Task<IPage> OpenWorldAsync(bool phone, string extra = "", string items = "") =>
-        OpenAsync("?world=1", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
+        OpenWorldAsync(phone ? 390 : 1366, phone ? 844 : 768, phone, extra, items);
+
+    protected Task<IPage> OpenWorldAsync(int width, int height, bool phone, string extra = "", string items = "") =>
+        OpenAsync("?world=1", "world-screen", width, height, phone, $$"""
             { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
               {{extra}} "HasSeenPaceNote": true, "Inventory": { "Gold": 100{{items}} }, "LastSaveTime": "{{DateTime.Now:O}}" }
             """);

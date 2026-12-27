@@ -131,6 +131,40 @@ public class WorldTests : WorldTestBase
     [TestMethod]
     [DataRow(false, DisplayName = "Desktop")]
     [DataRow(true, DisplayName = "Phone")]
+    public async Task HeroesWhoMeet_PassOnTwoSidesOfTheRoad(bool phone)
+    {
+        static string Journey(string hero, string from, string to, string quest) => $$"""
+            { "ItemName": "Travel to {{to}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": -1, "DurationSeconds": 10,
+              "StartTime": "2026-12-26T12:00:00", "Description": "", "OriginLocation": "{{from}}", "DestinationLocation": "{{to}}", "PendingQuestName": "{{quest}}" }
+            """;
+        var page = await OpenWorldAsync(phone, $$"""
+            "CharacterLocations": { "Wifu": "{{Forest}}" },
+            "ActiveQuests": [{{Journey("Protagonist", "Village", Forest, "Chop Wood")}}, {{Journey("Wifu", Forest, "Village", "Visit Starting Town")}}],
+            """);
+
+        // The larger of the distances sideways and up or down, in art pixels, whenever the two are nearest.
+        var nearest = await page.EvaluateAsync<double>(
+            """
+            async scale => {
+                const [a, b] = ['protagonist', 'wifu'].map(h => document.querySelector(`[data-testid="world-hero-${h}"]`));
+                let nearest = Infinity;
+                for (const end = performance.now() + 13000; performance.now() < end;) {
+                    await new Promise(requestAnimationFrame);
+                    const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
+                    nearest = Math.min(nearest, Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)) / scale);
+                }
+                return nearest;
+            }
+            """, phone ? 2 : 3);
+        Assert.IsGreaterThan(12.9, nearest, "They walked through each other.");
+        Assert.IsLessThan(24, nearest, "They should have met.");
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToHaveAttributeAsync("data-location", "Village");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
     public async Task RunningOneTimeQuest_ShowsWhoIsOnIt_AndCantBePicked(bool phone)
     {
         var page = await OpenWorldAsync(phone);

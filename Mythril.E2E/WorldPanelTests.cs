@@ -11,6 +11,81 @@ public class WorldPanelTests : WorldTestBase
         "AssignedCadences": [{ "CadenceName": "Student", "CharacterName": "{{student}}" }],
         """, """, "Basic Gem": 5, "Fire I": 20, "Ice I": 10""");
 
+    /// <summary>Checks that every hero's name is inside the screen, and apart from the others.</summary>
+    private static async Task ExpectNamesToFitAsync(IPage page)
+    {
+        var boxes = new List<LocatorBoundingBoxResult>();
+        foreach (var hero in new[] { "protagonist", "wifu", "himbo" })
+        {
+            var name = page.GetByTestId("world-hero-" + hero).Locator(".world-name");
+            Assert.IsFalse(await name.EvaluateAsync<bool>("e => e.scrollWidth > e.offsetWidth + 1"), $"The name {hero} is cut.");
+            boxes.Add((await name.BoundingBoxAsync())!);
+        }
+        foreach (var (i, box) in boxes.Index())
+        {
+            Assert.IsGreaterThanOrEqualTo(0, box.X);
+            Assert.IsFalse(boxes.Skip(i + 1).Any(o => box.X < o.X + o.Width && o.X < box.X + box.Width && box.Y < o.Y + o.Height - 0.5 && o.Y < box.Y + box.Height - 0.5),
+                "Two names cover each other.");
+        }
+    }
+
+    [TestMethod]
+    public async Task OnAPhone_AllOfTheMapStaysInSightBesideAPanel()
+    {
+        var page = await OpenWorldAsync(phone: true);
+        await PressAsync(page.GetByTestId("world-open-inventory"), phone: true);
+        var panel = (await page.GetByTestId("world-panel").BoundingBoxAsync())!;
+        foreach (var id in new[] { "world-hero-protagonist", "world-hero-himbo", "world-location-village", "world-location-greenwood-forest" })
+        {
+            var box = (await page.GetByTestId(id).BoundingBoxAsync())!;
+            Assert.IsLessThanOrEqualTo(panel.Y, box.Y + box.Height, id + " is behind the panel.");
+        }
+        await ExpectNamesToFitAsync(page);
+        await PressAsync(page.GetByTestId("world-location-village"), phone: true);
+        await Assertions.Expect(page.GetByTestId("world-quest-visit-starting-town")).ToBeVisibleAsync();
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task OnAPhoneHeldSideways_NamesFit_AndMagicIsDraggedOntoAStat()
+    {
+        var page = await OpenWorldAsync(667, 375, phone: true, """
+            "UnlockedCadences": ["Recruit"], "UnlockedAbilities": ["Recruit:J-Str"],
+            "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Himbo" }],
+            """, """, "Fire I": 20""");
+        await ExpectNamesToFitAsync(page);
+        await PressAsync(page.GetByTestId("world-hero-himbo"), phone: true);
+        await ExpectNamesToFitAsync(page);
+
+        var spell = page.GetByTestId("inventory-item-fire-i");
+        await spell.ScrollIntoViewIfNeededAsync();
+        var strength = page.GetByTestId("world-stat-strength");
+        await DragAsync(page, spell, strength, phone: true);
+        await Assertions.Expect(strength).ToContainTextAsync("Fire I");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task PickedMagic_ShowsWhatItsStatWouldLose(bool phone)
+    {
+        var page = await OpenWorldAsync(phone, """
+            "UnlockedCadences": ["Recruit", "The Sentinel"], "UnlockedAbilities": ["Recruit:J-Str", "The Sentinel:J-Vit"],
+            "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Himbo" }, { "CadenceName": "The Sentinel", "CharacterName": "Wifu" }],
+            "Junctions": [{ "CharacterName": "Himbo", "StatName": "Strength", "MagicName": "Fire I" }],
+            """, """, "Fire I": 20""");
+        await PressAsync(page.GetByTestId("world-hero-wifu"), phone);
+        var loss = page.GetByTestId("world-stat-loss");
+        await Assertions.Expect(loss).ToHaveCountAsync(0);
+        await PressAsync(page.GetByTestId("inventory-item-fire-i"), phone);
+        await Assertions.Expect(loss).ToContainTextAsync("Himbo's Strength has it now and would change by −");
+
+        await PressAsync(page.GetByTestId("world-party-himbo"), phone);
+        await Assertions.Expect(page.GetByTestId("world-stat-strength").GetByTestId("world-stat-delta")).ToHaveClassAsync("loss");
+        await AssertHealthyAsync(page);
+    }
+
     private static async Task ExpectTextAsync(IPage page, string testId, string text) =>
         await Assertions.Expect(page.GetByTestId(testId)).ToContainTextAsync(text);
 

@@ -51,15 +51,7 @@
                             {
                                 <CharacterMiniIcon @key="ch.Name" Character="ch" />
                             }
-                            @foreach (var aura in activeAuras)
-                            {
-                                <span @key="@($"{aura.SourceCharacterName}:{aura.AbilityName}")"
-                                      class="badge bg-info-subtle text-body border small ms-1"
-                                      data-testid="location-aura-badge"
-                                      title="@($"{aura.AbilityName} ({aura.SourceCharacterName})")">
-                                    @FormatAuraLabel(aura)
-                                </span>
-                            }
+                            <AuraBadges Auras="activeAuras" />
                         </div>
                     }
                     @foreach (var quest in sortedQuests)
@@ -101,14 +93,6 @@
     }
 
     public QuestData QuestToData(Quest quest) => new QuestData(quest, ResourceManager.GetQuestDetails(quest));
-
-    private static string FormatAuraLabel(ActiveLocationAura aura) => aura.Target switch
-    {
-        LocationAuraService.DropBonusTarget => $"✨ {aura.AbilityName} +{aura.Value}% Drops",
-        LocationAuraService.StatGateReductionTarget => $"🛡️ {aura.AbilityName} -{aura.Value}% Gates",
-        LocationAuraService.QuestSpeedTarget => $"⚔️ {aura.AbilityName} -{aura.Value}% Time",
-        _ => $"✨ {aura.AbilityName}"
-    };
 
     private string GetLocationType(LocationData data)
     {

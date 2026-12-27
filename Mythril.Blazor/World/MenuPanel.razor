@@ -1,0 +1,27 @@
+@using Mythril.Blazor.Components
+@inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
+
+<div class="world-menu">
+    <button type="button" data-testid="world-help" @onclick="OnHelp">Help</button>
+    <button type="button" data-testid="world-feedback" @onclick="OnFeedback">Send feedback</button>
+    <PwaInstallButton />
+    @if (ViewModel.Auth.IsAuthenticated)
+    {
+        <button type="button" aria-pressed="@(ViewModel.Resources.IsTestMode ? "true" : "false")" data-testid="test-mode-toggle"
+                @onclick="ViewModel.ToggleTestMode">
+            Test mode: @(ViewModel.Resources.IsTestMode ? "on" : "off")
+        </button>
+    }
+    <button type="button" class="danger" data-testid="reset-game" @onclick="OnReset">Reset game</button>
+
+    <p>Play time: <span data-testid="world-play-time">@ViewModel.Resources.CurrentTimeFormatted</span></p>
+    <button type="button" class="version" data-testid="world-version" @onclick="ViewModel.OnVersionClickAsync">
+        Version @(ViewModel.Version.CurrentVersion is { } version ? version[..Math.Min(7, version.Length)] : "local")
+    </button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public EventCallback OnHelp { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnFeedback { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnReset { get; set; }
+}

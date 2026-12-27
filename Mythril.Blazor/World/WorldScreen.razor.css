@@ -55,15 +55,12 @@ canvas {
 
 .world-name {
     position: absolute;
-    bottom: calc(50% + var(--name-height, 24px));
+    bottom: calc(50% + var(--name-height, 24px) + var(--name-lift, 0px));
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% + var(--name-shift, 0px)));
     font-size: 0.68rem;
     font-weight: 600;
     line-height: 1;
-    max-width: var(--name-room, none);
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
     pointer-events: none;
     text-shadow: 0 1px 2px #000, 0 0 3px #000;
@@ -86,7 +83,8 @@ canvas {
 
 .world-nav {
     grid-area: nav;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 140px));
     justify-content: center;
     gap: 0.4rem;
     padding: 0.3rem;
@@ -94,15 +92,27 @@ canvas {
 }
 
     .world-nav button {
-        flex: 0 1 140px;
-        min-width: 0;
-        padding: 0.35rem 0.25rem;
+        position: relative;
+        padding: 0.35rem 0;
         font-size: 0.85rem;
     }
 
+    .world-nav .world-update {
+        grid-column: 1 / -1;
+        border-color: #ffd166;
+        color: #ffd166;
+    }
+
+@media (max-width: 400px) {
+    .world-nav button {
+        font-size: 0.78rem;
+    }
+}
+
 .world-dot {
-    display: inline-block;
-    margin-left: 0.25rem;
+    position: absolute;
+    top: 4px;
+    right: 4px;
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -210,6 +220,17 @@ canvas {
     font-size: 0.85rem;
 }
 
+.world-auras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.world-feedback {
+    min-height: 0;
+    overflow-y: auto;
+}
+
 .world-party {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -290,6 +311,7 @@ canvas {
 /* On a phone held sideways the whole panel scrolls, and the heroes stay in sight as targets. */
 @media (max-height: 500px) {
     .world-panel {
+        --party-height: calc(52px + 0.6rem);
         overflow-y: auto;
         padding-top: 0;
     }
@@ -311,18 +333,12 @@ canvas {
 }
 
 @media (max-width: 820px) and (orientation: portrait) {
+    /* The map above a panel is wide and low, so world.js shows it in its landscape layout. */
     .world-with-panel {
-        grid-template: "stage" minmax(0, 1fr) "nav" auto / minmax(0, 1fr);
+        grid-template: "stage" var(--map-height, 1fr) "panel" minmax(0, 1fr) "nav" auto / minmax(0, 1fr);
     }
 
     .world-with-scene {
-        grid-template: "stage" var(--scene-height, 1fr) "panel" minmax(0, 1fr) "nav" auto / minmax(0, 1fr);
-    }
-
-    /* Without a scene, the panel covers the lower part of the map. */
-    .world-with-panel:not(.world-with-scene) .world-panel {
-        grid-area: stage;
-        align-self: end;
-        height: 68%;
+        grid-template-rows: var(--scene-height, 1fr) minmax(0, 1fr) auto;
     }
 }
