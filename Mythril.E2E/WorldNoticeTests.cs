@@ -41,7 +41,8 @@ public class WorldNoticeTests : WorldTestBase
         () => {
             const stage = document.querySelector('.world-stage').getBoundingClientRect();
             const seen = element => getComputedStyle(element).visibility === 'visible';
-            const notices = [...document.querySelectorAll('.notices > *')].filter(seen);
+            for (const rise of document.getAnimations().filter(a => a.animationName === 'notice-rise')) rise.currentTime = 0; // They start lowest.
+            const notices = [...document.querySelectorAll('.notices > :not(.notice-floats), .notice-float')].filter(seen);
             const things = [...document.querySelectorAll('.world-name, .world-place > span, .story-card')].filter(seen).map(e => [e.textContent.trim(), e.getBoundingClientRect()]);
             for (const button of [...document.querySelectorAll('.world-stage [data-world-hero]')].filter(seen)) {
                 const { x, y, width, height } = button.getBoundingClientRect();
@@ -75,6 +76,17 @@ public class WorldNoticeTests : WorldTestBase
             "() => [...document.querySelectorAll('.notice-floats canvas')].every(c => c.getContext('2d').getImageData(0, 0, 16, 16).data.some(v => v))"), "An icon is empty.");
         Assert.AreEqual("none", await page.GetByTestId("notice-floats").EvaluateAsync<string>("e => getComputedStyle(e).pointerEvents"));
         await Assertions.Expect(page.GetByTestId("notice-floats")).ToHaveCountAsync(0);
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task RewardOnTheMap_RisesFromAboveTheName(bool phone)
+    {
+        var page = await OpenAsync(phone, Save(At(Forest, "Village", "Village"), "", ("Protagonist", "Chop Wood")));
+        await WaitForNoticeAsync(page, "notice-floats");
+        Assert.IsNull(await FindCoveredAsync(page));
         await AssertHealthyAsync(page);
     }
 
