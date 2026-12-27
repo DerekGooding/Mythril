@@ -1,0 +1,171 @@
+using System.Diagnostics;
+using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
+using Mythril.Blazor.ViewModels;
+using Mythril.Data;
+
+namespace Mythril.Blazor.World;
+
+public enum WorldPanel { None, Location, Locations, Inventory, Cadences, Workshop, Hero }
+
+/// <summary>
+/// Prototype of the new main screen, opened with ?world=1. It renders only when something other than the progress of a
+/// task changes, and the canvas animates on its own between snapshots.
+/// </summary>
+public sealed partial class WorldScreen : IAsyncDisposable
+{
+    private static readonly TimeSpan _resyncInterval = TimeSpan.FromSeconds(1);
+
+    [Inject] public DashboardViewModel ViewModel { get; set; } = null!;
+    [Inject] public GameStore Store { get; set; } = null!;
+    [Inject] public IJSRuntime JS { get; set; } = null!;
+
+    private ElementReference _root;
+    private DotNetObjectReference<WorldScreen>? _self;
+    private IJSObjectReference? _canvas;
+    private WorldPick _pick = null!;
+    private WorldSnapshot _snapshot = null!;
+    private GameState? _rendered;
+    private long _lastSent;
+
+    private WorldPanel _panel;
+    private string? _location;
+    private string? _scene;
+    private string? _hero;
+
+    protected override void OnInitialized()
+    {
+        _pick = new WorldPick(StateHasChanged);
+        Refresh();
+        ViewModel.OnChanged += HandleChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            _canvas = await JS.InvokeAsync<IJSObjectReference>("import", "./js/world.js");
+            await _canvas.InvokeVoidAsync("start", _root, _self);
+        }
+        await SendAsync();
+    }
+
+    /// <summary>Called by world.js when a drag starts, and with null when it ends nowhere.</summary>
+    [JSInvokable]
+    public void PickUp(string? key) => _pick.PickUp(key);
+
+    /// <summary>Called by world.js when a drag ends on a hero, or on a stat of the hero whose panel is open.</summary>
+    [JSInvokable]
+    public void Drop(string key, string? hero, string? stat)
+    {
+        _pick.PickUp(key);
+        if (stat is not null) Junction(stat);
+        else if (hero is not null) TapHero(hero);
+        Update();
+    }
+
+    /// <summary>Gives the picked thing to the hero, or opens their panel when nothing is picked.</summary>
+    private void TapHero(string hero)
+    {
+        switch (_pick.Current)
+        {
+            case IDroppable item:
+                _pick.Clear();
+                ViewModel.Assign(item, Find(hero));
+                break;
+
+            case ItemQuantity { Item.ItemType: ItemType.Spell }:
+                OpenHero(hero); // The magic stays picked until the player chooses a stat for it.
+                break;
+
+            default:
+                _pick.Clear();
+                OpenHero(hero);
+                break;
+        }
+        Update();
+    }
+
+    private void OpenHero(string hero)
+    {
+        _hero = hero;
+        _panel = WorldPanel.Hero;
+    }
+
+    private void Junction(string stat)
+    {
+        if (_pick.Current is not ItemQuantity stack || _hero is null) return;
+        _pick.Clear();
+        ViewModel.Junction(Find(_hero), stat, stack.Item);
+    }
+
+    private void OpenLocation(string location)
+    {
+        Open(WorldPanel.Location);
+        _location = location;
+        _scene = WorldMap.Locations.Contains(location) ? location : null;
+        ViewModel.Resources.MarkLocationAsSeen(ViewModel.Resources.UsableLocations.First(l => l.Name == location));
+        Update();
+    }
+
+    private void Open(WorldPanel panel)
+    {
+        _pick.Clear();
+        _panel = panel;
+        _location = _scene = null;
+        ViewModel.SelectTab(panel switch { WorldPanel.Cadences => "cadence", WorldPanel.Workshop => "workshop", _ => "hand" });
+        Update();
+    }
+
+    private void HandleChanged() => _ = InvokeAsync(async () =>
+    {
+        var isDue = Stopwatch.GetElapsedTime(_lastSent) >= _resyncInterval;
+        // The panel of a working hero shows the progress of their tasks.
+        var showsProgress = _panel == WorldPanel.Hero && ViewModel.Resources.ActiveQuests.Any(t => t.Character.Name == _hero);
+        if (Refresh() || (isDue && showsProgress)) StateHasChanged();
+        else if (isDue) await SendAsync();
+    });
+
+    private void Update()
+    {
+        Refresh();
+        StateHasChanged();
+    }
+
+    /// <summary>Takes a new snapshot, and returns whether anything but the time and the progress of tasks changed.</summary>
+    private bool Refresh()
+    {
+        var before = _snapshot?.Key;
+        _snapshot = WorldSnapshot.Create(ViewModel.Resources, _scene);
+        // The snapshot's key covers the tasks. Every other part of the state keeps its reference until it changes.
+        var state = Store.State with { CurrentTime = 0, ActiveQuests = [] };
+        var changed = _snapshot.Key != before || state != _rendered;
+        _rendered = state;
+        return changed;
+    }
+
+    private async Task SendAsync()
+    {
+        if (_canvas is null) return;
+        _lastSent = Stopwatch.GetTimestamp();
+        await _canvas.InvokeVoidAsync("update", _snapshot);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        ViewModel.OnChanged -= HandleChanged;
+        if (_canvas is not null)
+        {
+            try
+            {
+                await _canvas.InvokeVoidAsync("stop");
+                await _canvas.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+        _self?.Dispose();
+    }
+}

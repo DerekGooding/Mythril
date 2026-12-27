@@ -1,0 +1,48 @@
+using Mythril.Data;
+
+namespace Mythril.Blazor.World;
+
+/// <summary>What the world canvas needs in order to draw, and to animate by itself until the next snapshot.</summary>
+public sealed record WorldSnapshot(string? Scene, WorldHero[] Heroes, string[] Unlocked)
+{
+    /// <summary>The same for two snapshots that differ only in how far the running tasks are.</summary>
+    public string Key => string.Join('|',
+        [Scene ?? "", string.Join(',', Unlocked), .. Heroes.Select(h => $"{h.Name}@{h.Location}:{h.Task?.Id}")]);
+
+    public static WorldSnapshot Create(ResourceManager resources, string? scene)
+    {
+        var tasks = resources.ActiveQuests;
+        return new WorldSnapshot(
+            scene,
+            [.. resources.Characters.Select(c => new WorldHero(c.Name, c.Color, resources.GetCharacterLocation(c), CurrentTask(tasks, c)))],
+            [.. resources.UsableLocations.Select(l => l.Name)]);
+    }
+
+    // A hero with several tasks can only be shown doing one, and a journey changes where they are.
+    private static WorldTask? CurrentTask(List<QuestProgress> tasks, Character hero) => tasks
+        .Where(t => t.Character.Name == hero.Name)
+        .OrderByDescending(t => t.Item is TravelTask)
+        .ThenBy(t => t.SlotIndex)
+        .Select(t => new WorldTask(
+            $"{t.SlotIndex}-{t.StartTime.Ticks}-{t.IsCompleted}",
+            t.Item is TravelTask { PendingQuest: { } next } ? next.Name : t.Name,
+            (t.Item as TravelTask)?.OriginLocation,
+            (t.Item as TravelTask)?.DestinationLocation,
+            t.SecondsElapsed,
+            t.DurationSeconds))
+        .FirstOrDefault();
+}
+
+public sealed record WorldHero(string Name, string Color, string Location, WorldTask? Task)
+{
+    public string Status => Task switch
+    {
+        null => $"Idle in {Location}",
+        { To: { } destination } => $"Walking to {destination}",
+        _ => Task.Name,
+    };
+}
+
+/// <param name="From">Where a journey starts, or null when the task is not a journey.</param>
+/// <param name="To">Where a journey ends, or null when the task is not a journey.</param>
+public sealed record WorldTask(string Id, string Name, string? From, string? To, double Elapsed, int Duration);

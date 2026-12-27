@@ -3,50 +3,12 @@ using Microsoft.Playwright;
 namespace Mythril.E2E;
 
 [TestClass]
-public class GameTests
+public class GameTests : GameTestBase
 {
-    private readonly List<string> _errors = [];
-    private IBrowserContext? _context;
+    private const string Playable = "expander-header-village";
 
-    public TestContext TestContext { get; set; } = null!;
-
-    [TestCleanup]
-    public async Task CloseAsync()
-    {
-        if (_context != null) await _context.CloseAsync();
-    }
-
-    private async Task<IPage> OpenGameAsync(int width, int height, bool mobile = false)
-    {
-        _context = await GameHost.Browser.NewContextAsync(new()
-        {
-            ViewportSize = new() { Width = width, Height = height },
-            IsMobile = mobile,
-            HasTouch = mobile,
-        });
-        var page = await _context.NewPageAsync();
-        page.PageError += (_, error) => _errors.Add(error);
-        page.Console += (_, message) =>
-        {
-            // Fonts and scripts from public CDNs can fail without the game being at fault.
-            if (message.Type == "error" && (message.Location.StartsWith(GameHost.Url) || !message.Location.StartsWith("http")))
-            {
-                _errors.Add(message.Text);
-            }
-        };
-        await page.GotoAsync(GameHost.Url);
-        await WaitUntilPlayableAsync(page);
-        return page;
-    }
-
-    private static Task WaitUntilPlayableAsync(IPage page) =>
-        Assertions.Expect(page.GetByTestId("expander-header-village")).ToBeVisibleAsync(new() { Timeout = 30_000 });
-
-    private async Task AssertHealthyAsync(IPage page)
-    {
-        await Assertions.Expect(page.Locator("#blazor-error-ui")).ToBeHiddenAsync();
-        Assert.IsEmpty(_errors, string.Join(Environment.NewLine, _errors));
-    }
+    private Task<IPage> OpenGameAsync(int width, int height, bool mobile = false) =>
+        OpenAsync("", Playable, width, height, mobile);
 
     [TestMethod]
     [DataRow(375, 667, true, DisplayName = "iPhone SE")]
@@ -74,7 +36,7 @@ public class GameTests
             await page.GetByTestId("party-tab").ClickAsync();
             await Assertions.Expect(page.Locator("[data-testid=character-location-badge]:visible")).ToHaveCountAsync(3);
             await page.GetByTestId("locations-tab").ClickAsync();
-            await WaitUntilPlayableAsync(page);
+            await WaitUntilVisibleAsync(page, Playable);
         }
 
         if (mobile)
@@ -99,8 +61,7 @@ public class GameTests
     public async Task Game_StartsInTheDevelopmentEnvironment()
     {
         const string Script = """<script src="_framework/blazor.webassembly.js"></script>""";
-        _context = await GameHost.Browser.NewContextAsync(new() { ServiceWorkers = ServiceWorkerPolicy.Block });
-        var page = await _context.NewPageAsync();
+        var page = await NewPageAsync(new() { ServiceWorkers = ServiceWorkerPolicy.Block });
         await page.RouteAsync(GameHost.Url, async route =>
         {
             var html = await (await route.FetchAsync()).TextAsync();
@@ -117,7 +78,7 @@ public class GameTests
 
         await page.GotoAsync(GameHost.Url);
 
-        await WaitUntilPlayableAsync(page);
+        await WaitUntilVisibleAsync(page, Playable);
     }
 
     [TestMethod]
@@ -140,7 +101,7 @@ public class GameTests
             null, new() { Timeout = 60_000 });
 
         await page.ReloadAsync();
-        await WaitUntilPlayableAsync(page);
+        await WaitUntilVisibleAsync(page, Playable);
         await Assertions.Expect(page.GetByTestId("inventory-item-gold").First).ToContainTextAsync("300");
         await Assertions.Expect(village.Locator(".card", new() { HasText = "Tutorial Section" })).ToBeVisibleAsync();
         await AssertHealthyAsync(page);

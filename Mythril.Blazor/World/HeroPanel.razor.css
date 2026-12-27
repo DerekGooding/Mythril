@@ -1,0 +1,102 @@
+.hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 0.3rem;
+}
+
+button {
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.8rem;
+}
+
+    button[aria-pressed="true"] {
+        border-color: #ffd166;
+        color: #ffd166;
+    }
+
+    button.locked {
+        opacity: 0.6;
+    }
+
+    button.removing {
+        border: 1px dashed #ff6b6b;
+    }
+
+.hero-stats button {
+    padding: 0.25rem 0.1rem;
+    overflow: hidden;
+}
+
+    .hero-stats button strong,
+    .hero-stats button small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.7rem;
+    }
+
+    .hero-stats button strong {
+        font-size: 0.95rem;
+    }
+
+.gain {
+    color: #5fd38a;
+}
+
+.loss {
+    color: #ff6b6b;
+}
+
+.hero-details {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+    .hero-details h3 {
+        margin: 0.75rem 0 0.35rem;
+        font-size: 0.9rem;
+    }
+
+    .hero-details p {
+        margin: 0;
+        font-size: 0.8rem;
+    }
+
+.hero-actions,
+.hero-magic {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.hero-magic {
+    padding: 4px;
+}
+
+.hero-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+}
+
+    .hero-row div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .hero-row progress {
+        display: block;
+        width: 100%;
+        height: 6px;
+        accent-color: #ffd166;
+    }

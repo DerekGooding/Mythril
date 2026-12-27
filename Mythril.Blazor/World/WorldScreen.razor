@@ -1,0 +1,149 @@
+@using Mythril.Data
+
+<PageTitle>Mythril</PageTitle>
+
+<CascadingValue Value="_pick">
+<div class="world @(_panel == WorldPanel.None ? "" : "world-with-panel") @(_scene is null ? "" : "world-with-scene")" data-testid="world-screen" @ref="_root">
+    <div class="world-stage">
+        <canvas aria-hidden="true"></canvas>
+
+        @if (_scene is null)
+        {
+            @foreach (var location in WorldMap.Locations)
+            {
+                var unlocked = _snapshot.Unlocked.Contains(location);
+                <button @key="location" type="button" class="world-hotspot world-place" data-world-place="@location"
+                        data-testid="@($"world-location-{Slug(location)}")" disabled="@(!unlocked)"
+                        @onclick="() => OpenLocation(location)">
+                    <span>@location@(unlocked ? "" : " 🔒")</span>
+                </button>
+            }
+        }
+
+        @foreach (var hero in _snapshot.Heroes)
+        {
+            <button @key="hero.Name" type="button" class="world-hotspot" data-world-hero="@hero.Name"
+                    data-testid="@($"world-hero-{Slug(hero.Name)}")" data-location="@hero.Location"
+                    aria-label="@($"{hero.Name}: {hero.Status}")" title="@($"{hero.Name}: {hero.Status}")"
+                    @onclick="() => TapHero(hero.Name)">
+                <span class="world-name">@hero.Name</span>
+            </button>
+        }
+    </div>
+
+    @if (_panel != WorldPanel.None)
+    {
+        <section class="world-panel" data-testid="world-panel" aria-label="@Title">
+            <header>
+                <h2>@Title</h2>
+                @if (_panel == WorldPanel.Hero && _location is not null)
+                {
+                    <button type="button" class="world-button" data-testid="world-return" @onclick="() => OpenLocation(_location)">@_location</button>
+                }
+                <button type="button" class="world-button" data-testid="world-back" @onclick="() => Open(WorldPanel.None)">Map</button>
+            </header>
+
+            <div class="world-hint" data-testid="world-hint">
+                <span>@Hint</span>
+                @if (_pick.Current is ItemQuantity stack)
+                {
+                    <button type="button" class="world-button" data-testid="world-pin" @onclick="() => ViewModel.Resources.Inventory.TogglePin(stack.Item.Name)">
+                        @(ViewModel.Resources.Inventory.IsPinned(stack.Item.Name) ? "Unpin" : "Pin")
+                    </button>
+                }
+            </div>
+            <div class="world-party">
+                @foreach (var hero in _snapshot.Heroes)
+                {
+                    <button @key="hero.Name" type="button" class="world-button @(_panel == WorldPanel.Hero && _hero == hero.Name ? "selected" : "")" data-world-hero="@hero.Name"
+                            data-testid="@($"world-party-{Slug(hero.Name)}")" @onclick="() => TapHero(hero.Name)">
+                        <strong>@hero.Name</strong>
+                        <small>@(_panel == WorldPanel.Cadences ? CadencesOf(hero.Name) : hero.Status)</small>
+                    </button>
+                }
+            </div>
+
+            @switch (_panel)
+            {
+                case WorldPanel.Location:
+                    <ul class="world-list">
+                        @foreach (var quest in Quests)
+                        {
+                            var workers = WorkersOn(quest);
+                            var taken = workers.Count > 0 && quest.Type is QuestType.Single or QuestType.Unlock;
+                            var picked = _pick.IsPicked(quest);
+                            <li @key="quest.Name" class="@(taken ? "taken" : "")" data-world-pick="@(taken ? null : _pick.Offer(quest))">
+                                <button type="button" disabled="@taken" class="@(picked ? "selected" : "")" aria-pressed="@(picked ? "true" : "false")"
+                                        data-testid="@($"world-quest-{Slug(quest.Name)}")" @onclick="() => _pick.Toggle(quest)">
+                                    <strong>@quest.Name</strong>
+                                    <small>@Describe(quest)</small>
+                                    @if (workers.Count > 0)
+                                    {
+                                        <small class="world-workers">In progress: @string.Join(", ", workers)</small>
+                                    }
+                                </button>
+                                @if (!taken)
+                                {
+                                    <span class="world-grip" data-world-grip data-testid="@($"world-grip-{Slug(quest.Name)}")" title="Drag onto a hero">⠿</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    break;
+
+                case WorldPanel.Locations:
+                    <ul class="world-list">
+                        @foreach (var location in ViewModel.Resources.UsableLocations.Where(l => l.Quests.Any()))
+                        {
+                            <li @key="location.Name">
+                                <button type="button" data-testid="@($"world-list-{Slug(location.Name)}")" @onclick="() => OpenLocation(location.Name)">
+                                    <strong>
+                                        @location.Name
+                                        @if (ViewModel.Resources.HasUnseenContent(location))
+                                        {
+                                            <span class="world-new">New</span>
+                                        }
+                                    </strong>
+                                    <small>@Describe(location)</small>
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                    break;
+
+                case WorldPanel.Inventory:
+                    <InventoryPanel />
+                    break;
+
+                case WorldPanel.Cadences:
+                    <CadencePanel UnlockedCadences="ViewModel.Resources.UnlockedCadences"
+                                  UnlockedCadenceNamesCount="ViewModel.Resources.UnlockedCadenceNames.Count"
+                                  OnUnequip="ViewModel.UnassignCadence" />
+                    break;
+
+                case WorldPanel.Workshop:
+                    <Workshop UnlockedAbilities="ViewModel.Resources.UnlockedAbilities" />
+                    break;
+
+                case WorldPanel.Hero:
+                    <HeroPanel @key="_hero" Hero="Find(_hero!)" OnJunction="Junction" />
+                    break;
+            }
+        </section>
+    }
+
+    <nav class="world-nav" aria-label="Panels">
+        @foreach (var (panel, label, isNew) in Tabs)
+        {
+            <button @key="panel" type="button" class="world-button @(_panel == panel ? "selected" : "")" aria-pressed="@(_panel == panel ? "true" : "false")"
+                    data-testid="@($"world-open-{Slug(label)}")" @onclick="() => Open(_panel == panel ? WorldPanel.None : panel)">
+                @label
+                @if (isNew)
+                {
+                    <span class="world-dot" title="Something new"></span>
+                }
+            </button>
+        }
+    </nav>
+</div>
+</CascadingValue>

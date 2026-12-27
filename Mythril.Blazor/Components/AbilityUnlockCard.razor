@@ -12,7 +12,8 @@
 }
 
 <div class="card @(inProgress ? "locked" : "") @(isHighlighted ? "prerequisite-highlight" : "")" 
-     draggable="@(inProgress ? "false" : "true")" 
+     draggable="@(inProgress || Pick is not null ? "false" : "true")"
+     data-world-pick="@(CanPick ? Pick!.Offer(Unlock) : null)"
      @ondragstart="HandleDragStart"
      @onmouseenter="() => ResourceManager.HighlightPath(abilityKey)"
      @onmouseleave="() => ResourceManager.ClearHighlight()">
@@ -22,6 +23,10 @@
         {
             <span class="active-dot ms-2" title="Active Task In Progress"></span>
             <span class="ms-auto badge bg-warning text-dark small">In Progress</span>
+        }
+        @if (CanPick)
+        {
+            <span class="ms-auto"><PickHandle Thing="Unlock" Verb="Research" /></span>
         }
     </div>
     <div class="card-content">
@@ -50,6 +55,11 @@
 @code {
     [Parameter]
     public CadenceUnlock Unlock { get; set; }
+
+    [CascadingParameter] public WorldPick? Pick { get; set; }
+
+    private bool CanPick => Pick is not null && !ResourceManager.IsInProgress(Unlock)
+        && !ResourceManager.UnlockedAbilities.Contains($"{Unlock.CadenceName}:{Unlock.Ability.Name}");
 
     private void HandleDragStart(DragEventArgs args)
     {

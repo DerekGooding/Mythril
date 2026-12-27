@@ -12,13 +12,21 @@ public partial class Home : IAsyncDisposable
     [Inject] public NavigationManager NavigationManager { get; set; } = null!;
     [Inject] public IJSRuntime JS { get; set; } = null!;
 
+    /// <summary>Opens the prototype of the new main screen: ?world=1.</summary>
+    [SupplyParameterFromQuery(Name = "world")] public string? World { get; set; }
+    private bool ShowWorld => World == "1";
+
     protected override async Task OnInitializedAsync()
     {
         ViewModel.OnChanged += HandleViewModelChanged;
         await ViewModel.InitializeAsync();
     }
 
-    private void HandleViewModelChanged() => _ = InvokeAsync(StateHasChanged);
+    private void HandleViewModelChanged()
+    {
+        // The world screen decides for itself when to render.
+        if (!ShowWorld) _ = InvokeAsync(StateHasChanged);
+    }
 
     private void HandleGlobalKeyDown(KeyboardEventArgs e) => ViewModel.HandleKeyDown(e.Key);
 

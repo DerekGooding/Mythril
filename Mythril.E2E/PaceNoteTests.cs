@@ -22,10 +22,12 @@ public class PaceNoteTests
     }
 
     [TestMethod]
-    [DataRow(375, 667, true, DisplayName = "Phone")]
-    [DataRow(667, 375, true, DisplayName = "Phone, landscape")]
-    [DataRow(1366, 768, false, DisplayName = "Laptop")]
-    public async Task OldSave_ShowsTheNoteOnce(int width, int height, bool mobile)
+    [DataRow("", "locations-tab", 375, 667, true, DisplayName = "Phone")]
+    [DataRow("", "locations-tab", 667, 375, true, DisplayName = "Phone, landscape")]
+    [DataRow("", "locations-tab", 1366, 768, false, DisplayName = "Laptop")]
+    [DataRow("?world=1", "world-screen", 375, 667, true, DisplayName = "World screen, phone")]
+    [DataRow("?world=1", "world-screen", 1366, 768, false, DisplayName = "World screen, laptop")]
+    public async Task OldSave_ShowsTheNoteOnce(string query, string screen, int width, int height, bool mobile)
     {
         _context = await GameHost.Browser.NewContextAsync(new()
         {
@@ -36,7 +38,7 @@ public class PaceNoteTests
         await _context.AddInitScriptAsync(
             $"localStorage.getItem('mythril_save_v3') ?? localStorage.setItem('mythril_save_v3', JSON.stringify({ReadOldSave()}));");
         var page = await _context.NewPageAsync();
-        await page.GotoAsync(GameHost.Url);
+        await page.GotoAsync(GameHost.Url + query);
 
         var note = page.GetByTestId("pace-note");
         var close = page.GetByTestId("pace-note-close");
@@ -47,7 +49,7 @@ public class PaceNoteTests
         await Assertions.Expect(note).ToBeHiddenAsync();
 
         await page.ReloadAsync();
-        await Assertions.Expect(page.GetByTestId("locations-tab")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId(screen)).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await Assertions.Expect(note).ToBeHiddenAsync();
     }
 

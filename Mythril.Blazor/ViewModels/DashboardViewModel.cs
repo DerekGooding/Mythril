@@ -20,6 +20,7 @@ public sealed class DashboardViewModel(
     private int _versionClicks;
 
     public ResourceManager Resources => resourceManager;
+    public JunctionManager Junctions => junctionManager;
     public AuthService Auth => authService;
     public VersionService Version => versionService;
 
@@ -126,6 +127,77 @@ public sealed class DashboardViewModel(
         {
             resourceManager.StartQuest(task, character);
         }
+        NotifyChanged();
+    }
+
+    /// <summary>Does what <see cref="HandleDrop"/> does, but says why when the character can't take the task.</summary>
+    public void Assign(IDroppable item, Character character)
+    {
+        if (item is IGameTask task && WhyBlocked(task, character) is { } reason)
+        {
+            snackbarService.Show(reason, "warning");
+            return;
+        }
+        HandleDrop(item, character);
+    }
+
+    private string? WhyBlocked(IGameTask task, Character character)
+    {
+        if (task is QuestData { Type: QuestType.Single or QuestType.Unlock } or CadenceUnlock && resourceManager.IsInProgress(task))
+            return $"{task.Name} is already in progress.";
+        if ((task is QuestData { Type: QuestType.Single or QuestType.Unlock } && resourceManager.IsCompleted(task.Name))
+            || (task is CadenceUnlock unlock && resourceManager.UnlockedAbilities.Contains($"{unlock.CadenceName}:{unlock.Name}")))
+            return $"{task.Name} is already done.";
+        if (task is RefinementData recipe && !resourceManager.HasAbility(character, recipe.Ability))
+            return $"{character.Name} needs a cadence with {recipe.Ability.Name}.";
+        if (resourceManager.ActiveQuests.Count(q => q.Character.Name == character.Name) >= resourceManager.GetTaskLimit(character))
+            return $"{character.Name} is busy.";
+        foreach (var need in CostsOf(task))
+        {
+            if (!resourceManager.Inventory.Has(need.Item, need.Quantity)) return $"{task.Name} needs {need.Quantity} {need.Item.Name}.";
+        }
+        if (resourceManager.CanAfford(task, character)) return null;
+        return task is RefinementData full
+            ? $"You can't carry more {full.Recipe.OutputItem.Name}."
+            : $"{character.Name}'s stats are too low for {task.Name}.";
+    }
+
+    private static IEnumerable<ItemQuantity> CostsOf(IGameTask task) => task switch
+    {
+        QuestData quest => quest.Requirements,
+        CadenceUnlock unlock => unlock.Requirements,
+        RefinementData recipe => [new(recipe.InputItem, recipe.Recipe.InputQuantity), .. recipe.Recipe.AdditionalInputs ?? []],
+        _ => [],
+    };
+
+    /// <summary>Stops a task and gives back what it cost, unless it finished in the meantime.</summary>
+    public void CancelTask(QuestProgress task)
+    {
+        var current = resourceManager.ActiveQuests.FirstOrDefault(t =>
+            t.Character.Name == task.Character.Name && t.SlotIndex == task.SlotIndex && t.StartTime == task.StartTime);
+        if (current is null or { IsCompleted: true }) return;
+        resourceManager.CancelQuest(current);
+        NotifyChanged();
+    }
+
+    /// <summary>Junctions magic to a stat, or says why the character can't.</summary>
+    public void Junction(Character character, string statName, Item magic)
+    {
+        if (!junctionManager.CanJunction(character, statName))
+        {
+            snackbarService.Show($"{character.Name} needs a cadence that junctions {statName}.", "warning");
+            return;
+        }
+        var previous = junctionManager.JunctionMagic(character, new Stat(statName, ""), magic, resourceManager.UnlockedAbilities);
+        snackbarService.Show(previous is null
+            ? $"{character.Name} junctioned {magic.Name} to {statName}"
+            : $"Moved {magic.Name} from {previous.Character.Name} ({previous.Stat.Name}) to {character.Name} ({statName})");
+        NotifyChanged();
+    }
+
+    public void ClearJunction(Character character, Stat stat)
+    {
+        junctionManager.JunctionMagic(character, stat, new Item(), resourceManager.UnlockedAbilities);
         NotifyChanged();
     }
 

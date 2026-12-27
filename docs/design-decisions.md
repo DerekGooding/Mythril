@@ -3,6 +3,13 @@
 The owner's rulings on game design. Newer entries win over older ones.
 
 ---
+## [2026-12-27] Look approved, publish as we go
+
+- **Look**: Approved: the overall map and scene style, with hero heads 30% larger than in the first style test.
+- **Hero designs**: Concept A for all three heroes.
+- **Releases**: Finished work goes live as it is made. The game has no player base yet, so nothing is held back for a phase approval. Both test projects must still pass first.
+
+---
 ## [2026-12-26] Progression redesign and hero proportions
 
 The owner approved all seven recommendations in `docs/progression-design.md`. Where they differ from the older pacing and formula rulings below, these win.

@@ -2,7 +2,7 @@
 
 The goal is a 16-bit pixel art world as the main screen, and 6 to 8 hours of content. The owner's choices are in [design-decisions.md](design-decisions.md).
 
-Each phase ends with something the owner can see or play, and the owner approves it before the next one starts. Each release goes live on `main` only when all tests pass, and existing saves must keep loading.
+Work goes live on `main` as it is finished, without waiting for a phase to end. The owner plays the live game and gives feedback from there. All tests must pass first, and existing saves must keep loading.
 
 ## Phase 1: Foundations
 
@@ -20,21 +20,21 @@ Done when: a simulated three-hero run has no gap of more than 15 minutes without
 
 ## Phase 2: Style test
 
-- [ ] One hero in three outfits (no cadence, Recruit and Arcanist), built in 3D and rendered to sprites: walking, idle and chopping.
-- [ ] One animated monster that isn't humanoid, to prove that creatures can be made.
-- [ ] One location background, a set of ground tiles and eight item icons, all in one 32-colour palette.
-- [ ] A mock-up of the map screen on desktop and phone, using that art.
+The owner approved the look on 2026-12-27.
 
-Done when: the owner approves the look. No other art is made before that.
+- [x] One hero in three outfits (no cadence, Recruit and Arcanist), built in 3D and rendered to sprites: walking, idle and chopping.
+- [x] One animated monster that isn't humanoid, to prove that creatures can be made.
+- [x] One location background, a set of ground tiles and eight item icons, all in one 32-colour palette.
+- [x] A mock-up of the map screen on desktop and phone, using that art.
 
 ## Phase 3: First playable slice
 
 - [ ] A map of the Village, Greenwood Forest and the road between them, with all three heroes. Other locations stay reachable through a list.
 - [ ] A scene for each of the two locations, showing who is there and what they are doing.
-- [ ] Quests, party, inventory, cadences and workshop as panels: from the side on desktop, from the bottom on phones.
-- [ ] Assigning by tapping a location, a quest and a hero, as well as by dragging. The same for junctioning.
+- [x] Quests, party, inventory, cadences and workshop as panels: from the side on desktop, from the bottom on phones.
+- [x] Assigning by tapping a location, a quest and a hero, as well as by dragging. The same for junctioning.
 
-Built behind a switch, so the live game keeps today's screen until the new one is better.
+Built behind a switch (`?world=1`), so the live game keeps today's screen until the new one is better.
 
 Done when: it holds 30 frames per second on the owner's phone, everything the old screen does can be done in the new one, and browser tests cover both ways of assigning.
 

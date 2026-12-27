@@ -5,7 +5,8 @@
 
 <div class="refinement-card shadow-sm @(canAfford ? "" : "insufficient") @(isStarred ? "starred" : "")" 
      data-testid="refinement-card-@Refinement.Name.Replace(" ", "-").ToLower()"
-     draggable="true" 
+     draggable="@(Pick is null ? "true" : "false")"
+     data-world-pick="@Pick?.Offer(Refinement)"
      @ondragstart="HandleDragStart">
     <div class="card-content d-flex align-items-center">
         <button class="btn btn-link p-0 me-2 star-btn @(isStarred ? "text-warning" : "text-muted")" 
@@ -43,11 +44,13 @@
                 </div>
             }
         </div>
+        <span class="ms-2"><PickHandle Thing="Refinement" Verb="Craft" /></span>
     </div>
 </div>
 
 @code {
     [Parameter] public RefinementData Refinement { get; set; }
+    [CascadingParameter] public WorldPick? Pick { get; set; }
 
     private bool canAfford => ResourceManager.Inventory.Has(Refinement.InputItem, Refinement.Recipe.InputQuantity);
     private bool isStarred => ResourceManager.StarredRecipes.Contains(Refinement.Name);

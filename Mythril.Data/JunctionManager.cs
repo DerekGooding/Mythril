@@ -66,6 +66,14 @@ public class JunctionManager(
         return [.. _gameStore.State.Junctions.Where(j => costNames.Contains(j.Magic.Name))];
     }
 
+    /// <summary>Whether a cadence that the character has equipped can junction magic to this stat.</summary>
+    public bool CanJunction(Character character, string statName)
+    {
+        var abilityName = GetJunctionAbilityName(statName);
+        return CurrentlyAssigned(character).Any(c => c.Abilities.Any(a =>
+            a.Ability.Name == abilityName && _gameStore.State.UnlockedAbilities.Contains($"{c.Name}:{abilityName}")));
+    }
+
     public Junction? JunctionMagic(Character character, Stat stat, Item magic, HashSet<string> unlockedAbilities)
     {
         var abilityName = GetJunctionAbilityName(stat.Name);

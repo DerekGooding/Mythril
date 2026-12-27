@@ -6,6 +6,14 @@
     z-index: 9999;
 }
 
+/* The world screen has its tabs at the bottom and its panel at the right or below, so messages go over the picture. */
+:root:has([data-testid="world-screen"]) .snackbar-container {
+    inset: 12px auto auto 12px;
+    max-width: 296px;
+    transform: none;
+    pointer-events: none;
+}
+
 .snackbar {
     background: var(--input-bg);
     color: var(--text-color);
