@@ -202,9 +202,9 @@ public sealed partial class PartySimulator
             var seconds = _heroes.Min(h => GetSeconds(task, h));
             if (!_heroes.Any(h => IsAllowed(task, h)))
             {
-                if (GetNeedsForGate(task) is not { } spells) continue;
-                needs.AddRange(spells);
-                if (MissingCost(needs) == 0) _focus ??= task;
+                if (PlanGate(task) is not { } plan) continue;
+                needs.AddRange(plan.Needs);
+                if (MissingCost(needs) == 0) _focus ??= plan;
             }
             var unlocks = OpensContent(task) ? 2.0 : 1.0;
             var missing = MissingCost(needs);

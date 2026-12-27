@@ -67,13 +67,15 @@ public sealed class PaceMeasures
         return list.Zip(list.Skip(1), (a, b) => b - a).DefaultIfEmpty(0).Max();
     }
 
-    /// <summary>The share of one-time quest time that the hero with the most of it spent.</summary>
-    private double GetBusiestShare(double from, double to)
+    /// <summary>The share of one-time quest time that each hero spent, busiest first.</summary>
+    public IReadOnlyList<(string Hero, double Percent)> GetQuestShares(double from = 0, double to = double.PositiveInfinity)
     {
         var perHero = _run.Starts.Where(s => s.Seconds >= from && s.Seconds < to && _oneTimeQuests.Contains(s.Task))
-            .GroupBy(s => s.Character).Select(g => g.Sum(s => (double)s.DurationSeconds)).ToList();
-        return Percent(perHero.DefaultIfEmpty(0).Max(), perHero.Sum());
+            .GroupBy(s => s.Character).Select(g => (Hero: g.Key, Seconds: g.Sum(s => (double)s.DurationSeconds))).ToList();
+        return [.. perHero.OrderByDescending(h => h.Seconds).Select(h => (h.Hero, Percent(h.Seconds, perHero.Sum(p => p.Seconds))))];
     }
+
+    private double GetBusiestShare(double from, double to) => GetQuestShares(from, to).Select(h => h.Percent).FirstOrDefault();
 
     private static double GetNarrowShare(IReadOnlyCollection<PartySample> minutes) => Percent(minutes.Count(m => m.OpenQuests < 2), minutes.Count);
 
