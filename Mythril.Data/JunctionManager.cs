@@ -166,10 +166,18 @@ public class JunctionManager(
 
     /// <summary>
     /// How much this stat changes when the spell is junctioned to it, replacing the one there. A spell taken from another
-    /// stat or hero brings its whole stack; what that other stat loses is not included.
+    /// stat or hero brings its whole stack; <see cref="GetPredictedLoss"/> tells what that other stat loses.
     /// </summary>
     public int GetPredictedStatDelta(Character character, Stat stat, Item magic) =>
         CalculateStat(character, stat.Name, magic) - GetStatValue(character, stat.Name);
+
+    /// <summary>
+    /// How much the stat that has the spell now changes when the spell is junctioned to another one, or null when no
+    /// stat has it.
+    /// </summary>
+    public (Junction From, int Delta)? GetPredictedLoss(Item magic) => GetSpellOwner(magic.Name) is { } from
+        ? (from, CalculateStat(from.Character, from.Stat.Name, null) - GetStatValue(from.Character, from.Stat.Name))
+        : null;
 
     public void RestoreAssignment(Cadence cadence, Character character) => _gameStore.Dispatch(new AssignCadenceAction(cadence.Name, character.Name));
 }

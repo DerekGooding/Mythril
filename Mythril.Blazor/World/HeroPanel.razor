@@ -1,11 +1,13 @@
 @using Mythril.Data
 
+@{ var loss = Magic is { } picked ? ViewModel.Junctions.GetPredictedLoss(picked) : null; }
 <div class="hero-stats" data-testid="hero-stats">
     @foreach (var stat in Stats.All)
     {
         var junction = JunctionOn(stat);
         var open = ViewModel.Junctions.CanJunction(Hero, stat.Name);
         var delta = open && Magic is { } magic ? ViewModel.Junctions.GetPredictedStatDelta(Hero, stat, magic) : 0;
+        if (loss is { } moved && moved.From == junction) delta = moved.Delta; // The spell stays there or leaves it.
         <button @key="stat.Name" type="button" class="@(open ? "" : "locked") @(_removing && junction is not null ? "removing" : "")"
                 data-world-stat="@stat.Name" data-testid="@($"world-stat-{WorldScreen.Slug(stat.Name)}")"
                 title="@stat.Description" @onclick="() => TapStatAsync(stat)">
@@ -19,6 +21,13 @@
             </strong>
             <small>@(junction?.Magic.Name ?? (open ? "Empty" : "🔒"))</small>
         </button>
+    }
+    @if (loss is { } taken)
+    {
+        <p data-testid="world-stat-loss">
+            @(taken.From.Character.Name == Hero.Name ? "" : $"{taken.From.Character.Name}'s ")@taken.From.Stat.Name has it now and would change by
+            <span class="@(taken.Delta < 0 ? "loss" : "gain")">@(taken.Delta < 0 ? "−" : "+")@Math.Abs(taken.Delta)</span>.
+        </p>
     }
 </div>
 

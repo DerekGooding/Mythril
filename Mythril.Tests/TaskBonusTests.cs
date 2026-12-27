@@ -126,7 +126,8 @@ public class TaskBonusTests : BunitTestBase
         screen.Find("[data-testid='world-list-forgotten-mines']").Click();
 
         var hunt = screen.Find("[data-testid='world-quest-hunt-bats']").TextContent;
-        Assert.Contains("Hunt · 30 s", hunt);
+        Assert.Contains("hunt, repeats", hunt);
+        Assert.Contains("23 s for your fastest hero", hunt);
         Assert.Contains($"{Owner.Name}: 23 s with Master Slayer", hunt);
     }
 

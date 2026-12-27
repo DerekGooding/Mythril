@@ -11,7 +11,7 @@ public class MobileLayoutTests : BunitTestBase
     public void Home_RendersMobilePartyTab_AndSwitchesActiveState()
     {
         // Act
-        var cut = RenderComponent<Home>();
+        var cut = RenderOldScreen();
 
         // Assert - verify mobile party tab exists in DOM
         var partyTab = cut.Find("[data-testid='party-tab']");
