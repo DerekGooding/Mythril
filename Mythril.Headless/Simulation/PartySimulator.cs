@@ -9,7 +9,7 @@ namespace Mythril.Headless.Simulation;
 /// </summary>
 public sealed partial class PartySimulator
 {
-    public const string DefaultEndQuest = "Defeat the Void Sovereign";
+    public const string DefaultEndQuest = "Tune the Great Forge";
 
     private readonly GameContent _content;
     private readonly GameStore _store;
@@ -42,6 +42,14 @@ public sealed partial class PartySimulator
         _heroes = Game.Characters;
         foreach (var hero in _heroes) Game.SetAutoQuestEnabled(hero, true);
         _recipes = GetRecipes(content);
+    }
+
+    /// <summary>Plays on from a saved game. Tasks that were running are dropped.</summary>
+    public void StartFrom(GameState state)
+    {
+        _store.Dispatch(new SetStateAction(state with { ActiveQuests = [], CurrentTime = 0 }));
+        Game.UpdateUsableLocations();
+        foreach (var hero in _heroes) Game.SetAutoQuestEnabled(hero, true);
     }
 
     private double Now => _store.State.CurrentTime;
