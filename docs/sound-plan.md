@@ -2,7 +2,7 @@
 
 What Mythril should sound like, which files that takes and how they are made. The rules for the files themselves are in [art-credits.md](art-credits.md).
 
-**Status:** Approved by the owner on 2026-12-27. The tracks of the map and all five kinds of region, the versions by notes recovered, all effects except the ambience, and the boss music are built.
+**Status:** Approved by the owner on 2026-12-27. The tracks of the map and all five kinds of region, the versions by notes recovered, all effects, the ambience and the boss music are built. The Far Shore and the ending are left, and come with Act 3.
 
 ## The idea
 
@@ -42,11 +42,11 @@ All tracks loop, except the ending.
 | Library | Ancient Library, Ancient Ruins, Mythril Sanctum | 1:22 | 2 | 1 |
 | Water | Tidal Caverns, Hidden Oasis, Drowned Belfry | 1:21 | 2 | 1 |
 | Boss | The scene of a boss fight while it is being fought | 1:23 | 1 | 2 |
-| Silence | Void Rift, Quiet Fields | 1:20 | 2 | 3 |
+| Silence | Void Rift, Quiet Fields | 1:23 | 2 | 3 |
 | Far Shore | The Far Shore | 1:20 | 1 | 3 |
 | The First Song | The ending, once, then back to the map | 1:00 | 1 | 3 |
 
-The map, the five regions and the boss are built. A region without a track of its own keeps that of the map. Silence, Far Shore and the ending need a small addition: a track chosen by place.
+All but Far Shore and the ending are built. A region without a track of its own keeps that of the map, and `places` in the sound manifest gives single locations a track that differs from their region.
 
 ## Effects
 
@@ -64,7 +64,7 @@ The map, the five regions and the boss are built. A region without a track of it
 | Research done | An ability is learnt | 0.7 s | Built |
 | Not possible | The player tries something that can't be done, or a hero has to stop | 0.2 s | Built |
 | Stack full | Magic is lost because there is no room for it. At most once a minute for each spell | 0.3 s | Built |
-| Ambience | Leaves, wind, dripping, waves, embers, or a low hum, for each kind of region and the silent north | 20 s loops, six files | Missing |
+| Ambience | Leaves, wind, dripping, waves, embers, or a low hum, for each kind of region and the silent north | 24 s loops, six files | Built |
 
 All of these are calculated by script. Ambience plays only inside a place, under the effects volume, and very quietly.
 
@@ -100,7 +100,7 @@ Only one track is kept in memory, because a minute of music takes 20 MB there.
 2. Done: loop points, versions by notes recovered, World, Forest and the new work sounds.
 3. Done: the other four regions.
 4. Done: boss music, and the effects for bosses, parties, notes, stories and surges.
-5. Ambience.
-6. Act 3: Silence, Far Shore and the ending.
+5. Done: ambience, and the music of the Void Rift.
+6. Act 3: Silence in the Quiet Fields, Far Shore and the ending.
 
 Every step is measured for loudness, clipping and clean loops, and tested in the browser. Only a person can say whether it sounds good.

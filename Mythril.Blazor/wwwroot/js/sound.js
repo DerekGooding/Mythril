@@ -1,4 +1,4 @@
-// Plays the sound effects and the music that wwwroot/assets/sound/manifest.json lists. A file is loaded the first time
+// Plays the sound effects, the music and the ambience that wwwroot/assets/sound/manifest.json lists. A file is loaded the first time
 // it is needed, and one that is missing or broken is skipped. A browser allows sound only after a tap or a key press.
 
 const FOLDER = new URL('../assets/sound/', import.meta.url);
@@ -24,10 +24,8 @@ let chimedAt = -Infinity; // When the last chime was played.
 const voices = new Set();
 const workers = new Map(); // The clip and frame in which each hero was last seen.
 const turns = new Map(); // How many times each effect was played, which decides its next take.
-let place = { region: null, notes: 0, isAwake: false, isBoss: false };
-let wanted = null; // The track that belongs to the place. It may still be loading.
-let playing = null;
-const resumeAt = new Map(); // Where in its track the music of each region was left.
+let place = { scene: null };
+let music = null, ambience = null; // Each plays one loop at a time.
 
 export function start() {
     if (listeners) return;
@@ -44,8 +42,7 @@ export function start() {
 export function stop() {
     listeners?.abort();
     context?.close();
-    listeners = context = wanted = playing = null;
-    resumeAt.clear();
+    listeners = context = music = ambience = null;
     turns.clear();
     buffers.clear();
     heard.clear();
@@ -76,7 +73,7 @@ export function setVolume(name, percent) {
         // It then lasts until the page is closed.
     }
     applyVolumes();
-    playMusic();
+    playPlace();
 }
 
 /** Squared, because an ear hears half the amplitude as much more than half as loud. */
@@ -103,9 +100,11 @@ function allow() {
         musicGain = new GainNode(context, { gain: gainOf(volumes.music) });
         effectsGain.connect(context.destination);
         musicGain.connect(context.destination);
+        music = new Loops(musicGain);
+        ambience = new Loops(effectsGain);
     }
     if (context.state !== 'running') context.resume().catch(() => { });
-    playMusic();
+    playPlace();
 }
 
 function hush() {
@@ -116,7 +115,7 @@ function hush() {
         context.suspend().catch(() => { });
     } else {
         context.resume().catch(() => { });
-        playMusic();
+        playPlace();
     }
 }
 
@@ -183,60 +182,90 @@ export async function work(hero, clip, frame, monster) {
     if (job?.frame === frame) play(monster && job.onMonster || job.effect);
 }
 
-// --- Music ---
+// --- Music and ambience ---
+
+/** Plays one loop after another. */
+class Loops {
+    #output;
+    #wanted = null; // What belongs to the place. It may still be loading.
+    #playing = null;
+    #leftAt = new Map(); // Where in each track the music was left.
+
+    constructor(output) {
+        this.#output = output;
+    }
+
+    /** Changes to another track, or to none. The one before goes on until the next is loaded. */
+    async change(next) {
+        if (next?.file === this.#wanted?.file) return;
+        this.#wanted = next;
+        if (next?.file === this.#playing?.file) return;
+        if (!next) return this.#fadeOut();
+        const buffer = await load(next.file); // Not kept, because a minute of music takes 20 MB of memory.
+        const { context } = this.#output;
+        if (context.state === 'closed' || this.#wanted !== next) return;
+        // Another version of the same track goes on where this one is, and another track where it was left.
+        const position = this.#playing?.name === next.name ? this.#position() : this.#leftAt.get(next.name) ?? 0;
+        this.#fadeOut();
+        if (!buffer) return;
+        const source = new AudioBufferSourceNode(context, { buffer, loop: true, loopStart: next.start, loopEnd: next.end });
+        const gain = new GainNode(context, { gain: 0 });
+        source.onended = () => gain.disconnect();
+        source.connect(gain).connect(this.#output);
+        gain.gain.setTargetAtTime(1, context.currentTime, FADE);
+        source.start(0, next.start + position);
+        this.#playing = { ...next, source, gain, began: context.currentTime - position };
+    }
+
+    #position() {
+        const { began, start, end } = this.#playing;
+        return (this.#output.context.currentTime - began) % (end - start);
+    }
+
+    #fadeOut() {
+        if (!this.#playing) return;
+        const { name, source, gain } = this.#playing, now = this.#output.context.currentTime;
+        this.#leftAt.set(name, this.#position());
+        gain.gain.setTargetAtTime(0, now, FADE);
+        source.stop(now + 6 * FADE);
+        this.#playing = null;
+    }
+}
 
 /**
- * Says what is on screen.
- * @param region The kind of place, or null for the map.
- * @param notes How many notes the player has recovered. The map has a version of its music for each number.
- * @param isBoss Whether a fight with one of the great monsters is on screen.
- * @param isAwake Whether the note of the region is one of them. Regions have a version of their music for before and after.
+ * Says what is on screen, with a snapshot of the world.
+ * @param next `scene` is the name of the place and `region` its kind, both null for the map. The map has a version of its
+ * music for each number of `notes` that the player has recovered, and a region one for before and one for after its own,
+ * which `isAwake` tells. `isRestored` does the same for a place with music of its own. `isBoss` says that a fight with
+ * one of the great monsters is on screen.
  */
-export function setPlace(region, notes = 0, isAwake = false, isBoss = false) {
-    if (region !== place.region) workers.clear();
-    else if (notes === place.notes && isAwake === place.isAwake && isBoss === place.isBoss) return;
-    place = { region, notes, isAwake, isBoss };
-    playMusic();
+export function setPlace(next) {
+    if (next.scene !== place.scene) workers.clear();
+    place = next;
+    playPlace();
+}
+
+async function playPlace() {
+    if (!context) return;
+    const manifest = await readManifest();
+    music?.change(volumes.music ? musicOf(manifest) : null);
+    ambience?.change(volumes.effects ? ambienceOf(manifest) : null);
+}
+
+function trackOf(tracks, name, version) {
+    if (!tracks?.[name]) return null;
+    const { versions, start, end } = tracks[name];
+    return { name, start, end, file: versions[Math.min(version, versions.length - 1)] };
 }
 
 /** A region without a track of its own has that of the map. */
-function trackOf({ region, notes, isAwake, isBoss }, music) {
-    const name = isBoss && music.Boss ? 'Boss' : music[region] ? region : 'World';
-    if (!music[name]) return null;
-    const { versions, start, end } = music[name];
-    return { name, start, end, file: versions[Math.min(name === 'World' ? notes : Number(isAwake), versions.length - 1)] };
+function musicOf({ music, places }) {
+    const { scene, region, notes, isAwake, isRestored, isBoss } = place;
+    return (isBoss && trackOf(music, 'Boss', 0))
+        || trackOf(music, places?.[scene], Number(isRestored))
+        || trackOf(music, region, Number(isAwake))
+        || trackOf(music, 'World', notes ?? 0);
 }
 
-const positionOf = track => (context.currentTime - track.began) % (track.end - track.start);
-
-function fadeOut() {
-    if (!playing) return;
-    resumeAt.set(playing.name, positionOf(playing));
-    playing.gain.gain.setTargetAtTime(0, context.currentTime, FADE);
-    playing.source.stop(context.currentTime + 6 * FADE);
-    playing = null;
-}
-
-/** Changes to the track that belongs to the place. The one before goes on until the next is loaded. */
-async function playMusic() {
-    if (!context) return;
-    const next = volumes.music ? trackOf(place, (await readManifest()).music) : null;
-    if (!context || next?.file === wanted?.file) return;
-    wanted = next;
-    if (next?.file === playing?.file) return;
-    if (!next) return fadeOut();
-    const buffer = await load(next.file); // Not kept, because a minute of music takes 20 MB of memory.
-    if (!context || wanted !== next) return;
-    // Another version of the same track goes on where this one is, and a region where it was left.
-    const position = playing?.name === next.name ? positionOf(playing) : resumeAt.get(next.name) ?? 0;
-    fadeOut();
-    if (!buffer) return;
-    next.began = context.currentTime - position;
-    next.source = new AudioBufferSourceNode(context, { buffer, loop: true, loopStart: next.start, loopEnd: next.end });
-    next.gain = new GainNode(context, { gain: 0 });
-    next.source.onended = () => next.gain.disconnect();
-    next.source.connect(next.gain).connect(musicGain);
-    next.gain.gain.setTargetAtTime(1, context.currentTime, FADE);
-    next.source.start(0, next.start + position);
-    playing = next;
-}
+/** The map has none. */
+const ambienceOf = ({ ambience, places }) => trackOf(ambience, places?.[place.scene], 0) ?? trackOf(ambience, place.region, 0);

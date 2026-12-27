@@ -14,7 +14,9 @@ public class SoundTests : BunitTestBase
     private const int MaximumBytes = 700 * 1024;
     private const int MaximumTrackBytes = 1300 * 1024;
     private const long MaximumMusicBytes = 22 * 1024 * 1024;
+    private const long MaximumAmbienceBytes = 1200 * 1024;
     private const int MusicBytesPerSecond = 96_000 / 8;
+    private const int AmbienceBytesPerSecond = 64_000 / 8;
 
     private static readonly string _folder = Path.Combine(RepoPaths.WwwRoot, "assets", "sound");
     private static readonly JsonElement _manifest = Read(Path.Combine(_folder, "manifest.json"));
@@ -25,7 +27,9 @@ public class SoundTests : BunitTestBase
     private static Dictionary<string, string[]> Effects => _manifest.GetProperty("effects").EnumerateObject().ToDictionary(e => e.Name,
         e => e.Value.ValueKind == JsonValueKind.Array ? [.. e.Value.EnumerateArray().Select(f => f.GetString()!)] : new[] { e.Value.GetString()! });
 
-    private static List<(string Name, string[] Versions, double Start, double End)> Tracks => [.. _manifest.GetProperty("music").EnumerateObject()
+    private static List<(string Name, string[] Versions, double Start, double End)> Tracks => TracksOf("music");
+
+    private static List<(string Name, string[] Versions, double Start, double End)> TracksOf(string list) => [.. _manifest.GetProperty(list).EnumerateObject()
         .Where(t => t.Value.ValueKind == JsonValueKind.Object)
         .Select(t => (t.Name, t.Value.GetProperty("versions").EnumerateArray().Select(v => v.GetString()!).ToArray(),
             t.Value.GetProperty("start").GetDouble(), t.Value.GetProperty("end").GetDouble()))];
@@ -88,6 +92,34 @@ public class SoundTests : BunitTestBase
         }
     }
 
+    /// <summary>It starts to play whenever the player enters a place, so it is small, and is loaded one by one.</summary>
+    [TestMethod]
+    public void Ambience_IsAllUsedAndCredited_AndSmallEnoughToDownload()
+    {
+        var files = new DirectoryInfo(Path.Combine(_folder, "ambience")).GetFiles();
+        CollectionAssert.AreEquivalent(TracksOf("ambience").SelectMany(t => t.Versions).Distinct().ToList(), files.Select(f => $"ambience/{f.Name}").ToList());
+        Assert.IsLessThan(MaximumAmbienceBytes, files.Sum(f => f.Length));
+        AssertCredited(files.Select(f => f.Name));
+        foreach (var (name, versions, start, end) in TracksOf("ambience"))
+        {
+            Assert.IsGreaterThanOrEqualTo(0.1, start, name);
+            var seconds = new FileInfo(Path.Combine(_folder, versions.Single())).Length / (double)AmbienceBytesPerSecond;
+            Assert.IsInRange(end + 0.1, end + 0.5, seconds, name);
+        }
+    }
+
+    [TestMethod]
+    public void Places_WithMusicOfTheirOwn_Exist()
+    {
+        var locations = Read(RepoPaths.ContentGraph).EnumerateArray()
+            .Where(n => n.GetProperty("type").GetString() == "Location").Select(n => n.GetProperty("name").GetString()!).ToList();
+        foreach (var place in _manifest.GetProperty("places").EnumerateObject())
+        {
+            Assert.Contains(place.Name, locations);
+            foreach (var list in new[] { "music", "ambience" }) Assert.IsTrue(_manifest.GetProperty(list).TryGetProperty(place.Value.GetString()!, out _), place.Name);
+        }
+    }
+
     [TestMethod]
     public void Notes_WakeARegionEach_AndEachGivesTheMapAPart()
     {
@@ -137,13 +169,14 @@ public class SoundTests : BunitTestBase
     }
 
     [TestMethod]
-    public void Music_HasAPlaceForTheMapAndEveryRegion()
+    public void EveryRegion_HasMusicAndAmbience()
     {
         var regions = Read(RepoPaths.ContentGraph).EnumerateArray()
             .Where(n => n.GetProperty("type").GetString() == "Location")
             .Select(n => n.GetProperty("data").GetProperty("region_type").GetString()!)
-            .Concat(["World", "Boss"]).Distinct().ToList();
-        CollectionAssert.AreEquivalent(regions, _manifest.GetProperty("music").EnumerateObject().Select(m => m.Name).ToList());
+            .Concat(_manifest.GetProperty("places").EnumerateObject().Select(p => p.Value.GetString()!)).Distinct().ToList();
+        CollectionAssert.AreEquivalent(regions, _manifest.GetProperty("ambience").EnumerateObject().Select(m => m.Name).ToList());
+        CollectionAssert.AreEquivalent(regions.Concat(["World", "Boss"]).ToList(), _manifest.GetProperty("music").EnumerateObject().Select(m => m.Name).ToList());
     }
 
     [TestMethod]

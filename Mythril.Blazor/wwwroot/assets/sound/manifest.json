@@ -76,6 +76,46 @@
       "versions": ["music/boss-0.mp3"],
       "start": 0.2,
       "end": 83.2769375
+    },
+    "Silence": {
+      "versions": ["music/silence-0.mp3", "music/silence-1.mp3"],
+      "start": 0.2,
+      "end": 82.958625
+    }
+  },
+  "places": {
+    "Void Rift": "Silence"
+  },
+  "ambience": {
+    "Plains": {
+      "versions": ["ambience/plains.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Forest": {
+      "versions": ["ambience/forest.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Mine": {
+      "versions": ["ambience/mine.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Water": {
+      "versions": ["ambience/water.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Library": {
+      "versions": ["ambience/library.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Silence": {
+      "versions": ["ambience/silence.mp3"],
+      "start": 0.2,
+      "end": 24.2
     }
   }
 }

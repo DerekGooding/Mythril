@@ -54,7 +54,7 @@ async function render(track, folder) {
     reseed(11);
     const parts = track.parts.map(voices => playPart(voices, track)), rows = [];
     for (let i = 0; i < parts.length; i++) {
-        const raw = mix(parts.slice(0, i + 1)), target = LOUDNESS - Math.min(3, STEP * (parts.length - 1 - i));
+        const raw = mix(parts.slice(0, i + 1)), target = track.loudness?.[i] ?? LOUDNESS - Math.min(3, STEP * (parts.length - 1 - i));
         const channels = times(raw, 10 ** ((target - loudness(raw, RATE)) / 20));
         const moments = stretches(channels, RATE, 3, 1), length = channels[0].length;
         const row = {

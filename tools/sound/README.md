@@ -7,6 +7,7 @@ npm ci                                                                  # once, 
 node effects.mjs ../../Mythril.Blazor/wwwroot/assets/sound              # all effects, a few seconds
 node music.mjs ../../Mythril.Blazor/wwwroot/assets/sound/music world    # one track, or all without a name, about a minute each
 node music.mjs --measure world                                          # only measures
+node ambience.mjs ../../Mythril.Blazor/wwwroot/assets/sound/ambience   # the ambience of all places
 node clashes.mjs world                                                  # looks for wrong notes
 ```
 

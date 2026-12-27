@@ -48,8 +48,9 @@ public class SoundTests : WorldTestBase
 
     private string[] Music => [.. _requests.Where(r => Regex.IsMatch(r, @"-\d\.mp3$"))];
 
+    /// <summary>The music is long, and the ambience of a place 24 seconds.</summary>
     private static Task WaitForTracksAsync(IPage page, int count) =>
-        page.WaitForFunctionAsync("count => sounds.filter(s => s.loop).length >= count", count, new() { Timeout = 20_000 });
+        page.WaitForFunctionAsync("count => sounds.filter(s => s.loop && s.length > 60_000).length >= count", count, new() { Timeout = 20_000 });
 
     /// <summary>
     /// Loads these effects, and forgets that they were heard. The game drops a sound that is ready long after what the player
@@ -288,7 +289,7 @@ public class SoundTests : WorldTestBase
         await WaitForTracksAsync(page, 3);
         Assert.AreSequenceEqual(new[] { "world-0.mp3", "plains-0.mp3", "world-0.mp3" }, Music);
 
-        var tracks = await page.EvaluateAsync<double[][]>("() => sounds.filter(s => s.loop).map(s => [s.from, s.loopStart, s.loopEnd, s.length / 1000])");
+        var tracks = await page.EvaluateAsync<double[][]>("() => sounds.filter(s => s.loop && s.length > 60_000).map(s => [s.from, s.loopStart, s.loopEnd, s.length / 1000])");
         Assert.AreEqual(tracks[0][1], tracks[0][0], 0.01, "It starts at the beginning.");
         Assert.IsGreaterThan(tracks[0][0] + 1, tracks[2][0], "The map's music goes on where it was left.");
         foreach (var track in tracks) Assert.IsLessThan(track[3], track[2], "The loop ends inside the file.");
@@ -312,7 +313,7 @@ public class SoundTests : WorldTestBase
         // A note that comes back while the track plays adds its part without starting the track again.
         await WaitForTracksAsync(page, 2);
         Assert.AreEqual("world-3.mp3", Music[1]);
-        Assert.IsGreaterThan(1.2, await page.EvaluateAsync<double>("() => sounds.filter(s => s.loop)[1].from"));
+        Assert.IsGreaterThan(1.2, await page.EvaluateAsync<double>("() => sounds.filter(s => s.loop && s.length > 60_000)[1].from"));
 
         await PressAsync(page.GetByTestId("world-open-locations"), phone: false);
         await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone: false);
@@ -332,8 +333,26 @@ public class SoundTests : WorldTestBase
         await WaitForTracksAsync(page, 2);
         Assert.AreEqual("boss-0.mp3", Music[^1]);
 
-        await page.WaitForFunctionAsync("() => sounds.filter(s => s.loop).length >= 3", null, new() { Timeout = 40_000 });
+        await page.WaitForFunctionAsync("() => sounds.filter(s => s.loop && s.length > 60_000).length >= 3", null, new() { Timeout = 40_000 });
         Assert.StartsWith("library-", Music[^1], "The place has its own music again.");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Ambience_PlaysInAPlaceWithTheEffects_AndNotOnTheMap(bool phone)
+    {
+        var page = await OpenAndListenAsync(phone);
+        await LoadAsync(page, "tap");
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await page.WaitForTimeoutAsync(1000);
+        Assert.IsFalse(await page.EvaluateAsync<bool>("() => sounds.some(s => s.loop)"), "The map is quiet.");
+
+        await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone);
+        await page.WaitForFunctionAsync("() => sounds.some(s => s.loop)");
+        CollectionAssert.Contains(_requests, "forest.mp3");
+        Assert.IsEmpty(Music, "The music is off.");
         await AssertHealthyAsync(page);
     }
 
