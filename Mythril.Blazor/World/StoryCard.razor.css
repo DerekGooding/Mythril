@@ -1,20 +1,23 @@
+/* The same frame and font as the notices, but with smaller letters where the art is drawn large. */
 .story-card {
     position: relative;
-    width: min(420px, 100%);
-    padding: 0.6rem 3rem 0.6rem 0.8rem;
-    border-radius: 8px;
-    background: rgb(16 18 24 / 88%);
-    color: #f1ead8;
-    font-size: 0.85rem;
+    width: min(calc(var(--text-pixel) * 330), 100% - var(--art-pixel) * 4);
+    padding: calc(var(--text-pixel) * 4) 3rem calc(var(--text-pixel) * 4) calc(var(--text-pixel) * 7);
+    background: #1c1a29;
+    box-shadow: var(--pixel-frame);
+    color: #f2f0e6;
+    font: calc(var(--text-pixel) * 56 / 3) / calc(var(--text-pixel) * 12) "Jersey 10", monospace;
+    text-wrap: pretty;
     pointer-events: none;
 }
 
 strong {
-    color: #ffd166;
+    color: #d49b38;
+    font-weight: 400;
 }
 
 p {
-    margin: 0.2rem 0 0;
+    margin: calc(var(--text-pixel) * 2) 0 0;
 }
 
 button {
@@ -26,12 +29,48 @@ button {
     border: 0;
     background: transparent;
     color: inherit;
+    font-family: sans-serif;
+    font-size: 1rem;
     pointer-events: auto;
 }
 
+/* Heroes with tall hats leave little room above them in a scene on a phone. */
+@media (max-width: 820px) and (orientation: portrait) {
+    .story-card {
+        width: 100%;
+        padding-top: calc(var(--text-pixel) * 1);
+        padding-bottom: calc(var(--text-pixel) * 2);
+    }
+
+    p {
+        margin-top: 0;
+    }
+}
+
 .story-card ::deep img {
-    max-height: 22vh;
-    margin-bottom: 0.4rem;
+    border-radius: 0;
+    max-height: 16vh; /* The start of an act must leave the first place to go to in sight. */
+}
+
+/* Beside the text, where there is room for that, because the card would hide the heroes otherwise. */
+@media (min-width: 821px) {
+    .story-card {
+        width: min(calc(var(--text-pixel) * 425), 100% - var(--art-pixel) * 4);
+    }
+
+    .with-picture {
+        display: flex;
+        gap: calc(var(--text-pixel) * 8);
+    }
+
+        .with-picture ::deep img {
+            align-self: center;
+            max-height: 22vh;
+        }
+
+        .with-picture > div {
+            flex: 1;
+        }
 }
 
 @media (max-height: 500px) {

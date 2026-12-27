@@ -1,3 +1,4 @@
+using Mythril.Blazor.ViewModels;
 using Mythril.Data;
 
 namespace Mythril.Blazor.Services;
@@ -17,7 +18,7 @@ public sealed class AppInitializerService(
         await authService.InitializeAsync();
         versionService.Initialize();
         versionService.OnUpdateAvailable += () =>
-            snackbarService.Show("New Update Available! Refresh to see changes.", "info");
+            snackbarService.Show(new Notice(NoticeKind.Update, "New Update Available! Refresh to see changes.") { Text = "A new version is ready" });
 
         await Task.Delay(1);
         try

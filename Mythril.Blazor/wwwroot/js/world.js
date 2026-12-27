@@ -4,6 +4,7 @@
 
 import * as art from './world-art.js';
 import * as sound from './sound.js';
+import * as notices from './notices.js';
 import { paintPlainScene } from './world-plain.js';
 
 const TILE = 16;
@@ -71,6 +72,7 @@ const backgroundCanvas = document.createElement('canvas'); // Reused, because ph
 let background = null; // That canvas, or null when it has to be painted again.
 const mutedCanvas = document.createElement('canvas'); // A copy of the muted background while its colour comes back, and empty otherwise.
 let fadingSince = 0;
+let pinsHeight = 0; // Of the list of pins, where it lies over the map.
 let standing = []; // The landmarks of the map, which a hero can walk behind.
 let isReady = false;
 let map = LANDSCAPE;
@@ -106,6 +108,12 @@ export function start(element, callback, places) {
     document.addEventListener('pointercancel', cancelDrag, options);
     document.addEventListener('keydown', pressKey, options);
 
+    notices.start(stage, () => {
+        nameWidths.clear(); // The font may have changed them.
+        lastDrawn = null; // What is new has no place yet.
+        wake();
+    });
+
     resizer = new ResizeObserver(resize);
     resizer.observe(root);
     resizer.observe(stage);
@@ -129,13 +137,16 @@ export function update(next) {
     sound.setRegion(next.region);
     if (!isSamePlace) endFade();
     if (colourReturns && background && !reducedMotion.matches) startFade();
-    if (isOutdated) background = null;
+    const height = stage.querySelector('.pins')?.offsetHeight ?? 0;
+    if (isOutdated || height !== pinsHeight) background = null;
+    pinsHeight = height;
     lastDrawn = null; // Blazor may have added buttons that have no position yet.
     wake();
 }
 
 export function stop() {
     sound.stop();
+    notices.stop();
     listeners?.abort();
     resizer?.disconnect();
     stopDrawing();
@@ -285,7 +296,8 @@ function mapHeroes(seconds) {
         const trip = trips.get(hero.name);
         const [x, y] = trip ? trip.at : placeOf(hero.location).spots[index];
         // The progress bar of a hero who stands still can wait for the next snapshot.
-        const moving = !!trip && (trip.walked < trip.goal || isRunning(task, seconds));
+        // The task can be over before a hero has caught up with it.
+        const moving = !!trip && (trip.walked < trip.goal || (!!task && isRunning(task, seconds)));
         return { ...hero, x: Math.round(x), y: Math.round(y), bar: barOf(task, seconds), moving, facing: moving ? facingOf(trip) : null };
     });
 }
@@ -417,12 +429,19 @@ function along(points, walked) {
 function buildBackground() {
     const size = snapshot.scene ? SCENE : map;
     const scale = Math.max(1, Math.floor(Math.min(canvas.width / size.width, canvas.height / size.height)));
+    const spare = canvas.height - size.height * scale;
     view = {
         scale,
         x: Math.floor((canvas.width - size.width * scale) / 2),
-        // The room that is left over in a scene is mostly sky.
-        y: Math.floor((canvas.height - size.height * scale) * (snapshot.scene ? 0.7 : 0.5)),
+        // The room that is left over in a scene is mostly sky. The map moves out from under the pins as far as there is room.
+        y: Math.floor(snapshot.scene ? spare * 0.7 : Math.max(Math.min(0, spare / 2), (spare - pinsHeight * devicePixelRatio) / 2)),
     };
+
+    stage.style.setProperty('--art-pixel', `${scale / devicePixelRatio}px`);
+    // Long texts are smaller where an art pixel is large, but never smaller than one CSS pixel for each pixel of a letter.
+    stage.style.setProperty('--text-pixel', `${Math.min(scale, Math.max(Math.ceil(devicePixelRatio), Math.round(scale / 2))) / devicePixelRatio}px`);
+
+    nameWidths.clear();
 
     background = backgroundCanvas;
     background.width = canvas.width;
@@ -643,6 +662,11 @@ function placeButtons(heroes) {
         if (spot) coverPlace(button, spot, button.dataset.worldPlace === 'Village' ? Math.max(...map.homes.map(home => home[1])) + 2 - spot.y : PLACE_BOTTOM);
         else place(button, map.elsewhere);
     }
+    const ratio = view.scale / devicePixelRatio;
+    const toScreen = (left, top, width, height) => ({ left: view.x / devicePixelRatio + left * ratio, top: view.y / devicePixelRatio + top * ratio, width: width * ratio, height: height * ratio });
+    const bodies = heroes.map(hero => ({ hero: hero.name, x: toScreen(hero.x, 0, 0, 0).left, ...toScreen(hero.x - 14, hero.y - hero.lift, 28, hero.lift + feet()) }));
+    const faces = heroes.filter(hero => hero.isFighter && hero.other).map(({ other: { clip } }) => toScreen(SCENE.width / 2 - 34, SCENE_HERO_Y + FEET_IN_SCENE - clip.height, 68, 60));
+    notices.place(ratio, bodies, faces);
 }
 
 /**
@@ -674,7 +698,7 @@ function placeName(button, hero, names) {
     const label = button.querySelector('.world-name');
     const text = label.textContent; // The player can change it.
     if (!nameWidths.has(text)) nameWidths.set(text, label.offsetWidth);
-    const width = nameWidths.get(text), line = 17;
+    const width = nameWidths.get(text), line = label.offsetHeight;
     const centre = (view.x + hero.x * view.scale) / devicePixelRatio;
     const left = Math.max(2, Math.min(stage.clientWidth - width - 2, centre - width / 2));
     let lift = 0;

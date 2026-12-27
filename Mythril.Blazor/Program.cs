@@ -17,6 +17,7 @@ builder.Services.AddSingleton<AuthService>();
 builder.Services.AddSingleton<FeedbackService>();
 builder.Services.AddSingleton<SnackbarService>();
 builder.Services.AddSingleton<InventoryService>();
+builder.Services.AddSingleton<PanelFilters>();
 builder.Logging.Services.AddSingleton<ILoggerProvider, FeedbackLoggerProvider>();
 
 // Register Content Aggregate & Repositories

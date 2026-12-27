@@ -1,3 +1,10 @@
+/* Drawn on a grid of 18 2/3 pixels to the em, so this size times a whole number has hard edges. */
+@font-face {
+    font-family: "Jersey 10";
+    src: url("../assets/fonts/jersey-10.woff2") format("woff2");
+    font-display: swap;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;

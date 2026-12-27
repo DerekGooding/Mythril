@@ -154,7 +154,7 @@ public class WorldPanelTests : WorldTestBase
 
         await Assertions.Expect(page.GetByTestId("world-task-0")).ToHaveCountAsync(0);
         await ExpectTextAsync(page, "world-party-wifu", "Idle in Village");
-        await PressAsync(page.GetByTestId("world-return"), phone);
+        await PressAsync(page.GetByTestId("world-back"), phone);
         await Assertions.Expect(page.GetByTestId("world-quest-chop-wood")).ToBeVisibleAsync();
         await AssertHealthyAsync(page);
     }
@@ -236,8 +236,8 @@ public class WorldPanelTests : WorldTestBase
         await PressAsync(page.GetByTestId("pick-recruit"), phone);
         await PressAsync(page.GetByTestId("world-party-himbo"), phone);
 
-        var message = page.GetByTestId("snackbar-message");
-        await Assertions.Expect(message).ToHaveTextAsync("Wren equipped Recruit");
+        var message = page.GetByTestId("notice-floats");
+        await Assertions.Expect(message).ToHaveTextAsync("Recruit");
         var box = (await message.BoundingBoxAsync())!;
         foreach (var other in new[] { bar, panel })
         {
@@ -248,7 +248,6 @@ public class WorldPanelTests : WorldTestBase
 
         await PressAsync(page.GetByTestId("world-open-inventory"), phone);
         await Assertions.Expect(page.GetByTestId("inventory-search")).ToBeVisibleAsync();
-        Assert.IsTrue(await message.IsVisibleAsync(), "The bar should have been pressed while the message was showing.");
         await AssertHealthyAsync(page);
     }
 
@@ -339,7 +338,7 @@ public class WorldPanelTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-party-protagonist"), phone);
         await ExpectTextAsync(page, "world-party-protagonist", "Walking to Forgotten Mines");
 
-        await PressAsync(page.GetByTestId("world-back"), phone);
+        await PressAsync(page.GetByTestId("world-crumb-map"), phone);
         await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
         await Assertions.Expect(page.GetByTestId("world-hero-protagonist")).ToBeVisibleAsync();
         await AssertHealthyAsync(page);

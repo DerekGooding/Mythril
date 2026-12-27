@@ -26,6 +26,7 @@ public record UnlockAbilityAction(string AbilityKey) : IGameAction;
 public record UnlockCadenceAction(string CadenceName) : IGameAction;
 public record ToggleAutoQuestAction(string CharacterName, bool Enabled) : IGameAction;
 public record TogglePinAction(string ItemName) : IGameAction;
+public record ToggleGoalPinAction(string GoalId) : IGameAction;
 public record ToggleRecipeStarAction(string RecipeKey) : IGameAction;
 public record SetMagicCapacityAction(int Capacity) : IGameAction;
 public record ClearInventoryAction() : IGameAction;

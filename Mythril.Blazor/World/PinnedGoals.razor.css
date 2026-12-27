@@ -1,0 +1,163 @@
+/* The frame and the font of the notices, at a size that doesn't follow the map, because it also lies below a panel. */
+.pins {
+    --line: #cfcfe0;
+    display: flex;
+    align-items: flex-start;
+    width: fit-content;
+    max-width: calc(100% - 8px);
+    margin: 4px auto;
+    background: #1c1a29;
+    box-shadow: 0 -2px var(--line), 0 2px var(--line), -2px 0 var(--line), 2px 0 var(--line),
+        0 -4px #0c0b12, 0 4px #0c0b12, -4px 0 #0c0b12, 4px 0 #0c0b12,
+        -2px -2px #0c0b12, 2px 2px #0c0b12, -2px 2px #0c0b12, 2px -2px #0c0b12;
+    color: #f2f0e6;
+    font: 18.667px / 1 "Jersey 10", monospace;
+    pointer-events: none;
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pins > ul {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    min-width: 0;
+    column-gap: 16px;
+}
+
+    .pins > ul > li {
+        min-width: 0;
+        max-width: 100%;
+        padding-left: 8px;
+    }
+
+        .pins > ul > li > div {
+            display: flex;
+        }
+
+button {
+    min-width: 44px;
+    height: 44px;
+    margin-bottom: -8px; /* The buttons are as high as a finger needs, and reach over what is below them. */
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #8a8aa8;
+    font: inherit;
+    pointer-events: auto;
+}
+
+    button:focus-visible {
+        outline: 2px solid #ffd166;
+    }
+
+    button svg {
+        width: 14px;
+        fill: currentColor;
+    }
+
+.name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: #d49b38;
+}
+
+    .name span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .name em {
+        flex: none;
+        color: #cfcfe0;
+        font-style: normal;
+    }
+
+.ready .name em {
+    color: #a8c983;
+}
+
+.unpin,
+.fold {
+    flex: none;
+}
+
+.folded .fold svg {
+    transform: scaleY(-1);
+}
+
+.needs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-top: -2px;
+    padding-bottom: 6px;
+}
+
+.folded .needs {
+    display: none;
+}
+
+.folded {
+    padding-bottom: 8px;
+}
+
+.needs li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #cfcfe0;
+}
+
+    .needs svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+    }
+
+.box {
+    fill: #6b6b8a;
+}
+
+.needs .met {
+    color: #a8c983;
+}
+
+.met .box {
+    fill: #a8c983;
+}
+
+/* It blinks when the requirement is met. */
+.tick {
+    fill: #ffd166;
+    animation: pin-tick 0.8s steps(1) 2;
+}
+
+@keyframes pin-tick {
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tick {
+        animation: none;
+    }
+}
+
+/* A phone held sideways has room for the names only. */
+@media (max-height: 500px) {
+    .pins {
+        padding-bottom: 8px;
+    }
+
+    .needs,
+    .fold {
+        display: none;
+    }
+}

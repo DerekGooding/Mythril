@@ -3,6 +3,35 @@
 The owner's rulings on game design. Newer entries win over older ones.
 
 ---
+## [2026-12-27] Progression plan approved
+
+The owner approved all eight recommendations of the progression review. Where they differ from older rulings, these win.
+
+- **Time away**: Heroes keep working while the game is in the background, asleep or closed. Running tasks finish and repeating work goes on for up to one hour per absence. One-time quests wait for the player. A card on return says what happened.
+- **One adventure per hero**: A hero can be on one one-time quest or party fight at a time. Extra slots are for repeating quests and the workshop.
+- **First party fight**: The Treant Guardian, in Act 1. Players who beat it already keep the win.
+- **Shared magic**: Several heroes can junction the same spell, so that two Strength heroes are possible early. Each hero can still put a spell on only one of their own stats. This replaces the rule that a spell can be on one hero only.
+- **Fill out what is there**: Where the game feels stale, or one hero solves everything, give the existing acts more to choose from. Don't patch single spots, and don't add acts for it.
+- **Solar Essence**: Stays rare, and one gives 50 Cure I.
+- **Workshop**: Recipes repeat by themselves for every hero and slot. AutoQuest stays for quests.
+- **Targets**: Act 3 quests take 5 to 9 minutes at their required stats, party fights 12 at most, and costs are worth 15 hero-minutes at most in stages 5 and 6. The last quest is a short epilogue.
+- **Unknown abilities**: An ability that costs an item the player has never seen shows as "???".
+- **After the ending**: An end screen first. Later, three optional Encore fights that give no power.
+- **Measuring**: "6 to 8 hours" is checked for two simulated players, one who buys first and one who does quests first.
+
+---
+## [2026-12-27] Progression: late-game targets, research and a full review
+
+- **Late-game targets**: The cost and reward targets for stages 5 and 6 in `docs/progression-design.md` come down to what the game has now. Higher costs made waits too long and one-time quests too rare.
+- **Research**: Any free hero can research a cadence's abilities, also when another hero has that cadence equipped. Only the hero who has it equipped can use them.
+- **Review**: The whole progression system gets a deep review of what is fun and whether the pace is strong. Its plan goes to the owner before it is built.
+
+---
+## [2026-12-27] Pinned requirements
+
+- **Pins**: The player can pin what an unlock needs, and sees in a checklist when each requirement is met.
+
+---
 ## [2026-12-27] Story and late-game content
 
 The owner approved all five recommendations in `docs/story-and-content.md`.

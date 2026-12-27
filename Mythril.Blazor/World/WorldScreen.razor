@@ -5,11 +5,11 @@
 <HelpOverlay IsVisible="ViewModel.ShowHelp" OnClose="ViewModel.CloseHelp" IsWorld="true" />
 
 <CascadingValue Value="_pick">
-<div class="world @(_panel == WorldPanel.None ? "" : "world-with-panel") @(_scene is null ? "" : "world-with-scene")" data-testid="world-screen" @ref="_root">
+<div class="world @(_panel == WorldPanel.None ? "" : "world-with-panel") @(_location is null ? "" : "world-with-scene")" data-testid="world-screen" @ref="_root">
     <div class="world-stage">
         <canvas aria-hidden="true"></canvas>
 
-        @if (_scene is null)
+        @if (_location is null)
         {
             @foreach (var location in OnMap.Keys)
             {
@@ -17,7 +17,13 @@
                 <button @key="location" type="button" class="world-hotspot world-place" data-world-place="@location"
                         data-testid="@($"world-location-{Slug(location)}")" disabled="@(!unlocked)"
                         @onclick="() => OpenLocation(location)">
-                    <span>@location@(unlocked ? "" : " 🔒")</span>
+                    <span>
+                        @location
+                        @if (!unlocked)
+                        {
+                            <svg viewBox="0 0 7 8" shape-rendering="crispEdges" role="img" aria-label="Locked"><path d="M2 0h3v1H2zM1 1h1v2H1zM5 1h1v2H5zM0 3h7v5H0z" /></svg>
+                        }
+                    </span>
                 </button>
             }
             <button type="button" class="world-hotspot world-place world-elsewhere" data-world-place="" data-testid="world-elsewhere"
@@ -36,6 +42,8 @@
             </button>
         }
 
+        <WorldNotices Board="ViewModel.Notices" />
+
         <div class="world-notices">
             @if (Tip is not null)
             {
@@ -49,6 +57,10 @@
             {
                 <HeroNamesOffer />
             }
+            @if (_panel == WorldPanel.None)
+            {
+                <PinnedGoals Goals="ViewModel.Resources.GetPinnedGoals()" OnOpen="OpenGoal" OnFold="StateHasChanged" />
+            }
         </div>
     </div>
 
@@ -57,12 +69,19 @@
         <section class="world-panel" data-testid="world-panel" aria-label="@Title">
             <div class="world-head">
                 <header>
-                    <h2>@Title</h2>
-                    @if (_panel == WorldPanel.Hero && _location is not null)
-                    {
-                        <button type="button" class="world-button" data-testid="world-return" @onclick="() => OpenLocation(_location)">@_location</button>
-                    }
-                    <button type="button" class="world-button" data-testid="world-back" @onclick="() => Open(WorldPanel.None)">Map</button>
+                    <button type="button" class="world-button world-back" data-testid="world-back" @onclick="() => Show(WorldTrail.Back(_trail))">‹ Back</button>
+                    <nav aria-label="Breadcrumb" data-testid="world-crumbs">
+                        <ol class="world-crumbs">
+                            <li><button type="button" data-testid="world-crumb-map" @onclick="() => Open(WorldPanel.None)">Map</button></li>
+                            @for (var i = 1; i < _trail.Count; i++)
+                            {
+                                var steps = i;
+                                var name = TitleOf(_trail[steps - 1]);
+                                <li><button type="button" data-testid="@($"world-crumb-{Slug(name)}")" title="@name" @onclick="() => Show([.. _trail.Take(steps)])">@name</button></li>
+                            }
+                            <li aria-current="page"><h2 title="@Title">@Title</h2></li>
+                        </ol>
+                    </nav>
                 </header>
 
                 @if (_panel is not (WorldPanel.Menu or WorldPanel.Feedback or WorldPanel.Journal))
@@ -118,6 +137,7 @@
                                         <small class="world-workers">In progress: @string.Join(", ", workers)</small>
                                     }
                                 </button>
+                                <PinButton Goal="quest" />
                                 @if (!taken)
                                 {
                                     <span class="world-grip" data-world-grip data-testid="@($"world-grip-{Slug(quest.Name)}")" title="Drag onto a hero">⠿</span>
@@ -182,6 +202,11 @@
         </section>
     }
 
+    <div class="world-foot">
+    @if (_panel != WorldPanel.None)
+    {
+        <PinnedGoals Goals="ViewModel.Resources.GetPinnedGoals()" OnOpen="OpenGoal" />
+    }
     <nav class="world-nav" aria-label="Panels">
         @if (ViewModel.Version.IsUpdateAvailable)
         {
@@ -202,5 +227,6 @@
             </button>
         }
     </nav>
+    </div>
 </div>
 </CascadingValue>

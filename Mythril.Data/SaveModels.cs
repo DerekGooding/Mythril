@@ -28,6 +28,7 @@ public class SaveData
     public Dictionary<string, string> HeroNames { get; set; } = [];
     public List<string> StoryOrder { get; set; } = [];
     public Dictionary<string, double> SurgeRecharge { get; set; } = [];
+    public List<string> PinnedGoals { get; set; } = [];
 }
 
 public class AssignedCadenceDTO
