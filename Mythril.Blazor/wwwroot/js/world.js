@@ -48,6 +48,9 @@ const LANE = 14;
 const ROAD = 30; // The width of every road, which leaves room for the feet of both lanes.
 const ROAD_TOP = 4; // From the middle of the heroes in the far lane to the far edge of the road.
 const DEFEAT_SECONDS = 2; // How long before the end of a hunt the monster falls.
+const ART_TIMEOUT_MS = 3000; // How long the screen stays empty before the shapes stand in for art that is still loading.
+const PLACE_TOP = 38; // From the middle of a place on the map to the top of what is drawn there, and to the bottom of it.
+const PLACE_BOTTOM = 18;
 const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the others.
 
 let root, stage, canvas, ctx, dotnet, resizer, listeners;
@@ -55,6 +58,7 @@ let snapshot = null;
 let receivedAt = 0;
 let view = null;
 let background = null;
+let isReady = false;
 let map = LANDSCAPE;
 let trips = new Map(); // How far along their way the walking heroes are shown, by name.
 let nameWidths = new Map();
@@ -91,11 +95,14 @@ export function start(element, callback, places) {
     resizer.observe(root);
     resizer.observe(stage);
 
-    art.load().then(() => {
+    const show = () => {
+        isReady = true;
         background = null;
         lastDrawn = '';
         wake();
-    });
+    };
+    art.load().then(show);
+    setTimeout(() => isReady || show(), ART_TIMEOUT_MS);
 }
 
 export function update(next) {
@@ -142,7 +149,7 @@ function resize() {
 function wake() {
     clearTimeout(timer);
     timer = 0;
-    if (!snapshot || document.hidden) {
+    if (!snapshot || !isReady || document.hidden) {
         cancelAnimationFrame(frame);
         frame = 0;
         return;
@@ -502,7 +509,21 @@ function placeButtons(heroes) {
         place(button, hero);
         if (hero) placeName(button, hero, names);
     }
-    for (const button of stage.querySelectorAll('[data-world-place]')) place(button, map.places[button.dataset.worldPlace] ?? map.elsewhere);
+    for (const button of stage.querySelectorAll('[data-world-place]')) {
+        const spot = map.places[button.dataset.worldPlace];
+        if (spot) coverPlace(button, spot);
+        else place(button, map.elsewhere);
+    }
+}
+
+/** Puts the button of a place over what is drawn there, with its name just above that. */
+function coverPlace(button, { x, y }) {
+    const toScreen = value => (view.y + value * view.scale) / devicePixelRatio;
+    const top = Math.max(2, toScreen(y - PLACE_TOP) - button.firstElementChild.offsetHeight);
+    const height = toScreen(y + PLACE_BOTTOM) - top;
+    button.style.height = `${height}px`;
+    button.style.visibility = 'visible';
+    button.style.transform = `translate(${(view.x + x * view.scale) / devicePixelRatio}px, ${top}px) translate(-50%, 0)`;
 }
 
 function place(button, point) {

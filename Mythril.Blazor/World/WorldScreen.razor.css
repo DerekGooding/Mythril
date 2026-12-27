@@ -165,6 +165,17 @@ canvas {
     align-items: center;
 }
 
+/* A browser gives a tap near a button to the button, so the arrow beside "Equip" needs an area of its own. */
+.world-panel ::deep .expander-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-right: -0.5rem;
+    cursor: pointer;
+}
+
 .world-panel ::deep .cadence-controls,
 .world-panel ::deep .inventory-header,
 .world-panel ::deep .workshop-controls {
@@ -357,7 +368,7 @@ canvas {
 
     .world-head {
         display: grid;
-        grid-template: 44px 52px / auto minmax(0, 1fr) auto auto;
+        grid-template: 44px auto / auto minmax(0, 1fr) auto auto;
         align-items: center;
         gap: 0 0.5rem;
         position: sticky;
@@ -377,6 +388,10 @@ canvas {
             font-size: 1rem;
         }
 
+        .world-head [data-testid="world-back"] {
+            grid-area: 1 / 4;
+        }
+
     .world-hint {
         grid-area: 1 / 2;
         font-size: 0.7rem;
@@ -392,6 +407,7 @@ canvas {
 
     .world-party {
         grid-area: 2 / 1 / auto / -1;
+        height: 52px;
     }
 }
 
