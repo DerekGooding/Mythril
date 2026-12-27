@@ -31,6 +31,14 @@ Each quest says what it needs and gives, and which stat it uses. The higher that
 
 Cancel a task in the hero's panel and you get back everything it cost.
 
+### Pins
+
+Tap the pin on a quest, or on an ability in Cadences, to keep what it needs in sight. The list stays at the bottom of the screen and ticks off each item and stat as you get it. When nothing is missing, the game tells you.
+
+- Tap a name in the list to go to where you can start it.
+- You can pin three things. A pin goes away when its quest or ability is done, or when you tap its ×.
+- The arrow folds the list down to names and counts. In a panel on a phone, and on a phone held sideways, it always looks like that.
+
 ### Party quests
 
 Some big fights take all three heroes at once, and each of them has to cover a different stat. The quest shows who covers which one.

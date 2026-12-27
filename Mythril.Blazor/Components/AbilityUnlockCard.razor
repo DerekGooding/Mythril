@@ -28,6 +28,10 @@
         {
             <span class="ms-auto"><PickHandle Thing="Unlock" Verb="Research" /></span>
         }
+        @if (Pick is not null && !ResourceManager.UnlockedAbilities.Contains(abilityKey))
+        {
+            <PinButton Goal="Unlock" />
+        }
     </div>
     <div class="card-content">
         <div class="card-main">

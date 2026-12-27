@@ -90,6 +90,7 @@
         { Kind: NoticeKind.Done or NoticeKind.Opened, Count: 1 } => "Quest complete",
         { Kind: NoticeKind.Done or NoticeKind.Opened } => $"{notice.Count} things done",
         { Kind: NoticeKind.Research, Count: 1 } => "New ability",
+        { Kind: NoticeKind.Ready } => "You have all it needs",
         { Kind: NoticeKind.Research } => $"{notice.Count} new abilities",
         _ => null,
     };

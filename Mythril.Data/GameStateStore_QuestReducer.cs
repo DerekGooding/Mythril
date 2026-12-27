@@ -4,7 +4,7 @@ public partial class GameStore
 {
     private static GameState UnlockAbility(GameState state, UnlockAbilityAction a, GameContent content)
     {
-        var newState = state with { UnlockedAbilities = state.UnlockedAbilities.Add(a.AbilityKey) };
+        var newState = state with { UnlockedAbilities = state.UnlockedAbilities.Add(a.AbilityKey), PinnedGoals = state.PinnedGoals.Remove($"ability:{a.AbilityKey}") };
         var capacity = 30;
 
         foreach (var abilityKey in newState.UnlockedAbilities)
@@ -61,7 +61,11 @@ public partial class GameStore
 
             if (!nextState.CompletedQuests.Contains(questData.Name) && content.QuestDetails[questData.Quest].Story is not null)
                 nextState = nextState with { StoryOrder = nextState.StoryOrder.Add(questData.Name) };
-            nextState = nextState with { CompletedQuests = nextState.CompletedQuests.Add(questData.Quest.Name) };
+            nextState = nextState with
+            {
+                CompletedQuests = nextState.CompletedQuests.Add(questData.Quest.Name),
+                PinnedGoals = nextState.PinnedGoals.Remove(ResourceManager.GoalIdOf(questData)),
+            };
 
             if (questData.Type is QuestType.Single or QuestType.Unlock)
             {

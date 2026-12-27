@@ -148,8 +148,24 @@ canvas {
     color: #ffd166;
 }
 
-.world-nav {
+.world-foot {
     grid-area: nav;
+    background: var(--card-bg);
+}
+
+/* Below a panel on a phone there is room for the names of the pins only. The map shows the rest. */
+@media (max-width: 820px) and (orientation: portrait) {
+    .world-foot ::deep .needs,
+    .world-foot ::deep .fold {
+        display: none;
+    }
+
+    .world-foot ::deep .pins {
+        padding-bottom: 8px;
+    }
+}
+
+.world-nav {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 140px));
     justify-content: center;
