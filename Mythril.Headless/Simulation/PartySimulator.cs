@@ -12,7 +12,7 @@ public sealed partial class PartySimulator
     public const string DefaultEndQuest = "Defeat the Void Sovereign";
 
     /// <summary>A finished task card waits this long before it pays out.</summary>
-    public const double PayoutDelaySeconds = 1.0;
+    public const double PayoutDelaySeconds = ResourceManager.CompletionPauseSeconds;
 
     /// <summary>Repeating a task passes through auto-quest, which starts it below zero.</summary>
     public const double RepeatDelaySeconds = 1.5;
@@ -72,7 +72,9 @@ public sealed partial class PartySimulator
             _run.IdleWorkerSeconds += (_heroes.Sum(Game.GetTaskLimit) - active.Count) * (next - Now);
             Game.Tick(Math.Max(0, next - Now));
 
-            foreach (var done in Game.ActiveQuests.Where(q => _payAt[Key(q)] <= Now + 1e-6)) PayOut(done);
+            foreach (var done in Game.CompleteFinishedTasksAsync().GetAwaiter().GetResult()) _payAt.Remove(Key(done));
+            // Arriving somewhere starts the waiting quest at once, so its timer has to be picked up here.
+            TrackNewTasks(isRepeat: false);
             RecordProgress();
 
             if (_run.EndSeconds == null && Game.IsCompleted(EndQuest)) _run.EndSeconds = Now;
@@ -95,14 +97,6 @@ public sealed partial class PartySimulator
     ];
 
     private static (string, int) Key(QuestProgress q) => (q.Character.Name, q.SlotIndex);
-
-    private void PayOut(QuestProgress progress)
-    {
-        _payAt.Remove(Key(progress));
-        // Arriving somewhere starts the waiting quest at once, so its timer has to be picked up here.
-        Game.ReceiveRewards(progress).GetAwaiter().GetResult();
-        TrackNewTasks(isRepeat: false);
-    }
 
     private bool Start(IGameTask task, Character hero)
     {

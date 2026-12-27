@@ -3,55 +3,40 @@ using Mythril.Headless.Simulation;
 
 namespace Mythril.Tests;
 
-/// <summary>Repeats a simulated player's actions in the real game, driven by 0.1 second ticks as the page does it.</summary>
+/// <summary>
+/// Repeats a simulated player's actions in the real game loop. Every action has to be possible at the very moment the
+/// simulator took it, and the two games have to end up the same.
+/// </summary>
 internal static class GameReplay
 {
-    public sealed record Result(GameState State, double LastStartSeconds);
+    // Quarter seconds add up exactly. Tenths don't: tasks then end a tick late, each slot falls behind by a different
+    // amount, and actions that share items meet in the wrong order.
+    public const double TickSeconds = 0.25;
 
-    public static Result Play(GameContent content, IReadOnlyList<PlayerAction> actions, Action<TestEngine>? setup = null)
+    public static GameState Play(GameContent content, PartyRun run, Action<TestEngine>? setup = null, double tickSeconds = TickSeconds)
     {
-        const double Tick = 0.1;
         var game = TestEngineFactory.Create(content);
         setup?.Invoke(game);
-        var waiting = actions.ToList();
-        var finishedAt = new Dictionary<(string, int, DateTime), double>();
-        var lastStart = 0.0;
-        var deadline = actions[^1].Seconds * 1.5 + 3600;
-
-        while (waiting.Count > 0 || game.Resources.ActiveQuests.Count > 0)
+        var next = 0;
+        while (true)
         {
-            Assert.IsLessThan(deadline, game.Store.State.CurrentTime, $"The game never allowed: {(waiting.Count > 0 ? waiting[0] : "finishing")}");
-
-            // Each slot keeps its own order. Slots may overtake each other, as tasks that end at almost the same time do.
-            var blocked = new HashSet<(string, int)>();
-            for (var i = 0; i < waiting.Count && waiting[i].Seconds <= game.Store.State.CurrentTime + 1e-6;)
+            for (; next < run.Actions.Count && run.Actions[next].Seconds <= game.Store.State.CurrentTime; next++)
             {
-                var action = waiting[i];
-                if (blocked.Contains((action.Hero.Name, action.Slot)) || !TryPerform(game, action))
-                {
-                    blocked.Add((action.Hero.Name, action.Slot));
-                    i++;
-                    continue;
-                }
-                if (action.Task != null) lastStart = game.Store.State.CurrentTime;
-                waiting.RemoveAt(i);
+                if (!TryPerform(game, run.Actions[next])) Assert.Fail($"The game refused action {next}: {run.Actions[next]}\n{Describe(game.Store.State)}");
             }
+            if (game.Store.State.CurrentTime >= run.TotalSeconds) break;
 
-            game.Resources.Tick(Tick);
-            foreach (var done in game.Resources.ActiveQuests.Where(q => q.IsCompleted))
-            {
-                var key = (done.Character.Name, done.SlotIndex, done.StartTime);
-                finishedAt.TryAdd(key, game.Store.State.CurrentTime);
-                if (game.Store.State.CurrentTime - finishedAt[key] >= PartySimulator.PayoutDelaySeconds - 1e-6)
-                    game.Resources.ReceiveRewards(done).GetAwaiter().GetResult();
-            }
+            game.Resources.Tick(tickSeconds);
+            game.Resources.CompleteFinishedTasksAsync().GetAwaiter().GetResult();
         }
-        return new Result(game.Store.State, lastStart);
+
+        Assert.AreEqual(run.Actions.Count, next, "The simulator acted after its own end.");
+        CollectionAssert.AreEquivalent(run.FinalInventory, game.Store.State.Inventory.ToDictionary(), "The inventories differ.");
+        return game.Store.State;
     }
 
     private static bool TryPerform(TestEngine game, PlayerAction action)
     {
-        // Ticks make tasks end a little later than in the simulator, so an action may have to wait for one.
         if (action.Cadence is { } cadence)
         {
             if (!game.Store.State.UnlockedCadenceNames.Contains(cadence.Name)) return false;
@@ -65,7 +50,7 @@ internal static class GameReplay
         }
 
         if (game.Resources.ActiveQuests.Any(q => q.Character.Name == action.Hero.Name && q.SlotIndex == action.Slot)) return false;
-        if (!IsOpen(game, action.Task!) || !game.Resources.CanAfford(action.Task!, action.Hero)) return false;
+        if (!IsOpen(game, action.Task!)) return false;
         var before = game.Resources.ActiveQuests.Count;
         game.Resources.StartQuest(action.Task!, action.Hero, action.IsRepeat ? -PartySimulator.RepeatDelaySeconds : 0, action.Slot);
         return game.Resources.ActiveQuests.Count > before;
@@ -77,4 +62,11 @@ internal static class GameReplay
         CadenceUnlock unlock => game.Store.State.UnlockedCadenceNames.Contains(unlock.CadenceName),
         _ => true
     };
+
+    private static string Describe(GameState state) => $"""
+        Time {state.CurrentTime}, magic limit {state.MagicCapacity}
+        Items: {string.Join(", ", state.Inventory.OrderBy(i => i.Key).Select(i => $"{i.Key} {i.Value}"))}
+        Spells: {string.Join(", ", state.Junctions.Select(j => $"{j.Character.Name} {j.Stat.Name}={j.Magic.Name}"))}
+        Running: {string.Join(", ", state.ActiveQuests.Select(q => $"{q.Character.Name}/{q.SlotIndex} {q.Name} {q.SecondsElapsed}/{q.DurationSeconds}"))}
+        """;
 }

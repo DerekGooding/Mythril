@@ -56,25 +56,12 @@ public class BalanceTests
         Assert.Contains("Unlimited loop: none", report);
     }
 
-    // The simulator jumps from one finished task to the next. The game moves in steps of a tenth of a second.
+    // The simulator jumps from one finished task to the next. The game moves in small steps.
     [TestMethod]
-    public void OpeningOfTheRealGame_PlaysOutTheSameInTheGameLoop()
+    public void WholeRun_PlaysOutTheSameInTheGameLoop()
     {
-        const double Limit = 20 * 60;
-        var simulator = new PartySimulator(_content) { TimeLimitSeconds = Limit };
-        var simulated = simulator.Run();
+        var played = GameReplay.Play(_content, _run);
 
-        var replay = GameReplay.Play(_content, simulated.Actions);
-
-        // The replay also finishes what was still running when the simulator stopped.
-        var missing = simulated.Milestones.Where(m => m.Kind switch
-        {
-            MilestoneKind.Quest => !replay.State.CompletedQuests.Contains(m.Name),
-            MilestoneKind.Ability => !replay.State.UnlockedAbilities.Contains(m.Name),
-            MilestoneKind.Cadence => !replay.State.UnlockedCadenceNames.Contains(m.Name),
-            _ => !replay.State.UnlockedLocationNames.Contains(m.Name)
-        }).ToList();
-        Assert.IsEmpty(missing, string.Join(Environment.NewLine, missing));
-        Assert.AreEqual(simulated.TotalSeconds, replay.LastStartSeconds, Limit * 0.03);
+        Assert.IsEmpty(_content.Quests.All.Where(q => !played.CompletedQuests.Contains(q.Name)));
     }
 }

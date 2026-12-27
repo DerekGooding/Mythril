@@ -54,10 +54,7 @@ public class PartySimulatorTests
         var run = simulator.Run();
         Assert.IsNotNull(run.EndSeconds, $"Never finished: {string.Join(", ", run.Unfinished)}");
 
-        var replay = GameReplay.Play(content, run.Actions, game => Prepare(game.Resources));
-        Assert.Contains(endQuest, replay.State.CompletedQuests);
-        foreach (var (item, quantity) in run.FinalInventory.Where(_ => run.Totals.Values.All(t => t.IsOneTime)))
-            Assert.AreEqual(quantity, replay.State.Inventory.GetValueOrDefault(item), item);
+        Assert.Contains(endQuest, GameReplay.Play(content, run, game => Prepare(game.Resources)).CompletedQuests);
         return run;
     }
 
