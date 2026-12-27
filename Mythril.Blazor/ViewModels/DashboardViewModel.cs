@@ -30,6 +30,9 @@ public sealed class DashboardViewModel(
 
     public StoryTeller Story { get; } = new(resourceManager);
 
+    /// <summary>Whether the game is open in another page. This one no longer plays or saves it.</summary>
+    public bool IsOpenElsewhere => persistenceService.IsOpenElsewhere;
+
     public bool ShowHelp { get; private set; }
     public event Action? OnChanged;
 
@@ -37,6 +40,7 @@ public sealed class DashboardViewModel(
     {
         await persistenceService.LoadAsync();
         Story.Restart();
+        persistenceService.OnOpenedElsewhere += NotifyChanged;
         await persistenceService.SaveOnLeavingAsync();
 
         themeService.OnThemeChanged += NotifyChanged;
@@ -323,6 +327,7 @@ public sealed class DashboardViewModel(
                 var now = stopwatch.Elapsed;
                 var delta = Math.Clamp((now - lastElapsed).TotalSeconds, 0.01, 1.0);
                 lastElapsed = now;
+                if (IsOpenElsewhere) return;
                 await TickOnceAsync(delta);
             }
         }
@@ -355,6 +360,7 @@ public sealed class DashboardViewModel(
         {
             try { await _loopTask; } catch (OperationCanceledException) { }
         }
+        persistenceService.OnOpenedElsewhere -= NotifyChanged;
         themeService.OnThemeChanged -= NotifyChanged;
         versionService.OnUpdateAvailable -= NotifyChanged;
         resourceManager.OnItemOverflow -= HandleItemOverflow;

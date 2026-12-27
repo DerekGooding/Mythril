@@ -2,6 +2,12 @@
 @using Mythril.Data
 @using Mythril.Blazor.World
 
+@if (ViewModel.IsOpenElsewhere)
+{
+    <OpenElsewhere OnPlayHere="RefreshPage" />
+    return;
+}
+
 <PaceNote IsVisible="!ViewModel.Resources.HasSeenPaceNote" OnClose="ViewModel.ClosePaceNoteAsync" />
 
 @if (ShowWorld)
