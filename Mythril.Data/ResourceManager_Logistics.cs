@@ -33,7 +33,7 @@ public partial class ResourceManager
             var active = ActiveQuests.Where(p => p.Character.Name == character.Name).OrderBy(p => p.StartTime).ToList();
             foreach (var progress in active.ToList())
             {
-                if (!progress.KeepsRequirement && !MeetsRequirements(progress.Item, character))
+                if (!progress.KeepsRequirement && !progress.IsGathering && !MeetsRequirements(progress.Item, character))
                 {
                     var quest = progress.Item as QuestData ?? (progress.Item as TravelTask)?.PendingQuest;
                     CancelQuest(progress);
@@ -110,6 +110,12 @@ public partial class ResourceManager
 
     private void ReportMissingStat(QuestData quest, Character character)
     {
+        if (quest.IsParty)
+        {
+            if (GetPartyRoles(quest).FirstOrDefault(r => !r.IsCovered) is { } role)
+                OnQuestStopped?.Invoke(new QuestStopped(character.Name, quest.Name, role.Stat, role.Required));
+            return;
+        }
         foreach (var (stat, value) in quest.RequiredStats ?? [])
         {
             var required = GetEffectiveRequiredStat(quest, character, value);

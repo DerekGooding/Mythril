@@ -57,6 +57,7 @@ public class QuestProgressDTO
     public int SlotIndex { get; set; }
     public bool IsRepeat { get; set; }
     public bool KeepsRequirement { get; set; }
+    public bool IsGathering { get; set; }
     public string Description { get; set; } = string.Empty;
     public int DurationSeconds { get; set; }
     public string OriginLocation { get; set; } = string.Empty;

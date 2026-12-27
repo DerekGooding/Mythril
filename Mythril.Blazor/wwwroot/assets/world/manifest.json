@@ -732,6 +732,66 @@
         "defeated": { "start": 10, "frames": 6, "fps": 7 }
       }
     },
+    "shade": {
+      "image": "shade.png",
+      "frame": [39, 44],
+      "columns": 8,
+      "anchor": [22, 39],
+      "heights": { "idle": 39, "hit": 39, "defeated": 38 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 7 },
+        "hit": { "start": 6, "frames": 4, "fps": 8 },
+        "defeated": { "start": 10, "frames": 6, "fps": 7 }
+      }
+    },
+    "pagemoth": {
+      "image": "pagemoth.png",
+      "frame": [54, 45],
+      "columns": 8,
+      "anchor": [26, 42],
+      "heights": { "idle": 39, "hit": 39, "defeated": 42 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 7 },
+        "hit": { "start": 6, "frames": 4, "fps": 8 },
+        "defeated": { "start": 10, "frames": 6, "fps": 7 }
+      }
+    },
+    "slaghound": {
+      "image": "slaghound.png",
+      "frame": [59, 34],
+      "columns": 8,
+      "anchor": [31, 28],
+      "heights": { "idle": 28, "hit": 26, "defeated": 24 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 7 },
+        "hit": { "start": 6, "frames": 4, "fps": 8 },
+        "defeated": { "start": 10, "frames": 6, "fps": 7 }
+      }
+    },
+    "bellcrab": {
+      "image": "bellcrab.png",
+      "frame": [49, 40],
+      "columns": 8,
+      "anchor": [27, 30],
+      "heights": { "idle": 27, "hit": 26, "defeated": 30 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 7 },
+        "hit": { "start": 6, "frames": 4, "fps": 8 },
+        "defeated": { "start": 10, "frames": 6, "fps": 7 }
+      }
+    },
+    "stormkite": {
+      "image": "stormkite.png",
+      "frame": [56, 57],
+      "columns": 8,
+      "anchor": [26, 45],
+      "heights": { "idle": 38, "hit": 39, "defeated": 45 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 7 },
+        "hit": { "start": 6, "frames": 4, "fps": 8 },
+        "defeated": { "start": 10, "frames": 6, "fps": 7 }
+      }
+    },
     "treant": {
       "image": "treant.png",
       "frame": [183, 129],
@@ -813,6 +873,166 @@
       "clips": {
         "idle": { "start": 0, "frames": 4, "fps": 8 }
       }
+    },
+    "veil": {
+      "image": "veil.png",
+      "frame": [36, 39],
+      "columns": 4,
+      "anchor": [18, 37],
+      "heights": { "idle": 37 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "voidorb": {
+      "image": "voidorb.png",
+      "frame": [22, 34],
+      "columns": 4,
+      "anchor": [11, 30],
+      "heights": { "idle": 30 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "tear": {
+      "image": "tear.png",
+      "frame": [28, 41],
+      "columns": 4,
+      "anchor": [13, 39],
+      "heights": { "idle": 39 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "fissure": {
+      "image": "fissure.png",
+      "frame": [38, 26],
+      "columns": 4,
+      "anchor": [18, 23],
+      "heights": { "idle": 23 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "fallen": {
+      "image": "fallen.png",
+      "frame": [34, 32],
+      "columns": 4,
+      "anchor": [17, 31],
+      "heights": { "idle": 31 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 4 }
+      }
+    },
+    "pylon": {
+      "image": "pylon.png",
+      "frame": [40, 45],
+      "columns": 4,
+      "anchor": [20, 42],
+      "heights": { "idle": 42 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "dive": {
+      "image": "dive.png",
+      "frame": [39, 28],
+      "columns": 4,
+      "anchor": [20, 24],
+      "heights": { "idle": 24 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "fournotes": {
+      "image": "fournotes.png",
+      "frame": [32, 30],
+      "columns": 4,
+      "anchor": [16, 28],
+      "heights": { "idle": 28 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "crucible": {
+      "image": "crucible.png",
+      "frame": [40, 38],
+      "columns": 4,
+      "anchor": [20, 36],
+      "heights": { "idle": 36 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "rod": {
+      "image": "rod.png",
+      "frame": [22, 49],
+      "columns": 4,
+      "anchor": [11, 47],
+      "heights": { "idle": 47 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "crystal_warden": {
+      "image": "crystal_warden.png",
+      "frame": [137, 128],
+      "columns": 3,
+      "anchor": [67, 125],
+      "heights": { "idle": 125, "hit": 125, "defeated": 125 },
+      "clips": {
+        "idle": { "start": 0, "frames": 1, "fps": 1 },
+        "hit": { "start": 1, "frames": 3, "fps": 8 },
+        "defeated": { "start": 4, "frames": 2, "fps": 2 }
+      }
+    },
+    "construct": {
+      "image": "construct.png",
+      "frame": [115, 126],
+      "columns": 3,
+      "anchor": [56, 121],
+      "heights": { "idle": 121, "hit": 121, "defeated": 121 },
+      "clips": {
+        "idle": { "start": 0, "frames": 1, "fps": 1 },
+        "hit": { "start": 1, "frames": 3, "fps": 8 },
+        "defeated": { "start": 4, "frames": 2, "fps": 2 }
+      }
+    },
+    "sovereign": {
+      "image": "sovereign.png",
+      "frame": [123, 136],
+      "columns": 3,
+      "anchor": [60, 131],
+      "heights": { "idle": 131, "hit": 131, "defeated": 131 },
+      "clips": {
+        "idle": { "start": 0, "frames": 1, "fps": 1 },
+        "hit": { "start": 1, "frames": 3, "fps": 8 },
+        "defeated": { "start": 4, "frames": 2, "fps": 2 }
+      }
+    },
+    "storm_warden": {
+      "image": "storm_warden.png",
+      "frame": [117, 141],
+      "columns": 3,
+      "anchor": [57, 137],
+      "heights": { "idle": 137, "hit": 137, "defeated": 137 },
+      "clips": {
+        "idle": { "start": 0, "frames": 1, "fps": 1 },
+        "hit": { "start": 1, "frames": 3, "fps": 8 },
+        "defeated": { "start": 4, "frames": 2, "fps": 2 }
+      }
+    },
+    "tide_warden": {
+      "image": "tide_warden.png",
+      "frame": [118, 129],
+      "columns": 3,
+      "anchor": [57, 121],
+      "heights": { "idle": 121, "hit": 121, "defeated": 121 },
+      "clips": {
+        "idle": { "start": 0, "frames": 1, "fps": 1 },
+        "hit": { "start": 1, "frames": 3, "fps": 8 },
+        "defeated": { "start": 4, "frames": 2, "fps": 2 }
+      }
     }
   },
   "heroes": {
@@ -823,39 +1043,58 @@
   "outfits": ["Recruit", "Apprentice", "Student", "Arcanist", "Tide-Caller", "The Sentinel", "Geologist", "Mythril Weaver", "Slayer", "Scholar"],
   "sprites": {
     "house_red": [0, 0, 54, 54],
-    "house_blue": [35, 55, 46, 44],
-    "well": [25, 141, 28, 33],
-    "sign": [111, 141, 27, 25],
-    "tree_a": [113, 55, 40, 38],
-    "tree_b": [136, 102, 32, 34],
+    "house_blue": [69, 55, 46, 44],
+    "well": [0, 221, 28, 33],
+    "sign": [217, 221, 27, 25],
+    "tree_a": [86, 106, 40, 38],
+    "tree_b": [35, 185, 32, 34],
     "grove": [55, 0, 86, 53],
-    "rock": [129, 200, 22, 12],
-    "stump": [188, 176, 23, 19],
-    "logs": [37, 200, 31, 18],
-    "berry_bush": [150, 176, 37, 20],
-    "herbs": [69, 200, 26, 16],
-    "ore": [139, 141, 35, 24],
-    "scrap": [212, 176, 30, 19],
-    "stele": [82, 55, 30, 42],
-    "hearth_cold": [91, 102, 44, 35],
-    "books": [175, 141, 29, 24],
-    "lectern": [94, 141, 16, 31],
-    "sapling": [169, 102, 31, 34],
-    "root": [54, 141, 39, 32],
-    "caravan": [41, 102, 49, 37],
-    "riverbed": [71, 176, 34, 21],
-    "cairn": [154, 55, 25, 38],
-    "crates": [106, 176, 43, 21],
-    "algae": [33, 176, 37, 22],
-    "tidepool": [0, 200, 36, 19],
-    "coral": [205, 141, 31, 23],
-    "stair": [201, 102, 36, 34],
-    "waystone": [0, 141, 24, 34],
-    "lamps": [0, 176, 32, 23],
-    "mural": [180, 55, 40, 38],
-    "shelf": [0, 55, 34, 46],
-    "fragments": [96, 200, 32, 14],
-    "tree_a_locked": [0, 102, 40, 38],
+    "rock": [92, 302, 22, 12],
+    "stump": [155, 280, 23, 19],
+    "logs": [0, 302, 31, 18],
+    "berry_bush": [79, 280, 37, 20],
+    "herbs": [32, 302, 26, 16],
+    "ore": [0, 255, 35, 24],
+    "scrap": [179, 280, 30, 19],
+    "stele": [116, 55, 30, 42],
+    "hearth_cold": [188, 146, 44, 35],
+    "books": [36, 255, 29, 24],
+    "lectern": [97, 221, 16, 31],
+    "sapling": [68, 185, 31, 34],
+    "root": [57, 221, 39, 32],
+    "caravan": [41, 146, 49, 37],
+    "riverbed": [0, 280, 34, 21],
+    "cairn": [127, 106, 25, 38],
+    "crates": [35, 280, 43, 21],
+    "algae": [167, 255, 37, 22],
+    "tidepool": [210, 280, 36, 19],
+    "coral": [66, 255, 31, 23],
+    "stair": [100, 185, 36, 34],
+    "waystone": [137, 185, 24, 34],
+    "lamps": [98, 255, 32, 23],
+    "mural": [153, 106, 40, 38],
+    "shelf": [34, 55, 34, 46],
+    "fragments": [59, 302, 32, 14],
+    "crystals": [114, 221, 38, 31],
+    "geode": [131, 255, 35, 23],
+    "spyglass": [29, 221, 27, 33],
+    "candles": [205, 255, 34, 22],
+    "dummy": [194, 106, 34, 38],
+    "voidcrystals": [153, 221, 30, 30],
+    "aegis": [126, 146, 28, 36],
+    "gate": [0, 106, 47, 39],
+    "index": [0, 185, 34, 35],
+    "oath": [155, 146, 32, 36],
+    "lockeddoor": [147, 55, 36, 40],
+    "eveningbell": [91, 146, 34, 37],
+    "stonesong": [184, 221, 32, 30],
+    "flue": [0, 55, 33, 50],
+    "rail": [117, 280, 37, 20],
+    "steps": [48, 106, 37, 39],
+    "windharp": [162, 185, 36, 34],
+    "bellwinch": [184, 55, 35, 40],
+    "tidebell": [199, 185, 34, 34],
+    "tree_a_locked": [0, 146, 40, 38],
     "grove_locked": [142, 0, 86, 53]
   },
   "scenes": {
@@ -911,6 +1150,42 @@
       "image": "tidal_caverns.png",
       "anchor": [240, 254],
       "top": "#1d2b3f",
+      "bottom": "#0c0b12"
+    },
+    "Crystal Peaks": {
+      "image": "crystal_peaks.png",
+      "anchor": [240, 238],
+      "top": "#4d688f",
+      "bottom": "#0c0b12"
+    },
+    "Mythril Sanctum": {
+      "image": "mythril_sanctum.png",
+      "anchor": [240, 240],
+      "top": "#11101a",
+      "bottom": "#0c0b12"
+    },
+    "Void Rift": {
+      "image": "void_rift.png",
+      "anchor": [240, 240],
+      "top": "#1f1929",
+      "bottom": "#0c0b12"
+    },
+    "Old Foundry": {
+      "image": "old_foundry.png",
+      "anchor": [240, 244],
+      "top": "#181016",
+      "bottom": "#0c0b12"
+    },
+    "Drowned Belfry": {
+      "image": "drowned_belfry.png",
+      "anchor": [240, 244],
+      "top": "#384642",
+      "bottom": "#0c0b12"
+    },
+    "Stormspire": {
+      "image": "stormspire.png",
+      "anchor": [240, 242],
+      "top": "#43334c",
       "bottom": "#0c0b12"
     }
   },
@@ -1136,6 +1411,211 @@
       "clip": "gather",
       "prop": "shelf",
       "at": [38, -1]
+    },
+    "Shatter the Crystals": {
+      "clip": "mine",
+      "prop": "crystals",
+      "at": [37, 1]
+    },
+    "High Altitude Survey": {
+      "clip": "read",
+      "prop": "spyglass",
+      "at": [34, 1]
+    },
+    "Harvest Geodes": {
+      "clip": "mine",
+      "prop": "geode",
+      "at": [36, 2]
+    },
+    "Defeat the Crystal Warden": {
+      "clip": "chop",
+      "monster": "crystal_warden",
+      "back": true,
+      "at": [78, 2]
+    },
+    "Defeat the Mythril Construct": {
+      "clip": "chop",
+      "monster": "construct",
+      "back": true,
+      "at": [78, 2]
+    },
+    "Ascetic Meditation": {
+      "clip": "cast",
+      "prop": "candles",
+      "at": [36, 2]
+    },
+    "Heavy Training": {
+      "clip": "chop",
+      "prop": "dummy",
+      "at": [34, 1]
+    },
+    "Spirit Walk": {
+      "clip": "cast",
+      "beside": "veil",
+      "at": [42, 0]
+    },
+    "Master the Void": {
+      "clip": "cast",
+      "beside": "voidorb",
+      "at": [36, 1]
+    },
+    "Breach the Rift": {
+      "clip": "cast",
+      "beside": "tear",
+      "at": [40, 1]
+    },
+    "Attune Void Crystals": {
+      "clip": "cast",
+      "prop": "voidcrystals",
+      "at": [38, 1]
+    },
+    "Harvest Void Essence": {
+      "clip": "gather",
+      "beside": "fissure",
+      "at": [37, 2]
+    },
+    "Seal Lesser Rift Nodes": {
+      "clip": "chop",
+      "monster": "shade",
+      "at": [38, 1]
+    },
+    "Commune with the Fallen": {
+      "clip": "talk",
+      "beside": "fallen",
+      "at": [42, 1]
+    },
+    "Forge the Mythril Aegis": {
+      "clip": "cast",
+      "prop": "aegis",
+      "at": [37, 1]
+    },
+    "Defeat the Void Sovereign": {
+      "clip": "chop",
+      "monster": "sovereign",
+      "back": true,
+      "at": [78, 2]
+    },
+    "Open the Foundry Gates": {
+      "clip": "mine",
+      "prop": "gate",
+      "at": [44, 0]
+    },
+    "Hunt Page Moths": {
+      "clip": "chop",
+      "monster": "pagemoth",
+      "at": [37, 0]
+    },
+    "Gather Archive Fragments": {
+      "clip": "gather",
+      "prop": "fragments",
+      "at": [30, 3]
+    },
+    "Rebuild the Index": {
+      "clip": "read",
+      "prop": "index",
+      "at": [39, -1]
+    },
+    "Decipher the Founders' Oath": {
+      "clip": "read",
+      "prop": "oath",
+      "at": [38, 0]
+    },
+    "Open the Locked Wing": {
+      "clip": "chop",
+      "prop": "lockeddoor",
+      "at": [41, -1]
+    },
+    "Swim to the Belfry": {
+      "clip": "gather",
+      "beside": "dive",
+      "at": [40, 2]
+    },
+    "Ring the Evening Bell": {
+      "clip": "gather",
+      "prop": "eveningbell",
+      "at": [37, 0]
+    },
+    "Raise the Conduit Line": {
+      "clip": "gather",
+      "beside": "pylon",
+      "at": [42, 0]
+    },
+    "Listen to the Stone": {
+      "clip": "gather",
+      "prop": "stonesong",
+      "at": [38, 1]
+    },
+    "Set the Four Notes": {
+      "clip": "cast",
+      "beside": "fournotes",
+      "at": [40, 1]
+    },
+    "Hunt Slag Hounds": {
+      "clip": "chop",
+      "monster": "slaghound",
+      "at": [39, 1]
+    },
+    "Clear the Flues": {
+      "clip": "gather",
+      "prop": "flue",
+      "at": [38, 0]
+    },
+    "Light the First Crucible": {
+      "clip": "cast",
+      "beside": "crucible",
+      "at": [42, 1]
+    },
+    "Repair the Ore Rail": {
+      "clip": "mine",
+      "prop": "rail",
+      "at": [38, 1]
+    },
+    "Hunt Storm Kites": {
+      "clip": "chop",
+      "monster": "stormkite",
+      "at": [38, 0]
+    },
+    "Climb the Spire": {
+      "clip": "read",
+      "prop": "steps",
+      "at": [40, 0]
+    },
+    "Catch the Lightning": {
+      "clip": "cast",
+      "beside": "rod",
+      "at": [38, 0]
+    },
+    "Defeat the Storm Warden": {
+      "clip": "chop",
+      "monster": "storm_warden",
+      "back": true,
+      "at": [78, 2]
+    },
+    "Listen to the Storm": {
+      "clip": "gather",
+      "prop": "windharp",
+      "at": [38, 0]
+    },
+    "Hunt Bell Crabs": {
+      "clip": "chop",
+      "monster": "bellcrab",
+      "at": [40, 1]
+    },
+    "Raise the Lesser Bells": {
+      "clip": "gather",
+      "prop": "bellwinch",
+      "at": [42, 0]
+    },
+    "Defeat the Tide Warden": {
+      "clip": "chop",
+      "monster": "tide_warden",
+      "back": true,
+      "at": [78, 2]
+    },
+    "Listen to the Tide": {
+      "clip": "gather",
+      "prop": "tidebell",
+      "at": [38, 1]
     }
   },
   "props": "props.png",

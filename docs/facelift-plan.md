@@ -55,7 +55,7 @@ Done when: it holds 30 frames per second on the owner's phone, which is still to
 Three acts, each released on its own with its story, locations, quests, cadence abilities, recipes, art and music.
 
 - [ ] Act 1: today's early and middle game, with its empty stretches filled.
-- [ ] Act 2: the industrial and elemental chains (roadmap item 7), the Ancient Library (item 8) and party quests (item 6).
+- [x] Act 2: the industrial and elemental chains (roadmap item 7), the Ancient Library (item 8) and party quests (item 6).
 - [ ] Act 3: today's late game spread out into a proper finale, with surge quests (item 5).
 
 The acts are planned in detail in [story-and-content.md](story-and-content.md).

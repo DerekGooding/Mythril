@@ -64,11 +64,15 @@
         <div @key="(task.SlotIndex, task.StartTime)" class="hero-row" data-testid="@($"world-task-{task.SlotIndex}")">
             <div>
                 <strong>@(task.Item is TravelTask { PendingQuest: { } next } travel ? $"{next.Name}: walking to {travel.DestinationLocation}" : task.Name)</strong>
+                @if (ViewModel.Resources.DescribeWait(task) is { } wait)
+                {
+                    <small class="hero-wait" data-testid="world-wait">@wait</small>
+                }
                 <progress max="@task.DurationSeconds" value="@((int)Math.Clamp(task.SecondsElapsed, 0, task.DurationSeconds))"></progress>
             </div>
             @if (!task.IsCompleted)
             {
-                <button type="button" data-testid="@($"world-cancel-{task.SlotIndex}")" @onclick="() => ViewModel.CancelTask(task)">Cancel</button>
+                <button type="button" data-testid="@($"world-cancel-{task.SlotIndex}")" @onclick="() => ViewModel.CancelTask(task)">@(task is { PartyQuest: not null, IsGathering: false } ? "Stop for all" : "Cancel")</button>
             }
         </div>
     }

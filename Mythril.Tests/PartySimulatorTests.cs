@@ -135,6 +135,24 @@ public class PartySimulatorTests
     }
 
     [TestMethod]
+    public void QuestThatOpensSomethingNow_GoesBeforeOneThatOnlyWillLater()
+    {
+        // Both cost all the ore there is, and "Later" stays closed after "Tease" until the end.
+        var content = Build(
+        [
+            new("Dig", 10, Rewards: Of(_ore, 5), Type: QuestType.Recurring),
+            new("Tease", 10, Of(_ore, 50)), new("Hurry", 10, Of(_ore, 50)),
+            new("Next", 10, After: "Hurry"), new("End", 500, After: "Next"), new("Later", 10)
+        ]);
+        Quest Find(string name) => content.Quests.All.First(q => q.Name == name);
+        content.QuestUnlocks.ByKey[Find("Later")] = [Find("Tease"), Find("End")];
+        var run = Play(content, "End");
+
+        double StartOf(string task) => run.Starts.First(s => s.Task == task).Seconds;
+        Assert.IsLessThan(StartOf("Tease"), StartOf("Hurry"));
+    }
+
+    [TestMethod]
     public void ImpossibleGate_IsReportedAsUnfinished()
     {
         var run = new PartySimulator(Build([new("A", 10), new("End", 10, Strength: 99)])) { EndQuest = "End", TimeLimitSeconds = 3600 }.Run();
