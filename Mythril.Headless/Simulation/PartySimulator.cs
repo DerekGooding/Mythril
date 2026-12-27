@@ -21,6 +21,8 @@ public sealed partial class PartySimulator
     private readonly HashSet<string> _joined = [];
     private readonly List<Activity> _recipes;
     private readonly PartyRun _run = new();
+    private object? _sampledFor;
+    private int _openOneTimeQuests;
 
     public string EndQuest { get; set; } = DefaultEndQuest;
     public double TimeLimitSeconds { get; set; } = 100 * 3600;
@@ -69,6 +71,7 @@ public sealed partial class PartySimulator
                 EquipParty();
                 AssignIdleHeroes();
             }
+            SampleParty();
 
             // Heroes who wait for the rest of a party don't make time pass.
             var active = Game.ActiveQuests.Where(q => !q.IsWaiting).ToList();
@@ -77,12 +80,15 @@ public sealed partial class PartySimulator
             _run.IdleWorkerSeconds += (_heroes.Sum(Game.GetTaskLimit) - active.Count) * (next - Now);
             Game.Tick(Math.Max(0, next - Now));
 
+            var gold = GetGold();
             foreach (var done in Game.CompleteFinishedTasksAsync().GetAwaiter().GetResult()) _running.Remove(Key(done));
+            if (_run.EndSeconds == null) _run.GoldEarned += Math.Max(0, GetGold() - gold);
             CancelRepeats(Game, _running);
             // Arriving somewhere starts the waiting quest at once, so its timer has to be picked up here.
             TrackNewTasks(isRepeat: false);
             RecordProgress();
 
+            if (_run.EndSeconds == null) _run.FinalGold = GetGold();
             if (_run.EndSeconds == null && Game.IsCompleted(EndQuest)) _run.EndSeconds = Now;
             if (GetUnfinished().Count == 0)
             {
@@ -158,6 +164,21 @@ public sealed partial class PartySimulator
             total.Runs++;
             total.WorkerSeconds += seconds;
         }
+    }
+
+    private double GetGold() => _content.Items.All.Where(i => i.ItemType == ItemType.Currency).Sum(i => (double)Game.Inventory.GetQuantity(i));
+
+    private void SampleParty()
+    {
+        if (!ReferenceEquals(_sampledFor, _store.State.CompletedQuests))
+        {
+            _sampledFor = _store.State.CompletedQuests;
+            foreach (var quest in OpenQuests) _run.QuestsOpened.TryAdd(quest.Name, Now);
+            _openOneTimeQuests = OpenQuests.Count(q => q.Type != QuestType.Recurring && !Game.IsCompleted(q.Name));
+        }
+        var stats = _heroes.Select(h => _content.Stats.All.Select(s => _junctions.GetStatValue(h, s.Name)).ToArray()).ToArray();
+        if (_run.Samples.Count > 0 && _run.Samples[^1] is var last && last.OpenQuests == _openOneTimeQuests && last.HeroStats.Zip(stats).All(p => p.First.SequenceEqual(p.Second))) return;
+        _run.Samples.Add(new PartySample(Now, stats, _openOneTimeQuests));
     }
 
     // A change of equipment can make the game cancel tasks.

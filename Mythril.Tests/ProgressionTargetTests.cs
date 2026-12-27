@@ -146,6 +146,16 @@ public class ProgressionTargetTests
         Assert.IsGreaterThanOrEqualTo(Math.Min(25, _baseline.OneTimePercent), Math.Round(_run.OneTimeShare * 100, 1));
 
     [TestMethod]
+    public void Pace_GetsNoWorse()
+    {
+        var measures = new PaceMeasures(_content, _run).All.ToList();
+
+        CollectionAssert.AreEquivalent(_baseline.Pace.Keys, measures.Select(m => m.Name).ToList());
+        AssertNone(measures.Where(m => m.IsWorseThan(_baseline.Pace[m.Name]))
+            .Select(m => $"{m.Name}: {m.Value}, but it was {_baseline.Pace[m.Name]} and the target is {m.Target}"));
+    }
+
+    [TestMethod]
     public void Length_WithPauses_MatchesTheBaseline() =>
         Assert.AreEqual(_baseline.EndQuestMinutesWithPauses, _run.EndSeconds!.Value / 60, _baseline.EndQuestMinutesWithPauses * PacingBaseline.Tolerance,
             PacingBaseline.HowToUpdate);

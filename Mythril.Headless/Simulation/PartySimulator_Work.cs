@@ -98,6 +98,8 @@ public sealed partial class PartySimulator
         return best;
     }
 
+    public static IEnumerable<string> GetRecipeNames(GameContent content) => GetRecipes(content).Select(r => r.Task.Name);
+
     private static List<Activity> GetRecipes(GameContent content) =>
         [.. from refinement in content.Refinements.ByKey
             from recipe in refinement.Value.Recipes

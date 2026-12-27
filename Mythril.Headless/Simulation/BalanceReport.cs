@@ -6,11 +6,26 @@ namespace Mythril.Headless.Simulation;
 /// <summary>One simulated playthrough and the supply checks, for reading.</summary>
 public sealed class BalanceReport(GameContent content)
 {
+    /// <summary>How long a person thinks before each new choice. The pace is measured with it.</summary>
+    public const double PauseSeconds = 10;
+
     public PartyRun Run { get; } = new PartySimulator(content).Run();
+    public PartyRun RunWithPauses { get; } = new PartySimulator(content) { ReactionSeconds = PauseSeconds }.Run();
+    public PaceMeasures Pace => field ??= new PaceMeasures(content, RunWithPauses);
     public List<string> UnlimitedLoop { get; } = Economy.FindUnlimitedLoop(content);
     public List<string> RunsDry { get; } = Economy.FindActivitiesThatRunDry(content);
 
     private static string Minutes(double? seconds) => seconds is { } s ? $"{s / 60:F1}" : "never";
+
+    private static void AppendMeasures(StringBuilder text, string title, IEnumerable<PaceMeasure> measures)
+    {
+        text.AppendLine($"\n| {title} | Now | Target |\n|---|---|---|");
+        foreach (var m in measures)
+        {
+            var target = m.Target is { } t ? $"{(m.IsUpperLimit ? "at most" : "at least")} {t}{(m.IsWorseThan(t) ? " ✗" : "")}" : "";
+            text.AppendLine($"| {m.Name} | {m.Value} | {target} |");
+        }
+    }
 
     public string ToMarkdown()
     {
@@ -24,6 +39,11 @@ public sealed class BalanceReport(GameContent content)
         if (Run.Unfinished.Count > 0) text.AppendLine($"- **Never finished:** {string.Join(", ", Run.Unfinished)}");
         text.AppendLine($"- Unlimited loop: {(UnlimitedLoop.Count > 0 ? $"**{string.Join(" + ", UnlimitedLoop)}**" : "none")}");
         text.AppendLine($"- Repeatable work that runs out of ingredients: {(RunsDry.Count > 0 ? string.Join(", ", RunsDry) : "none")}");
+
+        text.AppendLine($"\n## Pace, with {PauseSeconds}-second pauses\n");
+        text.AppendLine($"The end quest is finished after {Minutes(RunWithPauses.EndSeconds)} minutes. Targets marked with ✗ are missed.");
+        AppendMeasures(text, "Whole game", Pace.WholeGame);
+        foreach (var stage in Pace.Stages) AppendMeasures(text, $"Stage {stage.Name}, minutes {Minutes(stage.From)} to {Minutes(stage.To)}", stage.Measures);
 
         text.AppendLine("\n## Longest waits for something new\n\n| From | To | Minutes |\n|---|---|---|");
         foreach (var (from, to) in Run.Gaps().Take(10)) text.AppendLine($"| {Minutes(from)} | {Minutes(to)} | {Minutes(to - from)} |");

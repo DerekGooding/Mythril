@@ -25,6 +25,9 @@ public sealed record OneTimeTask(double Seconds, string Name, IGameTask Task)
 
 public sealed record StatSample(double Seconds, IReadOnlyDictionary<string, int> BestStats, int TaskSlots);
 
+/// <summary>The party after the player has made their choices: every stat of every hero, and how many one-time quests are open or running.</summary>
+public sealed record PartySample(double Seconds, IReadOnlyList<int[]> HeroStats, int OpenQuests);
+
 public sealed class TaskTotal
 {
     public int Runs { get; set; }
@@ -48,6 +51,15 @@ public sealed class PartyRun
     public List<TaskStart> Starts { get; } = [];
     public List<OneTimeTask> OneTimeTasks { get; } = [];
     public List<StatSample> Stats { get; } = [];
+    public List<PartySample> Samples { get; } = [];
+
+    /// <summary>When the player could first see each quest.</summary>
+    public Dictionary<string, double> QuestsOpened { get; } = [];
+
+    /// <summary>All the gold the party got, up to the end quest, and what was left of it then.</summary>
+    public double GoldEarned { get; set; }
+    public double FinalGold { get; set; }
+
     public Dictionary<string, TaskTotal> Totals { get; } = [];
     public Dictionary<string, int> FinalInventory { get; set; } = [];
 
