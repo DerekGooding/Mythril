@@ -18,7 +18,7 @@ public partial class GameStore
             StartQuestAction a => state with { ActiveQuests = state.ActiveQuests.Add(a.Progress) },
             CancelQuestAction a => state with
             {
-                ActiveQuests = state.ActiveQuests.RemoveAll(q => q.StartTime == a.Progress.StartTime && q.Character.Name == a.Progress.Character.Name),
+                ActiveQuests = state.ActiveQuests.RemoveAll(a.Progress.IsSameTask),
                 LastFinishedActivity = state.LastFinishedActivity.Remove($"{a.Progress.Character.Name}_{a.Progress.SlotIndex}")
             },
             AssignCadenceAction a => AssignCadence(state, a, content),

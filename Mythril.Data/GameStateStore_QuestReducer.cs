@@ -104,13 +104,13 @@ public partial class GameStore
             };
             return nextState with
             {
-                ActiveQuests = nextState.ActiveQuests.RemoveAll(q => q.StartTime == progress.StartTime && q.Character.Name == progress.Character.Name)
+                ActiveQuests = nextState.ActiveQuests.RemoveAll(progress.IsSameTask)
             };
         }
 
         return nextState with
         {
-            ActiveQuests = nextState.ActiveQuests.RemoveAll(q => q.StartTime == progress.StartTime && q.Character.Name == progress.Character.Name),
+            ActiveQuests = nextState.ActiveQuests.RemoveAll(progress.IsSameTask),
             LastFinishedActivity = nextState.LastFinishedActivity.SetItem($"{characterName}_{progress.SlotIndex}", taskName)
         };
     }

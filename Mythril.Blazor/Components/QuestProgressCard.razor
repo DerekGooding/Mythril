@@ -77,8 +77,10 @@
         if (QuestProgress?.IsCompleted == true && !_hasTriggeredCompletion)
         {
             _hasTriggeredCompletion = true;
-            await Task.Delay(1000); 
-            await OnCompletionAnimationEnd.InvokeAsync();
+            // Auto-quest can put the next task in this card during the delay, so keep the callback for this one.
+            var reportCompletion = OnCompletionAnimationEnd;
+            await Task.Delay(1000);
+            await reportCompletion.InvokeAsync();
         }
     }
 }
