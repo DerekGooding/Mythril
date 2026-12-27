@@ -130,6 +130,11 @@ public sealed class DashboardViewModel(
 
     public async Task CompleteTaskAsync(QuestProgress completedProgress)
     {
+        // More than one panel can show the same task, and each reports when its animation ends.
+        var isActive = resourceManager.ActiveQuests.Any(q =>
+            q.StartTime == completedProgress.StartTime && q.Character.Name == completedProgress.Character.Name);
+        if (!isActive) return;
+
         await resourceManager.ReceiveRewards(completedProgress);
         snackbarService.Show($"Completed: {completedProgress.Name}", "success");
         NotifyChanged();
