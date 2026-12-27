@@ -38,6 +38,6 @@ cd Mythril.Tests; dotnet stryker           # mutation tests, 10+ minutes; run `d
 
 - Warnings are errors. Tests find elements by `data-testid`, so give new interactive elements one.
 - The game loop, `DashboardViewModel.TickOnceAsync`, finishes tasks. Components only show state and pass on what the player does, because they may not be on screen. `Home.razor` renders `PartyPanel` twice, for mobile and desktop.
-- `?world=1` opens the unfinished world screen that will replace the current one (`Mythril.Blazor/World` and `wwwroot/js/world.js`). Blazor sends it snapshots; it must not render or call JavaScript on every tick.
+- The world screen is the main screen (`Mythril.Blazor/World` and `wwwroot/js/world.js`). Blazor sends it snapshots; it must not render or call JavaScript on every tick. `?world=0` opens the old screen, which will be removed.
 - Changing the save format means updating both `SaveAsync` and `LoadAsync` in `PersistenceService`, and existing saves must still load.
 - Prefer small, focused files, but don't split a class only to make a file shorter.

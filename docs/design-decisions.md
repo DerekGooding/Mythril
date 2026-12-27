@@ -13,6 +13,13 @@ The owner approved the plan in `docs/sound-plan.md`.
 - **Sizes**: Up to 700 KB of effects and 22 MB of music. Each track is loaded only when it is needed.
 
 ---
+## [2026-12-27] Progression: late-game targets, research and a full review
+
+- **Late-game targets**: The cost and reward targets for stages 5 and 6 in `docs/progression-design.md` come down to what the game has now. Higher costs made waits too long and one-time quests too rare.
+- **Research**: Any free hero can research a cadence's abilities, also when another hero has that cadence equipped. Only the hero who has it equipped can use them.
+- **Review**: The whole progression system gets a deep review of what is fun and whether the pace is strong. Its plan goes to the owner before it is built.
+
+---
 ## [2026-12-27] Story and late-game content
 
 The owner approved all five recommendations in `docs/story-and-content.md`.

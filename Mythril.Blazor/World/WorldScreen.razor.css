@@ -227,6 +227,10 @@ canvas {
 }
 
 @media (hover: hover) {
+    .world-crumbs button:hover {
+        text-decoration: underline;
+    }
+
     .world-button:hover {
         background: rgba(13, 202, 240, 0.2);
     }
@@ -259,10 +263,69 @@ canvas {
         gap: 0.5rem;
     }
 
-    .world-panel h2 {
+    .world-panel header nav {
         flex: 1;
+        min-width: 0;
+    }
+
+    .world-panel h2 {
         margin: 0;
-        font-size: 1.15rem;
+        overflow: hidden;
+        font-size: 1.05rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+.world-back {
+    flex: none;
+    white-space: nowrap;
+}
+
+.world-crumbs {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+    .world-crumbs li {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+
+        /* The way here gives up its room before the title does. */
+        .world-crumbs li:first-child,
+        .world-crumbs li:last-child {
+            flex-shrink: 0;
+        }
+
+        .world-crumbs li:last-child {
+            max-width: 65%;
+        }
+
+        .world-crumbs li + li::before {
+            content: "›";
+            margin: 0 0.1rem;
+            opacity: 0.6;
+        }
+
+        .world-crumbs li:last-child::before {
+            margin-right: 0.3rem;
+        }
+
+    .world-crumbs button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 0.1rem;
+        overflow: hidden;
+        border: 0;
+        background: transparent;
+        color: #6edff6;
+        font-size: 0.8rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
 .world-hint {
@@ -395,7 +458,7 @@ canvas {
 
     .world-head {
         display: grid;
-        grid-template: 44px auto / auto minmax(0, 1fr) auto auto;
+        grid-template: 44px auto / auto auto minmax(0, 1fr);
         align-items: center;
         gap: 0 0.5rem;
         position: sticky;
@@ -410,17 +473,26 @@ canvas {
             display: contents;
         }
 
+        .world-head header nav {
+            grid-area: 1 / 2;
+        }
+
         .world-head h2 {
-            grid-area: 1 / 1;
             font-size: 1rem;
         }
 
-        .world-head [data-testid="world-back"] {
-            grid-area: 1 / 4;
+        .world-back {
+            grid-area: 1 / 1;
+        }
+
+        /* There is only room for the name of the panel. Back leads the same way, one step at a time. */
+        .world-crumbs li:not(:last-child),
+        .world-crumbs li + li::before {
+            display: none;
         }
 
     .world-hint {
-        grid-area: 1 / 2;
+        grid-area: 1 / 3;
         font-size: 0.7rem;
         line-height: 1.15;
     }

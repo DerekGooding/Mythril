@@ -14,11 +14,13 @@ public sealed partial class WorldScreen
         (WorldPanel.Menu, "Menu", ViewModel.Resources.HasUnseenStory),
     ];
 
-    private string Title => _panel switch
+    private string Title => _trail.Count > 0 ? TitleOf(_trail[^1]) : "";
+
+    private string TitleOf(WorldView view) => view.Panel switch
     {
-        WorldPanel.Location => _location!,
-        WorldPanel.Hero => ViewModel.Resources.GetHeroName(_hero!),
-        _ => _panel.ToString(),
+        WorldPanel.Location => view.Name!,
+        WorldPanel.Hero => ViewModel.Resources.GetHeroName(view.Name!),
+        _ => view.Panel.ToString(),
     };
 
     /// <summary>What to do with the thing that was picked. It doesn't change during a drag, so that nothing moves under the finger.</summary>
