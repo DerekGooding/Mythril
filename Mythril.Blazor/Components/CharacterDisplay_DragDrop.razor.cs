@@ -13,6 +13,7 @@ public partial class CharacterDisplay
         Item? draggedMagic = null;
         if (DragDropService.Data is ItemQuantity iq && iq.Item.ItemType == ItemType.Spell) draggedMagic = iq.Item;
         if (DragDropService.Data is Item i && i.ItemType == ItemType.Spell) draggedMagic = i;
+        if (DragDropService.Data is Junction junction) draggedMagic = junction.Magic;
 
         if (draggedMagic == null || !CanJunction(stat))
             return 0;

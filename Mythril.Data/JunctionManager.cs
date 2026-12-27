@@ -108,7 +108,11 @@ public class JunctionManager(
 
     public void AddStatBoost(Character character, string statName, int amount) => _gameStore.Dispatch(new AddStatBoostAction(character.Name, statName, amount));
 
-    public int GetStatValue(Character character, string statName)
+    public int GetStatValue(Character character, string statName) =>
+        CalculateStat(character, statName,
+            _gameStore.State.Junctions.FirstOrDefault(j => j.Character.Name == character.Name && j.Stat.Name == statName)?.Magic);
+
+    private int CalculateStat(Character character, string statName, Item? magic)
     {
         var baseValue = 10;
 
@@ -137,10 +141,9 @@ public class JunctionManager(
             }
         }
 
-        var junction = _gameStore.State.Junctions.FirstOrDefault(j => j.Character.Name == character.Name && j.Stat.Name == statName);
-        if (junction?.Magic.Name != null)
+        if (magic is { Name: not null } spell)
         {
-            baseValue += GetJunctionBonus(junction.Magic, statName, _inventory.GetQuantity(junction.Magic));
+            baseValue += GetJunctionBonus(spell, statName, _inventory.GetQuantity(spell));
         }
 
         return Math.Min(255, baseValue);
@@ -153,13 +156,12 @@ public class JunctionManager(
         return augment.Stat.Name != null ? (int)(quantity * (augment.ModifierAtFull / 100.0)) : quantity / 10;
     }
 
-    public int GetPredictedStatDelta(Character character, Stat stat, Item magic)
-    {
-        var currentVal = GetStatValue(character, stat.Name);
-        var qty = _inventory.GetQuantity(magic);
-        var predicted = Math.Min(255, 10 + GetJunctionBonus(magic, stat.Name, qty));
-        return predicted - currentVal;
-    }
+    /// <summary>
+    /// How much this stat changes when the spell is junctioned to it, replacing the one there. A spell taken from another
+    /// stat or hero brings its whole stack; what that other stat loses is not included.
+    /// </summary>
+    public int GetPredictedStatDelta(Character character, Stat stat, Item magic) =>
+        CalculateStat(character, stat.Name, magic) - GetStatValue(character, stat.Name);
 
     public void RestoreAssignment(Cadence cadence, Character character) => _gameStore.Dispatch(new AssignCadenceAction(cadence.Name, character.Name));
 }
