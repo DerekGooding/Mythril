@@ -9,7 +9,7 @@
 
         @if (_scene is null)
         {
-            @foreach (var location in WorldMap.Locations)
+            @foreach (var location in OnMap.Keys)
             {
                 var unlocked = _snapshot.Unlocked.Contains(location);
                 <button @key="location" type="button" class="world-hotspot world-place" data-world-place="@location"
@@ -77,6 +77,10 @@
                                         data-testid="@($"world-quest-{Slug(quest.Name)}")" @onclick="() => _pick.Toggle(quest)">
                                     <strong>@quest.Name</strong>
                                     <small>@Describe(quest)</small>
+                                    @foreach (var bonus in ViewModel.Resources.DescribeBonuses(quest))
+                                    {
+                                        <small @key="bonus" class="world-workers" data-testid="hero-bonus">@bonus</small>
+                                    }
                                     @if (workers.Count > 0)
                                     {
                                         <small class="world-workers">In progress: @string.Join(", ", workers)</small>

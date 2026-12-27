@@ -5,7 +5,7 @@ namespace Mythril.Headless.Simulation;
 // The game's answers, remembered until something they depend on changes. Without this a run takes several times longer.
 public sealed partial class PartySimulator
 {
-    private readonly Dictionary<(string Task, string Hero), (int Seconds, bool IsAllowed)> _answers = [];
+    private readonly Dictionary<(string Task, string Hero), (int Seconds, bool IsAllowed, ItemQuantity[]? Rewards)> _answers = [];
     private int[] _answeredStats = [];
     private (object Cadences, object Abilities, object Locations) _answeredState;
 
@@ -68,11 +68,14 @@ public sealed partial class PartySimulator
         _answeredState = (state.AssignedCadences, state.UnlockedAbilities, state.CharacterLocations);
     }
 
-    private (int Seconds, bool IsAllowed) Ask(IGameTask task, Character hero)
+    /// <summary>What a run of the activity gives when this hero does it.</summary>
+    private ItemQuantity[] GetOutputs(Activity activity, Character hero) => Ask(activity.Task, hero).Rewards ?? activity.Outputs;
+
+    private (int Seconds, bool IsAllowed, ItemQuantity[]? Rewards) Ask(IGameTask task, Character hero)
     {
         var key = (task is CadenceUnlock unlock ? $"{unlock.CadenceName}:{unlock.Name}" : task.Name, hero.Name);
         if (!_answers.TryGetValue(key, out var answer))
-            _answers[key] = answer = (Game.GetTaskDurationSeconds(task, hero), Game.MeetsRequirements(task, hero));
+            _answers[key] = answer = (Game.GetTaskDurationSeconds(task, hero), Game.MeetsRequirements(task, hero), task is QuestData quest ? Game.GetRewards(quest, hero) : null);
         return answer;
     }
 }

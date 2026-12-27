@@ -9,14 +9,18 @@ public static class Economy
 
     private static List<Conversion> GetRepeatable(GameContent content)
     {
-        // Count on the best drop aura in the game, since a loop only has to pay off for one player.
+        // Count on the best bonuses in the game, since a loop only has to pay off for one player.
         var dropBonus = content.Cadences.All.SelectMany(c => c.Abilities).SelectMany(a => a.Ability.Effects ?? [])
             .Where(e => e.Type == EffectType.LocationAura && e.Target == LocationAuraService.DropBonusTarget)
             .Select(e => e.Value).DefaultIfEmpty(0).Max();
 
+        int BestMaterialBonus(string? kind) => kind == null ? 0 : content.Cadences.All.SelectMany(c => c.Abilities).SelectMany(a => a.Ability.Effects ?? [])
+            .Where(e => e.Type == EffectType.MaterialBonus && e.Target == kind)
+            .Select(e => e.Value).DefaultIfEmpty(0).Max();
+
         var quests = content.QuestDetails.ByKey.Where(q => q.Value.Type == QuestType.Recurring)
             .Select(q => new Conversion(q.Key.Name, q.Value.Requirements,
-                [.. q.Value.Rewards.Select(r => r with { Quantity = LocationAuraService.GetBoostedRewardQuantity(r.Quantity, dropBonus) })]));
+                TaskBonusService.RaiseRewards(q.Value.Type, q.Value.Rewards, dropBonus, BestMaterialBonus(q.Value.Kind))));
         var recipes = content.Refinements.ByKey.SelectMany(r => r.Value.Recipes.Select(recipe => new Conversion(
             $"{r.Key.Name} ({recipe.Key.Name})",
             [new ItemQuantity(recipe.Key, recipe.Value.InputQuantity), .. recipe.Value.AdditionalInputs ?? []],

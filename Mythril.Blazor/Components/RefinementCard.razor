@@ -22,7 +22,7 @@
             </div>
             <div class="duration x-small-text d-flex align-items-center justify-content-between">
                 <div>
-                    <span>@(ResourceManager.IsTestMode ? "2s" : "15s")</span>
+                    <span data-testid="refinement-duration" title="Time for the fastest hero who can craft it">@seconds s</span>
                     <span class="text-info ms-2">⚡ @Refinement.PrimaryStat</span>
                 </div>
                 <div class="character-access d-flex gap-1">
@@ -32,6 +32,10 @@
                     }
                 </div>
             </div>
+            @foreach (var bonus in ResourceManager.DescribeBonuses(Refinement))
+            {
+                <div @key="bonus" class="text-success x-small-text" data-testid="hero-bonus">@bonus</div>
+            }
             @if (affectedJunctions.Count > 0)
             {
                 <div class="d-flex flex-wrap gap-1 mt-1" data-testid="spend-to-weaken-warning">
@@ -56,6 +60,8 @@
     private bool isStarred => ResourceManager.StarredRecipes.Contains(Refinement.Name);
 
     private IEnumerable<Character> charactersWithAccess => ResourceManager.Characters.Where(c => ResourceManager.HasAbility(c, Refinement.Ability));
+
+    private int seconds => charactersWithAccess.Select(c => ResourceManager.GetTaskDurationSeconds(Refinement, c)).DefaultIfEmpty(Refinement.BaseDurationSeconds).Min();
 
     private IReadOnlyList<Junction> affectedJunctions => ResourceManager.JunctionManager.GetAffectedJunctions(
         Refinement.Recipe.AdditionalInputs is { Length: > 0 } extras

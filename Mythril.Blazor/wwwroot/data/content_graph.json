@@ -813,7 +813,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -909,7 +910,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -935,7 +937,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -965,7 +968,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -1027,7 +1031,8 @@
       "required_stats": {
         "Strength": 20
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Mining"
     },
     "in_edges": {
       "requires_quest": [
@@ -1231,7 +1236,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Mining"
     },
     "in_edges": {
       "requires_quest": [
@@ -1263,7 +1269,8 @@
       "required_stats": {
         "Strength": 40
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -1397,7 +1404,8 @@
       "required_stats": {
         "Strength": 30
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Mining"
     },
     "in_edges": {
       "requires_quest": [
@@ -1965,7 +1973,8 @@
         "Strength": 35,
         "Speed": 25
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -2087,7 +2096,8 @@
       "required_stats": {
         "Strength": 40
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Mining"
     },
     "in_edges": {
       "requires_quest": [
@@ -2143,7 +2153,47 @@
     "type": "Location",
     "name": "Village",
     "data": {
-      "region_type": "Plains"
+      "region_type": "Plains",
+      "map": {
+        "landscape": {
+          "x": 56,
+          "y": 92,
+          "road": 166,
+          "spots": [
+            [
+              24,
+              136
+            ],
+            [
+              56,
+              136
+            ],
+            [
+              88,
+              136
+            ]
+          ]
+        },
+        "portrait": {
+          "x": 60,
+          "y": 154,
+          "road": 214,
+          "spots": [
+            [
+              28,
+              184
+            ],
+            [
+              60,
+              184
+            ],
+            [
+              92,
+              184
+            ]
+          ]
+        }
+      }
     },
     "in_edges": {},
     "out_edges": {
@@ -2176,6 +2226,24 @@
           "targetId": "quest_learn_about_the_mines",
           "quantity": 1
         }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_greenwood_forest",
+          "quantity": 10
+        },
+        {
+          "targetId": "location_sun_drenched_plains",
+          "quantity": 10
+        },
+        {
+          "targetId": "location_forgotten_mines",
+          "quantity": 10
+        },
+        {
+          "targetId": "location_ancient_ruins",
+          "quantity": 10
+        }
       ]
     }
   },
@@ -2184,7 +2252,47 @@
     "type": "Location",
     "name": "Greenwood Forest",
     "data": {
-      "region_type": "Forest"
+      "region_type": "Forest",
+      "map": {
+        "landscape": {
+          "x": 248,
+          "y": 34,
+          "road": 100,
+          "spots": [
+            [
+              216,
+              70
+            ],
+            [
+              248,
+              70
+            ],
+            [
+              280,
+              70
+            ]
+          ]
+        },
+        "portrait": {
+          "x": 72,
+          "y": 44,
+          "road": 112,
+          "spots": [
+            [
+              104,
+              82
+            ],
+            [
+              72,
+              82
+            ],
+            [
+              40,
+              82
+            ]
+          ]
+        }
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -2208,6 +2316,12 @@
         {
           "targetId": "quest_forage_for_reagents",
           "quantity": 1
+        }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_sacred_grove",
+          "quantity": 12
         }
       ]
     }
@@ -2259,6 +2373,16 @@
           "targetId": "quest_locate_the_hidden_oasis",
           "quantity": 1
         }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_tidal_caverns",
+          "quantity": 12
+        },
+        {
+          "targetId": "location_hidden_oasis",
+          "quantity": 15
+        }
       ]
     }
   },
@@ -2303,6 +2427,12 @@
         {
           "targetId": "quest_power_the_forge",
           "quantity": 1
+        }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_crystal_peaks",
+          "quantity": 15
         }
       ]
     }
@@ -2445,6 +2575,16 @@
           "targetId": "quest_rekindling_the_spark",
           "quantity": 1
         }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_ancient_library",
+          "quantity": 12
+        },
+        {
+          "targetId": "location_mythril_sanctum",
+          "quantity": 15
+        }
       ]
     }
   },
@@ -2481,6 +2621,12 @@
         {
           "targetId": "quest_master_the_void",
           "quantity": 1
+        }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_void_rift",
+          "quantity": 20
         }
       ]
     }
@@ -2733,7 +2879,7 @@
         },
         {
           "targetId": "item_gold",
-          "quantity": 30000
+          "quantity": 5000
         }
       ]
     }
@@ -3097,7 +3243,7 @@
     "type": "Ability",
     "name": "Mass Refine",
     "data": {
-      "description": "Reduces refinement costs.",
+      "description": "This hero makes three workshop batches in the time of two. Each batch still costs its full ingredients.",
       "primary_stat": "Magic",
       "metadata": {}
     },
@@ -3113,7 +3259,13 @@
           "quantity": 1
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "Type": "WorkshopSpeed",
+        "Value": 50
+      }
+    ]
   },
   {
     "id": "ability_mythril_weaver_essence_harvest",
@@ -3496,7 +3648,7 @@
     "type": "Ability",
     "name": "Mountain Crush",
     "data": {
-      "description": "Gather rare minerals with high strength",
+      "description": "This hero brings back 50% more materials from repeatable mining quests.",
       "primary_stat": "Strength",
       "metadata": {}
     },
@@ -3508,7 +3660,14 @@
           "quantity": 5000
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "Type": "MaterialBonus",
+        "Value": 50,
+        "Target": "Mining"
+      }
+    ]
   },
   {
     "id": "ability_geologist_refine_earth",
@@ -3762,7 +3921,7 @@
     "type": "Ability",
     "name": "Master Slayer",
     "data": {
-      "description": "Defeat high-tier threats",
+      "description": "This hero finishes hunts in 25% less time.",
       "primary_stat": "Strength",
       "metadata": {}
     },
@@ -3774,7 +3933,14 @@
           "quantity": 15000
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "Type": "QuestSpeed",
+        "Value": 25,
+        "Target": "Hunt"
+      }
+    ]
   },
   {
     "id": "ability_slayer_j_spirit",
