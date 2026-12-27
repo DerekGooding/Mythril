@@ -345,4 +345,23 @@ public class WorldPanelTests : WorldTestBase
         await Assertions.Expect(page.GetByTestId("world-hero-protagonist")).ToBeVisibleAsync();
         await AssertHealthyAsync(page);
     }
+
+    /// <summary>Without a mouse, a closed cadence is one button. It used to be passed as a row of buttons that nobody could see.</summary>
+    [TestMethod]
+    public async Task Keyboard_OpensACadence_AndSkipsWhatIsClosed()
+    {
+        var page = await OpenWorldAsync(phone: false, """
+            "UnlockedCadences": ["Recruit", "Student"],
+            """);
+        await PressAsync(page.GetByTestId("world-open-cadences"), phone: false);
+        await page.GetByTestId("cadence-toggle-recruit").FocusAsync();
+        await page.Keyboard.PressAsync("Tab");
+        await Assertions.Expect(page.GetByTestId("pick-student")).ToBeFocusedAsync();
+
+        await page.GetByTestId("cadence-toggle-recruit").PressAsync("Enter");
+        await Assertions.Expect(page.GetByTestId("pick-recruit-autoquest-i")).ToBeVisibleAsync();
+        await page.GetByTestId("pick-recruit-autoquest-i").PressAsync("Enter");
+        await ExpectTextAsync(page, "world-hint", "Who ");
+        await AssertHealthyAsync(page);
+    }
 }

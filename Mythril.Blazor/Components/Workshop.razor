@@ -89,8 +89,14 @@
                 
                 <div @key="ability.Name" class="refinement-group mb-3 @(anyoneHasAbility ? "" : "locked")">
                     <h6 class="group-header d-flex justify-content-between align-items-center">
-                        <span>@ability.Name @(anyoneHasAbility ? "" : " (Assign Character)")</span>
-                        <span class="badge bg-secondary x-small">@group.Recipes.Count Recipes</span>
+                        <span>
+                            @ability.Name
+                            @if (!anyoneHasAbility)
+                            {
+                                <small data-testid="refinement-needs-cadence">Equip @string.Join(" or ", CadencesTeaching(ability)) to craft</small>
+                            }
+                        </span>
+                        <span class="badge bg-secondary x-small">@group.Recipes.Count @(group.Recipes.Count == 1 ? "Recipe" : "Recipes")</span>
                     </h6>
                     
                     <div class="recipe-grid">
@@ -123,4 +129,8 @@
     public HashSet<string>? UnlockedAbilities { get; set; }
 
     private string[] _outputFilters = ["All", "Magic", "Materials"];
+
+    // Only cadences with which the ability is learned let a hero use it.
+    private IEnumerable<string> CadencesTeaching(CadenceAbility ability) =>
+        resourceManager.UnlockedCadences.Where(c => resourceManager.UnlockedAbilities.Contains($"{c.Name}:{ability.Name}")).Select(c => c.Name);
 }
