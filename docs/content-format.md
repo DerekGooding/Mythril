@@ -28,9 +28,9 @@ Saves refer to content by name. To rename something, change its `name` and add t
 
 | Type | `data` | Edges |
 |---|---|---|
-| Item | `description`, `item_type`: Currency, Consumable, Material, Spell or KeyItem; `augments` for spells | none |
+| Item | `description`, `item_type`: Currency, Consumable, Material, Spell or KeyItem; `augments` for spells; `wakes`, on one of the lost notes, the `region_type` whose music changes when a quest has given it | none |
 | Stat | `description` | none |
-| Quest | `description`; `story`, what the player is told when it is first finished; `duration` in seconds, `quest_type`: Single, Recurring, Unlock or Surge; `kind`, such as Hunt or Mining, if an ability helps with it; `primary_stat`, `required_stats`, `stat_rewards`; `party`: true for a quest that takes all three heroes | in: `requires_quest`; out: `consumes`, `rewards`, `unlocks_cadence` |
+| Quest | `description`; `story`, what the player is told when it is first finished; `duration` in seconds, `quest_type`: Single, Recurring, Unlock or Surge; `kind`, such as Hunt or Mining, if an ability helps with it; `primary_stat`, `required_stats`, `stat_rewards`; `party`: true for a quest that takes all three heroes; `boss`: true for a fight that has the boss's sounds and music | in: `requires_quest`; out: `consumes`, `rewards`, `unlocks_cadence` |
 | Location | `region_type`; `map`, its position in the map's `landscape` and `portrait` layouts, if the map draws it | in: `requires_quest`; out: `contains` (its quests), `leads_to` (roads, with the seconds they take as the quantity) |
 | Cadence | `description` | in: `requires_stat` for hidden cadences, with the value a hero needs as the quantity; out: `provides_ability` |
 | Ability | `description`, `primary_stat`, `metadata` | out: `consumes` (its research cost) |

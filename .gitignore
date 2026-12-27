@@ -32,3 +32,6 @@ Thumbs.db
 
 # Worktrees and working files of the agents
 .local/
+
+# The encoder of tools/sound
+node_modules/

@@ -1,27 +1,121 @@
 {
   "effects": {
-    "axe": "axe.wav",
+    "axe": ["axe-1.wav", "axe-2.wav", "axe-3.wav"],
     "pickaxe": "pickaxe.wav",
-    "strike": "strike.wav",
-    "gather": "gather.wav",
+    "strike": ["strike-1.wav", "strike-2.wav", "strike-3.wav"],
+    "gather": ["gather-1.wav", "gather-2.wav", "gather-3.wav"],
     "defeat": "defeat.wav",
     "complete": "complete.wav",
     "unlock": "unlock.wav",
     "craft": "craft.wav",
     "equip": "equip.wav",
+    "refused": "refused.wav",
+    "full": "full.wav",
+    "story": "story.wav",
+    "ready": "ready.mp3",
+    "research": "research.mp3",
+    "party": "party.mp3",
+    "boss": "boss.mp3",
+    "victory": "victory.mp3",
+    "actopens": "act-opens.mp3",
+    "actcloses": "act-closes.mp3",
+    "noteforest": "note-root.mp3",
+    "notemine": "note-stone.mp3",
+    "notewater": "note-tide.mp3",
+    "noteplains": "note-storm.mp3",
+    "notelibrary": "note-heart.mp3",
     "tap": "tap.wav"
   },
   "work": {
-    "chop": { "frame": 4, "effect": "axe", "onMonster": "strike" },
-    "mine": { "frame": 4, "effect": "pickaxe" },
-    "gather": { "frame": 2, "effect": "gather" }
+    "chop": {
+      "frame": 4,
+      "effect": "axe",
+      "onMonster": "strike"
+    },
+    "mine": {
+      "frame": 4,
+      "effect": "pickaxe"
+    },
+    "gather": {
+      "frame": 2,
+      "effect": "gather"
+    }
   },
   "music": {
-    "World": null,
-    "Plains": null,
-    "Forest": null,
-    "Mine": null,
-    "Water": null,
-    "Library": null
+    "World": {
+      "versions": ["music/world-0.mp3", "music/world-1.mp3", "music/world-2.mp3", "music/world-3.mp3", "music/world-4.mp3", "music/world-5.mp3"],
+      "start": 0.2,
+      "end": 101.252625
+    },
+    "Plains": {
+      "versions": ["music/plains-0.mp3", "music/plains-1.mp3"],
+      "start": 0.2,
+      "end": 80.2
+    },
+    "Forest": {
+      "versions": ["music/forest-0.mp3", "music/forest-1.mp3"],
+      "start": 0.2,
+      "end": 78.460875
+    },
+    "Mine": {
+      "versions": ["music/mine-0.mp3", "music/mine-1.mp3"],
+      "start": 0.2,
+      "end": 80.2
+    },
+    "Water": {
+      "versions": ["music/water-0.mp3", "music/water-1.mp3"],
+      "start": 0.2,
+      "end": 81.2
+    },
+    "Library": {
+      "versions": ["music/library-0.mp3", "music/library-1.mp3"],
+      "start": 0.2,
+      "end": 82.48571875
+    },
+    "Boss": {
+      "versions": ["music/boss-0.mp3"],
+      "start": 0.2,
+      "end": 83.2769375
+    },
+    "Silence": {
+      "versions": ["music/silence-0.mp3", "music/silence-1.mp3"],
+      "start": 0.2,
+      "end": 82.958625
+    }
+  },
+  "places": {
+    "Void Rift": "Silence"
+  },
+  "ambience": {
+    "Plains": {
+      "versions": ["ambience/plains.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Forest": {
+      "versions": ["ambience/forest.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Mine": {
+      "versions": ["ambience/mine.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Water": {
+      "versions": ["ambience/water.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Library": {
+      "versions": ["ambience/library.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Silence": {
+      "versions": ["ambience/silence.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    }
   }
 }

@@ -90,4 +90,4 @@ Finishing a one-time quest tells you a little more about the Great Forge. The **
 
 ## Sound
 
-The **Menu** has separate volumes for effects and music. Music is off until you turn it up. There are no tracks yet, but they are on their way.
+The **Menu** has separate volumes for effects and music. Music is off until you turn it up. The music of the map gains a part with each of the lost notes that you bring back, and so does that of the region it belongs to. Boss fights have music of their own while you watch them. Inside a place you also hear what is around you, very quietly, as part of the effects.

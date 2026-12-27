@@ -153,7 +153,7 @@ public static class SandboxContent
 
         content.Locations.Load([
             new("Starting Area", [qMap[Prologue], qMap[Tutorial], qMap[BuyPotion]]),
-            new("Forest", [qMap[ChopWood]], Tutorial)
+            new("Forest", [qMap[ChopWood]], Tutorial, "Forest")
         ]);
 
         content.HiddenCadences.Load([
