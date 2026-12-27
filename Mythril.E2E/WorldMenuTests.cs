@@ -69,7 +69,7 @@ public class WorldMenuTests : WorldTestBase
 
         accept = true;
         await PressAsync(page.GetByTestId("reset-game"), phone);
-        await Assertions.Expect(page.GetByTestId("snackbar-message")).ToHaveTextAsync("Game Reset");
+        await Assertions.Expect(page.GetByTestId("notice-banner")).ToHaveTextAsync("A new game begins");
         await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
         await Assertions.Expect(forest).ToBeDisabledAsync();
         await AssertHealthyAsync(page);

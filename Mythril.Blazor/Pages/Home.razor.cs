@@ -25,7 +25,7 @@ public partial class Home : IAsyncDisposable
     private void HandleViewModelChanged()
     {
         // The world screen decides for itself when to render.
-        if (!ShowWorld) _ = InvokeAsync(StateHasChanged);
+        if (!ShowWorld || ViewModel.IsOpenElsewhere) _ = InvokeAsync(StateHasChanged);
     }
 
     private void HandleGlobalKeyDown(KeyboardEventArgs e) => ViewModel.HandleKeyDown(e.Key);

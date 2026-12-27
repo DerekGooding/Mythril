@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
+using Mythril.Blazor.Services;
 using Mythril.Blazor.ViewModels;
 using Mythril.Data;
 
@@ -16,6 +17,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private static readonly TimeSpan _resyncInterval = TimeSpan.FromSeconds(1);
 
     [Inject] public DashboardViewModel ViewModel { get; set; } = null!;
+    [Inject] public SnackbarService Snackbar { get; set; } = null!;
     [Inject] public GameStore Store { get; set; } = null!;
     [Inject] public IJSRuntime JS { get; set; } = null!;
     [Inject] public NavigationManager Navigation { get; set; } = null!;
@@ -49,6 +51,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
         Refresh();
         ViewModel.OnChanged += HandleChanged;
         ViewModel.OnSound += HandleSound;
+        Snackbar.GiveTo(ViewModel.Notices.Add);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -132,6 +135,13 @@ public sealed partial class WorldScreen : IAsyncDisposable
         Show(WorldTrail.Open(_trail, new(WorldPanel.Location, location)));
     }
 
+    /// <summary>Goes to where the player can start a pinned quest or ability.</summary>
+    private void OpenGoal(IGameTask goal)
+    {
+        if (goal is CadenceUnlock) Show([new(WorldPanel.Cadences)]);
+        else if (ViewModel.Resources.UsableLocations.FirstOrDefault(l => l.Quests.Any(q => q.Name == goal.Name)) is { Name: { } location }) OpenLocation(location);
+    }
+
     private void Open(WorldPanel panel) => Show(WorldTrail.Open(_trail, new(panel)));
 
     private void Show(IReadOnlyList<WorldView> trail)
@@ -185,11 +195,13 @@ public sealed partial class WorldScreen : IAsyncDisposable
     {
         var before = _snapshot?.Key;
         _snapshot = WorldSnapshot.Create(ViewModel.Resources, _location);
+        ViewModel.Notices.SetScene(_location);
         // The snapshot's key covers the tasks. Every other part of the state keeps its reference until it changes.
         var state = Store.State with { CurrentTime = 0, ActiveQuests = [], SurgeRecharge = ImmutableDictionary<string, double>.Empty };
         var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate || ViewModel.Story.Current != _story;
         _rendered = state;
         _hasUpdate = ViewModel.Version.IsUpdateAvailable;
+        if (ViewModel.Story.Current is { } story && story != _story) ViewModel.Notices.Announce($"{story.Title}. {string.Join(" ", story.Lines)}");
         _story = ViewModel.Story.Current;
         return changed;
     }
@@ -205,6 +217,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     {
         ViewModel.OnChanged -= HandleChanged;
         ViewModel.OnSound -= HandleSound;
+        Snackbar.GiveTo(null);
         if (_canvas is not null)
         {
             try

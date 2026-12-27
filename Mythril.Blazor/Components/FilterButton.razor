@@ -1,0 +1,25 @@
+@* Turns a filter of a panel on and off, or chooses one of several. *@
+<button type="button" class="filter-button @(IsOn ? "on" : "")" aria-pressed="@(IsOn ? "true" : "false")" data-testid="@TestId" @onclick="OnPress">
+    <span>
+        @if (HasBox)
+        {
+            <svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">
+                <path class="box" d="M1 0h6v1H1zM1 7h6v1H1zM0 1h1v6H0zM7 1h1v6H7z" />
+                @if (IsOn)
+                {
+                    <path class="tick" d="M5 2h1v2H5zM4 3h1v2H4zM3 4h1v2H3zM2 3h1v2H2z" />
+                }
+            </svg>
+        }
+        @Label
+    </span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string TestId { get; set; } = "";
+    [Parameter] public bool IsOn { get; set; }
+    /// <summary>For a filter that is on or off by itself, and not one of several.</summary>
+    [Parameter] public bool HasBox { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnPress { get; set; }
+}

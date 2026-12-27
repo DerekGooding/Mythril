@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Mythril.E2E;
@@ -213,7 +214,7 @@ public class WorldTests : WorldTestBase
                 "StartTime": "2026-12-26T12:00:00", "Description": "" }] }
             """);
         // The quest in the save finishes by itself, and a repeated or new one can be given to somebody else.
-        await Assertions.Expect(page.GetByText($"Completed: {quest}")).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        await Assertions.Expect(page.GetByTestId("notices-spoken")).ToHaveTextAsync(new Regex($"Completed: {quest}|Earned: "), new() { Timeout = 20_000 });
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await PressAsync(page.GetByTestId("world-list-" + slug), phone);
         await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();

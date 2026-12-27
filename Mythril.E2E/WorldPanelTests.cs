@@ -238,8 +238,8 @@ public class WorldPanelTests : WorldTestBase
         await PressAsync(page.GetByTestId("pick-recruit"), phone);
         await PressAsync(page.GetByTestId("world-party-himbo"), phone);
 
-        var message = page.GetByTestId("snackbar-message");
-        await Assertions.Expect(message).ToHaveTextAsync("Wren equipped Recruit");
+        var message = page.GetByTestId("notice-floats");
+        await Assertions.Expect(message).ToHaveTextAsync("Recruit");
         var box = (await message.BoundingBoxAsync())!;
         foreach (var other in new[] { bar, panel })
         {
@@ -250,7 +250,6 @@ public class WorldPanelTests : WorldTestBase
 
         await PressAsync(page.GetByTestId("world-open-inventory"), phone);
         await Assertions.Expect(page.GetByTestId("inventory-search")).ToBeVisibleAsync();
-        Assert.IsTrue(await message.IsVisibleAsync(), "The bar should have been pressed while the message was showing.");
         await AssertHealthyAsync(page);
     }
 

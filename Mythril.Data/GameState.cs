@@ -28,13 +28,15 @@ public record GameState(
     bool HasSeenPaceNote = true, // Only saves from before the progression redesign start without it.
     ImmutableDictionary<string, string>? HeroNames = null, // Hero id -> the name the player chose
     ImmutableList<string>? StoryOrder = null, // The quests that told something when they were first finished, oldest first
-    ImmutableDictionary<string, double>? SurgeRecharge = null // Surge quest -> seconds until all its charges are back
+    ImmutableDictionary<string, double>? SurgeRecharge = null, // Surge quest -> seconds until all its charges are back
+    ImmutableList<string>? PinnedGoals = null // "quest:Name" or "ability:Cadence:Name", oldest first
 )
 {
     public ImmutableDictionary<string, string> CharacterLocations { get; init; } = CharacterLocations ?? [];
     public ImmutableDictionary<string, string> HeroNames { get; init; } = HeroNames ?? [];
     public ImmutableList<string> StoryOrder { get; init; } = StoryOrder ?? [];
     public ImmutableDictionary<string, double> SurgeRecharge { get; init; } = SurgeRecharge ?? [];
+    public ImmutableList<string> PinnedGoals { get; init; } = PinnedGoals ?? [];
 
     public static GameState Initial => new(
         Inventory: [],

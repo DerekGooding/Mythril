@@ -15,7 +15,8 @@ You can rename the heroes when the game starts, or later in each hero's panel.
 
 - **Tap a place** to see its quests and watch the heroes who are there. **Other places** and **Locations** list every place you have found, including those that aren't on the map.
 - **Tap a hero** to see their stats, tasks, cadences and magic.
-- **Map** in a panel, or Esc on a keyboard, takes you back.
+- **Back** in a panel, or Esc on a keyboard, goes one step back. The line at the top of the panel shows how you got there: tap any earlier panel in it, or the map, to go straight there.
+- **What happens is shown in the picture.** Rewards rise from the hero who earned them, a hero who can't do something says why, and news comes at its top. A small portrait stands for a hero who is somewhere else.
 - On a keyboard, 1, 2 and 3 open Locations, Cadences and the Workshop, and ? opens the help.
 
 ## Quests
@@ -29,6 +30,22 @@ Each quest says what it needs and gives, and which stat it uses. The higher that
 - **Surge**: pays more than other work, but each run takes one of its three charges. A charge comes back every 10 minutes, also while the game is closed. You never need these quests to get further.
 
 Cancel a task in the hero's panel and you get back everything it cost.
+
+### Pins
+
+Tap the pin on a quest, or on an ability in Cadences, to keep what it needs in sight. The list stays at the bottom of the screen and ticks off each item and stat as you get it. When nothing is missing, the game tells you.
+
+- Tap a name in the list to go to where you can start it.
+- You can pin three things. A pin goes away when its quest or ability is done, or when you tap its ×.
+- The arrow folds the list down to names and counts. In a panel on a phone, and on a phone held sideways, it always looks like that.
+
+### Party quests
+
+Some big fights take all three heroes at once, and each of them has to cover a different stat. The quest shows who covers which one.
+
+Pick the quest and tap every hero. Each walks there and waits for the others. The fight starts when all three are there, every stat is high enough and you own what the quest costs. The cost is paid at that moment, not before.
+
+The slowest hero in their own stat decides how long it takes, so three good heroes beat one great one. While they wait, you can take one hero out again. Once the fight has started, stopping it stops it for everyone and gives back the cost.
 
 ## Cadences
 
@@ -65,6 +82,7 @@ Good to know:
 - **Logistics** abilities let a hero do more than one task at once. AutoQuest I repeats only the first of them.
 - Some abilities are **auras**. They help every hero in the same place, so it can pay to work together.
 - The game saves by itself. While it is closed, tasks under way go on, but no new ones start until you come back.
+- If you open the game in a second tab, that one takes over with everything you did.
 
 ## The story
 

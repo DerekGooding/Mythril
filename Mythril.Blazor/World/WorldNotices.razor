@@ -1,0 +1,115 @@
+@using Mythril.Blazor.ViewModels
+@using Mythril.Data
+@implements IDisposable
+
+@* js/notices.js gives everything here its place and paints its pictures. Taps go through all of it. *@
+<div class="notices" data-testid="notices" aria-hidden="true">
+    @foreach (var group in Board.Floats.GroupBy(f => f.Hero))
+    {
+        <div @key="@($"floats-{group.Key}")" class="notice-floats" data-notice-at="@group.Key" data-testid="notice-floats">
+            @foreach (var item in group)
+            {
+                <span @key="item.Id" class="notice-float" data-notice-kind="@item.Kind">
+                    @Icon(item.Item)@item.Text
+                </span>
+            }
+        </div>
+    }
+    @foreach (var (hero, card) in Board.Bubbles)
+    {
+        <div @key="card.Id" class="notice-bubble" data-notice-at="@hero" data-notice-kind="@card.Notice.Kind" data-testid="notice-bubble">@card.Notice.Text</div>
+    }
+    @if (Board.Chips.Count > 0)
+    {
+        <div class="notice-chips" data-notice-at="" data-testid="notice-chips">
+            @foreach (var chip in Board.Chips)
+            {
+                <span @key="chip.Hero" class="notice-chip" data-notice-kind="@NoticeKind.Reward">
+                    @Portrait(chip.Hero)
+                    @foreach (var item in chip.Items)
+                    {
+                        <span @key="item.Item.Name" class="notice-item">@Icon(item.Item)+@item.Quantity</span>
+                    }
+                </span>
+            }
+        </div>
+    }
+    @if (Board.Banner is { Notice: var notice } banner)
+    {
+        <div @key="banner.Id" class="notice-banner" data-notice-at="" data-notice-kind="@notice.Kind" data-testid="notice-banner">
+            @if (notice.Hero is not null)
+            {
+                @Portrait(notice.Hero)
+            }
+            <div>
+                @if (HeadingOf(notice) is { } heading)
+                {
+                    <strong>@heading</strong>
+                }
+                @if (notice.Text.Length > 0 && (notice.Count == 1 || (notice.Count == 2 && notice.Opened.Count == 0)))
+                {
+                    <span>@notice.Text</span>
+                }
+                @if (notice.Opened.Count > 0)
+                {
+                    <em>@DescribeOpened(notice.Opened)</em>
+                }
+                @if (notice.Items.Count > 0 && !notice.IsWarning)
+                {
+                    <span class="notice-earned">
+                        @foreach (var item in notice.Items)
+                        {
+                            <span @key="item.Item.Name" class="notice-item">@Icon(item.Item)+@item.Quantity</span>
+                        }
+                    </span>
+                }
+            </div>
+        </div>
+    }
+</div>
+<div class="notices-spoken" role="status" aria-live="polite" data-testid="notices-spoken">
+    @foreach (var (id, message) in Board.Spoken)
+    {
+        <p @key="id">@message</p>
+    }
+</div>
+
+@code {
+    private const int MostOpened = 2;
+
+    [Parameter, EditorRequired] public NoticeBoard Board { get; set; } = null!;
+
+    protected override void OnInitialized() => Board.OnChange += HandleChange;
+
+    private void HandleChange() => _ = InvokeAsync(StateHasChanged);
+
+    /// <summary>The first line. A banner with a portrait has rewards to show as well, and does without it.</summary>
+    private static string? HeadingOf(Notice notice) => notice switch
+    {
+        { Text: "" } or { Hero: not null } => null,
+        { Kind: NoticeKind.Done or NoticeKind.Opened, Count: 1 } => "Quest complete",
+        { Kind: NoticeKind.Done or NoticeKind.Opened } => $"{notice.Count} things done",
+        { Kind: NoticeKind.Research, Count: 1 } => "New ability",
+        { Kind: NoticeKind.Ready } => "You have all it needs",
+        { Kind: NoticeKind.Research } => $"{notice.Count} new abilities",
+        _ => null,
+    };
+
+    /// <summary>Such as "New places: Village, Forgotten Mines and 1 more".</summary>
+    private static string DescribeOpened(IReadOnlyList<string> opened)
+    {
+        var kinds = opened.Take(MostOpened).Select(o => o.Split(": ", 2)).GroupBy(o => o[0], o => o[^1])
+            .Select(g => $"{g.Key}{(g.Count() > 1 ? "s" : "")}: {string.Join(", ", g)}");
+        return string.Join(", ", kinds) + (opened.Count > MostOpened ? $" and {opened.Count - MostOpened} more" : "");
+    }
+
+    private static RenderFragment Icon(Item? item) =>
+        @<text>@if (item is { Name: { } name })
+        {
+            <canvas width="16" height="16" data-notice-item="@name.ToLowerInvariant().Replace(' ', '_')"></canvas>
+        }</text>;
+
+    private static RenderFragment Portrait(string hero) => @<canvas width="22" height="22" data-notice-portrait="@hero"></canvas>;
+
+    public void Dispose() => Board.OnChange -= HandleChange;
+}

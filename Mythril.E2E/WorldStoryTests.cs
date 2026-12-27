@@ -37,6 +37,38 @@ public class WorldStoryTests : WorldTestBase
         await AssertHealthyAsync(page);
     }
 
+    /// <summary>The start of an act is the longest thing the story says. On the phone here, a CSS pixel is two pixels wide, as on most phones.</summary>
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Opening_HidesNoFace_AndNotTheFirstPlaceToGo(bool phone)
+    {
+        var page = await NewPageAsync(new()
+        {
+            ViewportSize = new() { Width = phone ? 390 : 1366, Height = phone ? 844 : 768 }, IsMobile = phone, HasTouch = phone, DeviceScaleFactor = phone ? 2 : 1,
+        });
+        await page.GotoAsync(GameHost.Url);
+        await WaitUntilVisibleAsync(page, "world-hero-himbo");
+        const string covered = """
+            () => {
+                const cards = [...document.querySelectorAll('.story-card, .world-tip')].map(c => c.getBoundingClientRect());
+                const things = [...document.querySelectorAll('[data-world-place="Village"] > span, .world-stage [data-world-hero]')].map(e => {
+                    const { x, y, width, height } = e.getBoundingClientRect(); // The face is in the upper half of a hero's button.
+                    return [e.textContent.trim(), x + width * 0.3, y + height * 0.1, x + width * 0.7, y + height * 0.5];
+                });
+                return things.filter(([, left, top, right, bottom]) => cards.some(c => c.left < right && left < c.right && c.top < bottom && top < c.bottom)).map(t => t[0]).join();
+            }
+            """;
+        await Assertions.Expect(page.GetByTestId("story-card")).ToContainTextAsync("Great Forge");
+        Assert.AreEqual("", await page.EvaluateAsync<string>(covered), "On the map.");
+
+        await PressAsync(page.GetByTestId("world-location-village"), phone);
+        await Assertions.Expect(page.GetByTestId("world-quest-prologue")).ToBeVisibleAsync();
+        await page.WaitForTimeoutAsync(300); // Until the heroes have their places in the scene.
+        Assert.AreEqual("", await page.EvaluateAsync<string>(covered), "In the scene.");
+        await AssertHealthyAsync(page);
+    }
+
     [TestMethod]
     [DataRow(false, DisplayName = "Desktop")]
     [DataRow(true, DisplayName = "Phone")]

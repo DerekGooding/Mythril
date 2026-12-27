@@ -51,7 +51,9 @@ In `Mythril.Blazor/wwwroot/assets/sound`:
 
 ## Fonts
 
-None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Open Font License 1.1, so they may ship if their licence texts ship with them.
+`Mythril.Blazor/wwwroot/assets/fonts/jersey-10.woff2` is Jersey 10 by the Soft Type Project Authors, under the SIL Open Font License 1.1, whose text ships beside it as `jersey-10-OFL.txt`. Ours holds only the letters for Latin languages. Each pixel of a letter is 75 of its 1400 units, so its edges are hard only at a size of 56/3 pixels, or a multiple of that. The notices, the story card and the names on the map use it.
+
+Pixelify Sans and Jersey 15 are under the same licence, so they may ship too if their licence texts do.
 
 ## World manifest
 
@@ -63,7 +65,7 @@ None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Ope
 - `tasks`: what a hero does during a quest, and what stands `at` that many pixels from them: a `prop`, a `monster` with the clips `idle`, `hit` and `defeated`, or the sheet of a person or thing `beside` them with the clip `idle`. The first of several heroes works to the left, so everything is drawn for a hero who faces right. A monster with `back` is so large that it stands behind all heroes, and in the middle of the scene, with the one who fights it on its left and everyone else beside them or on its right.
 - `sprites`: the props, as x, y, width and height in the `props` image.
 - `tiles`: the ground of the map.
-- `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over.
+- `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over. Until every one-time quest there that has a `story` is done, the scene is drawn with less colour. `muted` says how much less, from 0 to 1, and most places leave it out.
 
 ## Sound manifest
 

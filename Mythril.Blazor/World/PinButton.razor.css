@@ -1,0 +1,31 @@
+.pin-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #8a8aa8;
+}
+
+    .pin-button.on {
+        color: #ffd166;
+    }
+
+    .pin-button:focus-visible {
+        outline: 2px solid #ffd166;
+    }
+
+@media (hover: hover) {
+    .pin-button:hover {
+        color: #ffd166;
+    }
+}
+
+svg {
+    width: 18px;
+    height: 22px;
+    fill: currentColor;
+}

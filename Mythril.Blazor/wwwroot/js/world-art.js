@@ -45,6 +45,9 @@ export function heroClip(hero, view, action) {
     return clip(sheet, `${outfit}/${action}`) ?? clip(sheet, `base/${action}`) ?? clip(sheet, `${outfit}/idle`) ?? clip(sheet, 'base/idle');
 }
 
+/** The name of the sheet with a hero, for the view 'map' or 'scene'. */
+export const sheetOf = (hero, view) => manifest?.heroes[hero]?.[view];
+
 export function clip(sheet, name) {
     const from = manifest?.sheets[sheet];
     const found = from?.clips[name];
@@ -82,6 +85,9 @@ export function drawProp(g, name, x, y) {
 }
 
 // --- Backgrounds ---
+
+/** How much colour a place lacks until its story is done, if it isn't the usual amount. */
+export const mutedOf = name => manifest?.scenes[name]?.muted;
 
 /** Paints a location scene whose heroes stand on the ground at x and y. Returns false when there is no art for it. */
 export function paintScene(g, name, view, x, y) {

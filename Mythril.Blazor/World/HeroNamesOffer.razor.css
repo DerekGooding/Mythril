@@ -5,10 +5,10 @@
     gap: 0.4rem;
     max-width: 420px;
     padding: 0.4rem 0.6rem;
-    border-radius: 8px;
-    background: rgb(16 18 24 / 88%);
-    color: #f1ead8;
-    font-size: 0.85rem;
+    background: #1c1a29;
+    box-shadow: var(--pixel-frame);
+    color: #f2f0e6;
+    font: calc(var(--text-pixel, 1px) * 56 / 3) / calc(var(--text-pixel, 1px) * 12) "Jersey 10", monospace;
     pointer-events: none;
 }
 
@@ -24,4 +24,5 @@
     border-radius: 6px;
     background: transparent;
     color: #ffd166;
+    font: inherit;
 }
