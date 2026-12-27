@@ -17,7 +17,7 @@ public class UIComponentTests : BunitTestBase
         var spell1 = new Item("Fire", "Fire damage", ItemType.Spell);
 
         var items = Services.GetRequiredService<Items>();
-        items.Load(items.All.Concat([item1, item2, spell1]));
+        items.Load([item1, item2, spell1]);
 
         var inventory = Services.GetRequiredService<InventoryManager>();
         inventory.Clear();

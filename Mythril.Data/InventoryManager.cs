@@ -12,10 +12,7 @@ public class InventoryManager(GameStore gameStore, GameContent content)
     public bool IsPinned(string itemName) => _gameStore.State.PinnedItems.Contains(itemName);
 
     public IEnumerable<ItemQuantity> GetPinnedItems() =>
-        _gameStore.State.PinnedItems
-            .Select(name => _items.All.FirstOrDefault(i => i.Name == name))
-            .Where(i => i.Name != null)
-            .Select(i => new ItemQuantity(i, _gameStore.State.Inventory.GetValueOrDefault(i.Name!)));
+        _items.All.Where(i => IsPinned(i.Name)).Select(i => new ItemQuantity(i, GetQuantity(i)));
 
     public void Add(Item item, int quantity = 1)
     {
@@ -42,21 +39,11 @@ public class InventoryManager(GameStore gameStore, GameContent content)
 
     public void Clear() => _gameStore.Dispatch(new ClearInventoryAction());
 
+    /// <summary>In the order of the content file. That of the stored inventory is different each time the game is opened.</summary>
     public IEnumerable<ItemQuantity> GetAll() =>
-        _gameStore.State.Inventory
-            .Select(kv => new { Item = _items.All.FirstOrDefault(i => i.Name == kv.Key), Quantity = kv.Value })
-            .Where(x => x.Item.Name != null)
-            .Select(x => new ItemQuantity(x.Item, x.Quantity));
+        _items.All.Where(i => _gameStore.State.Inventory.ContainsKey(i.Name)).Select(i => new ItemQuantity(i, GetQuantity(i)));
 
-    public IEnumerable<ItemQuantity> GetItems() =>
-        _gameStore.State.Inventory
-            .Select(kv => _items.All.FirstOrDefault(i => i.Name == kv.Key))
-            .Where(i => i.Name != null && i.ItemType != ItemType.Spell)
-            .Select(i => new ItemQuantity(i, _gameStore.State.Inventory[i.Name!]));
+    public IEnumerable<ItemQuantity> GetItems() => GetAll().Where(i => i.Item.ItemType != ItemType.Spell);
 
-    public IEnumerable<ItemQuantity> GetSpells() =>
-        _gameStore.State.Inventory
-            .Select(kv => _items.All.FirstOrDefault(i => i.Name == kv.Key))
-            .Where(i => i.Name != null && i.ItemType == ItemType.Spell)
-            .Select(i => new ItemQuantity(i, _gameStore.State.Inventory[i.Name!]));
+    public IEnumerable<ItemQuantity> GetSpells() => GetAll().Where(i => i.Item.ItemType == ItemType.Spell);
 }
