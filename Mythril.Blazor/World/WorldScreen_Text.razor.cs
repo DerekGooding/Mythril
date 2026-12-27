@@ -11,17 +11,18 @@ public sealed partial class WorldScreen
         (WorldPanel.Inventory, "Inventory", false),
         (WorldPanel.Cadences, "Cadences", ViewModel.Resources.HasUnseenCadence || ViewModel.Resources.HasAnyUnseenCadence),
         (WorldPanel.Workshop, "Workshop", ViewModel.Resources.HasUnseenWorkshop),
-        (WorldPanel.Menu, "Menu", false),
+        (WorldPanel.Menu, "Menu", ViewModel.Resources.HasUnseenStory),
     ];
 
     private string Title => _panel switch
     {
         WorldPanel.Location => _location!,
-        WorldPanel.Hero => _hero!,
+        WorldPanel.Hero => ViewModel.Resources.GetHeroName(_hero!),
         _ => _panel.ToString(),
     };
 
-    private string Hint => _pick.Current switch
+    /// <summary>What to do with the thing that was picked. It doesn't change during a drag, so that nothing moves under the finger.</summary>
+    private string Hint => _pick.IsDragged ? Invitation : _pick.Current switch
     {
         ItemQuantity { Item: { ItemType: ItemType.Spell } spell } =>
             $"{spell.Name}: {spell.Description} {(_panel == WorldPanel.Hero ? "Junction it to which stat?" : "Who junctions it?")}",
@@ -30,15 +31,18 @@ public sealed partial class WorldScreen
         CadenceUnlock unlock => $"Who researches {unlock.Name}?",
         RefinementData recipe => $"Who crafts {recipe.Recipe.OutputItem.Name}?",
         { } quest => $"Who takes on {WorldPick.NameOf(quest)}?",
-        null => _panel switch
-        {
-            WorldPanel.Location => "Pick a quest, or drag one onto a hero.",
-            WorldPanel.Cadences => "Tap a cadence to see what it teaches. Equip it, or research its abilities with the hero who has it.",
-            WorldPanel.Workshop => "Pick a recipe, or drag one onto a hero. Refine abilities, which you research in Cadences, teach new ones.",
-            WorldPanel.Inventory => "Tap an item to see what it is.",
-            WorldPanel.Hero => "Pick magic and then a stat, or drag it there.",
-            _ => "Where to?",
-        },
+        null => Invitation,
+    };
+
+    /// <summary>What to do in the open panel while nothing is picked.</summary>
+    private string Invitation => _panel switch
+    {
+        WorldPanel.Location => "Pick a quest, or drag one onto a hero.",
+        WorldPanel.Cadences => "Tap a cadence to see what it teaches. Equip it, or research its abilities with the hero who has it.",
+        WorldPanel.Workshop => "Pick a recipe, or drag one onto a hero. Refine abilities, which you research in Cadences, teach new ones.",
+        WorldPanel.Inventory => "Tap an item to see what it is.",
+        WorldPanel.Hero => "Pick magic and then a stat, or drag it there.",
+        _ => "Where to?",
     };
 
     /// <summary>What a new player should do first, while the map itself doesn't say it.</summary>
@@ -59,14 +63,14 @@ public sealed partial class WorldScreen
     /// <summary>The heroes who are on this quest or on their way to it.</summary>
     private List<string> WorkersOn(QuestData quest) => [.. ViewModel.Resources.ActiveQuests
         .Where(t => (t.Item is TravelTask travel ? travel.PendingQuest : t.Item as QuestData)?.Name == quest.Name)
-        .Select(t => t.Character.Name)];
+        .Select(t => ViewModel.Resources.GetHeroName(t.Character))];
 
-    internal static string Slug(string name) => name.ToLowerInvariant().Replace(' ', '-');
+    internal static string Slug(string name) => name.ToLowerInvariant().Replace(' ', '-').Replace("'", "");
 
     private string Describe(LocationData location)
     {
         var quests = location.Quests.Count() switch { 1 => "1 quest", var n => $"{n} quests" };
-        var here = _snapshot.Heroes.Where(h => h.Location == location.Name).Select(h => h.Name).ToList();
+        var here = _snapshot.Heroes.Where(h => h.Location == location.Name).Select(h => h.Label).ToList();
         return here.Count == 0 ? quests : $"{quests} · {string.Join(", ", here)} here";
     }
 }

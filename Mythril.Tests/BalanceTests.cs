@@ -53,6 +53,6 @@ public class BalanceTests
     {
         var played = GameReplay.Play(_content, _run);
 
-        Assert.IsEmpty(_content.Quests.All.Where(q => !played.CompletedQuests.Contains(q.Name)));
+        Assert.IsEmpty(_content.Quests.All.Where(q => _content.QuestDetails[q].Type != QuestType.Surge && !played.CompletedQuests.Contains(q.Name)));
     }
 }

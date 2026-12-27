@@ -29,7 +29,7 @@ public class WorldTests : WorldTestBase
         Assert.IsGreaterThan(startX + 5, laterX, "The hero should be walking along the road.");
 
         await Assertions.Expect(hero).ToHaveAttributeAsync("data-location", Forest, new() { Timeout = 30_000 });
-        await Assertions.Expect(hero).ToHaveAttributeAsync("title", "Protagonist: Chop Wood");
+        await Assertions.Expect(hero).ToHaveAttributeAsync("title", "Ash: Chop Wood");
         await AssertHealthyAsync(page);
     }
 
@@ -67,7 +67,7 @@ public class WorldTests : WorldTestBase
         await Assertions.Expect(page.GetByTestId("world-hero-himbo")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("world-hero-himbo")).ToHaveAttributeAsync("data-location", "Crystal Peaks");
         var wifu = page.GetByTestId("world-hero-wifu");
-        await Assertions.Expect(wifu).ToHaveAttributeAsync("title", $"Wifu: Walking to {Forest}");
+        await Assertions.Expect(wifu).ToHaveAttributeAsync("title", $"Rowan: Walking to {Forest}");
         await Assertions.Expect(wifu).ToHaveAttributeAsync("data-location", Forest, new() { Timeout = 30_000 });
         await AssertHealthyAsync(page);
     }
@@ -84,18 +84,18 @@ public class WorldTests : WorldTestBase
     public async Task HeroesOnTheSameRoad_NeverHideEachOther(bool phone, int walking, double secondsApart)
     {
         string[] heroes = ["Protagonist", "Wifu", "Himbo"];
-        // The journeys start one second after the page opens, or later for the heroes who leave in turn.
+        // The journeys start four seconds after the game does, or later for the heroes who leave in turn.
         var journeys = heroes.Take(walking).Select((hero, i) => $$"""
-            { "ItemName": "Travel to {{Forest}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": {{(-1 - i * secondsApart).ToString(CultureInfo.InvariantCulture)}},
+            { "ItemName": "Travel to {{Forest}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": {{(-4 - i * secondsApart).ToString(CultureInfo.InvariantCulture)}},
               "DurationSeconds": 10, "StartTime": "2026-12-26T12:00:0{{i}}", "Description": "", "OriginLocation": "Village",
               "DestinationLocation": "{{Forest}}", "PendingQuestName": "Chop Wood" }
             """);
         var page = await OpenWorldAsync(phone, $"""
             "ActiveQuests": [{string.Join(",", journeys)}],
             """);
-        foreach (var hero in heroes)
+        foreach (var (hero, name) in heroes.Zip(["Ash", "Rowan", "Wren"]))
         {
-            await Assertions.Expect(page.GetByTestId("world-hero-" + hero.ToLowerInvariant()).GetByText(hero)).ToBeVisibleAsync();
+            await Assertions.Expect(page.GetByTestId("world-hero-" + hero.ToLowerInvariant()).GetByText(name)).ToBeVisibleAsync();
         }
 
         // Heroes are apart when they are 32 art pixels away sideways or 30 up or down. One is 3 CSS pixels wide on
@@ -117,7 +117,7 @@ public class WorldTests : WorldTestBase
                 }
                 return hidden;
             }
-            """, new[] { phone ? 2 : 3, 14 + walking * secondsApart });
+            """, new[] { phone ? 2 : 3, 17 + walking * secondsApart });
         Assert.IsEmpty(hidden, string.Join("; ", hidden.Take(5)));
 
         for (var i = 0; i < heroes.Length; i++)
@@ -134,7 +134,7 @@ public class WorldTests : WorldTestBase
     public async Task HeroesWhoMeet_PassOnTwoSidesOfTheRoad(bool phone)
     {
         static string Journey(string hero, string from, string to, string quest) => $$"""
-            { "ItemName": "Travel to {{to}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": -1, "DurationSeconds": 10,
+            { "ItemName": "Travel to {{to}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": -4, "DurationSeconds": 10,
               "StartTime": "2026-12-26T12:00:00", "Description": "", "OriginLocation": "{{from}}", "DestinationLocation": "{{to}}", "PendingQuestName": "{{quest}}" }
             """;
         var page = await OpenWorldAsync(phone, $$"""
@@ -142,14 +142,13 @@ public class WorldTests : WorldTestBase
             "ActiveQuests": [{{Journey("Protagonist", "Village", Forest, "Chop Wood")}}, {{Journey("Wifu", Forest, "Village", "Visit Starting Town")}}],
             """);
 
-
         // The larger of the distances sideways and up or down, in art pixels, whenever the two are nearest.
         var nearest = await page.EvaluateAsync<double>(
             """
             async scale => {
                 const [a, b] = ['protagonist', 'wifu'].map(h => document.querySelector(`[data-testid="world-hero-${h}"]`));
                 let nearest = Infinity;
-                for (const end = performance.now() + 13000; performance.now() < end;) {
+                for (const end = performance.now() + 16000; performance.now() < end;) {
                     await new Promise(requestAnimationFrame);
                     const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
                     nearest = Math.min(nearest, Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)) / scale);
@@ -207,8 +206,8 @@ public class WorldTests : WorldTestBase
     {
         var slug = location.ToLowerInvariant().Replace(' ', '-');
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$$"""
-            { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 20, "Potion": 20 }, "MagicCapacity": 100,
-              "CharacterLocations": { "Wifu": "{{{location}}}", "Protagonist": "{{{location}}}" }, "LastSaveTime": "{{{DateTime.Now:O}}}",
+            { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 20, "Fire I": 30, "Potion": 20 }, "MagicCapacity": 100,
+              "CharacterLocations": { "Wifu": "{{{location}}}", "Protagonist": "{{{location}}}" }, "LastSaveTime": "{{{SaveTime}}}",
               "CharacterStatBoosts": { "Wifu": { "Strength": 245, "Magic": 245, "Speed": 245, "Spirit": 245, "Vitality": 245 } },
               "ActiveQuests": [{ "ItemName": "{{{quest}}}", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 3,
                 "StartTime": "2026-12-26T12:00:00", "Description": "" }] }
@@ -242,6 +241,69 @@ public class WorldTests : WorldTestBase
         await AssertHealthyAsync(page);
     }
 
+    /// <summary>
+    /// A new size empties the canvas. The observer here runs after the one of the game and before the browser shows the
+    /// frame, so it sees what the player sees.
+    /// </summary>
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task OpeningAndClosingPanels_NeverShowsAnEmptyCanvas(bool phone)
+    {
+        var page = await OpenWorldAsync(phone);
+        await page.EvaluateAsync(
+            """
+            () => {
+                window.frames = [];
+                const canvas = document.querySelector('.world-stage canvas');
+                new ResizeObserver(() => {
+                    const data = canvas.getContext('2d').getImageData(0, canvas.height >> 1, canvas.width, 1).data;
+                    const colours = new Set();
+                    for (let i = 0; i < data.length; i += 4) colours.add(data[i] << 16 | data[i + 1] << 8 | data[i + 2]);
+                    window.frames.push(colours.size);
+                }).observe(canvas.parentElement);
+            }
+            """);
+
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await PressAsync(page.GetByTestId("world-list-village"), phone);
+        await Assertions.Expect(page.GetByTestId("world-quest-tutorial-section")).ToBeVisibleAsync();
+        await PressAsync(page.GetByTestId("world-back"), phone);
+        await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
+
+        // The first look, and one for each time that the panel changed the size.
+        await page.WaitForFunctionAsync("() => frames.length > 2");
+        var frames = await page.EvaluateAsync<int[]>("() => frames");
+        Assert.IsGreaterThan(1, frames.Min(), $"Colours in each frame: {string.Join(", ", frames)}");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Scene_IsShown_WhileTheArtIsStillLoading(bool phone)
+    {
+        var page = await NewPageAsync(phone
+            ? new() { ViewportSize = new() { Width = 390, Height = 844 }, IsMobile = true, HasTouch = true }
+            : new() { ViewportSize = new() { Width = 1366, Height = 768 } });
+        // The art never comes, and neither does the moment in which the game stops waiting for it.
+        await page.AddInitScriptAsync(
+            """
+            const load = window.fetch, wait = window.setTimeout;
+            window.fetch = (url, ...args) => String(url).includes('assets/world/') ? new Promise(() => { }) : load(url, ...args);
+            window.setTimeout = (action, delay, ...args) => delay === 3000 && String(action).includes('isReady') ? 0 : wait(action, delay, ...args);
+            localStorage.setItem('mythril_save_v3', JSON.stringify({ HasSeenPaceNote: true, CompletedQuests: ['Prologue'] }));
+            """);
+        await page.GotoAsync(GameHost.Url);
+        await WaitUntilVisibleAsync(page, "world-screen");
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await PressAsync(page.GetByTestId("world-list-village"), phone);
+
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
+        Assert.IsGreaterThan(5, await CountColoursAsync(page), "The scene is empty.");
+        await AssertHealthyAsync(page);
+    }
+
     [TestMethod]
     [DataRow(false, DisplayName = "Desktop")]
     [DataRow(true, DisplayName = "Phone")]
@@ -255,7 +317,7 @@ public class WorldTests : WorldTestBase
         await PressAsync(hero, phone);
 
         var quest = page.GetByTestId("world-quest-visit-starting-town");
-        await Assertions.Expect(quest).ToContainTextAsync("In progress: Wifu");
+        await Assertions.Expect(quest).ToContainTextAsync("In progress: Rowan");
         await Assertions.Expect(quest).ToBeDisabledAsync();
         await Assertions.Expect(page.GetByTestId("world-grip-visit-starting-town")).ToHaveCountAsync(0);
         if (phone)

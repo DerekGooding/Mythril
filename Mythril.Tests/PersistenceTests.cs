@@ -58,7 +58,10 @@ public class PersistenceTests : BunitTestBase
         await ReloadGameAsync();
         var loaded = GameStore.State;
 
-        var lost = persistedFields
+        // Charges come back between the save and the load too.
+        Assert.AreEqual(1500, loaded.SurgeRecharge[SandboxContent.ChopWood], 60);
+
+        var lost = persistedFields.Where(p => p.Name != nameof(GameState.SurgeRecharge))
             .Where(p => Describe(p.GetValue(saved)) != Describe(p.GetValue(loaded)))
             .Select(p => $"{p.Name}: saved {Describe(p.GetValue(saved))}, loaded {Describe(p.GetValue(loaded))}").ToList();
         Assert.IsEmpty(lost, "GameState fields changed by a reload:\n" + string.Join("\n", lost));
@@ -152,6 +155,7 @@ public class PersistenceTests : BunitTestBase
         Assert.AreEqual("Buy Potion", state.ActiveQuests.Single().Name);
         Assert.IsEmpty(state.LastFinishedActivity);
         Assert.AreEqual("Starting Area", ResourceManager.GetCharacterLocation(ResourceManager.Characters[0]));
+        Assert.AreEqual("Ash, Rowan, Wren", string.Join(", ", ResourceManager.Characters.Select(ResourceManager.GetHeroName)));
     }
 
     private GameState CreateFullyPopulatedState()
@@ -206,7 +210,10 @@ public class PersistenceTests : BunitTestBase
             HasUnseenCadence = true,
             HasUnseenWorkshop = true,
             ActiveTab = "workshop",
-            CharacterLocations = GameState.Initial.CharacterLocations.Add(hero.Name, "Forest")
+            CharacterLocations = GameState.Initial.CharacterLocations.Add(hero.Name, "Forest"),
+            HeroNames = GameState.Initial.HeroNames.Add(second.Name, "Juniper"),
+            StoryOrder = [SandboxContent.Tutorial, SandboxContent.Prologue],
+            SurgeRecharge = GameState.Initial.SurgeRecharge.Add(SandboxContent.ChopWood, 1500)
         };
     }
 

@@ -52,6 +52,8 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
             where node.Type == "Cadence" && node.InEdges.ContainsKey("requires_stat")
             select new HiddenCadenceRule(node.Name, [.. node.InEdges["requires_stat"].Select(e => new StatRequirement(nodeMap[e.TargetId].Name, e.Quantity))]));
 
+        content.Story.Load(nodes.Where(n => n.Type == "Act").Select(n => Story.Read(n, nodeMap)));
+
         LoadQuestCadenceUnlocks(nodes, nodeMap);
         LoadStatAugments(nodes);
         content.FormerNames.Load(nodes, content);
@@ -159,7 +161,8 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
                 questDetailDict[quest] = new QuestDetail(int.Parse(node.Data["duration"].ToString() ?? "10"), reqs, rews,
                     Enum.Parse<QuestType>(node.Data.TryGetValue("quest_type", out var qt) ? qt.ToString() ?? "Single" : "Single"),
                     node.Data["primary_stat"].ToString() ?? "Vitality", reqStats, statRews, [.. questEffects],
-                    node.Data.TryGetValue("kind", out var kind) ? kind.ToString() : null);
+                    node.Data.TryGetValue("kind", out var kind) ? kind.ToString() : null,
+                    node.Data.TryGetValue("story", out var story) ? story.ToString() : null);
             }
             else if (node.Type == "Refinement" && node.InEdges.TryGetValue("requires_ability", out var abIds) && abIds.Count > 0)
             {

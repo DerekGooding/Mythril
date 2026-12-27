@@ -7,6 +7,12 @@ public abstract class WorldTestBase : GameTestBase
 {
     protected const string Forest = "Greenwood Forest";
 
+    /// <summary>
+    /// When the saves in these tests were made. The game gives heroes the time since then, which on a slow computer would
+    /// include loading the page. It ignores a time in the future.
+    /// </summary>
+    protected const string SaveTime = "2100-01-01T00:00:00";
+
     protected Task<IPage> OpenWorldAsync(bool phone, string extra = "", string items = "") =>
         OpenWorldAsync(phone ? 390 : 1366, phone ? 844 : 768, phone, extra, items);
 
@@ -14,7 +20,7 @@ public abstract class WorldTestBase : GameTestBase
     {
         var page = await OpenAsync("", "world-screen", width, height, phone, $$"""
             { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
-              {{extra}} "HasSeenPaceNote": true, "Inventory": { "Gold": 100{{items}} }, "LastSaveTime": "{{DateTime.Now:O}}" }
+              {{extra}} "HasSeenPaceNote": true, "Inventory": { "Gold": 100{{items}} }, "LastSaveTime": "{{SaveTime}}" }
             """);
         // The heroes are hidden until the art is there and they have their places.
         await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();

@@ -1,0 +1,14 @@
+namespace Mythril.Data;
+
+public partial class ResourceManager
+{
+    /// <summary>The story the player has reached, in the order it happened.</summary>
+    public IReadOnlyList<StoryEntry> Journal => Story.GetJournal(_gameStore.State, _content);
+
+    public bool HasUnseenStory => Journal.Any(e => !_gameStore.State.SeenContent.Contains(e.Id));
+
+    public void MarkJournalSeen()
+    {
+        foreach (var entry in Journal.Where(e => !_gameStore.State.SeenContent.Contains(e.Id))) MarkSeen(entry.Id);
+    }
+}

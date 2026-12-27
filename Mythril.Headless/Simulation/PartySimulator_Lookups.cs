@@ -14,7 +14,10 @@ public sealed partial class PartySimulator
     private List<QuestData> _openQuests = [];
     private List<Activity> _repeatable = [];
 
-    /// <summary>Every quest the player can see now, including recurring ones they have done before.</summary>
+    /// <summary>
+    /// Every quest the player can see now, including recurring ones they have done before. Surge quests are left out: they
+    /// are a bonus for players who come back often, so the pacing must hold without them.
+    /// </summary>
     private List<QuestData> OpenQuests
     {
         get
@@ -38,7 +41,7 @@ public sealed partial class PartySimulator
     {
         if (ReferenceEquals(_questsKnownFor, _store.State.CompletedQuests)) return;
         _questsKnownFor = _store.State.CompletedQuests;
-        _openQuests = [.. Game.UsableLocations.SelectMany(l => l.Quests).Select(q => new QuestData(q, Game.GetQuestDetails(q)))];
+        _openQuests = [.. Game.UsableLocations.SelectMany(l => l.Quests).Select(q => new QuestData(q, Game.GetQuestDetails(q))).Where(q => q.Type != QuestType.Surge)];
         _repeatable = [.. _openQuests.Where(q => q.Type == QuestType.Recurring).Select(q => new Activity(q, q.Requirements, q.Rewards)), .. _recipes];
     }
 

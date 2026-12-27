@@ -42,7 +42,7 @@
                     @foreach (var j in affectedJunctions)
                     {
                         <span @key="@($"{j.Character.Name}-{j.Stat.Name}")" class="badge bg-warning text-dark" style="font-size: 0.65rem;" title="Consuming this spell lowers the character's junctioned stat">
-                            ⚠ Uses @j.Magic.Name (@j.Character.Name @j.Stat.Name[..Math.Min(3, j.Stat.Name.Length)].ToUpperInvariant())
+                            ⚠ Uses @j.Magic.Name (@ResourceManager.GetHeroName(j.Character) @j.Stat.Name[..Math.Min(3, j.Stat.Name.Length)].ToUpperInvariant())
                         </span>
                     }
                 </div>

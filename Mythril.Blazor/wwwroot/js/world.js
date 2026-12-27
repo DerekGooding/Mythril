@@ -124,9 +124,7 @@ export function update(next) {
 export function stop() {
     listeners?.abort();
     resizer?.disconnect();
-    clearTimeout(timer);
-    cancelAnimationFrame(frame);
-    timer = frame = 0;
+    stopDrawing();
     finishDrag();
     snapshot = background = null;
 }
@@ -154,18 +152,25 @@ function resize() {
     trips.clear();
     nameWidths.clear();
     background = null;
-    wake();
+    // The new size emptied the canvas, and the browser is about to show it.
+    stopDrawing();
+    if (canDraw()) tick();
+}
+
+/** The map waits for its art, but a location that the player has opened already doesn't. */
+const canDraw = () => snapshot && (isReady || snapshot.scene) && !document.hidden;
+
+function stopDrawing() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    timer = frame = 0;
 }
 
 function wake() {
     clearTimeout(timer);
     timer = 0;
-    if (!snapshot || !isReady || document.hidden) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        return;
-    }
-    frame ||= requestAnimationFrame(tick);
+    if (canDraw()) frame ||= requestAnimationFrame(tick);
+    else stopDrawing();
 }
 
 function tick() {
@@ -608,8 +613,9 @@ function placeName(button, hero, names) {
     const height = (hero.lift + 6) * view.scale / devicePixelRatio;
     button.style.setProperty('--name-height', `${height}px`);
     const label = button.querySelector('.world-name');
-    if (!nameWidths.has(hero.name)) nameWidths.set(hero.name, label.offsetWidth);
-    const width = nameWidths.get(hero.name), line = 17;
+    const text = label.textContent; // The player can change it.
+    if (!nameWidths.has(text)) nameWidths.set(text, label.offsetWidth);
+    const width = nameWidths.get(text), line = 17;
     const centre = (view.x + hero.x * view.scale) / devicePixelRatio;
     const left = Math.max(2, Math.min(stage.clientWidth - width - 2, centre - width / 2));
     let lift = 0;
