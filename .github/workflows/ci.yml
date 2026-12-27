@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**'] # Nothing in these is tested or deployed.
   pull_request:
   workflow_dispatch:
 
@@ -14,9 +15,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -47,8 +48,55 @@ jobs:
           cp output/publish/wwwroot/index.html output/publish/wwwroot/404.html
           echo "{\"version\": \"$GITHUB_SHA\", \"timestamp\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\"}" > output/publish/wwwroot/version.json
 
+      # The browser tests use this copy, and only the same copy is deployed.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: output/publish/wwwroot
+          include-hidden-files: true
+          retention-days: 1
+
+      - name: Upload the site for deployment
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: output/publish/wwwroot
+
+  browser:
+    name: browser (${{ matrix.part }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false # One run should show every failure.
+      matrix:
+        include:
+          - part: world
+            filter: ClassName=Mythril.E2E.WorldTests
+          - part: panels
+            filter: ClassName=Mythril.E2E.WorldPanelTests
+          - part: rest # Every other class, so that a new one can't be left out.
+            filter: ClassName!=Mythril.E2E.WorldTests&ClassName!=Mythril.E2E.WorldPanelTests
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: output/publish/wwwroot
+
       - name: Browser tests on the published game
-        run: dotnet test Mythril.E2E --logger trx --results-directory output/e2e-results
+        run: dotnet test Mythril.E2E --filter "${{ matrix.filter }}" --logger trx --results-directory output/e2e-results
         env:
           MYTHRIL_WWWROOT: ${{ github.workspace }}/output/publish/wwwroot
 
@@ -66,15 +114,9 @@ jobs:
                   print(f"::error title={result.get('testName').replace(',', ' ').replace('::', ' ')}::{message}")
           EOF
 
-      - name: Upload the site
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: output/publish/wwwroot
-
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: test
+    needs: [build, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
