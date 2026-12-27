@@ -1,5 +1,12 @@
 @page "/"
 @using Mythril.Data
+@using Mythril.Blazor.World
+
+@if (ShowWorld)
+{
+    <WorldScreen />
+    return;
+}
 
 <PageTitle>Mythril</PageTitle>
 

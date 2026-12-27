@@ -121,6 +121,35 @@ public sealed class DashboardViewModel(
         NotifyChanged();
     }
 
+    /// <summary>Sends a character on a quest they can take now, or says why they can't.</summary>
+    public void AssignQuest(string questName, string characterName)
+    {
+        var character = resourceManager.Characters.First(c => c.Name == characterName);
+        var quest = resourceManager.UsableLocations.SelectMany(l => l.Quests).FirstOrDefault(q => q.Name == questName);
+        if (quest.Name is null) return;
+
+        var data = new QuestData(quest, resourceManager.GetQuestDetails(quest));
+        if (WhyBlocked(data, character) is { } reason)
+        {
+            snackbarService.Show(reason, "warning");
+            return;
+        }
+        HandleDrop(data, character);
+    }
+
+    private string? WhyBlocked(QuestData quest, Character character)
+    {
+        if (quest.Type is QuestType.Single or QuestType.Unlock && resourceManager.IsInProgress(quest))
+            return $"{quest.Name} is already in progress.";
+        if (resourceManager.ActiveQuests.Count(q => q.Character.Name == character.Name) >= resourceManager.GetTaskLimit(character))
+            return $"{character.Name} is busy.";
+        foreach (var need in quest.Requirements)
+        {
+            if (!resourceManager.Inventory.Has(need.Item, need.Quantity)) return $"{quest.Name} needs {need.Quantity} {need.Item.Name}.";
+        }
+        return resourceManager.CanAfford(quest, character) ? null : $"{character.Name}'s stats are too low for {quest.Name}.";
+    }
+
     public void UnassignCadence(Cadence cadence)
     {
         junctionManager.Unassign(cadence, resourceManager.UnlockedAbilities);

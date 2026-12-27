@@ -1,0 +1,66 @@
+@using Mythril.Data
+
+<PageTitle>Mythril</PageTitle>
+
+<div class="world @(_scene is null ? "" : "world-with-panel")" data-testid="world-screen" @ref="_root">
+    <div class="world-stage">
+        <canvas aria-hidden="true"></canvas>
+
+        @if (_scene is null)
+        {
+            @foreach (var location in WorldMap.Locations)
+            {
+                var unlocked = _snapshot.Unlocked.Contains(location);
+                <button @key="location" type="button" class="world-hotspot world-place" data-world-place="@location"
+                        data-testid="@($"world-location-{Slug(location)}")" disabled="@(!unlocked)"
+                        @onclick="() => OpenSceneAsync(location)">
+                    <span>@location@(unlocked ? "" : " 🔒")</span>
+                </button>
+            }
+        }
+
+        @foreach (var hero in _snapshot.Heroes)
+        {
+            <button @key="hero.Name" type="button" class="world-hotspot" data-world-hero="@hero.Name"
+                    data-testid="@($"world-hero-{Slug(hero.Name)}")" data-location="@hero.Location"
+                    aria-label="@($"{hero.Name}: {hero.Status}")" title="@($"{hero.Name}: {hero.Status}")"
+                    @onclick="() => TapHeroAsync(hero.Name)"></button>
+        }
+    </div>
+
+    @if (_scene is not null)
+    {
+        <section class="world-panel" data-testid="world-panel" aria-label="@_scene">
+            <header>
+                <h2>@_scene</h2>
+                <button type="button" class="btn btn-outline-info" data-testid="world-back" @onclick="() => OpenSceneAsync(null)">Map</button>
+            </header>
+
+            <p class="world-hint">@(_quest is null ? "Pick a quest, or drag one onto a hero." : $"Who takes on {_quest}?")</p>
+            <div class="world-party">
+                @foreach (var hero in _snapshot.Heroes)
+                {
+                    <button @key="hero.Name" type="button" class="btn btn-outline-info" data-world-hero="@hero.Name"
+                            data-testid="@($"world-party-{Slug(hero.Name)}")" @onclick="() => TapHeroAsync(hero.Name)">
+                        <strong>@hero.Name</strong>
+                        <small>@hero.Status</small>
+                    </button>
+                }
+            </div>
+
+            <ul class="world-quests">
+                @foreach (var quest in Quests)
+                {
+                    <li @key="quest.Name" data-world-quest="@quest.Name">
+                        <button type="button" class="@(_quest == quest.Name ? "selected" : "")" aria-pressed="@(_quest == quest.Name ? "true" : "false")"
+                                data-testid="@($"world-quest-{Slug(quest.Name)}")" @onclick="() => _quest = _quest == quest.Name ? null : quest.Name">
+                            <strong>@quest.Name</strong>
+                            <small>@Describe(quest)</small>
+                        </button>
+                        <span class="world-grip" data-world-grip data-testid="@($"world-grip-{Slug(quest.Name)}")" title="Drag onto a hero">⠿</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
