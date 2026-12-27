@@ -8,33 +8,36 @@ const SCENE = { width: 320, height: 180 };
 const PANEL_MIN_WIDTH = 300; // CSS pixels, when the panel is beside the scene.
 
 // Each layout's size is the part of the map that must always be visible. The ground continues past it to fill the
-// screen. 'elsewhere' stands in for every location that the prototype doesn't draw. The road has a lane for each
-// hero, side by side across its main direction, so that nobody hides anybody else's face, name or progress.
+// screen. 'elsewhere' stands in for every location that the prototype doesn't draw. Every location has a stretch of
+// road at height 'road', which meets the others at x = 'trunk', and heroes stand beside it at 'spots'. Heroes who leave
+// one location for another together have equally long ways, so the spots are in the order in which they line up.
 const LANDSCAPE = {
     width: 320,
     height: 200,
+    trunk: 152,
     places: {
-        'Village': { x: 80, y: 104, road: [128, 122] },
-        'Greenwood Forest': { x: 232, y: 36, road: [182, 100] },
+        'Village': { x: 56, y: 92, road: 166, spots: [[24, 136], [56, 136], [88, 136]] },
+        'Greenwood Forest': { x: 248, y: 34, road: 100, spots: [[216, 70], [248, 70], [280, 70]] },
     },
-    elsewhere: { x: 240, y: 126, road: [186, 150] },
-    lanes: [[0, -36], [0, 0], [0, 36]],
+    elsewhere: { x: 188, y: 136, road: 166, spots: [[216, 136], [248, 136], [280, 136]] },
 };
 const PORTRAIT = {
     width: 192,
     height: 320,
+    trunk: 160,
     places: {
-        'Village': { x: 60, y: 152, road: [116, 178] },
-        'Greenwood Forest': { x: 112, y: 40, road: [128, 114] },
+        'Village': { x: 60, y: 154, road: 214, spots: [[28, 184], [60, 184], [92, 184]] },
+        'Greenwood Forest': { x: 72, y: 44, road: 112, spots: [[104, 82], [72, 82], [40, 82]] },
     },
-    elsewhere: { x: 104, y: 230, road: [158, 234] },
-    lanes: [[-28, 0], [0, 0], [28, 0]],
+    elsewhere: { x: 122, y: 262, road: 292, spots: [[92, 262], [60, 262], [28, 262]] },
 };
 
 const HERO_ON_MAP = 32;
 const HERO_IN_SCENE = 48;
-const HERO_BELOW_PLACE = 40;
-const STANDING_LANES = [[-32, 0], [0, 14], [32, 0]];
+// Two heroes this far apart, in either direction, don't hide each other's face, name or progress bar.
+const CLEAR_X = 32;
+const CLEAR_Y = 30;
+const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the others.
 
 let root, stage, canvas, ctx, dotnet, resizer, listeners;
 let snapshot = null;
@@ -42,6 +45,8 @@ let receivedAt = 0;
 let view = null;
 let background = null;
 let map = LANDSCAPE;
+let trips = new Map(); // How far along their way the walking heroes are shown, by name.
+let steppedAt = 0;
 let lastDrawn = '';
 let timer = 0;
 let frame = 0;
@@ -104,6 +109,7 @@ function resize() {
     canvas.width = Math.max(1, Math.round(stage.clientWidth * devicePixelRatio));
     canvas.height = Math.max(1, Math.round(stage.clientHeight * devicePixelRatio));
     map = stage.clientHeight > stage.clientWidth ? PORTRAIT : LANDSCAPE;
+    trips.clear();
     background = null;
     wake();
 }
@@ -157,15 +163,72 @@ function barOf(task, seconds) {
 }
 
 function mapHeroes(seconds) {
+    walk(seconds);
     return snapshot.heroes.map((hero, index) => {
         const { task } = hero;
-        let position = standingAt(hero.location, index);
-        if (task?.to) {
-            const progress = Math.max(0, elapsed(task, seconds)) / Math.max(1, task.duration);
-            position = along(route(task.from, task.to, index), progress);
-        }
+        const trip = trips.get(hero.name);
+        const [x, y] = trip ? trip.at : placeOf(hero.location).spots[index];
         // The progress bar of a hero who stands still can wait for the next snapshot.
-        return { ...hero, x: Math.round(position[0]), y: Math.round(position[1]), bar: barOf(task, seconds), moving: !!task?.to && isRunning(task, seconds) };
+        return { ...hero, x: Math.round(x), y: Math.round(y), bar: barOf(task, seconds), moving: !!trip && (trip.walked < trip.goal || isRunning(task, seconds)) };
+    });
+}
+
+/**
+ * Moves the walking heroes. They share one road in single file: a hero who would hide another waits, and then catches
+ * up. So they may be shown a little behind the game, and finish their last steps just after they arrived.
+ */
+function walk(seconds) {
+    const now = performance.now();
+    const passed = (now - steppedAt) / 1000;
+    steppedAt = now;
+
+    const known = trips;
+    trips = new Map();
+    const started = [];
+    snapshot.heroes.forEach((hero, index) => {
+        const { task } = hero;
+        let trip = known.get(hero.name);
+        if (task?.to) {
+            const id = task.id.replace(/-(True|False)$/, ''); // The rest of the id says whether it is finished.
+            if (trip?.id !== id) {
+                const points = route(task.from, task.to, index);
+                trip = { id, from: placeOf(task.from), to: placeOf(task.to), place: task.to, points, length: lengthOf(points), walked: 0 };
+                started.push(trip);
+            }
+            trip.goal = trip.length * Math.max(0, elapsed(task, seconds)) / Math.max(1, task.duration);
+            trip.speed = CATCH_UP * trip.length / Math.max(1, task.duration);
+        } else if (trip?.place === hero.location && trip.walked < trip.length) {
+            trip.goal = trip.length;
+        } else {
+            return;
+        }
+        trip.at = along(trip.points, trip.walked);
+        trips.set(hero.name, trip);
+    });
+
+    // Whoever is on the road goes before those who still have to step onto it, and then the first in line goes first.
+    // How far a hero still has to go to the last corner that they share with another one.
+    const left = (trip, other) => lengthOf(trip.points.slice(0, trip.to === other.to ? 4 : 3)) - (trip.walked || trip.goal);
+    const inOrder = [...trips.values()].sort((a, b) =>
+        (b.walked > 0) - (a.walked > 0)
+        || left(a, b) - left(b, a));
+    inOrder.forEach((trip, i) => {
+        const others = inOrder.slice(0, i).filter(o => o.from === trip.from || o.to === trip.to);
+        const isClear = ([x, y]) => others.every(o => Math.abs(o.at[0] - x) >= CLEAR_X || Math.abs(o.at[1] - y) >= CLEAR_Y);
+        if (started.includes(trip) && trip.goal > trip.speed) {
+            // The page was opened in the middle of this journey.
+            for (trip.walked = trip.goal; trip.walked > 0 && !isClear(along(trip.points, trip.walked)); trip.walked--);
+            trip.walked = Math.max(0, trip.walked);
+            trip.at = along(trip.points, trip.walked);
+        }
+        const limit = Math.min(trip.goal, trip.walked + passed * trip.speed);
+        while (trip.walked < limit) {
+            const next = Math.min(limit, trip.walked + 1);
+            const at = along(trip.points, next);
+            if (!isClear(at)) break;
+            trip.walked = next;
+            trip.at = at;
+        }
     });
 }
 
@@ -181,28 +244,23 @@ function sceneHeroes(seconds) {
 
 const placeOf = name => map.places[name] ?? map.elsewhere;
 
-const shifted = ([x, y], [dx, dy]) => [x + dx, y + dy];
-
-function standingAt(name, index) {
-    const place = placeOf(name);
-    return shifted([place.x, place.y + HERO_BELOW_PLACE], STANDING_LANES[index]);
-}
-
 function route(from, to, index) {
-    if (placeOf(from) === placeOf(to)) return [standingAt(from, index), standingAt(to, index)];
-    const road = name => shifted(placeOf(name).road, map.lanes[index]);
-    return [standingAt(from, index), road(from), road(to), standingAt(to, index)];
+    const [start, end] = [placeOf(from), placeOf(to)];
+    const [startX, startY] = start.spots[index], [endX, endY] = end.spots[index];
+    if (start === end) return [[startX, startY], [endX, endY]];
+    return [[startX, startY], [startX, start.road], [map.trunk, start.road], [map.trunk, end.road], [endX, end.road], [endX, endY]];
 }
 
-function along(points, progress) {
-    const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]));
-    let left = progress * lengths.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < lengths.length; i++) {
-        if (left <= lengths[i] && lengths[i] > 0) {
-            const t = left / lengths[i];
-            return [points[i][0] + (points[i + 1][0] - points[i][0]) * t, points[i][1] + (points[i + 1][1] - points[i][1]) * t];
-        }
-        left -= lengths[i];
+const distance = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+const lengthOf = points => points.slice(1).reduce((sum, p, i) => sum + distance(points[i], p), 0);
+
+function along(points, walked) {
+    for (let i = 1; i < points.length; i++) {
+        const [a, b] = [points[i - 1], points[i]];
+        const length = distance(a, b);
+        if (walked <= length && length > 0) return [a[0] + (b[0] - a[0]) * walked / length, a[1] + (b[1] - a[1]) * walked / length];
+        walked -= length;
     }
     return points.at(-1);
 }
@@ -247,15 +305,16 @@ function paintMap(g) {
         }
     }
 
-    for (const [from, to] of [['Village', 'Greenwood Forest'], ['Village', '']]) {
-        for (const lane of map.lanes.keys()) {
-            const points = route(from, to, lane);
-            for (let t = 0; t <= 1; t += 0.01) {
-                const [x, y] = along(points, t);
-                rect(g, '#b99b6b', Math.round(x) - 7, Math.round(y) + 9, 14, 8);
-            }
-        }
-    }
+    const places = [...Object.values(map.places), map.elsewhere];
+    const roads = places.map(({ road, spots }) => {
+        const ends = [map.trunk, ...spots.map(s => s[0])];
+        const start = Math.min(...ends) - 13;
+        return [start, road + 1, Math.max(...ends) + 13 - start, 20];
+    });
+    const heights = places.map(p => p.road);
+    roads.push([map.trunk - 13, Math.min(...heights) + 1, 26, Math.max(...heights) - Math.min(...heights) + 20]);
+    for (const [x, y, width, height] of roads) rect(g, '#8a6f48', x - 1, y - 1, width + 2, height + 2);
+    for (const road of roads) rect(g, '#b99b6b', ...road);
 
     const village = map.places['Village'], forest = map.places['Greenwood Forest'], sign = map.elsewhere;
     for (const [dx, dy] of [[-30, 0], [-8, -10], [14, 0]]) {
@@ -310,7 +369,10 @@ function drawHero(hero) {
 function placeButtons(heroes) {
     const shown = new Map(heroes.map(h => [h.name, h]));
     // A finger needs about 48 pixels, even where the hero is drawn smaller.
-    const size = Math.max(48, (snapshot.scene ? HERO_IN_SCENE : HERO_ON_MAP) * view.scale / devicePixelRatio);
+    const drawn = (snapshot.scene ? HERO_IN_SCENE : HERO_ON_MAP) * view.scale / devicePixelRatio;
+    const size = Math.max(48, drawn);
+    // Names go above the progress bar, which ends 5 art pixels above the hero.
+    stage.style.setProperty('--name-height', `${drawn / 2 + 6 * view.scale / devicePixelRatio}px`);
     for (const button of stage.querySelectorAll('[data-world-hero]')) {
         button.style.width = button.style.height = `${size}px`;
         place(button, shown.get(button.dataset.worldHero));

@@ -54,7 +54,7 @@ canvas {
 
 .world-name {
     position: absolute;
-    top: 100%;
+    bottom: calc(50% + var(--name-height, 24px));
     left: 50%;
     transform: translateX(-50%);
     font-size: 0.68rem;

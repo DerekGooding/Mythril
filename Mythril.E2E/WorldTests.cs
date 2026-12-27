@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Playwright;
 
 namespace Mythril.E2E;
@@ -62,11 +63,10 @@ public class WorldTests : GameTestBase
         await PressAsync(page.GetByTestId("world-back"), phone);
         var hero = page.GetByTestId("world-hero-protagonist");
         await Assertions.Expect(hero).ToBeVisibleAsync();
-        var (startX, startY) = await CentreAsync(hero);
-        await page.WaitForTimeoutAsync(2000);
-        var (laterX, laterY) = await CentreAsync(hero);
-        Assert.IsGreaterThan(startX + 5, laterX, "The hero should be walking right.");
-        Assert.IsLessThan(startY, laterY, "The hero should be walking up.");
+        var (startX, _) = await CentreAsync(hero);
+        await page.WaitForTimeoutAsync(3000);
+        var (laterX, _) = await CentreAsync(hero);
+        Assert.IsGreaterThan(startX + 5, laterX, "The hero should be walking along the road.");
 
         await Assertions.Expect(hero).ToHaveAttributeAsync("data-location", Forest, new() { Timeout = 30_000 });
         await Assertions.Expect(hero).ToHaveAttributeAsync("title", "Protagonist: Chop Wood");
@@ -113,36 +113,58 @@ public class WorldTests : GameTestBase
     }
 
     [TestMethod]
-    [DataRow(false, DisplayName = "Desktop")]
-    [DataRow(true, DisplayName = "Phone")]
-    public async Task HeroesOnTheSameRoad_DontHideEachOther_AndShowTheirNames(bool phone)
+    [DataRow(false, 2, 0.0, DisplayName = "Desktop, two together")]
+    [DataRow(false, 2, 1.5, DisplayName = "Desktop, two in turn")]
+    [DataRow(false, 3, 0.0, DisplayName = "Desktop, three together")]
+    [DataRow(false, 3, 1.5, DisplayName = "Desktop, three in turn")]
+    [DataRow(true, 2, 0.0, DisplayName = "Phone, two together")]
+    [DataRow(true, 2, 1.5, DisplayName = "Phone, two in turn")]
+    [DataRow(true, 3, 0.0, DisplayName = "Phone, three together")]
+    [DataRow(true, 3, 1.5, DisplayName = "Phone, three in turn")]
+    public async Task HeroesOnTheSameRoad_NeverHideEachOther(bool phone, int walking, double secondsApart)
     {
-        static string Journey(string hero, int seconds) => $$"""
-            { "ItemName": "Travel to {{Forest}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": {{seconds}},
-              "DurationSeconds": 60, "StartTime": "2026-12-26T12:00:00", "Description": "", "OriginLocation": "Village",
+        string[] heroes = ["Protagonist", "Wifu", "Himbo"];
+        // The journeys start one second after the page opens, or later for the heroes who leave in turn.
+        var journeys = heroes.Take(walking).Select((hero, i) => $$"""
+            { "ItemName": "Travel to {{Forest}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": {{(-1 - i * secondsApart).ToString(CultureInfo.InvariantCulture)}},
+              "DurationSeconds": 10, "StartTime": "2026-12-26T12:00:0{{i}}", "Description": "", "OriginLocation": "Village",
               "DestinationLocation": "{{Forest}}", "PendingQuestName": "Chop Wood" }
-            """;
-        var page = await OpenWorldAsync(phone, $"""
-            "ActiveQuests": [{Journey("Protagonist", 22)}, {Journey("Wifu", 26)}, {Journey("Himbo", 30)}],
             """);
-
-        List<(float X, float Y)> centres = [];
-        foreach (var hero in new[] { "Protagonist", "Wifu", "Himbo" })
+        var page = await OpenWorldAsync(phone, $"""
+            "ActiveQuests": [{string.Join(",", journeys)}],
+            """);
+        foreach (var hero in heroes)
         {
-            var button = page.GetByTestId("world-hero-" + hero.ToLowerInvariant());
-            await Assertions.Expect(button.GetByText(hero)).ToBeVisibleAsync();
-            centres.Add(await CentreAsync(button));
+            await Assertions.Expect(page.GetByTestId("world-hero-" + hero.ToLowerInvariant()).GetByText(hero)).ToBeVisibleAsync();
         }
 
-        // An art pixel covers 3 CSS pixels on this desktop and 2 on this phone. A progress bar is 26 art pixels wide,
-        // and a hero with their bar is 37 high.
-        var scale = phone ? 2 : 3;
-        foreach (var (a, b) in new[] { (0, 1), (1, 2), (0, 2) })
-        {
-            var apart = Math.Abs(centres[a].X - centres[b].X) >= 26 * scale || Math.Abs(centres[a].Y - centres[b].Y) >= 34 * scale;
-            Assert.IsTrue(apart, $"Heroes {a} and {b} overlap: {centres[a]} and {centres[b]}.");
-        }
+        // Heroes are apart when they are 32 art pixels away sideways or 30 up or down. One is 3 CSS pixels wide on
+        // this desktop and 2 on this phone, and positions are rounded to whole ones.
+        var hidden = await page.EvaluateAsync<string[]>(
+            """
+            async ([scale, seconds]) => {
+                const hidden = [];
+                const end = performance.now() + seconds * 1000;
+                while (performance.now() < end) {
+                    await new Promise(requestAnimationFrame);
+                    const heroes = [...document.querySelectorAll('.world-stage [data-world-hero]')].map(e => [e.dataset.worldHero, e.getBoundingClientRect()]);
+                    for (const [i, [a, p]] of heroes.entries()) {
+                        for (const [b, q] of heroes.slice(i + 1)) {
+                            const x = Math.abs(p.x - q.x) / scale, y = Math.abs(p.y - q.y) / scale;
+                            if (x < 30.9 && y < 28.9) hidden.push(`${a} and ${b}: ${x.toFixed()}, ${y.toFixed()}`);
+                        }
+                    }
+                }
+                return hidden;
+            }
+            """, new[] { phone ? 2 : 3, 14 + walking * secondsApart });
+        Assert.IsEmpty(hidden, string.Join("; ", hidden.Take(5)));
 
+        for (var i = 0; i < heroes.Length; i++)
+        {
+            await Assertions.Expect(page.GetByTestId("world-hero-" + heroes[i].ToLowerInvariant()))
+                .ToHaveAttributeAsync("data-location", i < walking ? Forest : "Village");
+        }
         await AssertHealthyAsync(page);
     }
 
