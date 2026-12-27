@@ -50,4 +50,5 @@ Quests and abilities can also have a top-level `effects` list, such as `[{ "Type
 - A Surge quest holds three charges, and one comes back every 10 minutes. It is a bonus: the simulator leaves it out, so no quest, cadence or location may need it.
 - A party quest is Single and has exactly three `required_stats`, one for each hero. The slowest hero in their own stat decides how long it takes, and `primary_stat` has no effect.
 - Every one-time quest has a `story` of one or two sentences. No text names the heroes, because players do, or says what they think or feel.
+- When a save loads, a finished one-time quest gives back what is missing and only one-time quests give, as long as another one still costs it (`Keepsakes`). So a new quest may cost such a thing, and old saves can still pay.
 - Every quest must be reachable, no loop may create unlimited resources, and the end game must be reachable.

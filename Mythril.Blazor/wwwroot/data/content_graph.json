@@ -3750,7 +3750,7 @@
       "consumes": [
         {
           "targetId": "item_potion",
-          "quantity": 30
+          "quantity": 10
         }
       ],
       "rewards": [
@@ -4172,7 +4172,7 @@
     },
     "in_edges": {
       "requires_quest": [
-        "quest_return_the_first_spark"
+        "quest_walk_the_far_shore"
       ]
     },
     "out_edges": {
@@ -4253,7 +4253,8 @@
       "requires_quest": [
         "quest_commune_with_the_fallen",
         "quest_rebuild_the_great_anvil",
-        "quest_speak_the_founders_names"
+        "quest_speak_the_founders_names",
+        "quest_return_the_first_spark"
       ]
     },
     "out_edges": {
@@ -6631,6 +6632,10 @@
         {
           "targetId": "item_gold",
           "quantity": 15000
+        },
+        {
+          "targetId": "item_echo_glass",
+          "quantity": 5
         }
       ]
     }

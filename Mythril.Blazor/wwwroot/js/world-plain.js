@@ -19,6 +19,8 @@ const PLACES = {
     'Drowned Belfry': { backdrop: shore, far: ['#1c3038', '#24404a'], shapes: ['#1f5f63', '#4f8f7c'], ground: ['#56676a', '#4a595c'] },
     'Stormspire': { backdrop: hills, far: ['#3a3358', '#4b4270'], shapes: ['#5d5287', '#48406c'], ground: ['#6b6a80', '#5d5c72'] },
     'Mythril Sanctum': { backdrop: hall, far: ['#34505c', '#2f4853'], shapes: ['#6f96a0', '#9cc4c8'], ground: ['#4c6872', '#435d67'] },
+    'Quiet Fields': { backdrop: hills, far: ['#8d8d92', '#a3a3a7'], shapes: ['#77777c', '#66666b'], ground: ['#85858a', '#7a7a7f'] },
+    'The Far Shore': { backdrop: shore, far: ['#2b1f45', '#3b2a5c'], shapes: ['#1a1a2c', '#5f7fc4'], ground: ['#26242e', '#1f1d27'] },
     'Void Rift': { backdrop: cave, far: ['#2a1b3d', '#36224d'], shapes: ['#1a1029', '#b06be0'], ground: ['#3f2f55', '#362849'] },
 };
 

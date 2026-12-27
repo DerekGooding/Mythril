@@ -55,6 +55,29 @@ public class WorldMenuTests : WorldTestBase
     [TestMethod]
     [DataRow(false, DisplayName = "Desktop")]
     [DataRow(true, DisplayName = "Phone")]
+    public async Task PlacesOfActThree_AreInTheListAndCanBeWorkedIn(bool phone)
+    {
+        var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
+            { "CompletedQuests": ["Prologue", "Tutorial Section", "Rekindling the Spark", "Defeat the Mythril Construct", "Breach the Rift", "Cross the Fading Line", "Step Through"],
+              "HasSeenPaceNote": true, "CharacterStatBoosts": { "Protagonist": { "Spirit": 100 } }, "CharacterLocations": { "Protagonist": "Void Rift" }, "LastSaveTime": "{{DateTime.Now:O}}" }
+            """);
+        foreach (var (place, quest) in new[] { ("the-far-shore", "hunt-echo-stags"), ("quiet-fields", "hunt-hollows") })
+        {
+            await PressAsync(page.GetByTestId("world-open-locations"), phone);
+            await PressAsync(page.GetByTestId($"world-list-{place}"), phone);
+            await Assertions.Expect(page.GetByTestId($"world-quest-{quest}")).ToBeVisibleAsync();
+            await page.ScreenshotAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, $"act3-{place}-{(phone ? "phone" : "desktop")}.png") });
+        }
+
+        await PressAsync(page.GetByTestId("world-quest-hunt-hollows"), phone);
+        await PressAsync(page.GetByTestId("world-party-protagonist"), phone);
+        await Assertions.Expect(page.GetByTestId("world-party-protagonist")).ToContainTextAsync("Hunt Hollows", new() { Timeout = 30_000 });
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
     public async Task ResetGame_AsksFirst(bool phone)
     {
         var page = await OpenWorldAsync(phone);
