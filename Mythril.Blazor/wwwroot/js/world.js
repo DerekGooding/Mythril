@@ -16,7 +16,8 @@ const PANEL_MIN_WIDTH = 300; // CSS pixels, when the panel is beside the scene.
 // Each layout's size is the part of the map that must always be visible. The ground continues past it to fill the
 // screen. 'elsewhere' stands in for every location that the prototype doesn't draw. Every location has a stretch of
 // road at height 'road', which meets the others at x = 'trunk', and heroes stand beside it at 'spots'. Heroes who leave
-// one location for another together have equally long ways, so the spots are in the order in which they line up.
+// one location for another together have equally long ways, so the spots are in the order in which they line up. A spot
+// is at least CLEAR_Y away from every lane, so that nobody walks over a hero who stands there.
 const LANDSCAPE = {
     width: 320,
     height: 200,
@@ -29,12 +30,12 @@ const LANDSCAPE = {
 };
 const PORTRAIT = {
     width: 192,
-    height: 338,
+    height: 351,
     trunk: 160,
-    homes: [[31, 192], [87, 193]], // Between the road to the forest and the heroes, and in the way of neither.
-    well: [126, 194],
+    homes: [[31, 190], [87, 191]], // Between the road to the forest and the heroes, and in the way of neither.
+    well: [126, 192],
     places: {},
-    elsewhere: { x: 122, y: 282, road: 303, spots: [[92, 282], [60, 282], [28, 282]] },
+    elsewhere: { x: 122, y: 287, road: 317, spots: [[92, 287], [60, 287], [28, 287]] },
 };
 
 const HERO_ON_MAP = 32;
