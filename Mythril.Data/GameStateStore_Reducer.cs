@@ -66,6 +66,7 @@ public partial class GameStore
             SetActiveTabAction a => state with { ActiveTab = a.TabName },
             SetUnseenFlagsAction a => state with { HasUnseenCadence = a.Cadence, HasUnseenWorkshop = a.Workshop },
             MarkPaceNoteSeenAction => state with { HasSeenPaceNote = true },
+            MarkSpellNoteSeenAction => state with { HasSeenSpellNote = true },
             SetHeroNamesAction a => state with { HeroNames = a.Names },
             SpendSurgeAction a => SurgeQuests.Spend(state, a.QuestName, a.Charges),
             SetTestModeAction a => state with { IsTestMode = a.IsTestMode },

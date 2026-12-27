@@ -209,5 +209,19 @@ public class PartySimulatorTests
     {
         var content = Build([new("Dig", 10, Rewards: Of(_ore, 5))], [(_ore, new Recipe(1, _gold, 1))]);
         CollectionAssert.AreEqual(new[] { "Smelt (Ore)" }, Economy.FindActivitiesThatRunDry(content));
+        Assert.IsEmpty(Economy.FindTreasures(content));
+    }
+
+    [TestMethod]
+    public void RareFinds_ThatMakeMoreOfSomethingCommon_AreTreasures()
+    {
+        QuestSpec[] quests = [new("Dig", 10, Rewards: Of(_ore, 5)), new("Work", 10, Rewards: Of(_gold, 1), Type: QuestType.Recurring)];
+        var content = Build(quests, [(_ore, new Recipe(1, _gold, 1))]);
+        Assert.IsEmpty(Economy.FindActivitiesThatRunDry(content));
+        CollectionAssert.AreEqual(new[] { "Smelt (Ore)" }, Economy.FindTreasures(content));
+
+        // A repeatable quest that needs the find isn't a treasure, whatever it pays.
+        content = Build([.. quests, new("Trade", 10, Of(_ore, 1), Of(_gold, 1), QuestType.Recurring)]);
+        CollectionAssert.AreEqual(new[] { "Trade" }, Economy.FindActivitiesThatRunDry(content));
     }
 }

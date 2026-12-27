@@ -63,6 +63,9 @@ public sealed class PartyRun
     /// <summary>How many different spells the heroes had equipped at the end quest.</summary>
     public int FinalSpells { get; set; }
 
+    /// <summary>What each hero had equipped at the end quest, by stat.</summary>
+    public List<string> FinalEquipment { get; set; } = [];
+
     public Dictionary<string, TaskTotal> Totals { get; } = [];
     public Dictionary<string, int> FinalInventory { get; set; } = [];
 

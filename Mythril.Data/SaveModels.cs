@@ -20,6 +20,7 @@ public class SaveData
     public double CurrentTime { get; set; }
     public bool IsTestMode { get; set; }
     public bool HasSeenPaceNote { get; set; }
+    public bool HasSeenSpellNote { get; set; }
     public string ActiveTab { get; set; } = "hand";
     public DateTime LastSaveTime { get; set; }
     public Dictionary<string, Dictionary<string, int>> CharacterStatBoosts { get; set; } = [];

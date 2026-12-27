@@ -107,6 +107,10 @@ public partial class ResourceManager
 
     public void MarkPaceNoteSeen() => _gameStore.Dispatch(new MarkPaceNoteSeenAction());
 
+    public bool HasSeenSpellNote => _gameStore.State.HasSeenSpellNote;
+
+    public void MarkSpellNoteSeen() => _gameStore.Dispatch(new MarkSpellNoteSeenAction());
+
     public bool IsTestMode
     {
         get => _gameStore.State.IsTestMode;

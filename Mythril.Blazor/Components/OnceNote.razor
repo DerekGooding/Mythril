@@ -1,0 +1,21 @@
+@* A note about a change to the game, shown once to players whose save is from before it. *@
+@if (IsVisible)
+{
+    <div class="once-note" role="dialog" aria-modal="true" aria-labelledby="@($"{TestId}-title")" data-testid="@TestId">
+        <div class="once-note-content p-4">
+            <h3 id="@($"{TestId}-title")">@Title</h3>
+            @ChildContent
+            <div class="mt-4 text-center">
+                <button class="btn btn-primary" data-testid="@($"{TestId}-close")" @onclick="OnClose">Got it</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter, EditorRequired] public string TestId { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = null!;
+}

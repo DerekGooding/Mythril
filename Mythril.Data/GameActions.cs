@@ -39,6 +39,7 @@ public record FinishQuestAction(QuestProgress Progress) : IGameAction;
 public record SetActiveTabAction(string TabName) : IGameAction;
 public record SetUnseenFlagsAction(bool Cadence, bool Workshop) : IGameAction;
 public record MarkPaceNoteSeenAction : IGameAction;
+public record MarkSpellNoteSeenAction : IGameAction;
 public record SetHeroNamesAction(ImmutableDictionary<string, string> Names) : IGameAction;
 /// <param name="Charges">Negative when a cancelled run gives its charge back.</param>
 public record SpendSurgeAction(string QuestName, int Charges) : IGameAction;

@@ -4,9 +4,9 @@ using Mythril.Headless.Simulation;
 namespace Mythril.Tests;
 
 /// <summary>
-/// The targets from docs/progression-design.md, checked on a simulated party that takes ten seconds for each new choice.
-/// Stages 1 to 4 have to meet them, stages 5 and 6 have to meet their times, no wait anywhere may be too long, and the whole game
-/// has to take 6 to 8 hours. The costs and rewards of stages 5 and 6 are still below their targets, so nothing checks those yet.
+/// The targets from docs/progression-design.md, checked on two simulated parties that take ten seconds for each new choice.
+/// Every quest belongs to a stage and has to fit its time, cost and reward, no wait may be too long, and the whole game has to
+/// take 6 to 8 hours for both.
 /// </summary>
 [TestClass]
 public class ProgressionTargetTests
@@ -26,31 +26,32 @@ public class ProgressionTargetTests
             ["Hunt Goblins", "Chop Wood", "Forage for Reagents", "Hunt Spiders", "Hunt Slimes", "Unlock Mining", "Mine Iron Ore", "Recover the Ancient Tome"]),
         new(40, 3, "Defeat Treant Guardian", (180, 480), (480, 720), (45, 75), 20, (3, 8),
             ["Ancient Inscriptions", "Finding the Hearth", "Archive Sifting", "Study Ancient Texts", "Gather Moonberries", "Defeat Treant Guardian",
-             "The Miners' Last Shift", "Read the Cracked Murals", "Map the Whispering Paths", "Burn Back the Blight", "Hunt Thornlings", "Listen to the Root"]),
-        new(65, 5, "Channel Oasis Waters", (300, 600), (600, 900), (45, 75), 30, (5, 12),
+             "The Miners' Last Shift", "Read the Cracked Murals", "Map the Whispering Paths", "Burn Back the Blight", "Hunt Thornlings", "Listen to the Root",
+             "Slime Outbreak", "Moon Harvest", "Shatter the Crystals", "High Altitude Survey"]),
+        new(65, 5, "Rekindling the Spark", (300, 600), (600, 900), (45, 75), 20, (5, 12),
             ["Hunt Sand-Sharks", "Locate the Hidden Oasis", "Harvest Sea-Life", "Deep Sea Scavenge", "Gather Luminous Algae", "Hunt Oasis Guardians", "Channel Oasis Waters",
-             "Dig Out the Caravan", "Follow the Dry Riverbed", "Chart the Drowned Stair", "Restore the Reading Room"]),
+             "Dig Out the Caravan", "Follow the Dry Riverbed", "Chart the Drowned Stair", "Restore the Reading Room", "Sandstorm Salvage", "Purify the Grove",
+             "Rekindling the Spark", "Defeat the Crystal Warden"]),
+        new(90, 6, "Defeat the Mythril Construct", (300, 540), (600, 720), (60, 90), 15, (3, 10),
+            ["Open the Foundry Gates", "Hunt Slag Hounds", "Clear the Flues", "Light the First Crucible", "Repair the Ore Rail", "Raise the Conduit Line",
+             "Hunt Storm Kites", "Climb the Spire", "Catch the Lightning", "Defeat the Storm Warden", "Listen to the Storm", "Listen to the Stone",
+             "Gather Archive Fragments", "Hunt Page Moths", "Rebuild the Index", "Decipher the Founders' Oath", "Open the Locked Wing", "Swim to the Belfry",
+             "Hunt Bell Crabs", "Raise the Lesser Bells", "Defeat the Tide Warden", "Listen to the Tide", "Ring the Evening Bell", "Set the Four Notes",
+             "Power the Forge", "Harvest Geodes", "Ascetic Meditation", "Heavy Training", "Spirit Walk", "Master the Void", "Defeat the Mythril Construct"]),
+        new(200, 8, PartySimulator.DefaultEndQuest, (300, 540), (600, 720), (60, 90), 15, (3, 10),
+            ["Listen to the Heart", "Breach the Rift", "Attune Void Crystals", "Harvest Void Essence", "Seal Lesser Rift Nodes", "Rift Anomaly", "Commune with the Fallen",
+             "Cross the Fading Line", "Hunt Hollows", "Find the Lost Miners", "Sing Them Home", "Plant the First Colour", "Anchor the Field Bells", "Relight the Beacons",
+             "Hold the Breach", "Trace the Stolen Sparks", "Bargain with the Fallen", "Rebuild the Great Anvil", "Wake the Root", "Ring the Drowned Bells", "Chain the Storm",
+             "Carve the Stone Road", "Step Through", "Hunt Echo Stags", "Walk the Far Shore", "Return the First Spark", "Speak the Founders' Names",
+             "Forge the Mythril Aegis", "Defeat the Void Sovereign"]),
     ];
 
-    // Stage 5 has to meet its target times, but not yet those for costs, rewards and power.
-    private static readonly Stage _peaks = new(90, 6, "Defeat the Mythril Construct", (420, 720), (720, 900), (60, 90), 40, (8, 16),
-        ["Open the Foundry Gates", "Hunt Slag Hounds", "Clear the Flues", "Light the First Crucible", "Repair the Ore Rail", "Raise the Conduit Line",
-         "Hunt Storm Kites", "Climb the Spire", "Catch the Lightning", "Defeat the Storm Warden", "Listen to the Storm", "Listen to the Stone",
-         "Gather Archive Fragments", "Hunt Page Moths", "Rebuild the Index", "Decipher the Founders' Oath", "Open the Locked Wing", "Swim to the Belfry",
-         "Hunt Bell Crabs", "Raise the Lesser Bells", "Defeat the Tide Warden", "Listen to the Tide", "Ring the Evening Bell", "Set the Four Notes"]);
-
-    // The same goes for the new quests of stage 6.
-    private static readonly Stage _rift = new(200, 8, "Tune the Great Forge", (600, 900), (900, 900), (60, 90), 60, (10, 25),
-        ["Listen to the Heart", "Cross the Fading Line", "Hunt Hollows", "Find the Lost Miners", "Sing Them Home", "Plant the First Colour",
-         "Anchor the Field Bells", "Relight the Beacons", "Hold the Breach", "Trace the Stolen Sparks", "Bargain with the Fallen",
-         "Rebuild the Great Anvil", "Wake the Root", "Ring the Drowned Bells", "Chain the Storm", "Carve the Stone Road", "Step Through",
-         "Hunt Echo Stags", "Walk the Far Shore", "Return the First Spark", "Speak the Founders' Names", "Defeat the Void Sovereign", "Tune the Great Forge"]);
-
     private static readonly string[] _bosses = ["Defeat Treant Guardian", "Channel Oasis Waters", "Defeat the Storm Warden", "Defeat the Tide Warden",
-        "Hold the Breach", "Defeat the Void Sovereign"];
+        "Defeat the Mythril Construct", "Hold the Breach", "Defeat the Void Sovereign"];
 
     private static GameContent _content = null!;
     private static PartyRun _run = null!;
+    private static PartyRun _questsFirst = null!;
     private static PacingBaseline _baseline = null!;
 
     [ClassInitialize]
@@ -59,11 +60,12 @@ public class ProgressionTargetTests
         _content = new GameContent();
         new ContentLoader(_content).LoadFromGraphJson(File.ReadAllText(RepoPaths.ContentGraph));
         _run = new PartySimulator(_content) { ReactionSeconds = PauseSeconds }.Run();
+        _questsFirst = new PartySimulator(_content) { ReactionSeconds = PauseSeconds, Style = PlayerStyle.QuestsFirst }.Run();
         _baseline = PacingBaseline.Read();
     }
 
-    private static IEnumerable<(Stage Stage, Quest Quest, QuestDetail Detail)> StagedQuests(params Stage[] others) =>
-        from stage in _stages.Concat(others)
+    private static IEnumerable<(Stage Stage, Quest Quest, QuestDetail Detail)> StagedQuests() =>
+        from stage in _stages
         from name in stage.Quests
         let quest = _content.Quests.All.First(q => q.Name == name)
         select (stage, quest, _content.QuestDetails[quest]);
@@ -92,14 +94,28 @@ public class ProgressionTargetTests
     }
 
     [TestMethod]
+    public void EveryQuest_HasAStage() => CollectionAssert.AreEquivalent(
+        _content.Quests.All.Select(q => q.Name).Where(n => n != PartySimulator.DefaultEndQuest).ToList(), _stages.SelectMany(s => s.Quests).ToList());
+
+    [TestMethod]
     public void QuestTimes_FitTheirStage() => AssertNone(
-        from q in StagedQuests(_peaks, _rift)
-        let range = q.Detail.Type == QuestType.Recurring ? q.Stage.Repeat : _bosses.Contains(q.Quest.Name) ? q.Stage.Boss : q.Stage.Quest
+        from q in StagedQuests()
+        let range = q.Detail.Type is QuestType.Recurring or QuestType.Surge ? q.Stage.Repeat : _bosses.Contains(q.Quest.Name) ? q.Stage.Boss : q.Stage.Quest
         // The slowest of the three sets the time of a party quest.
-        let stat = q.Detail.IsParty ? q.Detail.RequiredStats!.Values.Min() : q.Detail.RequiredStats?.GetValueOrDefault(q.Detail.PrimaryStat) is > 0 and var required ? required : q.Stage.UsualStat
+        let stat = GetTimedStat(q.Detail) ?? q.Stage.UsualStat
         let seconds = TaskScaling.GetQuestSeconds(q.Detail.DurationSeconds, stat)
         where seconds < range.Min || seconds > range.Max
         select $"{q.Quest.Name} takes {seconds} s at {stat} {q.Detail.PrimaryStat}; the target is {range.Min} to {range.Max} s");
+
+    private static int? GetTimedStat(QuestDetail quest) =>
+        quest.IsParty ? quest.RequiredStats!.Values.Min() : quest.RequiredStats?.GetValueOrDefault(quest.PrimaryStat) is > 0 and var required ? required : null;
+
+    [TestMethod]
+    public void LastQuest_IsAShortEpilogue()
+    {
+        var detail = _content.QuestDetails[_content.Quests.All.First(q => q.Name == PartySimulator.DefaultEndQuest)];
+        Assert.IsInRange(120, 180, TaskScaling.GetQuestSeconds(detail.DurationSeconds, GetTimedStat(detail)!.Value));
+    }
 
     [TestMethod]
     public void Costs_FitTheirStage() => AssertNone(
@@ -111,7 +127,7 @@ public class ProgressionTargetTests
     [TestMethod]
     public void Rewards_FitTheirStage() => AssertNone(
         from q in StagedQuests()
-        where q.Detail.Type != QuestType.Recurring
+        where q.Detail.Type is not (QuestType.Recurring or QuestType.Surge)
         let minutes = Math.Round(_run.OneTimeTasks.First(t => t.Name == q.Quest.Name).RewardSeconds / 60, 1)
         let range = q.Stage.RewardMinutes
         where minutes < range.Min || minutes > range.Max
@@ -119,7 +135,7 @@ public class ProgressionTargetTests
 
     [TestMethod]
     public void Power_GrowsNoFasterThanPlanned() => AssertNone(
-        from stage in _stages.Append(new Stage(0, 6, "Defeat the Crystal Warden", default, default, default, 0, default, []))
+        from stage in _stages
         let sample = _run.Stats.Last(s => s.Seconds / 60 <= MinuteOf(stage.EndsWith))
         let speed = TaskScaling.GetQuestSeconds(100_000, TaskScaling.BaseStat) / (double)TaskScaling.GetQuestSeconds(100_000, sample.BestStats.Values.Max())
         where speed > stage.SpeedLimit
@@ -136,8 +152,8 @@ public class ProgressionTargetTests
     [TestMethod]
     public void WholeGame_TakesSixToEightHours()
     {
-        Assert.IsGreaterThanOrEqualTo(360, _run.EndSeconds!.Value / 60);
-        Assert.IsLessThanOrEqualTo(480, _run.EndSeconds!.Value / 60);
+        Assert.IsInRange(360, 480, _run.EndSeconds!.Value / 60);
+        Assert.IsInRange(360, 480, _questsFirst.EndSeconds!.Value / 60, "For the player who does quests first.");
     }
 
     // The target is 25% to 40%.
@@ -145,12 +161,11 @@ public class ProgressionTargetTests
     public void OneTimeWork_GetsNoSmallerShare() =>
         Assert.IsGreaterThanOrEqualTo(Math.Min(25, _baseline.OneTimePercent), Math.Round(_run.OneTimeShare * 100, 1));
 
-    // Not yet held to 6 to 8 hours and waits of 15 minutes, as the player who buys first is.
+    // Not yet held to waits of 15 minutes, as the player who buys first is.
     [TestMethod]
     public void PlayerWhoDoesQuestsFirst_AlsoFinishes()
     {
-        var run = new PartySimulator(_content) { ReactionSeconds = PauseSeconds, Style = PlayerStyle.QuestsFirst }.Run();
-
+        var run = _questsFirst;
         Assert.IsEmpty(run.Unfinished, string.Join(", ", run.Unfinished));
         Assert.AreEqual(_baseline.EndQuestMinutesQuestsFirst, run.EndSeconds!.Value / 60, _baseline.EndQuestMinutesQuestsFirst * PacingBaseline.Tolerance, PacingBaseline.HowToUpdate);
         Assert.IsLessThanOrEqualTo(Math.Max(LongestWaitMinutes, _baseline.LongestWaitMinutesQuestsFirst), Math.Round(run.LongestWaitSeconds / 60, 1));

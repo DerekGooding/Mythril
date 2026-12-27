@@ -101,6 +101,8 @@ public sealed partial class PartySimulator
             {
                 _run.FinalGold = GetGold();
                 _run.FinalSpells = Game.JunctionManager.Junctions.Select(j => j.Magic.Name).Distinct().Count();
+                _run.FinalEquipment = [.. _heroes.Select(h => $"{h.Name}: {string.Join(", ", _junctions.Junctions.Where(j => j.Character.Name == h.Name)
+                    .OrderBy(j => j.Stat.Name).Select(j => $"{j.Stat.Name} {_junctions.GetStatValue(h, j.Stat.Name)} with {j.Magic.Name}"))}")];
             }
             if (_run.EndSeconds == null && Game.IsCompleted(EndQuest)) _run.EndSeconds = Now;
             if (GetUnfinished().Count == 0)

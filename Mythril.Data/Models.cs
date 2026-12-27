@@ -32,6 +32,9 @@ public partial record struct Item(string Name, string Description, ItemType Item
         ItemType.KeyItem => "Key Items",
         _ => "Materials"
     };
+
+    /// <summary>A strengthened spell. It takes a stat to 210 at most; only the compound spells go further.</summary>
+    public bool IsTierII => ItemType == ItemType.Spell && Name.EndsWith(" II", StringComparison.Ordinal);
 }
 
 public readonly record struct ItemQuantity(Item Item, int Quantity = 1);

@@ -129,6 +129,18 @@ public class OldSaveTests
     }
 
     [TestMethod]
+    [DataRow("mid-game.json", true, DisplayName = "Without Tier II spells")]
+    [DataRow("end-game.json", false, DisplayName = "With Tier II spells")]
+    public async Task OldSave_IsToldOnceThatStrongSpellsChanged(string file, bool hasNothingToRead)
+    {
+        await LoadAsync(file);
+        Assert.AreEqual(hasNothingToRead, _game.Resources.HasSeenSpellNote);
+
+        await _dashboard.CloseSpellNoteAsync();
+        Assert.IsTrue(_game.Resources.HasSeenSpellNote);
+    }
+
+    [TestMethod]
     public async Task ResetGame_ShowsNoPaceNote()
     {
         await LoadAsync("mid-game.json");

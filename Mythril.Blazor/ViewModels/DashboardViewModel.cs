@@ -104,6 +104,13 @@ public sealed class DashboardViewModel(
         await persistenceService.SaveAsync();
     }
 
+    public async Task CloseSpellNoteAsync()
+    {
+        resourceManager.MarkSpellNoteSeen();
+        NotifyChanged();
+        await persistenceService.SaveAsync();
+    }
+
     /// <summary>Names heroes by their id. Says why, and returns false, when the names can't be used.</summary>
     public async Task<bool> RenameHeroesAsync(IEnumerable<KeyValuePair<string, string?>> names)
     {
