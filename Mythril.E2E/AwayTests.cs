@@ -33,7 +33,7 @@ public class AwayTests : WorldTestBase
         await WaitUntilVisibleAsync(page, "world-hero-wifu");
 
         await page.Clock.FastForwardAsync("10:00");
-        await Assertions.Expect(page.GetByText("You were away for 10 min")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("notice-banner").GetByText("You were away for 10 min")).ToBeVisibleAsync();
 
         await page.EvaluateAsync("() => dispatchEvent(new Event('pagehide'))");
         var save = JsonDocument.Parse(await page.EvaluateAsync<string>("() => localStorage.getItem('mythril_save_v3')")).RootElement;
