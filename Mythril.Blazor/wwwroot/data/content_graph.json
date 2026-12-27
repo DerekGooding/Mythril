@@ -4023,7 +4023,7 @@
     "name": "Step Through",
     "data": {
       "description": "The rift is a door. It always was.",
-      "story": "The rift closed behind the party without a sound. On this side it is a door, with a handle worn smooth.",
+      "story": "The rift went quiet behind the party. On this side it is a door, with a handle worn smooth.",
       "duration": 4629,
       "quest_type": "Single",
       "primary_stat": "Speed",
@@ -4201,7 +4201,7 @@
     "name": "Rebuild the Great Anvil",
     "data": {
       "description": "Big enough for a shield that can turn the silence aside.",
-      "story": "The first blow was heard in the village. The anvil has five marks on it, one for each Founder's hammer.",
+      "story": "The first blow was heard in the village. The anvil has five marks on it, one for each note.",
       "duration": 4791,
       "quest_type": "Single",
       "primary_stat": "Strength",
