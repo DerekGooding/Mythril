@@ -84,9 +84,9 @@ public class WorldTests : WorldTestBase
     public async Task HeroesOnTheSameRoad_NeverHideEachOther(bool phone, int walking, double secondsApart)
     {
         string[] heroes = ["Protagonist", "Wifu", "Himbo"];
-        // The journeys start one second after the page opens, or later for the heroes who leave in turn.
+        // The journeys start four seconds after the game does, or later for the heroes who leave in turn.
         var journeys = heroes.Take(walking).Select((hero, i) => $$"""
-            { "ItemName": "Travel to {{Forest}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": {{(-1 - i * secondsApart).ToString(CultureInfo.InvariantCulture)}},
+            { "ItemName": "Travel to {{Forest}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": {{(-4 - i * secondsApart).ToString(CultureInfo.InvariantCulture)}},
               "DurationSeconds": 10, "StartTime": "2026-12-26T12:00:0{{i}}", "Description": "", "OriginLocation": "Village",
               "DestinationLocation": "{{Forest}}", "PendingQuestName": "Chop Wood" }
             """);
@@ -117,7 +117,7 @@ public class WorldTests : WorldTestBase
                 }
                 return hidden;
             }
-            """, new[] { phone ? 2 : 3, 14 + walking * secondsApart });
+            """, new[] { phone ? 2 : 3, 17 + walking * secondsApart });
         Assert.IsEmpty(hidden, string.Join("; ", hidden.Take(5)));
 
         for (var i = 0; i < heroes.Length; i++)
@@ -134,7 +134,7 @@ public class WorldTests : WorldTestBase
     public async Task HeroesWhoMeet_PassOnTwoSidesOfTheRoad(bool phone)
     {
         static string Journey(string hero, string from, string to, string quest) => $$"""
-            { "ItemName": "Travel to {{to}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": -1, "DurationSeconds": 10,
+            { "ItemName": "Travel to {{to}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": -4, "DurationSeconds": 10,
               "StartTime": "2026-12-26T12:00:00", "Description": "", "OriginLocation": "{{from}}", "DestinationLocation": "{{to}}", "PendingQuestName": "{{quest}}" }
             """;
         var page = await OpenWorldAsync(phone, $$"""
@@ -142,14 +142,13 @@ public class WorldTests : WorldTestBase
             "ActiveQuests": [{{Journey("Protagonist", "Village", Forest, "Chop Wood")}}, {{Journey("Wifu", Forest, "Village", "Visit Starting Town")}}],
             """);
 
-
         // The larger of the distances sideways and up or down, in art pixels, whenever the two are nearest.
         var nearest = await page.EvaluateAsync<double>(
             """
             async scale => {
                 const [a, b] = ['protagonist', 'wifu'].map(h => document.querySelector(`[data-testid="world-hero-${h}"]`));
                 let nearest = Infinity;
-                for (const end = performance.now() + 13000; performance.now() < end;) {
+                for (const end = performance.now() + 16000; performance.now() < end;) {
                     await new Promise(requestAnimationFrame);
                     const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
                     nearest = Math.min(nearest, Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)) / scale);
@@ -208,7 +207,7 @@ public class WorldTests : WorldTestBase
         var slug = location.ToLowerInvariant().Replace(' ', '-');
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$$"""
             { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 20, "Potion": 20 }, "MagicCapacity": 100,
-              "CharacterLocations": { "Wifu": "{{{location}}}", "Protagonist": "{{{location}}}" }, "LastSaveTime": "{{{DateTime.Now:O}}}",
+              "CharacterLocations": { "Wifu": "{{{location}}}", "Protagonist": "{{{location}}}" }, "LastSaveTime": "{{{SaveTime}}}",
               "CharacterStatBoosts": { "Wifu": { "Strength": 245, "Magic": 245, "Speed": 245, "Spirit": 245, "Vitality": 245 } },
               "ActiveQuests": [{ "ItemName": "{{{quest}}}", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 3,
                 "StartTime": "2026-12-26T12:00:00", "Description": "" }] }
