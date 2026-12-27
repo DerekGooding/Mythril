@@ -5,8 +5,8 @@ namespace Mythril.Tests;
 
 /// <summary>
 /// The targets from docs/progression-design.md, checked on a simulated party that takes ten seconds for each new choice.
-/// Stages 1 to 4 have to meet them. Stages 5 and 6 wait for the Phase 5 content, so what depends on them may only
-/// not get worse than pacing_baseline.json says.
+/// Stages 1 to 4 have to meet them, and no wait anywhere may be too long. The other targets for stages 5 and 6 need the
+/// Phase 5 content, so until then those may only not get worse than pacing_baseline.json says.
 /// </summary>
 [TestClass]
 public class ProgressionTargetTests
@@ -111,23 +111,12 @@ public class ProgressionTargetTests
     public void FirstJunction_ComesAroundMinuteTen() => Assert.AreEqual(10, MinuteOf("Recruit:J-Str"), 2);
 
     [TestMethod]
-    public void EarlyStages_AlwaysOfferSomethingNew()
-    {
-        var end = MinuteOf(_stages[^1].EndsWith) * 60;
-        AssertNone(_run.Gaps().Where(g => g.To <= end && (g.To - g.From) / 60 > LongestWaitMinutes)
+    public void SomethingNew_IsNeverMoreThanFifteenMinutesAway() =>
+        AssertNone(_run.Gaps().Where(g => (g.To - g.From) / 60 > LongestWaitMinutes)
             .Select(g => $"Nothing new from minute {g.From / 60:F1} to {g.To / 60:F1}"));
-    }
 
-    // The three below can't meet their targets before the Phase 5 content: no wait over 15 minutes, a third of the time
-    // on one-time tasks, and 6 to 8 hours in all. Tighten the baseline whenever a change improves them.
-    [TestMethod]
-    public void LongestWait_GetsNoWorse()
-    {
-        var (from, to) = _run.Gaps().First();
-        Assert.IsLessThanOrEqualTo(Math.Max(LongestWaitMinutes, _baseline.LongestWaitMinutes), Math.Round((to - from) / 60, 1),
-            $"Nothing new from minute {from / 60:F1} to {to / 60:F1}.");
-    }
-
+    // The two below can't meet their targets before the Phase 5 content: a third of the time on one-time tasks, and
+    // 6 to 8 hours in all. Tighten the baseline whenever a change improves them.
     [TestMethod]
     public void OneTimeWork_GetsNoSmallerShare() =>
         Assert.IsGreaterThanOrEqualTo(Math.Min(25, _baseline.OneTimePercent), Math.Round(_run.OneTimeShare * 100, 1));

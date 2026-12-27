@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Mythril.Tests;
 
 /// <summary>What the simulated party achieved when the pacing was last changed on purpose.</summary>
-internal sealed record PacingBaseline(double EndQuestMinutes, double EndQuestMinutesWithPauses, double LongestWaitMinutes, double OneTimePercent, int Quests)
+internal sealed record PacingBaseline(double EndQuestMinutes, double EndQuestMinutesWithPauses, double OneTimePercent, int Quests)
 {
     public const double Tolerance = 0.15;
 

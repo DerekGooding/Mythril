@@ -8,21 +8,21 @@ The formula, the research and workshop steps, both timing rules and stages 1 to 
 
 | | Before | Built | Goal |
 |---|---|---|---|
-| Whole game, no pauses | 79 min | 218 min | |
-| Whole game, with pauses | 118 min | 263 min (4.4 hours) | 6 to 8 hours |
+| Whole game, no pauses | 79 min | 185 min | |
+| Whole game, with pauses | 118 min | 213 min (3.6 hours) | 6 to 8 hours |
 | Stages 1 to 4, with pauses | | 112 min | |
-| Longest wait in stages 1 to 4 | | 14 min | 15 min |
-| Longest wait in the whole game | | 43 min | 15 min |
-| Time on one-time tasks | 15% (no pauses) | 10% | about a third |
+| Longest wait | | 14 min | 15 min |
+| Time on one-time tasks | 15% (no pauses) | 14% | about a third |
 
 With pauses, Strength opens at about minute 10, Magic at 24, Speed at 50 and Vitality at 86. No task uses a stat before it opens, except that everything before minute 10 uses Strength.
 
-The 43-minute wait is before the Mythril Aegis. Its 180 Strength now takes a large stack of Fire II, because Tier I spells are weaker. Phase 5 has to fill that stretch or change the requirement.
+Players whose save is from before the change see a short note about it once.
 
-Two things differ from the proposal below:
+Three things differ from the proposal below:
 
 - **Costs have a limit but no minimum.** Many quests cost nothing on purpose, so a minimum made no sense.
 - **Purify the Grove** now gives 2 Ancient Bark and 30 Moonberries instead of 10 Ancient Bark. That closes the Cure I loop.
+- **The five Synthesis I recipes** make 2 Tier II spells instead of 1. A full stack of Earth I already gives 130 Strength, so the first 65 Fire II added nothing, and the Mythril Aegis came after a wait of more than 20 minutes.
 
 The rest of this document is the proposal as approved. Its trial figures also included new costs and times for stages 5 and 6.
 

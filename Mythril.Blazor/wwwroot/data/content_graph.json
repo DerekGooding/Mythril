@@ -4429,7 +4429,7 @@
       "produces": [
         {
           "targetId": "item_fire_ii",
-          "quantity": 1
+          "quantity": 2
         }
       ]
     }
@@ -4456,7 +4456,7 @@
       "produces": [
         {
           "targetId": "item_ice_ii",
-          "quantity": 1
+          "quantity": 2
         }
       ]
     }
@@ -4483,7 +4483,7 @@
       "produces": [
         {
           "targetId": "item_lightning_ii",
-          "quantity": 1
+          "quantity": 2
         }
       ]
     }
@@ -4510,7 +4510,7 @@
       "produces": [
         {
           "targetId": "item_earth_ii",
-          "quantity": 1
+          "quantity": 2
         }
       ]
     }
@@ -4537,7 +4537,7 @@
       "produces": [
         {
           "targetId": "item_water_ii",
-          "quantity": 1
+          "quantity": 2
         }
       ]
     }
