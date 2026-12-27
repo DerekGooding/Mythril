@@ -29,6 +29,7 @@ public sealed partial class WorldScreen
         Cadence cadence => $"Who equips {cadence.Name}?",
         CadenceUnlock unlock => $"Who researches {unlock.Name}?",
         RefinementData recipe => $"Who crafts {recipe.Recipe.OutputItem.Name}?",
+        QuestData { IsParty: true } party => $"Who {(ViewModel.Resources.IsGathering(party) ? "else " : "")}joins {party.Name}? Tap every hero.",
         { } quest => $"Who takes on {WorldPick.NameOf(quest)}?",
         null => _panel switch
         {

@@ -181,7 +181,12 @@ public sealed class DashboardViewModel(
 
     private string? WhyBlocked(IGameTask task, Character character)
     {
-        if (task is QuestData { Type: QuestType.Single or QuestType.Unlock } or CadenceUnlock && resourceManager.IsInProgress(task))
+        var party = task as QuestData is { IsParty: true } p ? p : null;
+        if (party is not null && resourceManager.HasRoomInParty(party))
+        {
+            if (resourceManager.GetPartyPresence(party, character) != PartyPresence.Absent) return $"{NameOf(character)} has joined already.";
+        }
+        else if (task is QuestData { Type: QuestType.Single or QuestType.Unlock } or CadenceUnlock && resourceManager.IsInProgress(task))
             return $"{task.Name} is already in progress.";
         if ((task is QuestData { Type: QuestType.Single or QuestType.Unlock } && resourceManager.IsCompleted(task.Name))
             || (task is CadenceUnlock unlock && resourceManager.UnlockedAbilities.Contains($"{unlock.CadenceName}:{unlock.Name}")))
@@ -197,6 +202,7 @@ public sealed class DashboardViewModel(
             if (!resourceManager.Inventory.Has(need.Item, need.Quantity)) return $"{task.Name} needs {need.Quantity} {need.Item.Name}.";
         }
         if (resourceManager.CanAfford(task, character)) return null;
+        if (party is not null) return $"{NameOf(character)} can't cover any stat that {task.Name} still needs.";
         return task is RefinementData full
             ? $"You can't carry more {full.Recipe.OutputItem.Name}."
             : $"{NameOf(character)}'s stats are too low for {task.Name}.";
@@ -269,7 +275,8 @@ public sealed class DashboardViewModel(
         var isAnyFinished = resourceManager.ActiveQuests.Any(q => q.IsCompleted);
         var openBefore = isAnyFinished ? OpenLocations() : [];
         var told = isAnyFinished ? resourceManager.Journal.Select(e => e.Id).ToHashSet() : [];
-        var finished = await resourceManager.CompleteFinishedTasksAsync();
+        // A party quest finishes for three heroes, but it is one quest.
+        var finished = (await resourceManager.CompleteFinishedTasksAsync()).DistinctBy(t => t.PartyQuest is { } party ? party.Name : (object)t).ToList();
         foreach (var progress in finished)
         {
             // When several tasks finish at once, nothing tells which of them brought what.

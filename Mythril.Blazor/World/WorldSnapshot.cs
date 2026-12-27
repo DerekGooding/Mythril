@@ -8,7 +8,7 @@ public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] He
 {
     /// <summary>The same for two snapshots that differ only in how far the running tasks are.</summary>
     public string Key => string.Join('|',
-        [Scene ?? "", string.Join(',', Unlocked), .. Heroes.Select(h => $"{h.Name}@{h.Location}:{string.Join('+', h.Cadences)}:{h.Task?.Id}")]);
+        [Scene ?? "", string.Join(',', Unlocked), .. Heroes.Select(h => $"{h.Name}@{h.Location}:{string.Join('+', h.Cadences)}:{h.Task?.Id}:{h.IsWaiting}")]);
 
     public static WorldSnapshot Create(ResourceManager resources, string? scene)
     {
@@ -18,7 +18,8 @@ public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] He
             scene is null ? null : resources.GetLocation(scene).Type,
             [.. resources.Characters.Select(c => new WorldHero(
                 c.Name, resources.GetHeroName(c), c.Color, resources.GetCharacterLocation(c),
-                [.. resources.JunctionManager.CurrentlyAssigned(c).Select(cadence => cadence.Name)], CurrentTask(tasks, c)))],
+                [.. resources.JunctionManager.CurrentlyAssigned(c).Select(cadence => cadence.Name)], CurrentTask(tasks, c),
+                tasks.Any(t => t.Character.Name == c.Name && t.IsWaiting)))],
             [.. resources.UsableLocations.Where(l => IsOpen(resources, l)).Select(l => l.Name)]);
     }
 
@@ -30,7 +31,7 @@ public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] He
 
     // A hero with several tasks can only be shown doing one, and a journey changes where they are.
     private static WorldTask? CurrentTask(List<QuestProgress> tasks, Character hero) => tasks
-        .Where(t => t.Character.Name == hero.Name)
+        .Where(t => t.Character.Name == hero.Name && !t.IsWaiting)
         .OrderByDescending(t => t.Item is TravelTask)
         .ThenBy(t => t.SlotIndex)
         .Select(t => new WorldTask(
@@ -46,10 +47,12 @@ public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] He
 /// <param name="Name">The hero's id, by which world.js finds their art.</param>
 /// <param name="Label">What the player calls them.</param>
 /// <param name="Cadences">What the hero has equipped, which decides their outfit.</param>
-public sealed record WorldHero(string Name, string Label, string Color, string Location, string[] Cadences, WorldTask? Task)
+/// <param name="IsWaiting">Whether the hero is at a party quest that hasn't started.</param>
+public sealed record WorldHero(string Name, string Label, string Color, string Location, string[] Cadences, WorldTask? Task, bool IsWaiting = false)
 {
     public string Status => Task switch
     {
+        null when IsWaiting => $"Waiting in {Location}",
         null => $"Idle in {Location}",
         { To: { } destination } => $"Walking to {destination}",
         _ => Task.Name,

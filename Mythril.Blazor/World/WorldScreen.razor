@@ -107,13 +107,13 @@
                         @foreach (var quest in Quests)
                         {
                             var workers = WorkersOn(quest);
-                            var taken = workers.Count > 0 && quest.Type is QuestType.Single or QuestType.Unlock;
+                            var taken = workers.Count > 0 && quest.Type is QuestType.Single or QuestType.Unlock && !(quest.IsParty && ViewModel.Resources.HasRoomInParty(quest));
                             var picked = _pick.IsPicked(quest);
                             <li @key="quest.Name" class="@(taken ? "taken" : "")" data-world-pick="@(taken ? null : _pick.Offer(quest))">
                                 <button type="button" disabled="@taken" class="@(picked ? "selected" : "")" aria-pressed="@(picked ? "true" : "false")"
                                         data-testid="@($"world-quest-{Slug(quest.Name)}")" @onclick="() => _pick.Toggle(quest)">
                                     <QuestDetails Quest="quest" />
-                                    @if (workers.Count > 0)
+                                    @if (workers.Count > 0 && !quest.IsParty)
                                     {
                                         <small class="world-workers">In progress: @string.Join(", ", workers)</small>
                                     }

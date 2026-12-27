@@ -162,7 +162,8 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
                     Enum.Parse<QuestType>(node.Data.TryGetValue("quest_type", out var qt) ? qt.ToString() ?? "Single" : "Single"),
                     node.Data["primary_stat"].ToString() ?? "Vitality", reqStats, statRews, [.. questEffects],
                     node.Data.TryGetValue("kind", out var kind) ? kind.ToString() : null,
-                    node.Data.TryGetValue("story", out var story) ? story.ToString() : null);
+                    node.Data.TryGetValue("story", out var story) ? story.ToString() : null,
+                    node.Data.TryGetValue("party", out var party) && party is JsonElement { ValueKind: JsonValueKind.True });
             }
             else if (node.Type == "Refinement" && node.InEdges.TryGetValue("requires_ability", out var abIds) && abIds.Count > 0)
             {

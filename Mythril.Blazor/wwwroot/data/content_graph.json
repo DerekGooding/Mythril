@@ -2031,11 +2031,11 @@
       "duration": 1800,
       "quest_type": "Single",
       "primary_stat": "Vitality",
+      "party": true,
       "required_stats": {
         "Strength": 100,
         "Vitality": 100,
-        "Magic": 100,
-        "Speed": 100
+        "Magic": 100
       },
       "stat_rewards": {}
     },

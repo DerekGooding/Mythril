@@ -38,9 +38,12 @@ public sealed partial class PartySimulator
                 _wantedSpells.Add(spell);
             }
 
-            var gate = _focus != null && hero.Name == _heroes[0].Name ? GetGate(_focus, hero) : null;
+            var role = _party?.Roles.FirstOrDefault(r => r.Hero.Name == hero.Name);
+            var gate = role is not null ? new Dictionary<string, int> { [role.Stat] = role.Required }
+                : _focus != null && hero.Name == _heroes[0].Name ? GetGate(_focus, hero) : null;
             var held = _junctions.Junctions.Where(j => j.Character.Name == hero.Name).ToDictionary(j => j.Stat.Name, j => j.Magic);
-            var options = IsLocked(hero) ? [.. free, .. held.Values] : free;
+            List<Item> options = IsLocked(hero) ? [.. free, .. held.Values] : [.. free];
+            options.RemoveAll(s => _party?.Roles.Any(r => r.Hero.Name != hero.Name && r.Spell == s) == true);
             var chosen = ChooseSpells(stats, options, Game.Inventory.GetQuantity, gate);
             if (Worth(chosen, gate) > Worth(held, gate) + 5)
             {
@@ -151,8 +154,9 @@ public sealed partial class PartySimulator
             _cadencePlan = PlanCadences();
         }
 
-        foreach (var (name, hero) in _cadencePlan)
+        foreach (var (name, planned) in _cadencePlan)
         {
+            var hero = _party?.Roles.FirstOrDefault(r => r.Cadence == name)?.Hero ?? planned;
             var cadence = _content.Cadences.All.First(c => c.Name == name);
             var owner = _junctions.GetAssignedCharacter(cadence);
             if (owner?.Name == hero.Name) continue;

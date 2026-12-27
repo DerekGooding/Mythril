@@ -18,6 +18,7 @@ public sealed partial class PartySimulator
     private readonly HashSet<(string Hero, int Slot)> _running = [];
     private readonly Dictionary<(string Hero, int Slot), string> _lastTask = [];
     private readonly HashSet<(MilestoneKind, string)> _seen = [];
+    private readonly HashSet<string> _joined = [];
     private readonly List<Activity> _recipes;
     private readonly PartyRun _run = new();
 
@@ -61,7 +62,8 @@ public sealed partial class PartySimulator
                 AssignIdleHeroes();
             }
 
-            var active = Game.ActiveQuests;
+            // Heroes who wait for the rest of a party don't make time pass.
+            var active = Game.ActiveQuests.Where(q => !q.IsWaiting).ToList();
             if (active.Count == 0) break;
             var next = Now + active.Min(GetSecondsLeft);
             _run.IdleWorkerSeconds += (_heroes.Sum(Game.GetTaskLimit) - active.Count) * (next - Now);
@@ -120,7 +122,11 @@ public sealed partial class PartySimulator
 
         _run.Actions.Add(new PlayerAction(Now, hero, task, slot, isRepeat));
         _lastTask[(hero.Name, slot)] = task.Name;
-        if (task is QuestData { Type: not QuestType.Recurring } quest)
+        if (task is QuestData { IsParty: true } party && !_joined.Add(party.Name))
+        {
+            // The first hero to join has already counted it.
+        }
+        else if (task is QuestData { Type: not QuestType.Recurring } quest)
             AddOneTimeTask(new OneTimeTask(Now, quest.Name, quest), quest.Requirements, quest.Rewards);
         else if (task is CadenceUnlock unlock)
             AddOneTimeTask(new OneTimeTask(Now, $"{unlock.CadenceName}:{unlock.Name}", unlock), unlock.Requirements, []);
@@ -130,7 +136,7 @@ public sealed partial class PartySimulator
 
     private void TrackNewTasks(bool isRepeat)
     {
-        foreach (var q in Game.ActiveQuests.Where(q => _running.Add(Key(q))))
+        foreach (var q in Game.ActiveQuests.Where(q => !q.IsWaiting && _running.Add(Key(q))))
         {
             var seconds = GetSecondsLeft(q);
             _run.Starts.Add(new TaskStart(Now, q.Character.Name, q.SlotIndex, q.Name, q.PrimaryStat, q.DurationSeconds, isRepeat));

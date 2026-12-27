@@ -196,7 +196,8 @@ public class PersistenceTests : BunitTestBase
                     StartTime = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Local).AddTicks(slot + 1),
                     SecondsElapsed = 10 + slot,
                     IsRepeat = slot == 0,
-                    KeepsRequirement = slot == 1
+                    KeepsRequirement = slot == 1,
+                    IsGathering = slot == 3
                 })],
             AutoQuestEnabled = GameState.Initial.AutoQuestEnabled.Add(hero.Name, true),
             LastFinishedActivity = GameState.Initial.LastFinishedActivity.Add($"{hero.Name}_0", SandboxContent.ChopWood),

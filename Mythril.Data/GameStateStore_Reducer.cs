@@ -16,6 +16,11 @@ public partial class GameStore
             CompleteQuestAction a => state with { CompletedQuests = state.CompletedQuests.Add(a.Quest.Name) },
             LockQuestAction a => state with { CompletedQuests = state.CompletedQuests.Remove(a.Quest.Name) },
             StartQuestAction a => state with { ActiveQuests = state.ActiveQuests.Add(a.Progress) },
+            StartPartyAction a => state with
+            {
+                ActiveQuests = [.. state.ActiveQuests.Select(q => q.IsWaiting && q.Name == a.QuestName
+                    ? q with { IsGathering = false, SecondsElapsed = 0, DurationSeconds = a.DurationSeconds, KeepsRequirement = a.KeepsRequirement } : q)]
+            },
             CancelQuestAction a => state with
             {
                 ActiveQuests = state.ActiveQuests.RemoveAll(a.Progress.IsSameTask),
@@ -39,7 +44,7 @@ public partial class GameStore
             TickAction a => SurgeQuests.Recharge(state, a.DeltaSeconds) with
             {
                 CurrentTime = state.CurrentTime + a.DeltaSeconds,
-                ActiveQuests = [.. state.ActiveQuests.Select(q => q with { SecondsElapsed = q.SecondsElapsed + a.DeltaSeconds })]
+                ActiveQuests = [.. state.ActiveQuests.Select(q => q.IsWaiting ? q : q with { SecondsElapsed = q.SecondsElapsed + a.DeltaSeconds })]
             },
             SkipTimeAction a => state with { CurrentTime = state.CurrentTime + a.Seconds },
             UnlockAbilityAction a => UnlockAbility(state, a, content),

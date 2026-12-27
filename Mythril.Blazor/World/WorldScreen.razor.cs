@@ -71,6 +71,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
         _pick.PickUp(key);
         if (stat is not null) Junction(stat);
         else if (hero is not null) TapHero(hero);
+        if (_pick.Current is QuestData) _pick.Clear(); // Dragging always takes one hero at a time.
         Update();
     }
 
@@ -96,8 +97,9 @@ public sealed partial class WorldScreen : IAsyncDisposable
         switch (_pick.Current)
         {
             case IDroppable item:
-                _pick.Clear();
                 ViewModel.Assign(item, Find(hero));
+                // A party quest stays picked until every hero has joined.
+                if (item is not QuestData { IsParty: true } party || !ViewModel.Resources.HasRoomInParty(party)) _pick.Clear();
                 break;
 
             case ItemQuantity { Item.ItemType: ItemType.Spell }:

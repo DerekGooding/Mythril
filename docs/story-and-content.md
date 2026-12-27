@@ -147,6 +147,12 @@ Auto-quest doesn't repeat them, so the player decides where the charges go.
 
 The Storm Warden, the Tide Warden, the Mythril Construct, Hold the Breach and the Void Sovereign take all three heroes at once, one slot each. Each hero covers a different required stat, so three balanced heroes beat one strong one. Players who already won these fights keep the win.
 
+- The player gives the quest to each hero in turn. A hero goes there and waits, which takes one of their task slots.
+- The game works out who covers which stat, and the slowest of the three decides how long the fight takes.
+- The fight starts when all three are there, every stat is covered and the cost is in stock. The party pays at that moment.
+- A waiting hero can leave alone. Once the fight has started, stopping one hero stops all of them and gives the cost back.
+- The Construct needs Strength, Vitality and Magic, no longer Speed, because there is one stat for each hero.
+
 ## Abilities and recipes
 
 Every existing cadence gets at least one new ability. Every stat can now be raised through at least three cadences, so three heroes can each raise all five.
