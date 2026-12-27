@@ -273,6 +273,7 @@ public class SoundTests : WorldTestBase
     public async Task Music_PlaysOnlyWhenTurnedOn_AndGoesOnWhereItWasLeft(bool phone)
     {
         var page = await OpenAndListenAsync(phone);
+        await LoadAsync(page, "tap");
         await PressAsync(page.GetByTestId("world-open-menu"), phone);
         await WaitForSoundAsync(page, Tap);
         await page.WaitForTimeoutAsync(500);
