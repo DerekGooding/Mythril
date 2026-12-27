@@ -20,6 +20,9 @@ public sealed class DashboardViewModel(
     private int _saveCounter;
     private int _versionClicks;
 
+    private const string NamesOffer = "hero-names";
+    private const double NamesOfferSeconds = 600;
+
     public ResourceManager Resources => resourceManager;
     public JunctionManager Junctions => junctionManager;
     public AuthService Auth => authService;
@@ -83,6 +86,15 @@ public sealed class DashboardViewModel(
         NotifyChanged();
         await persistenceService.SaveAsync();
         return true;
+    }
+
+    /// <summary>Whether to ask what the heroes are called. A new player can do that at any time during the first minutes.</summary>
+    public bool OffersNames => Story.Current is null && resourceManager.CurrentTime < NamesOfferSeconds && !resourceManager.SeenContent.Contains(NamesOffer);
+
+    public void CloseNamesOffer()
+    {
+        resourceManager.MarkSeen(NamesOffer);
+        NotifyChanged();
     }
 
     public Task SaveAsync() => persistenceService.SaveAsync();

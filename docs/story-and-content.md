@@ -38,7 +38,7 @@ This needs a `story` text on quests in the content file, and a journal panel.
 
 ## Act 1: The quiet forge (minutes 0 to 158)
 
-Built on 2026-12-27, except the pictures and the return of colour. Four numbers differ from the first plan. Recruit's Refine Scrap and Student's Refine Mixology cost more, because at the planned prices they delayed the first 35 minutes by several minutes. Two quests give more, because their rewards were below the target for their stage. Gather Archive Fragments waits for Act 2, where its fragments are used.
+Built on 2026-12-27, except the return of colour. Four numbers differ from the first plan. Recruit's Refine Scrap and Student's Refine Mixology cost more, because at the planned prices they delayed the first 35 minutes by several minutes. Two quests give more, because their rewards were below the target for their stage. Gather Archive Fragments waits for Act 2, where its fragments are used.
 
 The miners are missing, the forest is sick, and an old book teaches the first cadences. The Treant attacks anyone near the grove, but the murals show it was put there to guard something. The act ends when the party relights the small forge in the ruins. Its light can be seen from everywhere, including from the other side.
 

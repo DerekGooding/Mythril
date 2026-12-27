@@ -1,0 +1,13 @@
+@using Mythril.Data
+
+@if (Entry.Picture is { } picture && picture != _missing)
+{
+    <img src="@($"assets/story/{picture}.png")" alt="" @onerror="() => _missing = picture" />
+}
+
+@code {
+    [Parameter, EditorRequired] public StoryEntry Entry { get; set; } = null!;
+
+    /// <summary>The picture that couldn't be loaded. The story is told without it.</summary>
+    private string? _missing;
+}

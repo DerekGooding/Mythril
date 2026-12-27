@@ -9,7 +9,8 @@ public sealed record Act(string Name, string[] Opening, string[] Closing, string
 
 /// <summary>A piece of the story that the player has reached.</summary>
 /// <param name="Id">What <see cref="GameState.SeenContent"/> keeps once the player has read it.</param>
-public sealed record StoryEntry(string Id, string Title, string[] Lines);
+/// <param name="Picture">The name of its picture in assets/story, which may not exist.</param>
+public sealed record StoryEntry(string Id, string Title, string[] Lines, string? Picture = null);
 
 /// <summary>The acts of the world story. What a single quest tells is in its <see cref="QuestDetail.Story"/>.</summary>
 public class Story : IContent<Act>
@@ -38,11 +39,13 @@ public class Story : IContent<Act>
         foreach (var name in quests)
         {
             if (details.TryGetValue(name, out var detail) && detail.Story is { } story) journal.Add(new($"story:{name}", name, [story]));
-            journal.AddRange(content.Story.All.Where(a => a.EndsWith == name).Select(a => new StoryEntry($"act-end:{a.Name}", $"{a.Name}: the end", a.Closing)));
+            journal.AddRange(content.Story.All.Where(a => a.EndsWith == name).Select(a => new StoryEntry($"act-end:{a.Name}", $"{a.Name}: the end", a.Closing, $"{FileName(a)}_closing")));
             journal.AddRange(content.Story.All.Where(a => a.StartsAfter == name).Select(Open));
         }
         return journal;
 
-        static StoryEntry Open(Act act) => new($"act:{act.Name}", act.Name, act.Opening);
+        static StoryEntry Open(Act act) => new($"act:{act.Name}", act.Name, act.Opening, $"{FileName(act)}_opening");
+
+        static string FileName(Act act) => act.Name.ToLowerInvariant().Replace(' ', '_');
     }
 }

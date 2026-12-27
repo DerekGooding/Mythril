@@ -1,0 +1,14 @@
+@using Mythril.Data
+@inject ResourceManager Resources
+
+@* How many charges a surge quest has, and when the next one is back. Shows nothing for other quests. *@
+@if (Resources.GetSurge(Quest) is { } surge)
+{
+    <small class="surge @(surge.Charges == 0 ? "empty" : "")" data-testid="surge-charges">
+        ⚡ @surge.Charges of @SurgeQuests.MaxCharges charges@(surge.SecondsToNext > 0 ? $" · next in {TimeSpan.FromSeconds(Math.Ceiling(surge.SecondsToNext)):m\\:ss}" : "")
+    </small>
+}
+
+@code {
+    [Parameter, EditorRequired] public QuestData Quest { get; set; } = null!;
+}

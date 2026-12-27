@@ -103,7 +103,7 @@ public class WorldPanelTests : WorldTestBase
         var loss = page.GetByTestId("world-stat-loss");
         await Assertions.Expect(loss).ToHaveCountAsync(0);
         await PressAsync(page.GetByTestId("inventory-item-fire-i"), phone);
-        await Assertions.Expect(loss).ToContainTextAsync("Himbo's Strength has it now and would change by −");
+        await Assertions.Expect(loss).ToContainTextAsync("Wren's Strength has it now and would change by −");
 
         await PressAsync(page.GetByTestId("world-party-himbo"), phone);
         await Assertions.Expect(page.GetByTestId("world-stat-strength").GetByTestId("world-stat-delta")).ToHaveClassAsync("loss");
@@ -213,7 +213,7 @@ public class WorldPanelTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-party-himbo"), phone);
 
         var message = page.GetByTestId("snackbar-message");
-        await Assertions.Expect(message).ToHaveTextAsync("Himbo equipped Recruit");
+        await Assertions.Expect(message).ToHaveTextAsync("Wren equipped Recruit");
         var box = (await message.BoundingBoxAsync())!;
         foreach (var other in new[] { bar, panel })
         {
@@ -270,7 +270,7 @@ public class WorldPanelTests : WorldTestBase
         var recipe = page.GetByTestId("pick-refine-fire-(basic-gem):-fire-i");
 
         await DragAsync(page, recipe, page.GetByTestId("world-party-himbo"), phone);
-        await Assertions.Expect(page.GetByText("Himbo needs a cadence with Refine Fire.")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("Wren needs a cadence with Refine Fire.")).ToBeVisibleAsync();
         await ExpectTextAsync(page, "world-party-himbo", "Idle");
 
         await PressAsync(recipe, phone);
@@ -308,7 +308,7 @@ public class WorldPanelTests : WorldTestBase
             { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{DateTime.Now:O}}" }
             """);
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
-        await ExpectTextAsync(page, "world-list-village", "Protagonist, Wifu, Himbo here");
+        await ExpectTextAsync(page, "world-list-village", "Ash, Rowan, Wren here");
         await PressAsync(page.GetByTestId("world-list-forgotten-mines"), phone);
 
         await PressAsync(page.GetByTestId("world-quest-hunt-bats"), phone);
