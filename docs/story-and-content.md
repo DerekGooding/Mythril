@@ -2,7 +2,7 @@
 
 The plan for Phase 5: the world story in three acts, and the content that takes the game from about 3.5 hours to 7. Rules it follows are in [design-decisions.md](design-decisions.md) and [progression-design.md](progression-design.md).
 
-**In short:** 48 new one-time quests, 8 new repeatable hunts and gathering jobs, 4 surge quests, 5 new places, 14 new abilities, 6 new spells and 8 new monsters. There are no new cadences. A prototype with these numbers takes 7 hours in the simulator, with 10-second pauses.
+**In short:** 48 new one-time quests, 8 new repeatable hunts and gathering jobs, 4 surge quests, 5 new places, 14 new abilities, 6 new spells and 8 new monsters. There are no new cadences. A prototype with these numbers took 7 hours in the simulator, with 10-second pauses. The built game takes 6.6.
 
 ## Questions for the owner
 
@@ -36,7 +36,7 @@ The heroes are three people from the village and nothing more. The story never s
 
 This needs a `story` text on quests in the content file, and a journal panel.
 
-## Act 1: The quiet forge (minutes 0 to 158)
+## Act 1: The quiet forge (minutes 0 to 154)
 
 Built on 2026-12-27, except the return of colour. Four numbers differ from the first plan. Recruit's Refine Scrap and Student's Refine Mixology cost more, because at the planned prices they delayed the first 35 minutes by several minutes. Two quests give more, because their rewards were below the target for their stage. Gather Archive Fragments waits for Act 2, where its fragments are used.
 
@@ -58,7 +58,7 @@ The miners are missing, the forest is sick, and an old book teaches the first ca
 | Chart the Drowned Stair | Tidal Caverns | 8 min | **Vitality 45**, Speed 50 | – | 30 Blue Coral, 3,000 Gold | Deep Sea Scavenge, Follow the Dry Riverbed | The way to the Drowned Belfry |
 | Restore the Reading Room | Ancient Library | 6 min | **Magic 40** | 40 Log, 3,000 Gold | 40 Lost Parchment | Study Ancient Texts | Archive Fragments; hints for the five hidden cadences |
 
-## Act 2: Four notes (minutes 158 to 270)
+## Act 2: Four notes (minutes 154 to 260)
 
 The forge has woken the Founders' machines. The party reopens the Foundry, raises a line of conduits to the summit, and pulls bells out of the sea. In the library they learn that the Forge was put out on purpose, but not why. Three more wardens fall and each leaves a note. With root, stone, tide and storm in the door, the Mythril Construct wakes. Behind it, the rift is already open.
 
@@ -97,7 +97,7 @@ Built on 2026-12-27. The tables show the game as it is. It differs from the firs
 | Ring the Evening Bell | Village | 7 min | **Vitality 85** | 10 Bell Bronze | 10,000 Gold | Raise the Lesser Bells | Find the Lost Miners |
 | Set the Four Notes | Mythril Sanctum | 8 min | **Magic 110** | 4 Conduit | 2 Mythril Spark | Listen to the Root, Listen to the Storm, Listen to the Stone, Listen to the Tide, Open the Locked Wing | The Mythril Construct |
 
-## Act 3: What was taken (minutes 270 to 420)
+## Act 3: What was taken (minutes 260 to 394)
 
 Past the rift, the land has lost its colour and sound. The miners are here, alive and silent. The party sings them home and holds the breach, then learns from the Fallen what the sparks really are. The four old places are woken again, and the party walks to the Far Shore to give back the first spark. The Sovereign still comes for the rest. The Aegis withstands it, and the core it leaves behind lets the Great Forge burn without taking anything.
 
@@ -247,16 +247,16 @@ Built on 2026-12-27.
 
 ## Where each stage's new thing opens
 
-Minutes are from the prototype, with 10-second pauses.
+Minutes are from the built game in the simulator, with 10-second pauses.
 
 | Stage | Minutes | New stat | New places | New idea |
 |---|---|---|---|---|
-| 1. Village | 0–21 | Strength (10) | Mines, Greenwood Forest | Cadences, spells, auto-quest |
-| 2. Forest and mines | 21–62 | Magic (32), Speed (60) | Ancient Ruins, Ancient Library | Recipes that feed each other, surge quests |
-| 3. Grove | 62–92 | – | Sacred Grove, Plains | Bosses and wardens |
-| 4. Water | 92–158 | Vitality (about 105) | Hidden Oasis, Tidal Caverns | Location bonuses, faster travel |
-| 5. Peaks and foundry | 158–270 | Spirit (about 190) | Crystal Peaks, **Old Foundry**, **Drowned Belfry**, **Stormspire**, Mythril Sanctum | More task slots, industry, party quests, Tier II spells |
-| 6. The rift | 270–420 | – | Void Rift, **Quiet Fields**, **The Far Shore** | Spells as fuel, compound spells |
+| 1. Village | 0–18 | Strength (10) | Mines, Greenwood Forest | Cadences, spells, auto-quest |
+| 2. Forest and mines | 18–60 | Magic (24), Speed (57) | Ancient Ruins, Ancient Library | Recipes that feed each other, surge quests |
+| 3. Grove | 60–85 | – | Sacred Grove, Plains | Bosses and wardens |
+| 4. Water | 85–154 | Vitality (99), Spirit (142) | Hidden Oasis, Tidal Caverns | Location bonuses, faster travel |
+| 5. Peaks and foundry | 154–260 | – | Crystal Peaks, **Old Foundry**, **Drowned Belfry**, **Stormspire**, Mythril Sanctum | More task slots, industry, party quests, Tier II spells |
+| 6. The rift | 260–394 | – | Void Rift, **Quiet Fields**, **The Far Shore** | Spells as fuel, compound spells |
 
 ## For the art director
 
