@@ -26,11 +26,13 @@ public record GameState(
     string ActiveTab,
     ImmutableDictionary<string, string>? CharacterLocations = null,
     bool HasSeenPaceNote = true, // Only saves from before the progression redesign start without it.
-    ImmutableDictionary<string, string>? HeroNames = null // Hero id -> the name the player chose
+    ImmutableDictionary<string, string>? HeroNames = null, // Hero id -> the name the player chose
+    ImmutableList<string>? StoryOrder = null // The quests that told something when they were first finished, oldest first
 )
 {
     public ImmutableDictionary<string, string> CharacterLocations { get; init; } = CharacterLocations ?? [];
     public ImmutableDictionary<string, string> HeroNames { get; init; } = HeroNames ?? [];
+    public ImmutableList<string> StoryOrder { get; init; } = StoryOrder ?? [];
 
     public static GameState Initial => new(
         Inventory: [],

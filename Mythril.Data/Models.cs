@@ -158,7 +158,8 @@ public readonly record struct QuestDetail(
     Dictionary<string, int>? RequiredStats = null,
     Dictionary<string, int>? StatRewards = null,
     EffectDefinition[]? Effects = null,
-    string? Kind = null);
+    string? Kind = null,
+    string? Story = null);
 
 public readonly record struct Recipe(int InputQuantity, Item OutputItem, int OutputQuantity, ItemQuantity[]? AdditionalInputs = null);
 

@@ -202,6 +202,9 @@ public partial class ResourceManager
 
     public bool IsCompleted(string questName) => _gameStore.State.CompletedQuests.Contains(questName);
 
+    /// <summary>Whether any quest was ever finished.</summary>
+    public bool HasStarted => !_gameStore.State.CompletedQuests.IsEmpty;
+
     public void ClearCompletedQuests()
     {
         foreach (var q in _gameStore.State.CompletedQuests)

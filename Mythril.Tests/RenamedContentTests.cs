@@ -65,7 +65,8 @@ public class RenamedContentTests
 
         save.PinnedItems = ["Gold"];
         save.StarredRecipes = [recipeName];
-        save.SeenContent = ["workshop", "loc:Village", "quest:Hunt Bats", "cadence:Slayer", "ability:Slayer:Master Slayer"];
+        save.SeenContent = ["workshop", "loc:Village", "quest:Hunt Bats", "cadence:Slayer", "ability:Slayer:Master Slayer", "story:Prologue", "act:The Quiet Forge", "act-end:The Quiet Forge"];
+        save.StoryOrder = ["Visit Starting Town", "Prologue"];
         save.LastFinishedActivities = new() { ["Wifu_0"] = "Hunt Bats", ["Wifu_1"] = recipeName, ["Wifu_2"] = null };
         save.CharacterLocations["Wifu"] = "Crystal Peaks";
         return JsonSerializer.Serialize(save);
@@ -79,7 +80,7 @@ public class RenamedContentTests
         string List(IEnumerable<string> names) => string.Join(", ", names.Select(n => n.Replace(Prefix, "")).Order(StringComparer.Ordinal));
         return string.Join('\n',
             List(s.Inventory.Select(i => $"{i.Key} {i.Value}")), List(s.PinnedItems), List(s.UnlockedCadenceNames), List(s.UnlockedAbilities),
-            List(s.CompletedQuests), List(s.UnlockedLocationNames), List(s.StarredRecipes), List(s.SeenContent),
+            List(s.CompletedQuests), List(s.UnlockedLocationNames), List(s.StarredRecipes), List(s.SeenContent), string.Join(", ", s.StoryOrder).Replace(Prefix, ""),
             List(s.AssignedCadences.Select(c => $"{c.Key} {c.Value}")), List(s.Junctions.Select(j => $"{j.Character.Name} {j.Stat.Name} {j.Magic.Name}")),
             List(s.CharacterLocations.Select(l => $"{l.Key} {l.Value}")), List(s.LastFinishedActivity.Select(a => $"{a.Key} {a.Value}")),
             recipes.Replace(Prefix, ""));

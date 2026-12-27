@@ -627,6 +627,7 @@
     "name": "Prologue",
     "data": {
       "description": "Watch the intro cinematic.",
+      "story": "The hum stopped before noon. Nobody else in the village had noticed it.",
       "duration": 5,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -675,6 +676,7 @@
     "name": "Visit Starting Town",
     "data": {
       "description": "Explore the local village.",
+      "story": "Everyone is talking about the miners. They went down days ago with lamp oil for one shift.",
       "duration": 30,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -701,6 +703,7 @@
     "name": "Recover the Ancient Tome",
     "data": {
       "description": "Find the lost book of cadences.",
+      "story": "The book is full of working songs, with the steps drawn in the margins. One page has been torn out, very neatly.",
       "duration": 258,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -745,6 +748,7 @@
     "name": "Learn About Cadences",
     "data": {
       "description": "Discover the power of your inner voice.",
+      "story": "The old people call it a cadence: a way of working that keeps time with something. Nobody remembers with what.",
       "duration": 30,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -777,6 +781,7 @@
     "name": "Learn about Greenwood Forest",
     "data": {
       "description": "Hear the rumors of the local forest.",
+      "story": "The moss has turned grey and the birds have moved out. The woodcutters say it started at the old grove.",
       "duration": 30,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -874,6 +879,7 @@
     "name": "Learn about the Mines",
     "data": {
       "description": "Find out where the miners went.",
+      "story": "They were heard singing on the way down. At the third tunnel, the singing stopped.",
       "duration": 30,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -991,6 +997,7 @@
     "name": "Unlock Mining",
     "data": {
       "description": "Obtain permission to mine Iron Ore.",
+      "story": "The permit was already signed. The foreman's chair is empty, and the tea on the desk is cold.",
       "duration": 232,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -1086,6 +1093,7 @@
     "name": "Defeat Treant Guardian",
     "data": {
       "description": "Face the protector of the forest.",
+      "story": "The Treant has stopped fighting. It never left the grove, not even to win. Something is under its roots.",
       "duration": 1003,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -1125,6 +1133,7 @@
     "name": "Ancient Inscriptions",
     "data": {
       "description": "Decipher the ruins' entrance.",
+      "story": "The words over the door aren't a curse. They say who left last, and that they locked up.",
       "duration": 446,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1155,6 +1164,7 @@
     "name": "Finding the Hearth",
     "data": {
       "description": "Locate the central power source of the ruins.",
+      "story": "There is a small forge under the ruins, swept clean. Someone put it out with care.",
       "duration": 446,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1189,6 +1199,7 @@
     "name": "Rekindling the Spark",
     "data": {
       "description": "Ignite the ancient Mythril Forge.",
+      "story": "The small forge burns without smoke. Every piece of mythril in the ruins has begun to ring.",
       "duration": 1200,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1292,6 +1303,7 @@
     "name": "Locate the Hidden Oasis",
     "data": {
       "description": "Find the legendary sanctuary in the waste.",
+      "story": "The water is clear and completely still. A stone channel leads away from it, and the channel is dry.",
       "duration": 875,
       "quest_type": "Single",
       "primary_stat": "Speed",
@@ -1571,6 +1583,7 @@
     "name": "Defeat the Mythril Construct",
     "data": {
       "description": "Face the ultimate defender of the Mythril Heart.",
+      "story": "The Construct has stopped. Behind it, the last door stands open.",
       "duration": 1800,
       "quest_type": "Single",
       "primary_stat": "Vitality",
@@ -1621,6 +1634,7 @@
     "name": "Ascetic Meditation",
     "data": {
       "description": "Focus your mind to achieve permanent magical growth.",
+      "story": "In the sanctum, a spell can be heard before it is cast. A few of them stayed.",
       "duration": 600,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1649,6 +1663,7 @@
     "name": "Heavy Training",
     "data": {
       "description": "Push your body to achieve permanent physical growth.",
+      "story": "The stones of the sanctum are heavier than they look, and some of their weight comes along.",
       "duration": 600,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -1677,6 +1692,7 @@
     "name": "Breach the Rift",
     "data": {
       "description": "Tear open a stable passage into the Void Rift.",
+      "story": "On the other side, the colours stop after a few steps. So does the sound.",
       "duration": 300,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1797,6 +1813,7 @@
     "name": "Commune with the Fallen",
     "data": {
       "description": "Channel spirit energy to glean wisdom from ancient echoes.",
+      "story": "The Founders answered. They asked whether the bells are still quiet.",
       "duration": 900,
       "quest_type": "Single",
       "primary_stat": "Spirit",
@@ -1827,6 +1844,7 @@
     "name": "Forge the Mythril Aegis",
     "data": {
       "description": "Temper a legendary barrier capable of resisting the Sovereign.",
+      "story": "The shield rings when it is touched, and the rift leans away from it.",
       "duration": 1800,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1871,6 +1889,7 @@
     "name": "Defeat the Void Sovereign",
     "data": {
       "description": "Confront and vanquish the supreme ruler of the Void Rift.",
+      "story": "The Sovereign is gone, and the rift is quiet. The core it left behind is still warm.",
       "duration": 3600,
       "quest_type": "Single",
       "primary_stat": "Vitality",
@@ -1997,6 +2016,7 @@
     "name": "Channel Oasis Waters",
     "data": {
       "description": "Condense the pure springs of the oasis into crystalline form.",
+      "story": "Even in the flask, the water trembles. It keeps time with something a long way below.",
       "duration": 1646,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -2061,6 +2081,7 @@
     "name": "Master the Void",
     "data": {
       "description": "Achieve complete spiritual command over umbral energies.",
+      "story": "The shadows in the sanctum have started to wait for orders.",
       "duration": 900,
       "quest_type": "Single",
       "primary_stat": "Spirit",
@@ -2120,6 +2141,7 @@
     "name": "Defeat the Crystal Warden",
     "data": {
       "description": "Overcome the prismatic sentinel guarding the summit.",
+      "story": "The Warden broke into a thousand clear pieces. One of them is still humming.",
       "duration": 1200,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -4704,6 +4726,33 @@
         {
           "targetId": "item_water_ii",
           "quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "act_the_quiet_forge",
+    "type": "Act",
+    "name": "The Quiet Forge",
+    "data": {
+      "opening": [
+        "Long ago, the Great Forge kept the world in tune.",
+        "Then it went out. The forests turned grey, and in the far north a silence began to spread.",
+        "The village miners went down for one last shift, and have not come back.",
+        "This morning, something under the village hummed."
+      ],
+      "closing": [
+        "The forge is lit.",
+        "In the mountains, a door opens.",
+        "Far to the north, something turns to look."
+      ]
+    },
+    "in_edges": {},
+    "out_edges": {
+      "ends_with": [
+        {
+          "targetId": "quest_rekindling_the_spark",
+          "quantity": 1
         }
       ]
     }

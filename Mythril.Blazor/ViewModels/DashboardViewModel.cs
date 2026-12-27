@@ -24,12 +24,15 @@ public sealed class DashboardViewModel(
     public AuthService Auth => authService;
     public VersionService Version => versionService;
 
+    public StoryTeller Story { get; } = new(resourceManager);
+
     public bool ShowHelp { get; private set; }
     public event Action? OnChanged;
 
     public async Task InitializeAsync()
     {
         await persistenceService.LoadAsync();
+        Story.Restart();
 
         themeService.OnThemeChanged += NotifyChanged;
         versionService.OnUpdateAvailable += NotifyChanged;
@@ -101,6 +104,12 @@ public sealed class DashboardViewModel(
         NotifyChanged();
     }
 
+    public void CloseStory()
+    {
+        Story.Close();
+        NotifyChanged();
+    }
+
     public Task ToggleThemeAsync() => themeService.ToggleTheme();
 
     public void ToggleTestMode()
@@ -113,6 +122,7 @@ public sealed class DashboardViewModel(
     {
         await persistenceService.ClearSaveAsync();
         resourceManager.Initialize();
+        Story.Restart();
         snackbarService.Clear();
         snackbarService.Show("Game Reset", "warning");
         NotifyChanged();
@@ -237,10 +247,13 @@ public sealed class DashboardViewModel(
     public async Task TickOnceAsync(double deltaSeconds)
     {
         resourceManager.Tick(deltaSeconds);
+        Story.Tick(deltaSeconds);
+        var told = resourceManager.ActiveQuests.Any(q => q.IsCompleted) ? resourceManager.Journal.Select(e => e.Id).ToHashSet() : null;
         foreach (var progress in await resourceManager.CompleteFinishedTasksAsync())
         {
             snackbarService.Show($"Completed: {progress.Name}", "success");
         }
+        if (told is not null) Story.Tell(resourceManager.Journal.Where(e => !told.Contains(e.Id)));
 
         _saveCounter++;
         if (_saveCounter >= 300)

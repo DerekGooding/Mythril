@@ -208,7 +208,8 @@ public class PersistenceTests : BunitTestBase
             HasUnseenWorkshop = true,
             ActiveTab = "workshop",
             CharacterLocations = GameState.Initial.CharacterLocations.Add(hero.Name, "Forest"),
-            HeroNames = GameState.Initial.HeroNames.Add(second.Name, "Juniper")
+            HeroNames = GameState.Initial.HeroNames.Add(second.Name, "Juniper"),
+            StoryOrder = [SandboxContent.Tutorial, SandboxContent.Prologue]
         };
     }
 

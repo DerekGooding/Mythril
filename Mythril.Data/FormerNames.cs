@@ -66,6 +66,7 @@ public class FormerNames
         save.UnlockedCadences = save.UnlockedCadences.ConvertAll(Cadence);
         save.UnlockedAbilities = save.UnlockedAbilities.ConvertAll(a => GetCurrent("Ability", a));
         save.CompletedQuests = save.CompletedQuests.ConvertAll(Quest);
+        save.StoryOrder = save.StoryOrder.ConvertAll(Quest);
         save.UnlockedLocations = save.UnlockedLocations.ConvertAll(Location);
         save.StarredRecipes = save.StarredRecipes.ConvertAll(r => GetCurrent("Refinement", r));
         save.SeenContent = save.SeenContent.ConvertAll(UpdateSeen);
@@ -80,6 +81,8 @@ public class FormerNames
         {
             ["loc", var name] => $"loc:{Location(name)}",
             ["quest", var name] => $"quest:{Quest(name)}",
+            ["story", var name] => $"story:{Quest(name)}",
+            ["act" or "act-end", var name] => $"{id.Split(':')[0]}:{GetCurrent("Act", name)}",
             ["cadence", var name] => $"cadence:{Cadence(name)}",
             ["ability", var name] => $"ability:{GetCurrent("Ability", name)}",
             _ => id

@@ -69,7 +69,8 @@ public class PersistenceService(
             CharacterStatBoosts = state.CharacterPermanentStatBoosts.ToDictionary(k => k.Key, v => v.Value.ToDictionary(ik => ik.Key, iv => iv.Value)),
             LastFinishedActivities = state.LastFinishedActivity.ToDictionary(k => k.Key, v => v.Value),
             CharacterLocations = state.CharacterLocations.ToDictionary(k => k.Key, v => v.Value),
-            HeroNames = state.HeroNames.ToDictionary(k => k.Key, v => v.Value)
+            HeroNames = state.HeroNames.ToDictionary(k => k.Key, v => v.Value),
+            StoryOrder = [.. state.StoryOrder]
         };
 
         var json = JsonSerializer.Serialize(saveData, _options);
@@ -175,7 +176,8 @@ public class PersistenceService(
             ActiveTab: saveData.ActiveTab,
             CharacterLocations: saveData.CharacterLocations.ToImmutableDictionary(),
             HasSeenPaceNote: saveData.HasSeenPaceNote,
-            HeroNames: HeroNames.Change([], saveData.HeroNames.ToDictionary(n => n.Key, n => (string?)n.Value), resourceManager.Characters).Names
+            HeroNames: HeroNames.Change([], saveData.HeroNames.ToDictionary(n => n.Key, n => (string?)n.Value), resourceManager.Characters).Names,
+            StoryOrder: [.. saveData.StoryOrder]
         );
 
         gameStore.Dispatch(new SetStateAction(state));
