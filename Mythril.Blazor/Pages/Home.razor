@@ -24,6 +24,10 @@
      style="outline: none;">
 
     <HelpOverlay IsVisible="ViewModel.ShowHelp" OnClose="ViewModel.CloseHelp" />
+    @if (ViewModel.Away is { } away)
+    {
+        <AwayCard Report="away" OnClose="ViewModel.CloseAway" />
+    }
 
     <DashboardHeader CurrentTimeFormatted="@ViewModel.Resources.CurrentTimeFormatted"
                      IsAuthenticated="ViewModel.Auth.IsAuthenticated"

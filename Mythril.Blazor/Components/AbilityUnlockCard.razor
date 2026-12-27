@@ -39,9 +39,13 @@
         </div>
         <div class="card-side">
             <ul>
-                <li class="text-info">
-                    <span title="Stat used to improve task time">⚡</span> <strong>@Unlock.PrimaryStat</strong>
-                </li>
+                @if (!ResourceManager.UnlockedAbilities.Contains(abilityKey))
+                {
+                    var (time, who) = Mythril.Blazor.World.WorldScreen.DescribeFastest(ResourceManager, Unlock);
+                    <li class="text-info" data-testid="ability-time">
+                        <strong>@time</strong> to research@(who) · more <strong>@Unlock.PrimaryStat</strong> makes it faster
+                    </li>
+                }
                 @if (Unlock.Requirements is not null && Unlock.Requirements.Length > 0)
                 {
                     @foreach (var requirement in Unlock.Requirements)

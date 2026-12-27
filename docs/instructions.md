@@ -11,9 +11,11 @@ You can rename the heroes when the game starts, or later in each hero's panel.
 3. Open **Cadences** and equip one on each hero.
 4. Give repeatable quests to heroes who have nothing to do, and spend what they bring home on new abilities.
 
+Not sure what to do next? Open **Locations** and tap **What is left to do**.
+
 ## The map
 
-- **Tap a place** to see its quests and watch the heroes who are there. **Other places** and **Locations** list every place you have found, including those that aren't on the map.
+- **Tap a place** to see its quests and watch the heroes who are there. **Other places** and **Locations** list every place you have found, including those that aren't on the map and those with nothing to do now.
 - **Tap a hero** to see their stats, tasks, cadences and magic.
 - **Back** in a panel, or Esc on a keyboard, goes one step back. The line at the top of the panel shows how you got there: tap any earlier panel in it, or the map, to go straight there.
 - **What happens is shown in the picture.** Rewards rise from the hero who earned them, a hero who can't do something says why, and news comes at its top. A small portrait stands for a hero who is somewhere else.
@@ -33,9 +35,15 @@ The five stats are Strength, Vitality, Magic, Speed and Spirit. Every hero start
 
 Cancel a task in the hero's panel and you get back everything it cost.
 
+### What is left to do
+
+**Goals**, in the **Journal**, lists every quest that is done once, with its place and what it needs. Those you can start now come first.
+
+Tap an item that is missing to see which quests and recipes give it, and tap one of them to go there. In the **Inventory**, pick an item and tap **Where from?** for the same.
+
 ### Pins
 
-Tap the pin on a quest, or on an ability in Cadences, to keep what it needs in sight. The list stays at the bottom of the screen and ticks off each item and stat as you get it. When nothing is missing, the game tells you.
+Tap the pin on a quest, in its place or in **Goals**, or on an ability in Cadences, to keep what it needs in sight. The list stays at the bottom of the screen and ticks off each item and stat as you get it. When nothing is missing, the game tells you.
 
 - Tap a name in the list to go to where you can start it.
 - You can pin three things. A pin goes away when its quest or ability is done, or when you tap its ×.
@@ -73,6 +81,7 @@ Good to know:
 - The more you own of a spell, the more it adds. If you spend it, the stat drops for every hero who has it, until you make more.
 - Heroes can share a spell, so two of them can be strong with the same Fire. Each hero can put it on only one of their own stats.
 - Spells suit different stats. Fire is good for Strength, and Ice for Magic.
+- A stat with a lock can't take magic yet. Tap it to see what opens it.
 - If you unequip a cadence, the hero loses the junctions it allowed.
 - **Junction: remove** in the hero's panel clears a stat.
 - You can carry 30 of each spell at first. The Magic Pocket abilities raise that to 60 and then 100.
@@ -84,12 +93,12 @@ Good to know:
 - With an **AutoQuest** ability, a hero can repeat a quest on their own. Turn on **Auto-quest** in the hero's panel. If the quest costs something and you run out, the hero waits for more.
 - **Logistics** abilities let a hero do more than one task at once. Only one of them can be a quest that is done once; the others are for work that repeats, research and the workshop. AutoQuest I repeats only the first of them.
 - Some abilities are **auras**. They help every hero in the same place, so it can pay to work together.
-- The game saves by itself. Heroes keep working while it is closed or in the background: tasks under way finish, and recipes and AutoQuest go on for up to an hour.
+- The game saves by itself. Heroes keep working while it is closed or in the background: tasks under way finish, and recipes and AutoQuest go on for up to an hour. After a minute or more, a card tells you what everyone did.
 - If you open the game in a second tab, that one takes over with everything you did.
 
 ## The story
 
-Finishing a one-time quest tells you a little more about the Great Forge. The **Journal**, in the **Menu**, keeps all of it, newest first.
+Finishing a one-time quest tells you a little more about the Great Forge. **Story**, in the **Journal**, keeps all of it, newest first. The Journal is in the **Menu**.
 
 ## Sound
 

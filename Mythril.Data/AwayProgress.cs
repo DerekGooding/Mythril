@@ -12,7 +12,8 @@ public sealed record WorkDone(IGameTask Task, int Runs);
 /// <param name="NewPlaces">Locations that opened.</param>
 /// <param name="NewCadences">Cadences that the party can equip now.</param>
 /// <param name="HasRepeatingWorkStopped">Whether the player was away for longer than work repeats by itself.</param>
-public sealed record AwayReport(double Seconds, IReadOnlyList<WorkDone> Finished, IReadOnlyList<ItemQuantity> Gained,
+/// <param name="Heroes">What each hero finished, by their id and with what they did most often first. Those who finished nothing are missing.</param>
+public sealed record AwayReport(double Seconds, IReadOnlyList<WorkDone> Finished, IReadOnlyDictionary<string, IReadOnlyList<WorkDone>> Heroes, IReadOnlyList<ItemQuantity> Gained,
     IReadOnlyList<ItemQuantity> Used, IReadOnlyList<ItemQuantity> Lost, IReadOnlyList<string> NewPlaces, IReadOnlyList<string> NewCadences, bool HasRepeatingWorkStopped);
 
 /// <summary>
@@ -31,6 +32,7 @@ public sealed class AwayProgress(ResourceManager resources)
     private const double SecondsUntilBack = 2;
 
     private readonly List<(IGameTask Task, int Runs)> _finished = [];
+    private readonly Dictionary<string, List<(IGameTask Task, int Runs)>> _heroes = [];
     private readonly Dictionary<string, int> _lost = [];
     private GameState _before = GameState.Initial;
     private List<string> _placesBefore = [];
@@ -52,6 +54,7 @@ public sealed class AwayProgress(ResourceManager resources)
     {
         (_seconds, _secondsBack) = (0, 0);
         _finished.Clear();
+        _heroes.Clear();
         _lost.Clear();
         resources.AreRepeatsPaused = false;
     }
@@ -74,6 +77,11 @@ public sealed class AwayProgress(ResourceManager resources)
                 resources.Tick(step);
                 foreach (var task in await resources.CompleteFinishedTasksAsync())
                 {
+                    if (task.Item is not TravelTask)
+                    {
+                        if (!_heroes.TryGetValue(task.Character.Name, out var work)) _heroes[task.Character.Name] = work = [];
+                        Note(work, task.Item);
+                    }
                     // A party quest finishes for three heroes, but it is one quest.
                     if (task.PartyQuest is null || !finished.Any(f => f.PartyQuest?.Name == task.Name)) finished.Add(task);
                 }
@@ -83,7 +91,7 @@ public sealed class AwayProgress(ResourceManager resources)
         {
             resources.OnItemOverflow -= NoteLoss;
         }
-        foreach (var task in finished.Where(f => f.Item is not TravelTask)) Note(task.Item);
+        foreach (var task in finished.Where(f => f.Item is not TravelTask)) Note(_finished, task.Item);
         return finished;
     }
 
@@ -100,11 +108,11 @@ public sealed class AwayProgress(ResourceManager resources)
 
     private void NoteLoss(string item, int amount) => _lost[item] = _lost.GetValueOrDefault(item) + amount;
 
-    private void Note(IGameTask task)
+    private static void Note(List<(IGameTask Task, int Runs)> work, IGameTask task)
     {
-        var at = _finished.FindIndex(f => KeyOf(f.Task) == KeyOf(task));
-        if (at < 0) _finished.Add((task, 1));
-        else _finished[at] = (task, _finished[at].Runs + 1);
+        var at = work.FindIndex(f => KeyOf(f.Task) == KeyOf(task));
+        if (at < 0) work.Add((task, 1));
+        else work[at] = (task, work[at].Runs + 1);
     }
 
     private static string KeyOf(IGameTask task) => task is CadenceUnlock unlock ? $"{unlock.CadenceName}:{unlock.Name}" : task.Name;
@@ -117,6 +125,7 @@ public sealed class AwayProgress(ResourceManager resources)
         return new AwayReport(
             _seconds,
             [.. _finished.OrderBy(f => f.Task is RefinementData or QuestData { IsAdventure: false }).ThenByDescending(f => f.Runs).Select(f => new WorkDone(f.Task, f.Runs))],
+            _heroes.ToDictionary(h => h.Key, h => (IReadOnlyList<WorkDone>)[.. h.Value.OrderByDescending(w => w.Runs).Select(w => new WorkDone(w.Task, w.Runs))]),
             [.. changes.Where(c => c.Change > 0).Select(c => new ItemQuantity(c.Item, c.Change))],
             [.. changes.Where(c => c.Change < 0).Select(c => new ItemQuantity(c.Item, -c.Change))],
             [.. resources.Content.Items.All.Where(i => _lost.ContainsKey(i.Name)).Select(i => new ItemQuantity(i, _lost[i.Name]))],

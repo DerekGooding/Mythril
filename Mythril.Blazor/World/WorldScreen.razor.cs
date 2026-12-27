@@ -32,6 +32,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private GameState? _rendered;
     private bool _hasUpdate;
     private StoryEntry? _story;
+    private AwayReport? _away;
     private long _lastSent;
 
     private IReadOnlyList<WorldView> _trail = [];
@@ -85,12 +86,14 @@ public sealed partial class WorldScreen : IAsyncDisposable
     [JSInvokable]
     public void PressKey(string key)
     {
+        if (ViewModel.Away is not null && key != "Escape") return; // The card is in front of everything.
         switch (key)
         {
             case "1": Open(WorldPanel.Locations); break;
             case "2": Open(WorldPanel.Cadences); break;
             case "3": Open(WorldPanel.Workshop); break;
             case "Escape" when ViewModel.ShowHelp: ViewModel.CloseHelp(); break;
+            case "Escape" when ViewModel.Away is not null: ViewModel.CloseAway(); break;
             case "Escape": Show(WorldTrail.Back(_trail)); break;
             default: ViewModel.HandleKeyDown(key); break;
         }
@@ -142,13 +145,27 @@ public sealed partial class WorldScreen : IAsyncDisposable
         else if (ViewModel.Resources.UsableLocations.FirstOrDefault(l => l.Quests.Any(q => q.Name == goal.Name)) is { Name: { } location }) OpenLocation(location);
     }
 
+    private void OpenJournal() =>
+        Show(WorldTrail.Open(_trail, new(WorldPanel.Journal, ViewModel.Resources.HasUnseenStory ? JournalPanel.Story : JournalPanel.Goals)));
+
+    private void OpenGoals() => Show([new(WorldPanel.Menu), new(WorldPanel.Journal, JournalPanel.Goals)]);
+
+    private void OpenItem(string item) => Show(WorldTrail.Open(_trail, new(WorldPanel.Item, item)));
+
+    /// <summary>Goes to where the player can get an item.</summary>
+    private void OpenSource(ItemSource source)
+    {
+        if (source.Task is QuestData) OpenLocation(source.Place);
+        else Show([new(source.IsKnown ? WorldPanel.Workshop : WorldPanel.Cadences)]);
+    }
+
     private void Open(WorldPanel panel) => Show(WorldTrail.Open(_trail, new(panel)));
 
     private void Show(IReadOnlyList<WorldView> trail)
     {
         _pick.Clear();
         _trail = trail;
-        if (_panel == WorldPanel.Journal) ViewModel.Resources.MarkJournalSeen();
+        if (_trail is [.., { Panel: WorldPanel.Journal, Name: JournalPanel.Story }]) ViewModel.Resources.MarkJournalSeen();
         ViewModel.SelectTab(_panel switch { WorldPanel.Cadences => "cadence", WorldPanel.Workshop => "workshop", _ => "hand" });
         Update();
     }
@@ -170,10 +187,10 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private void HandleChanged() => _ = InvokeAsync(async () =>
     {
         var isDue = Stopwatch.GetElapsedTime(_lastSent) >= _resyncInterval;
-        // The panel of a working hero shows the progress of their tasks, the menu shows the play time, and a location when
-        // the next charge of a surge quest is back.
+        // The panel of a working hero shows the progress of their tasks, the menu shows the play time, and a location how long
+        // its tasks still take and when the next charge of a surge quest is back.
         var showsProgress = _panel == WorldPanel.Menu
-            || (_panel == WorldPanel.Location && !Store.State.SurgeRecharge.IsEmpty)
+            || (_panel == WorldPanel.Location && (!Store.State.SurgeRecharge.IsEmpty || Quests.Any(q => WorkersOn(q).Count > 0)))
             || (_panel == WorldPanel.Hero && ViewModel.Resources.ActiveQuests.Any(t => t.Character.Name == _hero));
         if (Refresh() || (isDue && showsProgress)) StateHasChanged();
         else if (isDue) await SendAsync();
@@ -198,7 +215,8 @@ public sealed partial class WorldScreen : IAsyncDisposable
         ViewModel.Notices.SetScene(_location);
         // The snapshot's key covers the tasks. Every other part of the state keeps its reference until it changes.
         var state = Store.State with { CurrentTime = 0, ActiveQuests = [], SurgeRecharge = ImmutableDictionary<string, double>.Empty };
-        var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate || ViewModel.Story.Current != _story;
+        var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate || ViewModel.Story.Current != _story || ViewModel.Away != _away;
+        _away = ViewModel.Away;
         _rendered = state;
         _hasUpdate = ViewModel.Version.IsUpdateAvailable;
         if (ViewModel.Story.Current is { } story && story != _story) ViewModel.Notices.Announce($"{story.Title}. {string.Join(" ", story.Lines)}");

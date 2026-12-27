@@ -123,9 +123,7 @@ public class AwayProgressTests : BunitTestBase
         while (SnackbarService.TryDequeue(out _)) { }
 
         await DashboardViewModel.CatchUpAsync(300);
-        SnackbarService.TryDequeue(out var summary);
-        Assert.AreEqual("You were away for 6 min. Finished: 11x Hunt Bats.", summary!.Message);
-        Assert.IsFalse(SnackbarService.TryDequeue(out _));
+        Assert.IsFalse(SnackbarService.TryDequeue(out _), "The card says it all.");
         Assert.AreEqual(11, DashboardViewModel.Away!.Finished.Single().Runs);
         DashboardViewModel.CloseAway();
         Assert.IsNull(DashboardViewModel.Away);

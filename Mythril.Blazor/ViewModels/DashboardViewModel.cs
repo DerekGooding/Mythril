@@ -377,8 +377,6 @@ public sealed class DashboardViewModel(
         {
             Away = report;
             _lost.Clear();
-            var most = report.Finished.Count > 0 ? $" Finished: {string.Join(", ", report.Finished.Take(3).Select(f => f.Runs > 1 ? $"{f.Runs}x {f.Task.Name}" : f.Task.Name))}." : "";
-            if (finished.Count > 0) snackbarService.Show(new Notice(NoticeKind.Info, $"You were away for {report.Seconds / 60:0} min.{most}"));
         }
         foreach (var progress in report is null || Away != report ? finished : [])
         {
