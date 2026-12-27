@@ -7,17 +7,40 @@
 > [!TIP]
 > **Mobile App Installation**: Mythril is a Progressive Web App (PWA). Open [https://DerekGooding.github.io/Mythril](https://DerekGooding.github.io/Mythril) on your phone (iOS Safari or Android Chrome) and tap **Install App** or **Add to Home Screen** to play locally offline!
 
-Mythril is a .NET 10 Blazor-based incremental RPG designed as a **sandbox for Agentic Software Engineering**. 
+Mythril is an incremental RPG that runs in the browser. Three heroes walk between places on a pixel-art map, and you can open any place to watch them work.
+
+![Three heroes at work in Greenwood Forest](docs/screenshots/forest.png)
+
+| | |
+|---|---|
+| ![The map with the Village and Greenwood Forest](docs/screenshots/map.png) | ![Heroes facing the Treant Guardian in the Sacred Grove](docs/screenshots/treant.png) |
+
+It plays the same on a phone:
+
+<p>
+  <img src="docs/screenshots/map-phone.png" width="32%" alt="The map on a phone">
+  <img src="docs/screenshots/quests-phone.png" width="32%" alt="The quests of Greenwood Forest on a phone">
+  <img src="docs/screenshots/hero-phone.png" width="32%" alt="A hero's stats, cadence and magic on a phone">
+</p>
+
+## ⚔️ The Game
+- **Cadences** are jobs, inspired by *Final Fantasy V* and *Tactics*. They teach abilities, and the newest one a hero has equipped decides their outfit.
+- **Junctioning**, inspired by *Final Fantasy VIII*, turns the magic you own into stats. There is no equipment and there are no levels.
+- **Quests** send heroes to other places, where they hunt, gather, study and fight. Better stats finish them sooner.
+- **The Workshop** refines what they bring home into magic and materials.
+- **The story** of the Great Forge unfolds as quests are finished, and a journal keeps it.
+
+The [How to Play](docs/instructions.md) guide explains the details, and the [face-lift plan](docs/facelift-plan.md) shows what is coming.
 
 ## 🤖 Developed by Agents
-**This project is primarily built, managed, and maintained by AI agents.**
+**This project is primarily built, managed, and maintained by AI agents, as a sandbox for agentic software engineering.**
 From architectural design and core logic implementation to the Blazor frontend and custom DevOps pipelines, Mythril demonstrates the capabilities of agent-driven development. 
 
 Agents follow [AGENTS.md](AGENTS.md). Every pull request and every push to `main` runs the tests described below, and `main` deploys only when they pass.
 
 ## 🛠️ Technical Stack & Architecture
-- **Frontend**: Blazor WebAssembly (.NET 10) utilizing advanced Flexbox/Grid layouts for full-viewport stability.
-- **Core Logic**: C# 13 / .NET 10 Libraries with a clean separation of concerns:
+- **Frontend**: Blazor WebAssembly (.NET 10) for the panels and a plain 2D canvas for the map and scenes.
+- **Core Logic**: C# / .NET 10 libraries with a clean separation of concerns:
     - `ResourceManager`: The orchestrator of game state, spatial travel (`TravelService`), location auras (`LocationAuraService`), and asynchronous progression.
     - `JunctionManager`: Handles exclusive 1-to-1 FF8 spell junctioning, Cadence assignments, and stat calculations.
     - `InventoryManager`: Manages resource collection, pinning, and capacity limits.
@@ -31,26 +54,18 @@ To ensure the game remains both technically sound and balanced, we use a custom 
 - **Path-Routed Simulation**: A character-aware simulator that models optimal gameplay paths to calculate realistic "real-world" completion times.
 - **Quantitative Flow Analysis**: Models the steady-state economy to identify "starving" activities and prevent infinite resource feedback loops.
 - **Pacing Baseline**: A test fails when total completion time moves more than 15% from the recorded baseline.
-- **Browser Tests**: Playwright plays a quest in the published game, reloads to check the save, and checks the layout on seven screen sizes.
+- **Browser Tests**: Playwright plays the published game on phone and desktop screens, by touch and by mouse. The same files are deployed when every test passes.
 - **Mutation Testing**: Stryker.NET runs weekly to measure how well the tests catch broken game logic.
-
-## ⚔️ Game Overview (Brief)
-Mythril features a job-based progression system where you manage a party of characters.
-- **Cadences**: Specialized jobs that grant unique abilities through research.
-- **Junctioning**: A tactile drag-and-drop system to assign refined magic to character stats for massive bonuses.
-- **World Progression**: Asynchronous quests that unlock new locations, refined through a workshop system.
-- **Journaling**: A persistent historical log of all character activities and achievements.
-
-*For detailed gameplay mechanics, see the [How to Play](docs/instructions.md) guide.*
 
 ## 🚀 Getting Started
 1. **Play**: `dotnet run --project Mythril.Blazor`
 2. **Test**: `dotnet test Mythril.Tests`
 3. **Browser tests**: `dotnet test Mythril.E2E` (downloads Chromium the first time)
 4. **Balance report**: `dotnet run --project Mythril.Headless`
+5. **Pictures in this README**: set `MYTHRIL_SCREENSHOTS=docs/screenshots` and run `dotnet test Mythril.E2E --filter ClassName=Mythril.E2E.ReadmeScreenshots`
 
 ---
-*Originally developed with 💖 by Gemini CLI, now powered by Antigravity and Gemini models.*
+*Originally developed with 💖 by Gemini CLI, continued with Antigravity, and now built with Claude Code.*
 
 ---  
 
