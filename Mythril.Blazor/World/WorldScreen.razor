@@ -17,7 +17,13 @@
                 <button @key="location" type="button" class="world-hotspot world-place" data-world-place="@location"
                         data-testid="@($"world-location-{Slug(location)}")" disabled="@(!unlocked)"
                         @onclick="() => OpenLocation(location)">
-                    <span>@location@(unlocked ? "" : " 🔒")</span>
+                    <span>
+                        @location
+                        @if (!unlocked)
+                        {
+                            <svg viewBox="0 0 7 8" shape-rendering="crispEdges" role="img" aria-label="Locked"><path d="M2 0h3v1H2zM1 1h1v2H1zM5 1h1v2H5zM0 3h7v5H0z" /></svg>
+                        }
+                    </span>
                 </button>
             }
             <button type="button" class="world-hotspot world-place world-elsewhere" data-world-place="" data-testid="world-elsewhere"
@@ -36,6 +42,8 @@
             </button>
         }
 
+        <WorldNotices Board="ViewModel.Notices" />
+
         <div class="world-notices">
             @if (Tip is not null)
             {
@@ -48,6 +56,10 @@
             else if (_panel == WorldPanel.None && ViewModel.OffersNames)
             {
                 <HeroNamesOffer />
+            }
+            @if (_panel == WorldPanel.None)
+            {
+                <PinnedGoals Goals="ViewModel.Resources.GetPinnedGoals()" OnOpen="OpenGoal" OnFold="StateHasChanged" />
             }
         </div>
     </div>
@@ -125,6 +137,7 @@
                                         <small class="world-workers">In progress: @string.Join(", ", workers)</small>
                                     }
                                 </button>
+                                <PinButton Goal="quest" />
                                 @if (!taken)
                                 {
                                     <span class="world-grip" data-world-grip data-testid="@($"world-grip-{Slug(quest.Name)}")" title="Drag onto a hero">⠿</span>
@@ -189,6 +202,11 @@
         </section>
     }
 
+    <div class="world-foot">
+    @if (_panel != WorldPanel.None)
+    {
+        <PinnedGoals Goals="ViewModel.Resources.GetPinnedGoals()" OnOpen="OpenGoal" />
+    }
     <nav class="world-nav" aria-label="Panels">
         @if (ViewModel.Version.IsUpdateAvailable)
         {
@@ -209,5 +227,6 @@
             </button>
         }
     </nav>
+    </div>
 </div>
 </CascadingValue>

@@ -19,6 +19,8 @@ public sealed class PanelFilters(IJSRuntime js)
         public string Recipes { get; init; } = "All";
         public string Items { get; init; } = "Materials";
         public bool SortsItemsByName { get; init; }
+        /// <summary>Whether the list of pins shows only their names.</summary>
+        public bool FoldsPins { get; init; }
     }
 
     private Choices? _current;

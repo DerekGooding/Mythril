@@ -51,6 +51,7 @@ public partial class GameStore
             UnlockCadenceAction a => state with { UnlockedCadenceNames = state.UnlockedCadenceNames.Add(a.CadenceName), HasUnseenCadence = true },
             ToggleAutoQuestAction a => state with { AutoQuestEnabled = state.AutoQuestEnabled.SetItem(a.CharacterName, a.Enabled) },
             TogglePinAction a => state with { PinnedItems = state.PinnedItems.Contains(a.ItemName) ? state.PinnedItems.Remove(a.ItemName) : state.PinnedItems.Add(a.ItemName) },
+            ToggleGoalPinAction a => state with { PinnedGoals = state.PinnedGoals.Contains(a.GoalId) ? state.PinnedGoals.Remove(a.GoalId) : state.PinnedGoals.Add(a.GoalId) },
             ToggleRecipeStarAction a => state with { StarredRecipes = state.StarredRecipes.Contains(a.RecipeKey) ? state.StarredRecipes.Remove(a.RecipeKey) : state.StarredRecipes.Add(a.RecipeKey) },
             SetMagicCapacityAction a => state with { MagicCapacity = a.Capacity },
             ClearInventoryAction => state with { Inventory = [] },

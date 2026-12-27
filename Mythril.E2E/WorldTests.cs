@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Mythril.E2E;
@@ -213,7 +214,7 @@ public class WorldTests : WorldTestBase
                 "StartTime": "2026-12-26T12:00:00", "Description": "" }] }
             """);
         // The quest in the save finishes by itself, and a repeated or new one can be given to somebody else.
-        await Assertions.Expect(page.GetByText($"Completed: {quest}")).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        await Assertions.Expect(page.GetByTestId("notices-spoken")).ToHaveTextAsync(new Regex($"Completed: {quest}|Earned: "), new() { Timeout = 20_000 });
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await PressAsync(page.GetByTestId("world-list-" + slug), phone);
         await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
@@ -438,4 +439,28 @@ public class WorldTests : WorldTestBase
                 return colours.size;
             }
             """);
+
+    /// <summary>A short quest can end while its hero still walks the last steps on the screen.</summary>
+    [TestMethod]
+    public async Task HeroWhoseTaskEndsOnTheRoad_StillArrives()
+    {
+        var page = await OpenWorldAsync(phone: false);
+        await page.EvaluateAsync(
+            """
+            async () => {
+                const { update } = await import('./js/world.js');
+                const hero = (name, location, task) => ({ name, label: name, color: '#fff', location, cadences: [], task, isWaiting: false });
+                const send = (location, task) => update({ scene: null, region: null, isRestored: true, unlocked: ['Village', 'Greenwood Forest'],
+                    heroes: [hero('Protagonist', location, task), hero('Wifu', 'Village', null), hero('Himbo', 'Village', null)] });
+                // Three times, because the page's own state can come in between.
+                for (let i = 0; i < 3; i++) {
+                    send('Village', { id: `walk ${i}-False`, name: 'Hunt Goblins', from: 'Village', to: 'Greenwood Forest', elapsed: 9.8, duration: 10 });
+                    await new Promise(done => setTimeout(done, 50));
+                    send('Greenwood Forest', null);
+                    await new Promise(done => setTimeout(done, 250));
+                }
+            }
+            """);
+        await AssertHealthyAsync(page);
+    }
 }

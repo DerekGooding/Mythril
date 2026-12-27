@@ -41,7 +41,7 @@ public sealed partial class WorldScreen
     private string Invitation => _panel switch
     {
         WorldPanel.Location => "Pick a quest, or drag one onto a hero.",
-        WorldPanel.Cadences => "Tap a cadence to see what it teaches. Equip it, or research its abilities with the hero who has it.",
+        WorldPanel.Cadences => "Tap a cadence to see what it teaches. Equip it, or give a hero one of its abilities to research.",
         WorldPanel.Workshop => "Pick a recipe, or drag one onto a hero. Refine abilities, which you research in Cadences, teach new ones.",
         WorldPanel.Inventory => "Tap an item to see what it is.",
         WorldPanel.Hero => "Pick magic and then a stat, or drag it there.",

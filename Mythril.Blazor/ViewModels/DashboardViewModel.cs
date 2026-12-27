@@ -4,6 +4,9 @@ using Mythril.Data;
 
 namespace Mythril.Blazor.ViewModels;
 
+/// <summary>What happened in the game that can be heard. The names are those of the effects in assets/sound/manifest.json.</summary>
+public enum GameSound { Complete, Craft, Unlock, Equip }
+
 public sealed class DashboardViewModel(
     ResourceManager resourceManager,
     JunctionManager junctionManager,
@@ -19,6 +22,8 @@ public sealed class DashboardViewModel(
     private Task? _loopTask;
     private int _saveCounter;
     private int _versionClicks;
+    private readonly List<(string Item, int Amount)> _lost = [];
+    private readonly Dictionary<string, bool> _pins = []; // Whether the player knows that a pinned goal is ready.
 
     private const string NamesOffer = "hero-names";
     private const double NamesOfferSeconds = 600;
@@ -30,13 +35,21 @@ public sealed class DashboardViewModel(
 
     public StoryTeller Story { get; } = new(resourceManager);
 
+    /// <summary>What the world screen tells the player. Other pages show the same messages one after another at their edge.</summary>
+    public NoticeBoard Notices { get; } = new(resourceManager);
+
+    /// <summary>Whether the game is open in another page. This one no longer plays or saves it.</summary>
+    public bool IsOpenElsewhere => persistenceService.IsOpenElsewhere;
+
     public bool ShowHelp { get; private set; }
     public event Action? OnChanged;
+    public event Action<GameSound>? OnSound;
 
     public async Task InitializeAsync()
     {
         await persistenceService.LoadAsync();
         Story.Restart();
+        persistenceService.OnOpenedElsewhere += NotifyChanged;
         await persistenceService.SaveOnLeavingAsync();
 
         themeService.OnThemeChanged += NotifyChanged;
@@ -81,7 +94,7 @@ public sealed class DashboardViewModel(
     {
         if (resourceManager.RenameHeroes(names) is { } problem)
         {
-            snackbarService.Show(problem, "warning");
+            snackbarService.Show(new Notice(NoticeKind.Refused, problem));
             return false;
         }
         NotifyChanged();
@@ -140,7 +153,8 @@ public sealed class DashboardViewModel(
         await persistenceService.ClearSaveAsync();
         Story.Restart();
         snackbarService.Clear();
-        snackbarService.Show("Game Reset", "warning");
+        Notices.Clear();
+        snackbarService.Show(new Notice(NoticeKind.Info, "Game Reset") { Text = "A new game begins" });
         NotifyChanged();
     }
 
@@ -149,7 +163,8 @@ public sealed class DashboardViewModel(
         if (item is Cadence cadence)
         {
             junctionManager.AssignCadence(cadence, character, resourceManager.UnlockedAbilities);
-            snackbarService.Show($"{NameOf(character)} equipped {cadence.Name}", "info");
+            snackbarService.Show(new Notice(NoticeKind.Equip, $"{NameOf(character)} equipped {cadence.Name}") { Hero = character.Name, Text = cadence.Name });
+            OnSound?.Invoke(GameSound.Equip);
         }
         else if (item is RefinementData refinement)
         {
@@ -159,7 +174,10 @@ public sealed class DashboardViewModel(
             }
             else
             {
-                snackbarService.Show($"This character does not have a cadence with the {refinement.Ability.Name} ability.", "warning");
+                snackbarService.Show(new Notice(NoticeKind.Refused, $"This character does not have a cadence with the {refinement.Ability.Name} ability.")
+                {
+                    Hero = character.Name, Text = $"I need a cadence with {refinement.Ability.Name}."
+                });
             }
         }
         else if (item is IGameTask task)
@@ -174,40 +192,54 @@ public sealed class DashboardViewModel(
     {
         if (item is IGameTask task && WhyBlocked(task, character) is { } reason)
         {
-            snackbarService.Show(reason, "warning");
+            snackbarService.Show(new Notice(NoticeKind.Refused, reason.Message) { Hero = character.Name, Text = reason.InTheirWords });
             return;
         }
         HandleDrop(item, character);
     }
 
-    private string? WhyBlocked(IGameTask task, Character character)
+    /// <summary>Why the character can't take the task, for a message about them and as they would say it.</summary>
+    private (string Message, string InTheirWords)? WhyBlocked(IGameTask task, Character character)
     {
+        var name = NameOf(character);
         var party = task as QuestData is { IsParty: true } p ? p : null;
         if (party is not null && resourceManager.HasRoomInParty(party))
         {
-            if (resourceManager.GetPartyPresence(party, character) != PartyPresence.Absent) return $"{NameOf(character)} has joined already.";
+            if (resourceManager.GetPartyPresence(party, character) != PartyPresence.Absent) return ($"{name} has joined already.", "I have joined already.");
         }
         else if (task is QuestData { Type: QuestType.Single or QuestType.Unlock } or CadenceUnlock && resourceManager.IsInProgress(task))
-            return $"{task.Name} is already in progress.";
+            return Both($"{task.Name} is already in progress.");
         if ((task is QuestData { Type: QuestType.Single or QuestType.Unlock } && resourceManager.IsCompleted(task.Name))
             || (task is CadenceUnlock unlock && resourceManager.UnlockedAbilities.Contains($"{unlock.CadenceName}:{unlock.Name}")))
-            return $"{task.Name} is already done.";
+            return Both($"{task.Name} is already done.");
         if (task is RefinementData recipe && !resourceManager.HasAbility(character, recipe.Ability))
-            return $"{NameOf(character)} needs a cadence with {recipe.Ability.Name}.";
+            return ($"{name} needs a cadence with {recipe.Ability.Name}.", $"I need a cadence with {recipe.Ability.Name}.");
         if (resourceManager.ActiveQuests.Count(q => q.Character.Name == character.Name) >= resourceManager.GetTaskLimit(character))
-            return $"{NameOf(character)} is busy.";
+            return ($"{name} is busy.", "I'm busy.");
         if (task is QuestData quest && resourceManager.GetSurge(quest) is { Charges: 0 } surge)
-            return $"{task.Name} has no charges left. The next one is back in {TimeSpan.FromSeconds(Math.Ceiling(surge.SecondsToNext)):m\\:ss}.";
+        {
+            var wait = $"{TimeSpan.FromSeconds(Math.Ceiling(surge.SecondsToNext)):m\\:ss}";
+            return ($"{task.Name} has no charges left. The next one is back in {wait}.", $"No charges left. The next one is back in {wait}.");
+        }
         foreach (var need in CostsOf(task))
         {
-            if (!resourceManager.Inventory.Has(need.Item, need.Quantity)) return $"{task.Name} needs {need.Quantity} {need.Item.Name}.";
+            if (!resourceManager.Inventory.Has(need.Item, need.Quantity))
+                return ($"{task.Name} needs {need.Quantity} {need.Item.Name}.", $"We need {need.Quantity} {need.Item.Name}.");
         }
         if (resourceManager.CanAfford(task, character)) return null;
-        if (party is not null) return $"{NameOf(character)} can't cover any stat that {task.Name} still needs.";
+        if (party is not null) return ($"{name} can't cover any stat that {task.Name} still needs.", "I can't cover any stat that it still needs.");
         return task is RefinementData full
-            ? $"You can't carry more {full.Recipe.OutputItem.Name}."
-            : $"{NameOf(character)}'s stats are too low for {task.Name}.";
+            ? ($"You can't carry more {full.Recipe.OutputItem.Name}.", $"We can't carry more {full.Recipe.OutputItem.Name}.")
+            : ($"{name} needs {DescribeMissingStats((QuestData)task, character)} for {task.Name}.", $"I need {DescribeMissingStats((QuestData)task, character)}.");
+
+        static (string, string) Both(string message) => (message, message);
     }
+
+    private string DescribeMissingStats(QuestData quest, Character character) => string.Join(" and ",
+        from stat in quest.RequiredStats ?? []
+        let needed = resourceManager.GetEffectiveRequiredStat(quest, character, stat.Value)
+        where junctionManager.GetStatValue(character, stat.Key) < needed
+        select $"{needed} {stat.Key}");
 
     private static IEnumerable<ItemQuantity> CostsOf(IGameTask task) => task switch
     {
@@ -232,13 +264,20 @@ public sealed class DashboardViewModel(
     {
         if (!junctionManager.CanJunction(character, statName))
         {
-            snackbarService.Show($"{NameOf(character)} needs a cadence that junctions {statName}.", "warning");
+            snackbarService.Show(new Notice(NoticeKind.Refused, $"{NameOf(character)} needs a cadence that junctions {statName}.")
+            {
+                Hero = character.Name, Text = $"I need a cadence that junctions {statName}."
+            });
             return;
         }
         var previous = junctionManager.JunctionMagic(character, new Stat(statName, ""), magic, resourceManager.UnlockedAbilities);
-        snackbarService.Show(previous is null
+        snackbarService.Show(new Notice(NoticeKind.Equip, previous is null
             ? $"{NameOf(character)} junctioned {magic.Name} to {statName}"
-            : $"Moved {magic.Name} from {NameOf(previous.Character)} ({previous.Stat.Name}) to {NameOf(character)} ({statName})");
+            : $"Moved {magic.Name} from {NameOf(previous.Character)} ({previous.Stat.Name}) to {NameOf(character)} ({statName})")
+        {
+            Hero = character.Name, Text = statName, Items = [new(magic)]
+        });
+        OnSound?.Invoke(GameSound.Equip);
         NotifyChanged();
     }
 
@@ -250,8 +289,9 @@ public sealed class DashboardViewModel(
 
     public void UnassignCadence(Cadence cadence)
     {
+        var owner = resourceManager.Characters.Where(c => junctionManager.CurrentlyAssigned(c).Any(a => a.Name == cadence.Name)).Select(c => c.Name).FirstOrDefault();
         junctionManager.Unassign(cadence, resourceManager.UnlockedAbilities);
-        snackbarService.Show($"Unequipped {cadence.Name}", "info");
+        snackbarService.Show(new Notice(NoticeKind.Equip, $"Unequipped {cadence.Name}") { Hero = owner, Text = $"{cadence.Name} off" });
         NotifyChanged();
     }
 
@@ -263,7 +303,7 @@ public sealed class DashboardViewModel(
             var newState = !authService.IsAuthenticated;
             await authService.SetDevMode(newState);
             _versionClicks = 0;
-            snackbarService.Show(newState ? "Developer mode unlocked!" : "Developer mode disabled.", newState ? "success" : "info");
+            snackbarService.Show(new Notice(NoticeKind.Info, newState ? "Developer mode unlocked!" : "Developer mode disabled."));
             NotifyChanged();
         }
     }
@@ -272,19 +312,31 @@ public sealed class DashboardViewModel(
     {
         resourceManager.Tick(deltaSeconds);
         Story.Tick(deltaSeconds);
+        Notices.Tick(deltaSeconds);
         var before = gameStore.State;
         var isAnyFinished = resourceManager.ActiveQuests.Any(q => q.IsCompleted);
         var openBefore = isAnyFinished ? OpenLocations() : [];
         var told = isAnyFinished ? resourceManager.Journal.Select(e => e.Id).ToHashSet() : [];
         // A party quest finishes for three heroes, but it is one quest.
         var finished = (await resourceManager.CompleteFinishedTasksAsync()).DistinctBy(t => t.PartyQuest is { } party ? party.Name : (object)t).ToList();
+        var newLocations = finished.Count == 0 ? [] : OpenLocations().Except(openBefore).ToList();
+        var newCadences = gameStore.State.UnlockedCadenceNames.Except(before.UnlockedCadenceNames).Order().ToList();
+        var story = finished.Count == 0 ? [] : resourceManager.Journal.Where(e => !told.Contains(e.Id)).ToList();
+        List<string> opened = [.. newLocations.Select(n => $"New place: {n}"), .. newCadences.Select(n => $"New cadence: {n}")];
         foreach (var progress in finished)
         {
             // When several tasks finish at once, nothing tells which of them brought what.
-            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, OpenLocations().Except(openBefore)) : "";
-            snackbarService.Show($"Completed: {progress.Name}{gains}", "success");
+            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, newLocations) : "";
+            var notice = NoticeOf(progress, $"Completed: {progress.Name}{gains}", opened) with { HasStory = story.Any(e => e.Title == progress.Name) };
+            if (notice.Opened.Count > 0) opened = [];
+            snackbarService.Show(notice);
         }
-        if (finished.Count > 0) Story.Tell(resourceManager.Journal.Where(e => !told.Contains(e.Id)));
+        foreach (var (item, amount) in _lost) ShowOverflow(item, amount, null);
+        _lost.Clear();
+        Story.Tell(story);
+        TellWhatIsReady();
+        var opensSomething = newLocations.Count > 0 || newCadences.Count > 0;
+        if (SoundOf(finished, opensSomething) is { } sound) OnSound?.Invoke(sound);
 
         _saveCounter++;
         // What can't be done again is saved at once.
@@ -295,6 +347,75 @@ public sealed class DashboardViewModel(
         }
         NotifyChanged();
     }
+
+    /// <summary>Pins what a quest or ability needs, or takes the pin away.</summary>
+    public void TogglePin(IGameTask goal)
+    {
+        if (!resourceManager.ToggleGoalPin(goal))
+        {
+            snackbarService.Show(new Notice(NoticeKind.Refused, $"You can pin {ResourceManager.MostPinnedGoals} things. Take a pin away first."));
+        }
+        TellWhatIsReady();
+        NotifyChanged();
+    }
+
+    /// <summary>Says once for each pin that nothing is missing any more, unless that was so when the player made it.</summary>
+    private void TellWhatIsReady()
+    {
+        if (_pins.Count == 0 && gameStore.State.PinnedGoals.IsEmpty) return;
+        var goals = resourceManager.GetPinnedGoals();
+        foreach (var gone in _pins.Keys.Except(goals.Select(g => g.Id)).ToList()) _pins.Remove(gone);
+        foreach (var goal in goals)
+        {
+            var isNew = !_pins.TryGetValue(goal.Id, out var isKnown);
+            if (!isKnown) _pins[goal.Id] = goal.IsReady || goal.IsUnderWay;
+            if (goal.IsReady && !isKnown && !isNew)
+                snackbarService.Show(new Notice(NoticeKind.Ready, $"You have all that {goal.Task.Name} needs") { Text = goal.Task.Name });
+        }
+    }
+
+    /// <summary>One sound for everything that finished at once: that of the rarest thing. Arriving somewhere has none.</summary>
+    private static GameSound? SoundOf(IEnumerable<QuestProgress> finished, bool opensSomething)
+    {
+        var tasks = finished.Select(p => p.Item).Where(t => t is not TravelTask).ToList();
+        if (opensSomething || tasks.Any(t => t is CadenceUnlock)) return GameSound.Unlock;
+        if (tasks.Any(t => t is QuestData)) return GameSound.Complete;
+        return tasks.Count > 0 ? GameSound.Craft : null;
+    }
+
+    /// <summary>What to say about a finished task. The reward of the magic that got lost is told apart from the rest.</summary>
+    private Notice NoticeOf(QuestProgress progress, string message, IReadOnlyList<string> opened)
+    {
+        var hero = progress.Character;
+        var rewards = new List<ItemQuantity>();
+        foreach (var reward in RewardsOf(progress))
+        {
+            var at = _lost.FindIndex(l => l.Item == reward.Item.Name && l.Amount <= reward.Quantity);
+            var lost = at < 0 ? 0 : _lost[at].Amount;
+            if (at >= 0)
+            {
+                _lost.RemoveAt(at);
+                ShowOverflow(reward.Item.Name, lost, hero.Name, reward.Item);
+            }
+            if (reward.Quantity > lost) rewards.Add(reward with { Quantity = reward.Quantity - lost });
+        }
+        var isForGood = progress.Item is QuestData { Type: QuestType.Single or QuestType.Unlock };
+        var kind = progress.Item switch
+        {
+            TravelTask => NoticeKind.Arrived,
+            CadenceUnlock => NoticeKind.Research,
+            _ when opened.Count > 0 && isForGood => NoticeKind.Opened,
+            _ => isForGood ? NoticeKind.Done : NoticeKind.Reward,
+        };
+        return new Notice(kind, message) { Hero = hero.Name, Text = progress.Name, Items = rewards, Opened = kind == NoticeKind.Opened ? opened : [] };
+    }
+
+    private ItemQuantity[] RewardsOf(QuestProgress progress) => progress.Item switch
+    {
+        QuestData quest => resourceManager.GetRewards(quest, progress.Character),
+        RefinementData { Recipe: var recipe } => [new(recipe.OutputItem, recipe.OutputQuantity)],
+        _ => [],
+    };
 
     private List<string> OpenLocations() => [.. resourceManager.UsableLocations.Where(l => l.Quests.Any()).Select(l => l.Name)];
 
@@ -323,6 +444,7 @@ public sealed class DashboardViewModel(
                 var now = stopwatch.Elapsed;
                 var delta = Math.Clamp((now - lastElapsed).TotalSeconds, 0.01, 1.0);
                 lastElapsed = now;
+                if (IsOpenElsewhere) return;
                 await TickOnceAsync(delta);
             }
         }
@@ -333,12 +455,21 @@ public sealed class DashboardViewModel(
 
     private void HandleItemOverflow(string itemName, int overflowAmount)
     {
-        snackbarService.Show($"Magic Capacity reached! Lost {overflowAmount}x {itemName}.", "warning");
+        _lost.Add((itemName, overflowAmount)); // The next tick knows who earned it.
         inventoryService.NotifyOverflow(itemName);
     }
 
-    private void HandleQuestStopped(QuestStopped stopped) => snackbarService.Show(
-        $"{resourceManager.GetHeroName(stopped.CharacterName)} stopped {stopped.QuestName}: it needs {stopped.RequiredValue} {stopped.StatName}.", "warning");
+    private void ShowOverflow(string itemName, int amount, string? hero, Item? item = null) =>
+        snackbarService.Show(new Notice(NoticeKind.Full, $"Magic Capacity reached! Lost {amount}x {itemName}.")
+        {
+            Hero = hero, Text = $"There is no room for more {itemName}.", Items = item is { } lost ? [new(lost, amount)] : []
+        });
+
+    private void HandleQuestStopped(QuestStopped stopped) => snackbarService.Show(new Notice(NoticeKind.Stopped,
+        $"{resourceManager.GetHeroName(stopped.CharacterName)} stopped {stopped.QuestName}: it needs {stopped.RequiredValue} {stopped.StatName}.")
+    {
+        Hero = stopped.CharacterName, Text = $"I had to stop. {stopped.QuestName} needs {stopped.RequiredValue} {stopped.StatName}."
+    });
 
     private string NameOf(Character hero) => resourceManager.GetHeroName(hero);
 
@@ -355,6 +486,7 @@ public sealed class DashboardViewModel(
         {
             try { await _loopTask; } catch (OperationCanceledException) { }
         }
+        persistenceService.OnOpenedElsewhere -= NotifyChanged;
         themeService.OnThemeChanged -= NotifyChanged;
         versionService.OnUpdateAvailable -= NotifyChanged;
         resourceManager.OnItemOverflow -= HandleItemOverflow;
