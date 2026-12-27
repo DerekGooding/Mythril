@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Mythril.Data;
 using Mythril.Headless.Simulation;
 
@@ -8,14 +7,6 @@ namespace Mythril.Tests;
 [TestClass]
 public class BalanceTests
 {
-    private const double PacingTolerance = 0.15;
-
-    // Purify the Grove turns 20 Cure I into 10 Ancient Bark, and Refine Life turns those into 50 Cure I.
-    // Empty this list when the content is fixed. Don't add to it.
-    private static readonly string[] _knownUnlimitedLoop = ["Purify the Grove", "Refine Life (Ancient Bark)"];
-
-    private sealed record PacingBaseline(double EndQuestMinutes, int Quests);
-
     private static GameContent _content = null!;
     private static PartyRun _run = null!;
 
@@ -34,19 +25,19 @@ public class BalanceTests
     [TestMethod]
     public void Pacing_MatchesTheBaseline()
     {
-        var path = Path.Combine(RepoPaths.Root, "Mythril.Tests", "pacing_baseline.json");
-        var baseline = JsonSerializer.Deserialize<PacingBaseline>(File.ReadAllText(path))!;
-        var update = $"If this is intended, update {path}.";
+        var baseline = PacingBaseline.Read();
 
-        Assert.IsGreaterThanOrEqualTo(baseline.Quests, _content.Quests.All.Length, $"Quests were removed. {update}");
+        Assert.IsGreaterThanOrEqualTo(baseline.Quests, _content.Quests.All.Length, $"Quests were removed. {PacingBaseline.HowToUpdate}");
         Assert.IsNotNull(_run.EndSeconds, "The end quest was never finished.");
-        Assert.AreEqual(baseline.EndQuestMinutes, _run.EndSeconds.Value / 60, baseline.EndQuestMinutes * PacingTolerance,
-            $"Completion time moved by more than {PacingTolerance:P0}. {update}");
+        Assert.AreEqual(baseline.EndQuestMinutes, _run.EndSeconds.Value / 60, baseline.EndQuestMinutes * PacingBaseline.Tolerance, PacingBaseline.HowToUpdate);
     }
 
     [TestMethod]
-    public void UnlimitedLoops_AreOnlyTheKnownOne() =>
-        CollectionAssert.AreEquivalent(_knownUnlimitedLoop, Economy.FindUnlimitedLoop(_content));
+    public void NoLoop_MakesUnlimitedGoods()
+    {
+        var loop = Economy.FindUnlimitedLoop(_content);
+        Assert.IsEmpty(loop, string.Join(" + ", loop));
+    }
 
     [TestMethod]
     public void Report_CoversTheRun()

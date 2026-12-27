@@ -235,7 +235,7 @@
       "augments": [
         {
           "Stat": "Strength",
-          "ModifierAtFull": 50
+          "ModifierAtFull": 60
         },
         {
           "Stat": "Magic",
@@ -256,14 +256,10 @@
       "augments": [
         {
           "Stat": "Magic",
-          "ModifierAtFull": 100
+          "ModifierAtFull": 80
         },
         {
           "Stat": "Speed",
-          "ModifierAtFull": 100
-        },
-        {
-          "Stat": "Vitality",
           "ModifierAtFull": 50
         }
       ]
@@ -280,12 +276,12 @@
       "item_type": "Spell",
       "augments": [
         {
-          "Stat": "Magic",
-          "ModifierAtFull": 150
+          "Stat": "Speed",
+          "ModifierAtFull": 110
         },
         {
-          "Stat": "Speed",
-          "ModifierAtFull": 100
+          "Stat": "Magic",
+          "ModifierAtFull": 80
         }
       ]
     },
@@ -302,11 +298,11 @@
       "augments": [
         {
           "Stat": "Strength",
-          "ModifierAtFull": 150
+          "ModifierAtFull": 120
         },
         {
           "Stat": "Vitality",
-          "ModifierAtFull": 100
+          "ModifierAtFull": 80
         }
       ]
     },
@@ -323,11 +319,11 @@
       "augments": [
         {
           "Stat": "Vitality",
-          "ModifierAtFull": 150
+          "ModifierAtFull": 110
         },
         {
           "Stat": "Speed",
-          "ModifierAtFull": 100
+          "ModifierAtFull": 70
         }
       ]
     },
@@ -344,7 +340,7 @@
       "augments": [
         {
           "Stat": "Speed",
-          "ModifierAtFull": 200
+          "ModifierAtFull": 140
         }
       ]
     },
@@ -360,12 +356,12 @@
       "item_type": "Spell",
       "augments": [
         {
-          "Stat": "Magic",
-          "ModifierAtFull": 150
+          "Stat": "Vitality",
+          "ModifierAtFull": 140
         },
         {
-          "Stat": "Vitality",
-          "ModifierAtFull": 200
+          "Stat": "Magic",
+          "ModifierAtFull": 110
         }
       ]
     },
@@ -459,7 +455,7 @@
       "augments": [
         {
           "Stat": "Spirit",
-          "ModifierAtFull": 200
+          "ModifierAtFull": 180
         },
         {
           "Stat": "Speed",
@@ -633,7 +629,7 @@
       "description": "Watch the intro cinematic.",
       "duration": 5,
       "quest_type": "Single",
-      "primary_stat": "Vitality",
+      "primary_stat": "Strength",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -642,7 +638,7 @@
       "rewards": [
         {
           "targetId": "item_gold",
-          "quantity": 100
+          "quantity": 300
         }
       ]
     }
@@ -655,7 +651,7 @@
       "description": "Complete the tutorial section of the game.",
       "duration": 30,
       "quest_type": "Recurring",
-      "primary_stat": "Vitality",
+      "primary_stat": "Strength",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -679,9 +675,9 @@
     "name": "Visit Starting Town",
     "data": {
       "description": "Explore the local village.",
-      "duration": 15,
+      "duration": 30,
       "quest_type": "Single",
-      "primary_stat": "Vitality",
+      "primary_stat": "Strength",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -694,7 +690,7 @@
       "rewards": [
         {
           "targetId": "item_gold",
-          "quantity": 100
+          "quantity": 300
         }
       ]
     }
@@ -705,10 +701,12 @@
     "name": "Recover the Ancient Tome",
     "data": {
       "description": "Find the lost book of cadences.",
-      "duration": 60,
+      "duration": 258,
       "quest_type": "Single",
-      "primary_stat": "Magic",
-      "required_stats": {},
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 25
+      },
       "stat_rewards": {}
     },
     "in_edges": {
@@ -720,13 +718,17 @@
       "consumes": [
         {
           "targetId": "item_gold",
-          "quantity": 500
+          "quantity": 1000
         }
       ],
       "rewards": [
         {
           "targetId": "item_basic_gem",
           "quantity": 5
+        },
+        {
+          "targetId": "item_mana_leaf",
+          "quantity": 10
         }
       ],
       "unlocks_cadence": [
@@ -745,7 +747,7 @@
       "description": "Discover the power of your inner voice.",
       "duration": 30,
       "quest_type": "Single",
-      "primary_stat": "Magic",
+      "primary_stat": "Strength",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -760,6 +762,12 @@
           "targetId": "cadence_recruit",
           "quantity": 1
         }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_basic_gem",
+          "quantity": 5
+        }
       ]
     }
   },
@@ -771,7 +779,7 @@
       "description": "Hear the rumors of the local forest.",
       "duration": 30,
       "quest_type": "Single",
-      "primary_stat": "Vitality",
+      "primary_stat": "Strength",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -786,6 +794,12 @@
           "targetId": "cadence_student",
           "quantity": 1
         }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_log",
+          "quantity": 10
+        }
       ]
     }
   },
@@ -795,7 +809,7 @@
     "name": "Hunt Goblins",
     "data": {
       "description": "Clear out the local goblin encampment.",
-      "duration": 60,
+      "duration": 58,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
@@ -829,7 +843,7 @@
     "name": "Chop Wood",
     "data": {
       "description": "Harvest wood from the corrupted forest.",
-      "duration": 75,
+      "duration": 58,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
@@ -876,6 +890,12 @@
           "targetId": "cadence_apprentice",
           "quantity": 1
         }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 300
+        }
       ]
     }
   },
@@ -885,9 +905,9 @@
     "name": "Hunt Bats",
     "data": {
       "description": "Clear the mine entrance of bats.",
-      "duration": 45,
+      "duration": 30,
       "quest_type": "Recurring",
-      "primary_stat": "Speed",
+      "primary_stat": "Strength",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -911,9 +931,9 @@
     "name": "Hunt Spiders",
     "data": {
       "description": "Venture deeper into the webs.",
-      "duration": 75,
+      "duration": 58,
       "quest_type": "Recurring",
-      "primary_stat": "Vitality",
+      "primary_stat": "Strength",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -941,7 +961,7 @@
     "name": "Hunt Slimes",
     "data": {
       "description": "Clear the lower levels of sticky residue.",
-      "duration": 90,
+      "duration": 58,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
@@ -967,10 +987,12 @@
     "name": "Unlock Mining",
     "data": {
       "description": "Obtain permission to mine Iron Ore.",
-      "duration": 120,
+      "duration": 232,
       "quest_type": "Single",
       "primary_stat": "Strength",
-      "required_stats": {},
+      "required_stats": {
+        "Strength": 20
+      },
       "stat_rewards": {}
     },
     "in_edges": {
@@ -982,7 +1004,13 @@
       "consumes": [
         {
           "targetId": "item_gold",
-          "quantity": 1000
+          "quantity": 2000
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_iron_ore",
+          "quantity": 20
         }
       ]
     }
@@ -993,11 +1021,11 @@
     "name": "Mine Iron Ore",
     "data": {
       "description": "Extract precious metals from the earth.",
-      "duration": 100,
+      "duration": 58,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {
-        "Strength": 15
+        "Strength": 20
       },
       "stat_rewards": {}
     },
@@ -1021,11 +1049,11 @@
     "name": "Gather Moonberries",
     "data": {
       "description": "Pick glowing fruit from the woods.",
-      "duration": 240,
+      "duration": 78,
       "quest_type": "Recurring",
       "primary_stat": "Speed",
       "required_stats": {
-        "Speed": 15
+        "Speed": 20
       },
       "stat_rewards": {}
     },
@@ -1053,11 +1081,12 @@
     "name": "Defeat Treant Guardian",
     "data": {
       "description": "Face the protector of the forest.",
-      "duration": 600,
+      "duration": 1003,
       "quest_type": "Single",
       "primary_stat": "Strength",
       "required_stats": {
-        "Strength": 25
+        "Strength": 40,
+        "Magic": 40
       },
       "stat_rewards": {}
     },
@@ -1070,13 +1099,17 @@
       "consumes": [
         {
           "targetId": "item_potion",
-          "quantity": 5
+          "quantity": 12
         }
       ],
       "rewards": [
         {
           "targetId": "item_ancient_bark",
-          "quantity": 5
+          "quantity": 30
+        },
+        {
+          "targetId": "item_moonberry",
+          "quantity": 60
         }
       ]
     }
@@ -1087,7 +1120,7 @@
     "name": "Ancient Inscriptions",
     "data": {
       "description": "Decipher the ruins' entrance.",
-      "duration": 120,
+      "duration": 446,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {},
@@ -1102,7 +1135,7 @@
       "rewards": [
         {
           "targetId": "item_gold",
-          "quantity": 500
+          "quantity": 1500
         },
         {
           "targetId": "item_lost_parchment",
@@ -1117,9 +1150,9 @@
     "name": "Finding the Hearth",
     "data": {
       "description": "Locate the central power source of the ruins.",
-      "duration": 300,
+      "duration": 446,
       "quest_type": "Single",
-      "primary_stat": "Vitality",
+      "primary_stat": "Magic",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -1136,6 +1169,10 @@
         },
         {
           "targetId": "item_crystal_shards",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_mana_leaf",
           "quantity": 20
         }
       ]
@@ -1155,7 +1192,8 @@
     },
     "in_edges": {
       "requires_quest": [
-        "quest_finding_the_hearth"
+        "quest_finding_the_hearth",
+        "quest_channel_oasis_waters"
       ]
     },
     "out_edges": {
@@ -1189,9 +1227,9 @@
     "name": "Scavenge Scrap",
     "data": {
       "description": "Search the desert sands for abandoned materials.",
-      "duration": 45,
+      "duration": 30,
       "quest_type": "Recurring",
-      "primary_stat": "Vitality",
+      "primary_stat": "Strength",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -1219,17 +1257,17 @@
     "name": "Hunt Sand-Sharks",
     "data": {
       "description": "Take down the predators of the dunes.",
-      "duration": 90,
+      "duration": 112,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {
-        "Strength": 20
+        "Strength": 40
       },
       "stat_rewards": {}
     },
     "in_edges": {
       "requires_quest": [
-        "quest_hunt_slimes"
+        "quest_defeat_treant_guardian"
       ]
     },
     "out_edges": {
@@ -1247,11 +1285,11 @@
     "name": "Locate the Hidden Oasis",
     "data": {
       "description": "Find the legendary sanctuary in the waste.",
-      "duration": 300,
+      "duration": 875,
       "quest_type": "Single",
       "primary_stat": "Speed",
       "required_stats": {
-        "Speed": 25
+        "Speed": 60
       },
       "stat_rewards": {}
     },
@@ -1269,6 +1307,10 @@
         {
           "targetId": "item_blue_coral",
           "quantity": 20
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 3000
         }
       ]
     }
@@ -1300,7 +1342,11 @@
       "rewards": [
         {
           "targetId": "item_ancient_bark",
-          "quantity": 10
+          "quantity": 2
+        },
+        {
+          "targetId": "item_moonberry",
+          "quantity": 30
         }
       ]
     }
@@ -1405,9 +1451,9 @@
     "name": "Harvest Sea-Life",
     "data": {
       "description": "Gather biological components from the Tidal Caverns.",
-      "duration": 60,
+      "duration": 155,
       "quest_type": "Recurring",
-      "primary_stat": "Vitality",
+      "primary_stat": "Speed",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -1435,11 +1481,11 @@
     "name": "Deep Sea Scavenge",
     "data": {
       "description": "Search the lightless depths for rare coral.",
-      "duration": 150,
+      "duration": 146,
       "quest_type": "Recurring",
-      "primary_stat": "Vitality",
+      "primary_stat": "Speed",
       "required_stats": {
-        "Vitality": 30
+        "Speed": 60
       },
       "stat_rewards": {}
     },
@@ -1463,7 +1509,7 @@
     "name": "Archive Sifting",
     "data": {
       "description": "Search through stacks of ancient writings.",
-      "duration": 180,
+      "duration": 95,
       "quest_type": "Recurring",
       "primary_stat": "Magic",
       "required_stats": {
@@ -1491,7 +1537,7 @@
     "name": "Study Ancient Texts",
     "data": {
       "description": "Learn from the preserved knowledge of the library.",
-      "duration": 120,
+      "duration": 112,
       "quest_type": "Recurring",
       "primary_stat": "Magic",
       "required_stats": {},
@@ -1530,7 +1576,8 @@
     },
     "in_edges": {
       "requires_quest": [
-        "quest_power_the_forge"
+        "quest_power_the_forge",
+        "quest_defeat_the_crystal_warden"
       ]
     },
     "out_edges": {
@@ -1855,9 +1902,9 @@
     "name": "Forage for Reagents",
     "data": {
       "description": "Gather wild alchemical herbs and tonics from the forest floor.",
-      "duration": 90,
+      "duration": 58,
       "quest_type": "Recurring",
-      "primary_stat": "Speed",
+      "primary_stat": "Strength",
       "required_stats": {},
       "stat_rewards": {}
     },
@@ -1882,7 +1929,7 @@
     "name": "Gather Luminous Algae",
     "data": {
       "description": "Collect glowing aquatic flora along the oasis shallows.",
-      "duration": 75,
+      "duration": 86,
       "quest_type": "Recurring",
       "primary_stat": "Speed",
       "required_stats": {
@@ -1911,7 +1958,7 @@
     "name": "Hunt Oasis Guardians",
     "data": {
       "description": "Best the armored beasts patrolling the hidden sanctuary.",
-      "duration": 120,
+      "duration": 103,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {
@@ -1941,11 +1988,12 @@
     "name": "Channel Oasis Waters",
     "data": {
       "description": "Condense the pure springs of the oasis into crystalline form.",
-      "duration": 600,
+      "duration": 1646,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
-        "Magic": 50
+        "Magic": 55,
+        "Vitality": 60
       },
       "stat_rewards": {}
     },
@@ -1959,6 +2007,14 @@
         {
           "targetId": "item_pure_water_crystal",
           "quantity": 3
+        },
+        {
+          "targetId": "item_blue_coral",
+          "quantity": 50
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 3000
         }
       ]
     },
@@ -1972,15 +2028,12 @@
       "description": "Step beyond the material veil to attune your spirit.",
       "duration": 300,
       "quest_type": "Recurring",
-      "primary_stat": "Spirit",
-      "required_stats": {
-        "Spirit": 50
-      },
+      "primary_stat": "Magic",
       "stat_rewards": {}
     },
     "in_edges": {
       "requires_quest": [
-        "quest_rekindling_the_spark"
+        "quest_defeat_the_mythril_construct"
       ]
     },
     "out_edges": {
@@ -2193,7 +2246,7 @@
     },
     "in_edges": {
       "requires_quest": [
-        "quest_visit_starting_town"
+        "quest_defeat_treant_guardian"
       ]
     },
     "out_edges": {
@@ -2483,7 +2536,7 @@
     "name": "AutoQuest I",
     "data": {
       "description": "Allows a Quest to be looped indefinitely",
-      "primary_stat": "Vitality",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2529,7 +2582,7 @@
     "name": "Alchemy I",
     "data": {
       "description": "Convert items into gold. Think of it like selling your goods. ",
-      "primary_stat": "Magic",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2574,7 +2627,7 @@
     "name": "Refine Ice",
     "data": {
       "description": "Refine items into ice magic",
-      "primary_stat": "Magic",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2582,7 +2635,7 @@
       "consumes": [
         {
           "targetId": "item_mana_leaf",
-          "quantity": 5
+          "quantity": 10
         }
       ]
     }
@@ -2593,7 +2646,7 @@
     "name": "J-Magic",
     "data": {
       "description": "Allows junctioning magic to the Magic stat",
-      "primary_stat": "Magic",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2601,11 +2654,11 @@
       "consumes": [
         {
           "targetId": "item_gold",
-          "quantity": 500
+          "quantity": 1000
         },
         {
           "targetId": "item_mana_leaf",
-          "quantity": 10
+          "quantity": 20
         }
       ]
     }
@@ -2624,11 +2677,11 @@
       "consumes": [
         {
           "targetId": "item_gold",
-          "quantity": 1000
+          "quantity": 3000
         },
         {
           "targetId": "item_mana_leaf",
-          "quantity": 20
+          "quantity": 60
         }
       ]
     },
@@ -2653,11 +2706,11 @@
       "consumes": [
         {
           "targetId": "item_fire_shard",
-          "quantity": 5
+          "quantity": 15
         },
         {
           "targetId": "item_ice_shard",
-          "quantity": 5
+          "quantity": 15
         }
       ]
     }
@@ -2668,7 +2721,7 @@
     "name": "J-Spirit",
     "data": {
       "description": "Allows junctioning magic to the Spirit stat",
-      "primary_stat": "Spirit",
+      "primary_stat": "Magic",
       "metadata": {}
     },
     "in_edges": {},
@@ -2676,11 +2729,11 @@
       "consumes": [
         {
           "targetId": "item_mana_leaf",
-          "quantity": 30
+          "quantity": 180
         },
         {
           "targetId": "item_gold",
-          "quantity": 5000
+          "quantity": 30000
         }
       ]
     }
@@ -2724,7 +2777,7 @@
     "name": "AutoQuest I",
     "data": {
       "description": "Allows a Quest to be looped indefinitely",
-      "primary_stat": "Vitality",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2732,7 +2785,7 @@
       "consumes": [
         {
           "targetId": "item_gold",
-          "quantity": 100
+          "quantity": 200
         }
       ]
     },
@@ -2758,7 +2811,7 @@
       "consumes": [
         {
           "targetId": "item_log",
-          "quantity": 10
+          "quantity": 20
         }
       ]
     },
@@ -2770,7 +2823,7 @@
     "name": "Refine Scrap",
     "data": {
       "description": "Refine basic items into gold",
-      "primary_stat": "Speed",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2778,7 +2831,7 @@
       "consumes": [
         {
           "targetId": "item_gold",
-          "quantity": 1000
+          "quantity": 2000
         }
       ]
     },
@@ -2790,7 +2843,7 @@
     "name": "Refine Mixology",
     "data": {
       "description": "Refine herbs into potions",
-      "primary_stat": "Magic",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2798,11 +2851,11 @@
       "consumes": [
         {
           "targetId": "item_herb",
-          "quantity": 30
+          "quantity": 60
         },
         {
           "targetId": "item_iron_ore",
-          "quantity": 10
+          "quantity": 20
         }
       ]
     },
@@ -2814,7 +2867,7 @@
     "name": "J-Str",
     "data": {
       "description": "Allows junctioning magic to the Strength stat",
-      "primary_stat": "Magic",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2822,11 +2875,11 @@
       "consumes": [
         {
           "targetId": "item_iron_ore",
-          "quantity": 10
+          "quantity": 20
         },
         {
           "targetId": "item_herb",
-          "quantity": 5
+          "quantity": 10
         }
       ]
     },
@@ -2846,11 +2899,11 @@
       "consumes": [
         {
           "targetId": "item_sun_baked_scale",
-          "quantity": 5
+          "quantity": 25
         },
         {
           "targetId": "item_potion",
-          "quantity": 1
+          "quantity": 5
         }
       ]
     },
@@ -2899,7 +2952,7 @@
     "name": "AutoQuest I",
     "data": {
       "description": "Allows a Quest to be looped indefinitely",
-      "primary_stat": "Vitality",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2907,7 +2960,7 @@
       "consumes": [
         {
           "targetId": "item_gold",
-          "quantity": 100
+          "quantity": 200
         }
       ]
     },
@@ -2924,7 +2977,7 @@
     "name": "Refine Fire",
     "data": {
       "description": "Refine items into fire magic",
-      "primary_stat": "Magic",
+      "primary_stat": "Strength",
       "metadata": {}
     },
     "in_edges": {},
@@ -2943,7 +2996,7 @@
     "name": "J-Speed",
     "data": {
       "description": "Allows junctioning magic to the Speed stat",
-      "primary_stat": "Speed",
+      "primary_stat": "Magic",
       "metadata": {}
     },
     "in_edges": {},
@@ -2951,7 +3004,7 @@
       "consumes": [
         {
           "targetId": "item_potion",
-          "quantity": 10
+          "quantity": 30
         }
       ]
     }
@@ -2970,11 +3023,11 @@
       "consumes": [
         {
           "targetId": "item_leather",
-          "quantity": 10
+          "quantity": 50
         },
         {
           "targetId": "item_gold",
-          "quantity": 300
+          "quantity": 1500
         }
       ]
     },
@@ -3264,7 +3317,7 @@
       "consumes": [
         {
           "targetId": "item_leather",
-          "quantity": 10
+          "quantity": 60
         }
       ]
     },
@@ -3545,7 +3598,7 @@
       "consumes": [
         {
           "targetId": "item_gold",
-          "quantity": 5000
+          "quantity": 25000
         }
       ]
     },
@@ -3571,7 +3624,7 @@
       "consumes": [
         {
           "targetId": "item_blue_coral",
-          "quantity": 10
+          "quantity": 50
         }
       ]
     },
@@ -3591,7 +3644,7 @@
       "consumes": [
         {
           "targetId": "item_leather",
-          "quantity": 2
+          "quantity": 10
         }
       ]
     },
@@ -3611,7 +3664,7 @@
       "consumes": [
         {
           "targetId": "item_leather",
-          "quantity": 2
+          "quantity": 10
         }
       ]
     },
@@ -3631,11 +3684,34 @@
       "consumes": [
         {
           "targetId": "item_blue_coral",
-          "quantity": 5
+          "quantity": 25
         }
       ]
     },
     "effects": []
+  },
+  {
+    "id": "ability_tide_caller_j_vit",
+    "type": "Ability",
+    "name": "J-Vit",
+    "data": {
+      "description": "Allows junctioning magic to the Vitality stat",
+      "primary_stat": "Speed",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_leather",
+          "quantity": 30
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 4000
+        }
+      ]
+    }
   },
   {
     "id": "cadence_tide_caller",
@@ -3673,6 +3749,10 @@
         {
           "targetId": "ability_tide_caller_j_magic",
           "quantity": 1
+        },
+        {
+          "targetId": "ability_tide_caller_j_vit",
+          "quantity": 1
         }
       ]
     }
@@ -3702,7 +3782,7 @@
     "name": "J-Spirit",
     "data": {
       "description": "Allows junctioning magic to the Spirit stat",
-      "primary_stat": "Spirit",
+      "primary_stat": "Speed",
       "metadata": {}
     },
     "in_edges": {},
@@ -3725,7 +3805,7 @@
     "name": "Refine Shadow",
     "data": {
       "description": "Distil the essence of slain foes into Shadow magic",
-      "primary_stat": "Spirit",
+      "primary_stat": "Magic",
       "metadata": {}
     },
     "in_edges": {},
@@ -3817,7 +3897,7 @@
     "type": "Refinement",
     "name": "Refine Fire - Fire I",
     "data": {
-      "primary_stat": "Magic"
+      "primary_stat": "Strength"
     },
     "in_edges": {
       "requires_ability": [
@@ -3844,7 +3924,7 @@
     "type": "Refinement",
     "name": "Refine Fire - Fire I",
     "data": {
-      "primary_stat": "Magic"
+      "primary_stat": "Strength"
     },
     "in_edges": {
       "requires_ability": [
@@ -3871,7 +3951,7 @@
     "type": "Refinement",
     "name": "Refine Ice - Ice I",
     "data": {
-      "primary_stat": "Magic"
+      "primary_stat": "Strength"
     },
     "in_edges": {
       "requires_ability": [
@@ -3899,7 +3979,7 @@
     "type": "Refinement",
     "name": "Refine Ice - Ice I",
     "data": {
-      "primary_stat": "Magic"
+      "primary_stat": "Strength"
     },
     "in_edges": {
       "requires_ability": [
@@ -3981,7 +4061,7 @@
     "type": "Refinement",
     "name": "Refine Scrap - Gold",
     "data": {
-      "primary_stat": "Speed"
+      "primary_stat": "Strength"
     },
     "in_edges": {
       "requires_ability": [
@@ -4008,7 +4088,7 @@
     "type": "Refinement",
     "name": "Refine Scrap - Gold",
     "data": {
-      "primary_stat": "Speed"
+      "primary_stat": "Strength"
     },
     "in_edges": {
       "requires_ability": [
@@ -4224,7 +4304,7 @@
     "type": "Refinement",
     "name": "Alchemy I - Gold",
     "data": {
-      "primary_stat": "Speed"
+      "primary_stat": "Strength"
     },
     "in_edges": {
       "requires_ability": [
@@ -4305,7 +4385,7 @@
     "type": "Refinement",
     "name": "Refine Shadow - Shadow I",
     "data": {
-      "primary_stat": "Spirit"
+      "primary_stat": "Magic"
     },
     "in_edges": {
       "requires_ability": [

@@ -49,7 +49,7 @@ public class ContentLoaderTests
         Assert.AreEqual(10, recruitJStr.Requirements[0].Quantity);
 
         Assert.HasCount(2, apprenticeJStr.Requirements);
-        Assert.AreEqual(10, apprenticeJStr.Requirements.First(r => r.Item.Name == "Iron Ore").Quantity);
-        Assert.AreEqual(5, apprenticeJStr.Requirements.First(r => r.Item.Name == "Herb").Quantity);
+        Assert.AreEqual(20, apprenticeJStr.Requirements.First(r => r.Item.Name == "Iron Ore").Quantity);
+        Assert.AreEqual(10, apprenticeJStr.Requirements.First(r => r.Item.Name == "Herb").Quantity);
     }
 }

@@ -106,7 +106,7 @@ public class GameTests
         await Assertions.Expect(party.GetByTestId("cancel-quest")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("snackbar-message").Filter(new() { HasText = "Completed: Prologue" }))
             .ToBeVisibleAsync(new() { Timeout = 20_000 });
-        await Assertions.Expect(page.GetByTestId("inventory-item-gold").First).ToContainTextAsync("100");
+        await Assertions.Expect(page.GetByTestId("inventory-item-gold").First).ToContainTextAsync("300");
 
         // The game autosaves every 300 ticks, about 30 seconds.
         await page.WaitForFunctionAsync(
@@ -115,7 +115,7 @@ public class GameTests
 
         await page.ReloadAsync();
         await WaitUntilPlayableAsync(page);
-        await Assertions.Expect(page.GetByTestId("inventory-item-gold").First).ToContainTextAsync("100");
+        await Assertions.Expect(page.GetByTestId("inventory-item-gold").First).ToContainTextAsync("300");
         await Assertions.Expect(village.Locator(".card", new() { HasText = "Tutorial Section" })).ToBeVisibleAsync();
         await AssertHealthyAsync(page);
     }

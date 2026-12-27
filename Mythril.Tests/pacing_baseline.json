@@ -1,4 +1,7 @@
 {
-  "EndQuestMinutes": 128.2,
+  "EndQuestMinutes": 218.1,
+  "EndQuestMinutesWithPauses": 263.2,
+  "LongestWaitMinutes": 42.8,
+  "OneTimePercent": 10.2,
   "Quests": 48
 }

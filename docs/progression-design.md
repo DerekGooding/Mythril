@@ -1,6 +1,30 @@
 # Progression redesign
 
-Status: approved by the owner on 2026-12-26.
+Status: approved by the owner on 2026-12-26. Steps 1 and 2 are built and wait for the owner's playthrough. Step 3 comes with the Phase 5 content.
+
+## What is built
+
+The formula, the research and workshop steps, both timing rules and stages 1 to 4. Stages 5 and 6 can be finished but keep most of their old costs, times and requirements, so the game is still shorter than the goal.
+
+| | Before | Built | Goal |
+|---|---|---|---|
+| Whole game, no pauses | 79 min | 218 min | |
+| Whole game, with pauses | 118 min | 263 min (4.4 hours) | 6 to 8 hours |
+| Stages 1 to 4, with pauses | | 112 min | |
+| Longest wait in stages 1 to 4 | | 14 min | 15 min |
+| Longest wait in the whole game | | 43 min | 15 min |
+| Time on one-time tasks | 15% (no pauses) | 10% | about a third |
+
+With pauses, Strength opens at about minute 10, Magic at 24, Speed at 50 and Vitality at 86. No task uses a stat before it opens, except that everything before minute 10 uses Strength.
+
+The 43-minute wait is before the Mythril Aegis. Its 180 Strength now takes a large stack of Fire II, because Tier I spells are weaker. Phase 5 has to fill that stretch or change the requirement.
+
+Two things differ from the proposal below:
+
+- **Costs have a limit but no minimum.** Many quests cost nothing on purpose, so a minimum made no sense.
+- **Purify the Grove** now gives 2 Ancient Bark and 30 Moonberries instead of 10 Ancient Bark. That closes the Cure I loop.
+
+The rest of this document is the proposal as approved. Its trial figures also included new costs and times for stages 5 and 6.
 
 **In short:** make stats speed work up steadily instead of explosively, open the five stats one at a time over the game, and never use a stat before the player can raise it. In a trial with today's 48 quests, this turned a 79-minute game into one of about 7 hours. The trial also shows that the second half needs more content, not just slower content.
 
