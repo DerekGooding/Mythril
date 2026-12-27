@@ -32,14 +32,30 @@
       "start": 0.2,
       "end": 101.252625
     },
-    "Plains": null,
+    "Plains": {
+      "versions": ["music/plains-0.mp3", "music/plains-1.mp3"],
+      "start": 0.2,
+      "end": 80.2
+    },
     "Forest": {
       "versions": ["music/forest-0.mp3", "music/forest-1.mp3"],
       "start": 0.2,
       "end": 78.460875
     },
-    "Mine": null,
-    "Water": null,
-    "Library": null
+    "Mine": {
+      "versions": ["music/mine-0.mp3", "music/mine-1.mp3"],
+      "start": 0.2,
+      "end": 80.2
+    },
+    "Water": {
+      "versions": ["music/water-0.mp3", "music/water-1.mp3"],
+      "start": 0.2,
+      "end": 81.2
+    },
+    "Library": {
+      "versions": ["music/library-0.mp3", "music/library-1.mp3"],
+      "start": 0.2,
+      "end": 82.48571875
+    }
   }
 }

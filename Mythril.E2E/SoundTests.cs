@@ -179,19 +179,14 @@ public class SoundTests : WorldTestBase
         await page.WaitForTimeoutAsync(1500);
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await PressAsync(page.GetByTestId("world-list-village"), phone);
-        await page.WaitForTimeoutAsync(1000);
-        Assert.AreSequenceEqual(new[] { "world-0.mp3" }, Music, "The plains have no track yet, so that of the map goes on.");
-
-        await PressAsync(page.GetByTestId("world-open-locations"), phone);
-        await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone);
         await WaitForTracksAsync(page, 2);
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await WaitForTracksAsync(page, 3);
-        Assert.AreSequenceEqual(new[] { "world-0.mp3", "forest-0.mp3", "world-0.mp3" }, Music);
+        Assert.AreSequenceEqual(new[] { "world-0.mp3", "plains-0.mp3", "world-0.mp3" }, Music);
 
         var tracks = await page.EvaluateAsync<double[][]>("() => sounds.filter(s => s.loop).map(s => [s.from, s.loopStart, s.loopEnd, s.length / 1000])");
         Assert.AreEqual(tracks[0][1], tracks[0][0], 0.01, "It starts at the beginning.");
-        Assert.IsGreaterThan(tracks[0][0] + 2, tracks[2][0], "The map's music goes on where it was left.");
+        Assert.IsGreaterThan(tracks[0][0] + 1, tracks[2][0], "The map's music goes on where it was left.");
         foreach (var track in tracks) Assert.IsLessThan(track[3], track[2], "The loop ends inside the file.");
         await AssertHealthyAsync(page);
     }

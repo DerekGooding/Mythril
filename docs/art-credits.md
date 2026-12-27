@@ -47,7 +47,7 @@ In `Mythril.Blazor/wwwroot/assets/sound`:
 | File | Made from |
 | --- | --- |
 | `axe-1.wav`, `axe-2.wav`, `axe-3.wav`, `strike-1.wav`, `strike-2.wav`, `strike-3.wav`, `gather-1.wav`, `gather-2.wav`, `gather-3.wav`, `pickaxe.wav`, `defeat.wav`, `complete.wav`, `unlock.wav`, `craft.wav`, `equip.wav`, `tap.wav` | Own work: calculated from sine waves and filtered noise by `tools/sound/effects.mjs`, without samples or AI models |
-| `world-0.mp3`, `world-1.mp3`, `world-2.mp3`, `world-3.mp3`, `world-4.mp3`, `world-5.mp3`, `forest-0.mp3`, `forest-1.mp3` | Own work: composed by us and calculated by `tools/sound/music.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
+| `world-0.mp3`, `world-1.mp3`, `world-2.mp3`, `world-3.mp3`, `world-4.mp3`, `world-5.mp3`, `forest-0.mp3`, `forest-1.mp3`, `plains-0.mp3`, `plains-1.mp3`, `mine-0.mp3`, `mine-1.mp3`, `water-0.mp3`, `water-1.mp3`, `library-0.mp3`, `library-1.mp3` | Own work: composed by us and calculated by `tools/sound/music.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
 
 ## Fonts
 

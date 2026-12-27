@@ -2,7 +2,7 @@
 
 What Mythril should sound like, which files that takes and how they are made. The rules for the files themselves are in [art-credits.md](art-credits.md).
 
-**Status:** Approved by the owner on 2026-12-27. The World and Forest tracks, the versions by notes recovered and the new work sounds are built.
+**Status:** Approved by the owner on 2026-12-27. The tracks of the map and all five kinds of region, the versions by notes recovered and the new work sounds are built.
 
 ## The idea
 
@@ -39,14 +39,14 @@ All tracks loop, except the ending.
 | Forest | Greenwood Forest, Sacred Grove | 1:18 | 2 | 1 |
 | Plains | Village, Sun-drenched Plains, Stormspire | 1:20 | 2 | 1 |
 | Mine | Forgotten Mines, Crystal Peaks, Old Foundry | 1:20 | 2 | 1 |
-| Library | Ancient Library, Ancient Ruins, Mythril Sanctum | 1:20 | 2 | 1 |
-| Water | Tidal Caverns, Hidden Oasis, Drowned Belfry | 1:20 | 2 | 1 |
+| Library | Ancient Library, Ancient Ruins, Mythril Sanctum | 1:22 | 2 | 1 |
+| Water | Tidal Caverns, Hidden Oasis, Drowned Belfry | 1:21 | 2 | 1 |
 | Boss | The scene of a boss fight while it is being fought | 1:10 | 1 | 2 |
 | Silence | Void Rift, Quiet Fields | 1:20 | 2 | 3 |
 | Far Shore | The Far Shore | 1:20 | 1 | 3 |
 | The First Song | The ending, once, then back to the map | 1:00 | 1 | 3 |
 
-Only World and Forest exist. Until a region has its own track, it keeps that of the map. The game already picks a track by region. Boss, Silence, Far Shore and the ending need a small addition: a track chosen by place or by running quest.
+The map and the five regions are built. A region without a track of its own keeps that of the map. The game already picks a track by region. Boss, Silence, Far Shore and the ending need a small addition: a track chosen by place or by running quest.
 
 ## Effects
 
@@ -97,7 +97,7 @@ Only one track is kept in memory, because a minute of music takes 20 MB there.
 
 1. Done: the owner chose a direction.
 2. Done: loop points, versions by notes recovered, World, Forest and the new work sounds.
-3. The other four regions.
+3. Done: the other four regions.
 4. Act 2: boss music, and the effects for bosses, parties, notes, stories and surges.
 5. Ambience.
 6. Act 3: Silence, Far Shore and the ending.
