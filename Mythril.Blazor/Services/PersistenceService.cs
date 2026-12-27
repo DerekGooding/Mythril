@@ -178,14 +178,14 @@ public class PersistenceService(
         var inventory = saveData.Inventory.ToImmutableDictionary();
         var pinnedItems = saveData.PinnedItems.ToImmutableHashSet();
 
-        var seenSpells = new HashSet<string>();
+        var seenSpells = new HashSet<(string Hero, string Spell)>(); // A hero can have a spell on one stat only.
         var junctions = saveData.Junctions.Select(j =>
         {
             var character = resourceManager.Characters.FirstOrDefault(c => c.Name == j.CharacterName);
             var stat = stats.All.FirstOrDefault(s => s.Name == j.StatName);
             var magic = items.All.FirstOrDefault(i => i.Name == j.MagicName);
             if (character.Name == null || stat.Name == null || magic.Name == null) return null;
-            if (!seenSpells.Add(magic.Name)) return null;
+            if (!seenSpells.Add((character.Name, magic.Name))) return null;
             return new Junction(character, stat, magic);
         }).Where(j => j != null).Select(j => j!).ToImmutableList();
 

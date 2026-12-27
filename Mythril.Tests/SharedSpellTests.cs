@@ -1,5 +1,9 @@
 using Bunit;
+using Microsoft.JSInterop;
+using Microsoft.JSInterop.Infrastructure;
+using Moq;
 using Mythril.Blazor.Components;
+using Mythril.Blazor.Services;
 using Mythril.Data;
 
 namespace Mythril.Tests;
@@ -47,6 +51,25 @@ public class SharedSpellTests : BunitTestBase
         Assert.AreEqual(14, JunctionManager.GetStatValue(Rowan, SandboxContent.Strength));
         CollectionAssert.AreEqual(new[] { "Ash junctioned Fire I to Strength", "Rowan junctioned Fire I to Strength" }, TakeMessages());
         Assert.HasCount(2, RenderComponent<InventoryItem>(p => p.Add(x => x.Item, new ItemQuantity(Fire, 30))).FindAll("[data-testid='spell-owner-badge']"));
+    }
+
+    [TestMethod]
+    public async Task SharedSpell_IsStillSharedAfterLoading_ButNeverOnTwoStatsOfOneHero()
+    {
+        string? stored = null;
+        JSRuntimeMock.Setup(j => j.InvokeAsync<IJSVoidResult>("localStorage.setItem", It.IsAny<object?[]>()))
+            .Callback<string, object?[]>((_, args) => stored = args[1]?.ToString()).ReturnsAsync(Mock.Of<IJSVoidResult>());
+        JSRuntimeMock.Setup(j => j.InvokeAsync<string>("localStorage.getItem", It.IsAny<object?[]>())).ReturnsAsync(() => stored!);
+        PersistenceService Persistence() => new(JSRuntimeMock.Object, ResourceManager, GameStore, Content);
+        ShareFire();
+        var twice = new Junction(Ash, Stat(SandboxContent.Magic), Fire);
+        GameStore.Dispatch(new SetStateAction(GameStore.State with { Junctions = GameStore.State.Junctions.Add(twice) }));
+
+        await Persistence().SaveAsync();
+        GameStore.Dispatch(new SetStateAction(GameState.Initial));
+        await Persistence().LoadAsync();
+
+        Assert.AreEqual("Ash Strength, Rowan Strength", JunctionsText);
     }
 
     [TestMethod]
