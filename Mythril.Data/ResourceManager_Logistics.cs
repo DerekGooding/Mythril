@@ -10,7 +10,7 @@ public partial class ResourceManager
         {
             foreach (var unlock in cadence.Abilities)
             {
-                if (UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
+                if (_gameStore.State.UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
                 {
                     foreach (var effect in unlock.Ability.Effects)
                     {
@@ -58,7 +58,7 @@ public partial class ResourceManager
         {
             foreach (var unlock in cadence.Abilities)
             {
-                if (UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
+                if (_gameStore.State.UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
                 {
                     foreach (var effect in unlock.Ability.Effects)
                     {
@@ -88,7 +88,7 @@ public partial class ResourceManager
         {
             foreach (var unlock in cadence.Abilities)
             {
-                if (UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
+                if (_gameStore.State.UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
                 {
                     foreach (var effect in unlock.Ability.Effects)
                     {

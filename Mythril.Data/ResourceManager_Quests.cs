@@ -46,26 +46,23 @@ public partial class ResourceManager
                 }
             }
 
-            int duration;
-            if (item is TravelTask travel)
-            {
-                duration = Math.Max(1, travel.BaseDurationSeconds);
-            }
-            else
-            {
-                double statValue = JunctionManager.GetStatValue(character, item.PrimaryStat);
-                duration = Math.Max(1, (int)(item.BaseDurationSeconds * Math.Pow(0.75, (statValue - 10) / 10.0)));
-                if (item is QuestData qd)
-                {
-                    var activeLoc = GetLocationForQuest(qd.Quest) ?? GetCharacterLocation(character);
-                    var speedAura = LocationAuraService.GetAuraBonus(_gameStore.State, _content, activeLoc, LocationAuraService.QuestSpeedTarget);
-                    duration = LocationAuraService.GetBoostedDuration(duration, speedAura);
-                }
-            }
-
+            var duration = GetTaskDurationSeconds(item, character);
             var progress = new QuestProgress(item, item.Description, duration, character, slot) { SecondsElapsed = initialSecondsElapsed };
             _gameStore.Dispatch(new StartQuestAction(progress));
         }
+    }
+
+    /// <summary>How long the task takes this character once they are at its location, with their current stats and auras.</summary>
+    public int GetTaskDurationSeconds(IGameTask item, Character character)
+    {
+        if (item is TravelTask travel) return Math.Max(1, travel.BaseDurationSeconds);
+
+        var duration = TaskScaling.GetDurationSeconds(item.BaseDurationSeconds, JunctionManager.GetStatValue(character, item.PrimaryStat));
+        if (item is not QuestData quest) return duration;
+
+        var location = GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character);
+        var speedAura = LocationAuraService.GetAuraBonus(_gameStore.State, _content, location, LocationAuraService.QuestSpeedTarget);
+        return LocationAuraService.GetBoostedDuration(duration, speedAura);
     }
 
     public void CancelQuest(QuestProgress progress)

@@ -35,13 +35,13 @@ public partial class ResourceManager
     public void UnlockAbility(string cadenceName, string abilityName)
     {
         var key = $"{cadenceName}:{abilityName}";
-        if (!UnlockedAbilities.Contains(key))
+        if (!_gameStore.State.UnlockedAbilities.Contains(key))
         {
             _gameStore.Dispatch(new UnlockAbilityAction(key));
         }
     }
 
     public bool HasAbility(Character character, CadenceAbility ability) => JunctionManager.CurrentlyAssigned(character).Any(cad =>
-                                                                                    cad.Abilities.Any(a => a.Ability.Name == ability.Name && UnlockedAbilities.Contains($"{cad.Name}:{a.Ability.Name}"))
+                                                                                    cad.Abilities.Any(a => a.Ability.Name == ability.Name && _gameStore.State.UnlockedAbilities.Contains($"{cad.Name}:{a.Ability.Name}"))
         );
 }

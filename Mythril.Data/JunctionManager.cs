@@ -97,7 +97,7 @@ public class JunctionManager(
         return previousOwner;
     }
 
-    private string GetJunctionAbilityName(string statName) => statName switch
+    public static string GetJunctionAbilityName(string statName) => statName switch
     {
         "Strength" => "J-Str",
         "Magic" => "J-Magic",
@@ -140,30 +140,24 @@ public class JunctionManager(
         var junction = _gameStore.State.Junctions.FirstOrDefault(j => j.Character.Name == character.Name && j.Stat.Name == statName);
         if (junction?.Magic.Name != null)
         {
-            var qty = _inventory.GetQuantity(junction.Magic);
-            var augments = _statAugments[junction.Magic];
-            var augment = augments.FirstOrDefault(a => a.Stat.Name == statName);
-            if (augment.Stat.Name != null)
-            {
-                baseValue += (int)(qty * (augment.ModifierAtFull / 100.0));
-            }
-            else
-            {
-                baseValue += qty / 10;
-            }
+            baseValue += GetJunctionBonus(junction.Magic, statName, _inventory.GetQuantity(junction.Magic));
         }
 
         return Math.Min(255, baseValue);
+    }
+
+    /// <summary>What a stack of this size adds to the stat it is junctioned to.</summary>
+    public int GetJunctionBonus(Item magic, string statName, int quantity)
+    {
+        var augment = _statAugments[magic].FirstOrDefault(a => a.Stat.Name == statName);
+        return augment.Stat.Name != null ? (int)(quantity * (augment.ModifierAtFull / 100.0)) : quantity / 10;
     }
 
     public int GetPredictedStatDelta(Character character, Stat stat, Item magic)
     {
         var currentVal = GetStatValue(character, stat.Name);
         var qty = _inventory.GetQuantity(magic);
-        var augments = _statAugments[magic];
-        var augment = augments.FirstOrDefault(a => a.Stat.Name == stat.Name);
-        var bonus = augment.Stat.Name != null ? (int)(qty * (augment.ModifierAtFull / 100.0)) : qty / 10;
-        var predicted = Math.Min(255, 10 + bonus);
+        var predicted = Math.Min(255, 10 + GetJunctionBonus(magic, stat.Name, qty));
         return predicted - currentVal;
     }
 
