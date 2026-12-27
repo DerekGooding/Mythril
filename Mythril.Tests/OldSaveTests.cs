@@ -26,6 +26,7 @@ public class OldSaveTests
         new ContentLoader(content).LoadFromGraphJson(File.ReadAllText(RepoPaths.ContentGraph));
         _game = TestEngineFactory.Create(content);
         var js = new Mock<IJSRuntime>();
+        js.Setup(j => j.InvokeAsync<IJSObjectReference>("import", It.IsAny<object?[]>())).ReturnsAsync(Mock.Of<IJSObjectReference>());
         js.Setup(j => j.InvokeAsync<string>("localStorage.getItem", It.IsAny<object?[]>())).ReturnsAsync(JsonSerializer.Serialize(_save));
         var http = new HttpClient();
         _snackbar = new SnackbarService();

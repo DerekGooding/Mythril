@@ -96,11 +96,6 @@ public class GameTests : GameTestBase
             .ToBeVisibleAsync(new() { Timeout = 20_000 });
         await Assertions.Expect(page.GetByTestId("inventory-item-gold").First).ToContainTextAsync("300");
 
-        // The game autosaves every 300 ticks, about 30 seconds.
-        await page.WaitForFunctionAsync(
-            "() => JSON.parse(localStorage.getItem('mythril_save_v3') ?? '{}').CompletedQuests?.includes('Prologue')",
-            null, new() { Timeout = 60_000 });
-
         await page.ReloadAsync();
         await WaitUntilVisibleAsync(page, Playable);
         await Assertions.Expect(page.GetByTestId("inventory-item-gold").First).ToContainTextAsync("300");

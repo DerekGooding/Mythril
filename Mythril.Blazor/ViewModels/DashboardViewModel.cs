@@ -41,6 +41,7 @@ public sealed class DashboardViewModel(
     {
         await persistenceService.LoadAsync();
         Story.Restart();
+        await persistenceService.SaveOnLeavingAsync();
 
         themeService.OnThemeChanged += NotifyChanged;
         versionService.OnUpdateAvailable += NotifyChanged;
@@ -139,8 +140,8 @@ public sealed class DashboardViewModel(
 
     public async Task ResetGameAsync()
     {
+        resourceManager.Initialize(); // First, so that nothing can save the old game after its save is gone.
         await persistenceService.ClearSaveAsync();
-        resourceManager.Initialize();
         Story.Restart();
         snackbarService.Clear();
         snackbarService.Show("Game Reset", "warning");
@@ -288,7 +289,8 @@ public sealed class DashboardViewModel(
         if (SoundOf(finished, opensSomething) is { } sound) OnSound?.Invoke(sound);
 
         _saveCounter++;
-        if (_saveCounter >= 300)
+        // What can't be done again is saved at once.
+        if (_saveCounter >= 300 || finished.Any(p => p.Item is CadenceUnlock or QuestData { Type: QuestType.Single or QuestType.Unlock }))
         {
             _saveCounter = 0;
             await persistenceService.SaveAsync();
