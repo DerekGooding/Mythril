@@ -1,6 +1,6 @@
-# Art credits
+# Art and sound credits
 
-Where every shipped image comes from and the licence that allows shipping it. Add a line here with every new asset. Nothing from Hunyuan3D, HY-Motion or MusicGen may ship.
+Where every shipped image and sound comes from and the licence that allows shipping it. Add a line here with every new asset. Nothing from Hunyuan3D, HY-Motion or MusicGen may ship.
 
 ## Sources
 
@@ -32,6 +32,12 @@ In `Mythril.Blazor/wwwroot/assets/sprites`:
 | `gold.png`, `mana_leaf.png`, `ancient_bark.png`, `moonberry.png`, `potion.png`, `herb.png`, `fire_i.png`, `ice_i.png`, `lightning_i.png`, `web.png`, `ice_shard.png`, `crystal_shards.png`, `slime.png`, `iron_ore.png`, `lost_parchment.png`, `mythril_spark.png` | Own work |
 | Every other icon | Older than this list, and its origin isn't recorded. To be replaced. |
 
+In `Mythril.Blazor/wwwroot/assets/sound`:
+
+| File | Made from |
+| --- | --- |
+| `axe.wav`, `pickaxe.wav`, `strike.wav`, `gather.wav`, `defeat.wav`, `complete.wav`, `unlock.wav`, `craft.wav`, `equip.wav`, `tap.wav` | Own work: calculated from sine waves and filtered noise by a script of ours, without samples or AI models |
+
 ## Fonts
 
 None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Open Font License 1.1, so they may ship if their licence texts ship with them.
@@ -47,3 +53,11 @@ None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Ope
 - `sprites`: the props, as x, y, width and height in the `props` image.
 - `tiles`: the ground of the map.
 - `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over.
+
+## Sound manifest
+
+`assets/sound/manifest.json` tells `js/sound.js` what there is to hear. Whatever is missing is silent.
+
+- `effects`: a file for each effect. Those named in `GameSound` follow what happens in the game, `tap` is for buttons and `defeat` for a monster that falls.
+- `work`: the effect of a clip, and the frame of it in which the tool or hand arrives. `onMonster` replaces the effect in a hunt.
+- `music`: a looping track for each kind of region, and `World` for the map. `null` means that there is none yet.

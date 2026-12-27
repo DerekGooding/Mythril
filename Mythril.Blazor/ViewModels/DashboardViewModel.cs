@@ -4,6 +4,9 @@ using Mythril.Data;
 
 namespace Mythril.Blazor.ViewModels;
 
+/// <summary>What happened in the game that can be heard. The names are those of the effects in assets/sound/manifest.json.</summary>
+public enum GameSound { Complete, Craft, Unlock, Equip }
+
 public sealed class DashboardViewModel(
     ResourceManager resourceManager,
     JunctionManager junctionManager,
@@ -27,6 +30,7 @@ public sealed class DashboardViewModel(
 
     public bool ShowHelp { get; private set; }
     public event Action? OnChanged;
+    public event Action<GameSound>? OnSound;
 
     public async Task InitializeAsync()
     {
@@ -114,6 +118,7 @@ public sealed class DashboardViewModel(
         {
             junctionManager.AssignCadence(cadence, character, resourceManager.UnlockedAbilities);
             snackbarService.Show($"{character.Name} equipped {cadence.Name}", "info");
+            OnSound?.Invoke(GameSound.Equip);
         }
         else if (item is RefinementData refinement)
         {
@@ -195,6 +200,7 @@ public sealed class DashboardViewModel(
         snackbarService.Show(previous is null
             ? $"{character.Name} junctioned {magic.Name} to {statName}"
             : $"Moved {magic.Name} from {previous.Character.Name} ({previous.Stat.Name}) to {character.Name} ({statName})");
+        OnSound?.Invoke(GameSound.Equip);
         NotifyChanged();
     }
 
@@ -230,12 +236,15 @@ public sealed class DashboardViewModel(
         var before = gameStore.State;
         var openBefore = resourceManager.ActiveQuests.Any(q => q.IsCompleted) ? OpenLocations() : [];
         var finished = await resourceManager.CompleteFinishedTasksAsync();
+        var newLocations = finished.Count == 0 ? [] : OpenLocations().Except(openBefore).ToList();
         foreach (var progress in finished)
         {
             // When several tasks finish at once, nothing tells which of them brought what.
-            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, OpenLocations().Except(openBefore)) : "";
+            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, newLocations) : "";
             snackbarService.Show($"Completed: {progress.Name}{gains}", "success");
         }
+        var opensSomething = newLocations.Count > 0 || gameStore.State.UnlockedCadenceNames.Except(before.UnlockedCadenceNames).Any();
+        if (SoundOf(finished, opensSomething) is { } sound) OnSound?.Invoke(sound);
 
         _saveCounter++;
         if (_saveCounter >= 300)
@@ -244,6 +253,15 @@ public sealed class DashboardViewModel(
             await persistenceService.SaveAsync();
         }
         NotifyChanged();
+    }
+
+    /// <summary>One sound for everything that finished at once: that of the rarest thing. Arriving somewhere has none.</summary>
+    private static GameSound? SoundOf(IEnumerable<QuestProgress> finished, bool opensSomething)
+    {
+        var tasks = finished.Select(p => p.Item).Where(t => t is not TravelTask).ToList();
+        if (opensSomething || tasks.Any(t => t is CadenceUnlock)) return GameSound.Unlock;
+        if (tasks.Any(t => t is QuestData)) return GameSound.Complete;
+        return tasks.Count > 0 ? GameSound.Craft : null;
     }
 
     private List<string> OpenLocations() => [.. resourceManager.UsableLocations.Where(l => l.Quests.Any()).Select(l => l.Name)];

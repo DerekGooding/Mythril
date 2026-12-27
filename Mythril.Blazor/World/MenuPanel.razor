@@ -5,6 +5,7 @@
     <button type="button" data-testid="world-help" @onclick="OnHelp">Help</button>
     <button type="button" data-testid="world-feedback" @onclick="OnFeedback">Send feedback</button>
     <PwaInstallButton />
+    <SoundSettings />
     @if (ViewModel.Auth.IsAuthenticated)
     {
         <button type="button" aria-pressed="@(ViewModel.Resources.IsTestMode ? "true" : "false")" data-testid="test-mode-toggle"

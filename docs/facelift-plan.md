@@ -46,7 +46,8 @@ Done when: it holds 30 frames per second on the owner's phone, which is still to
 - [ ] An outfit for each of the 10 cadences on each hero. The equipped cadence with the highest priority sets the look.
 - [ ] Animated monsters for every hunting quest.
 - [ ] Icons for every item, stat, ability and cadence. 13 of the 40 items have none today.
-- [ ] Sound effects, and a music loop for each region. Both have their own volume control, and music is off until the player turns it on.
+- [x] Sound effects. Sounds and music each have a volume control in the menu, and music is off until the player turns it on. Work is heard only in its scene, and a sound that keeps coming back gets quieter.
+- [ ] A music loop for the map and for each kind of region. The player for them is ready: `assets/sound/manifest.json` has a place for each track.
 - [ ] Remove the old screen, `?world=0`, its links and the light theme, once the new screen has been live for one release.
 
 ## Phase 5: Content and story
