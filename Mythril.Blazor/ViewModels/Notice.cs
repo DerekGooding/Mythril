@@ -19,6 +19,8 @@ public enum NoticeKind
     Opened,
     /// <summary>A cadence has a new ability.</summary>
     Research,
+    /// <summary>Everything that a pinned quest or ability needs is there.</summary>
+    Ready,
     /// <summary>A hero changed their cadence or magic.</summary>
     Equip,
     /// <summary>What the player asked for isn't possible.</summary>

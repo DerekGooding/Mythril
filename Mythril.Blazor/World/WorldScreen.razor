@@ -51,6 +51,10 @@
             {
                 <HeroNamesOffer />
             }
+            @if (_panel == WorldPanel.None)
+            {
+                <PinnedGoals Goals="ViewModel.Resources.GetPinnedGoals()" OnOpen="OpenGoal" OnFold="StateHasChanged" />
+            }
         </div>
     </div>
 
@@ -127,6 +131,7 @@
                                         <small class="world-workers">In progress: @string.Join(", ", workers)</small>
                                     }
                                 </button>
+                                <PinButton Goal="quest" />
                                 @if (!taken)
                                 {
                                     <span class="world-grip" data-world-grip data-testid="@($"world-grip-{Slug(quest.Name)}")" title="Drag onto a hero">⠿</span>
@@ -191,6 +196,11 @@
         </section>
     }
 
+    <div class="world-foot">
+    @if (_panel != WorldPanel.None)
+    {
+        <PinnedGoals Goals="ViewModel.Resources.GetPinnedGoals()" OnOpen="OpenGoal" />
+    }
     <nav class="world-nav" aria-label="Panels">
         @if (ViewModel.Version.IsUpdateAvailable)
         {
@@ -211,5 +221,6 @@
             </button>
         }
     </nav>
+    </div>
 </div>
 </CascadingValue>

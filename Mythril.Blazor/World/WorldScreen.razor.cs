@@ -135,6 +135,13 @@ public sealed partial class WorldScreen : IAsyncDisposable
         Show(WorldTrail.Open(_trail, new(WorldPanel.Location, location)));
     }
 
+    /// <summary>Goes to where the player can start a pinned quest or ability.</summary>
+    private void OpenGoal(IGameTask goal)
+    {
+        if (goal is CadenceUnlock) Show([new(WorldPanel.Cadences)]);
+        else if (ViewModel.Resources.UsableLocations.FirstOrDefault(l => l.Quests.Any(q => q.Name == goal.Name)) is { Name: { } location }) OpenLocation(location);
+    }
+
     private void Open(WorldPanel panel) => Show(WorldTrail.Open(_trail, new(panel)));
 
     private void Show(IReadOnlyList<WorldView> trail)

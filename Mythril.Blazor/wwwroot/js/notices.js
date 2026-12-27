@@ -6,7 +6,7 @@ import * as art from './world-art.js';
 const BELOW = 4; // The place below the feet in besideHero, before which all are above the name.
 const GAP = 3; // Art pixels between a notice and what it keeps clear of.
 const SPRITES = new URL('../assets/sprites/', import.meta.url);
-const KEEP_CLEAR = '.world-name, .world-place > span, .story-card, .world-tip, .names-offer';
+const KEEP_CLEAR = '.world-name, .world-place > span, .story-card, .world-tip, .names-offer, .pins';
 
 let stage, layer, observer;
 const icons = new Map(); // Promises of small pictures of the items, by the name of their file.

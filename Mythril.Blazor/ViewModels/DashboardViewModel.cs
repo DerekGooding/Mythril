@@ -23,6 +23,7 @@ public sealed class DashboardViewModel(
     private int _saveCounter;
     private int _versionClicks;
     private readonly List<(string Item, int Amount)> _lost = [];
+    private readonly Dictionary<string, bool> _pins = []; // Whether the player knows that a pinned goal is ready.
 
     private const string NamesOffer = "hero-names";
     private const double NamesOfferSeconds = 600;
@@ -333,6 +334,7 @@ public sealed class DashboardViewModel(
         foreach (var (item, amount) in _lost) ShowOverflow(item, amount, null);
         _lost.Clear();
         Story.Tell(story);
+        TellWhatIsReady();
         var opensSomething = newLocations.Count > 0 || newCadences.Count > 0;
         if (SoundOf(finished, opensSomething) is { } sound) OnSound?.Invoke(sound);
 
@@ -344,6 +346,32 @@ public sealed class DashboardViewModel(
             await persistenceService.SaveAsync();
         }
         NotifyChanged();
+    }
+
+    /// <summary>Pins what a quest or ability needs, or takes the pin away.</summary>
+    public void TogglePin(IGameTask goal)
+    {
+        if (!resourceManager.ToggleGoalPin(goal))
+        {
+            snackbarService.Show(new Notice(NoticeKind.Refused, $"You can pin {ResourceManager.MostPinnedGoals} things. Take a pin away first."));
+        }
+        TellWhatIsReady();
+        NotifyChanged();
+    }
+
+    /// <summary>Says once for each pin that nothing is missing any more, unless that was so when the player made it.</summary>
+    private void TellWhatIsReady()
+    {
+        if (_pins.Count == 0 && gameStore.State.PinnedGoals.IsEmpty) return;
+        var goals = resourceManager.GetPinnedGoals();
+        foreach (var gone in _pins.Keys.Except(goals.Select(g => g.Id)).ToList()) _pins.Remove(gone);
+        foreach (var goal in goals)
+        {
+            var isNew = !_pins.TryGetValue(goal.Id, out var isKnown);
+            if (!isKnown) _pins[goal.Id] = goal.IsReady || goal.IsUnderWay;
+            if (goal.IsReady && !isKnown && !isNew)
+                snackbarService.Show(new Notice(NoticeKind.Ready, $"You have all that {goal.Task.Name} needs") { Text = goal.Task.Name });
+        }
     }
 
     /// <summary>One sound for everything that finished at once: that of the rarest thing. Arriving somewhere has none.</summary>

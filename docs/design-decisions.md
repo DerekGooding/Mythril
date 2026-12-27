@@ -10,6 +10,11 @@ The owner's rulings on game design. Newer entries win over older ones.
 - **Review**: The whole progression system gets a deep review of what is fun and whether the pace is strong. Its plan goes to the owner before it is built.
 
 ---
+## [2026-12-27] Pinned requirements
+
+- **Pins**: The player can pin what an unlock needs, and sees in a checklist when each requirement is met.
+
+---
 ## [2026-12-27] Story and late-game content
 
 The owner approved all five recommendations in `docs/story-and-content.md`.

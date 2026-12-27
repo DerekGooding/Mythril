@@ -277,7 +277,8 @@ public class PersistenceTests : BunitTestBase
             CharacterLocations = GameState.Initial.CharacterLocations.Add(hero.Name, "Forest"),
             HeroNames = GameState.Initial.HeroNames.Add(second.Name, "Juniper"),
             StoryOrder = [SandboxContent.Tutorial, SandboxContent.Prologue],
-            SurgeRecharge = GameState.Initial.SurgeRecharge.Add(SandboxContent.ChopWood, 1500)
+            SurgeRecharge = GameState.Initial.SurgeRecharge.Add(SandboxContent.ChopWood, 1500),
+            PinnedGoals = [$"quest:{SandboxContent.ChopWood}"]
         };
     }
 

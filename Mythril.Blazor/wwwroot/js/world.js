@@ -72,6 +72,7 @@ const backgroundCanvas = document.createElement('canvas'); // Reused, because ph
 let background = null; // That canvas, or null when it has to be painted again.
 const mutedCanvas = document.createElement('canvas'); // A copy of the muted background while its colour comes back, and empty otherwise.
 let fadingSince = 0;
+let pinsHeight = 0; // Of the list of pins, where it lies over the map.
 let standing = []; // The landmarks of the map, which a hero can walk behind.
 let isReady = false;
 let map = LANDSCAPE;
@@ -136,7 +137,9 @@ export function update(next) {
     sound.setRegion(next.region);
     if (!isSamePlace) endFade();
     if (colourReturns && background && !reducedMotion.matches) startFade();
-    if (isOutdated) background = null;
+    const height = stage.querySelector('.pins')?.offsetHeight ?? 0;
+    if (isOutdated || height !== pinsHeight) background = null;
+    pinsHeight = height;
     lastDrawn = null; // Blazor may have added buttons that have no position yet.
     wake();
 }
@@ -425,11 +428,12 @@ function along(points, walked) {
 function buildBackground() {
     const size = snapshot.scene ? SCENE : map;
     const scale = Math.max(1, Math.floor(Math.min(canvas.width / size.width, canvas.height / size.height)));
+    const spare = canvas.height - size.height * scale;
     view = {
         scale,
         x: Math.floor((canvas.width - size.width * scale) / 2),
-        // The room that is left over in a scene is mostly sky.
-        y: Math.floor((canvas.height - size.height * scale) * (snapshot.scene ? 0.7 : 0.5)),
+        // The room that is left over in a scene is mostly sky. The map moves out from under the pins as far as there is room.
+        y: Math.floor(snapshot.scene ? spare * 0.7 : Math.max(Math.min(0, spare / 2), (spare - pinsHeight * devicePixelRatio) / 2)),
     };
 
     stage.style.setProperty('--art-pixel', `${scale / devicePixelRatio}px`);
