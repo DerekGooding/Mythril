@@ -1,0 +1,108 @@
+using Microsoft.Playwright;
+
+namespace Mythril.E2E;
+
+/// <summary>Nothing is lost when the player leaves, and an old game never replaces a newer one.</summary>
+[TestClass]
+public class SaveTests : WorldTestBase
+{
+    private const string ReadSave = "() => JSON.parse(localStorage.getItem('mythril_save_v3') ?? '{}')";
+
+    private static async Task ReloadAsync(IPage page)
+    {
+        await page.ReloadAsync();
+        await WaitUntilVisibleAsync(page, "world-hero-wifu");
+    }
+
+    private static async Task StartAsync(IPage page, bool phone, string location, string quest)
+    {
+        await PressAsync(page.GetByTestId($"world-location-{location}"), phone);
+        await PressAsync(page.GetByTestId($"world-quest-{quest}"), phone);
+        await PressAsync(page.GetByTestId("world-party-wifu"), phone);
+        await Assertions.Expect(page.GetByTestId($"world-quest-{quest}")).ToContainTextAsync("In progress");
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task FinishedQuest_SurvivesAReloadRightAfterIt(bool phone)
+    {
+        var page = await OpenAsync("", "world-hero-wifu", phone ? 390 : 1366, phone ? 844 : 768, phone);
+        await StartAsync(page, phone, "village", "prologue");
+        await Assertions.Expect(page.GetByText("Completed: Prologue")).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        Assert.IsTrue(await page.EvaluateAsync<bool>($"() => ({ReadSave})().CompletedQuests?.includes('Prologue') ?? false"),
+            "The quest wasn't saved when it finished.");
+
+        await ReloadAsync(page);
+        await PressAsync(page.GetByTestId("world-location-village"), phone);
+        await Assertions.Expect(page.GetByTestId("world-quest-tutorial-section")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("world-quest-prologue")).ToHaveCountAsync(0);
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task StartedQuest_SurvivesAReload(bool phone)
+    {
+        var page = await OpenWorldAsync(phone);
+        await StartAsync(page, phone, "greenwood-forest", "chop-wood");
+
+        await ReloadAsync(page);
+        await PressAsync(page.GetByTestId("world-location-greenwood-forest"), phone);
+        await Assertions.Expect(page.GetByTestId("world-quest-chop-wood")).ToContainTextAsync("In progress");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task HidingThePage_SavesTheGame()
+    {
+        var page = await OpenWorldAsync(phone: false);
+        await StartAsync(page, false, "greenwood-forest", "chop-wood");
+        await page.EvaluateAsync(
+            """
+            () => {
+                Object.defineProperty(document, 'hidden', { value: true });
+                document.dispatchEvent(new Event('visibilitychange'));
+            }
+            """);
+        Assert.AreEqual(1, await page.EvaluateAsync<int>($"() => ({ReadSave})().ActiveQuests?.length ?? 0"));
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task ResetGame_StaysReset(bool phone)
+    {
+        var page = await OpenWorldAsync(phone);
+        page.Dialog += async (_, dialog) => await dialog.AcceptAsync();
+        await PressAsync(page.GetByTestId("world-open-menu"), phone);
+        await PressAsync(page.GetByTestId("reset-game"), phone);
+        await Assertions.Expect(page.GetByTestId("world-location-greenwood-forest")).ToBeDisabledAsync();
+
+        await ReloadAsync(page);
+        await Assertions.Expect(page.GetByTestId("world-location-greenwood-forest")).ToBeDisabledAsync();
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task PageThatTheBrowserBringsBack_LoadsTheNewerGame()
+    {
+        var page = await OpenWorldAsync(phone: false);
+        // The game went on in another page, and then the player pressed Back.
+        await page.EvaluateAsync(
+            $$"""
+            () => {
+                const save = ({{ReadSave}})();
+                save.CompletedQuests = [];
+                save.UnlockedLocations = ['Village'];
+                localStorage.setItem('mythril_save_v3', JSON.stringify(save));
+                dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+            }
+            """);
+        await Assertions.Expect(page.GetByTestId("world-location-greenwood-forest")).ToBeDisabledAsync(new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
+        await AssertHealthyAsync(page);
+    }
+}
