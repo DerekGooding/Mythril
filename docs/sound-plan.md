@@ -66,7 +66,7 @@ All but Far Shore and the ending are built. A region without a track of its own 
 | Stack full | Magic is lost because there is no room for it. At most once a minute for each spell | 0.3 s | Built |
 | Ambience | Leaves, wind, dripping, waves, embers, or a low hum, for each kind of region and the silent north | 24 s loops, six files | Built |
 
-All of these are calculated by script. Ambience plays only inside a place, under the effects volume, and very quietly.
+All of these are calculated by script. Ambience plays only inside a place and under the effects volume. For five seconds it is a little quieter than the quietest effect, so that the player notices it. Then it sinks to half of that, well below the music.
 
 ## Rules against tiring
 

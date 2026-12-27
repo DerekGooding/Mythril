@@ -57,8 +57,9 @@ const PLACES = {
         noise(out, 'band', 1800, 0.8, i => 0.05 + 0.12 * gust(i));
     },
     mine(out) {
-        noise(out, 'low', 160, 0.7, i => 0.9 + 0.4 * swell(2)(i));
-        hum(out, 73 * SECONDS, 0.035, swell(3));
+        noise(out, 'low', 160, 0.7, i => 0.12 + 0.06 * swell(2)(i));
+        noise(out, 'band', 420, 0.8, i => 0.10 + 0.10 * swell(2)(i));
+        hum(out, 73 * SECONDS, 0.012, swell(3));
         for (let at = 0.8; at < SECONDS - 1; at += chance(1.4, 3.6)) drop(out, at, chance(900, 1700), chance(0.08, 0.16));
     },
     water(out) {
@@ -67,19 +68,22 @@ const PLACES = {
         noise(out, 'band', 2400, 0.5, i => 0.03 + 0.22 * foam(i) ** 3);
     },
     library(out) {
-        noise(out, 'low', 220, 0.7, () => 0.7);
-        noise(out, 'band', 900, 0.7, i => 0.04 + 0.05 * swell(2)(i));
+        noise(out, 'low', 220, 0.7, () => 0.2);
+        noise(out, 'band', 900, 0.7, i => 0.07 + 0.05 * swell(2)(i));
         for (let at = 0.3; at < SECONDS - 1; at += chance(0.25, 1.3)) call(out, at, 0.02, chance(1200, 3200), chance(0.02, 0.08), t => Math.exp(-t / 0.003));
     },
     silence(out) {
-        hum(out, 147 * SECONDS, 0.10, i => 0.6 + 0.4 * swell(2)(i));
-        hum(out, 220 * SECONDS + 5, 0.07, i => 0.4 + 0.6 * swell(1, 0.5)(i));
-        hum(out, 294 * SECONDS + 3, 0.04, swell(3, 0.2));
-        noise(out, 'band', 400, 0.8, i => 0.04 + 0.08 * swell(1)(i));
+        hum(out, 147 * SECONDS, 0.03, i => 0.6 + 0.4 * swell(2)(i));
+        hum(out, 220 * SECONDS + 5, 0.03, i => 0.4 + 0.6 * swell(1, 0.5)(i));
+        hum(out, 440 * SECONDS + 3, 0.02, swell(3, 0.2));
+        hum(out, 587 * SECONDS + 9, 0.012, swell(2, 0.6));
+        noise(out, 'band', 500, 0.8, i => 0.04 + 0.08 * swell(1)(i));
     },
 };
 
-const LOUDNESS = { forest: -39, plains: -39, mine: -39, water: -38, library: -42, silence: -40 };
+// In LUFS, of what is above 300 Hz, because the speaker of a phone plays little else.
+const LOUDNESS = { forest: -31, plains: -31, mine: -32, water: -30, library: -34, silence: -36 };
+const audible = samples => biquad(samples, 'high', 300, 0.7, RATE);
 
 const folder = process.argv[2];
 if (!folder) throw new Error('Which folder?');
@@ -90,12 +94,12 @@ for (const [name, make] of Object.entries(PLACES)) {
     const out = new Float64Array(LENGTH), margin = MARGIN * RATE;
     make(out);
     const smooth = biquad(Float64Array.from({ length: 2 * LENGTH }, (_, i) => out[i % LENGTH]), 'high', 50, 0.7, RATE).slice(LENGTH);
-    const gain = 10 ** ((LOUDNESS[name] - loudness([smooth], RATE)) / 20);
+    const gain = 10 ** ((LOUDNESS[name] - loudness([audible(smooth)], RATE)) / 20);
     const longer = Float64Array.from({ length: LENGTH + 2 * margin }, (_, i) => smooth[(i - margin + LENGTH) % LENGTH] * gain);
     const file = await mp3([longer], RATE, BITRATE);
     fs.writeFileSync(path.join(folder, `${name}.mp3`), file);
     rows.push({
-        file: `${name}.mp3`, start: MARGIN, end: MARGIN + SECONDS, kB: Math.round(file.length / 1024), LUFS: LOUDNESS[name],
+        file: `${name}.mp3`, start: MARGIN, end: MARGIN + SECONDS, kB: Math.round(file.length / 1024), audible: LOUDNESS[name], LUFS: loudness([longer], RATE).toFixed(1),
         peak: decibel(truePeak([longer])).toFixed(1), below150: share([longer], RATE, 20, 150).toFixed(0), above2k: share([longer], RATE, 2000, 16000).toFixed(0),
     });
 }

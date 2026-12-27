@@ -12,6 +12,7 @@ const SAME_GAP = 0.09; // Seconds before the same small effect can be heard agai
 const VOICES = 4; // How many effects can sound at once. A rare chime comes on top of them.
 const CROWDED = 0.5; // How much each of them turns down the next one, so that they never add up to something loud.
 const WORN = 0.8, WORN_LEAST = 0.35, REST = 20; // An effect that keeps coming back gets quieter, until it has been silent for so many seconds.
+const NOTICED = 5, SETTLED = 0.5, SETTLING = 3; // Ambience is louder for so many seconds, and then sinks this far, about this slowly.
 const FADE = 0.4; // Music gets this many seconds closer to its new volume, and is there after four times as long.
 
 let listeners;
@@ -101,7 +102,7 @@ function allow() {
         effectsGain.connect(context.destination);
         musicGain.connect(context.destination);
         music = new Loops(musicGain);
-        ambience = new Loops(effectsGain);
+        ambience = new Loops(effectsGain, true);
     }
     if (context.state !== 'running') context.resume().catch(() => { });
     playPlace();
@@ -187,12 +188,15 @@ export async function work(hero, clip, frame, monster) {
 /** Plays one loop after another. */
 class Loops {
     #output;
+    #settles;
     #wanted = null; // What belongs to the place. It may still be loading.
     #playing = null;
     #leftAt = new Map(); // Where in each track the music was left.
 
-    constructor(output) {
+    /** @param settles Whether a loop gets quieter once the player has noticed it. */
+    constructor(output, settles = false) {
         this.#output = output;
+        this.#settles = settles;
     }
 
     /** Changes to another track, or to none. The one before goes on until the next is loaded. */
@@ -213,6 +217,7 @@ class Loops {
         source.onended = () => gain.disconnect();
         source.connect(gain).connect(this.#output);
         gain.gain.setTargetAtTime(1, context.currentTime, FADE);
+        if (this.#settles) gain.gain.setTargetAtTime(SETTLED, context.currentTime + NOTICED, SETTLING);
         source.start(0, next.start + position);
         this.#playing = { ...next, source, gain, began: context.currentTime - position };
     }
@@ -226,6 +231,7 @@ class Loops {
         if (!this.#playing) return;
         const { name, source, gain } = this.#playing, now = this.#output.context.currentTime;
         this.#leftAt.set(name, this.#position());
+        gain.gain.cancelScheduledValues(now);
         gain.gain.setTargetAtTime(0, now, FADE);
         source.stop(now + 6 * FADE);
         this.#playing = null;
