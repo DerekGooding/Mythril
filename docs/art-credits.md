@@ -32,6 +32,8 @@ In `Mythril.Blazor/wwwroot/assets/story`, the still pictures of the acts:
 | --- | --- |
 | `the_quiet_forge_opening.png` | SDXL, reduced to the game's palette |
 | `the_quiet_forge_closing.png` | SDXL, turned to night and given its fire by us |
+| `four_notes_opening.png` | SDXL, with a sky of dusk by us, reduced to the game's palette |
+| `four_notes_closing.png` | SDXL, recoloured by us, with the four notes in the door drawn by hand |
 
 In `Mythril.Blazor/wwwroot/assets/sprites`:
 
@@ -51,7 +53,7 @@ None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Ope
 - `sheets`: an image with frames of `frame` pixels in `columns` columns. `anchor` is the point of a frame that stands on the ground, and `heights` is how far each outfit reaches above it. A clip has its first frame `start`, its number of `frames`, its `fps`, and optionally the `order` in which they play.
 - `heroes`: the sheets of a hero for the map and for scenes. Clips are named `outfit/action`, and `base` is the outfit without a cadence.
 - `outfits`: the cadences that have an outfit, in the order in which they are acquired. The last one that a hero has equipped decides their look.
-- `tasks`: what a hero does during a quest, and what stands `at` that many pixels from them: a `prop`, a `monster` with the clips `idle`, `hit` and `defeated`, or the sheet of a person or thing `beside` them with the clip `idle`. The first of several heroes works to the left, so everything is drawn for a hero who faces right. A monster with `back` is so large that it stands behind all heroes, and on the right of the one who fights it. When all three heroes fight it, it stands in the middle and they surround it.
+- `tasks`: what a hero does during a quest, and what stands `at` that many pixels from them: a `prop`, a `monster` with the clips `idle`, `hit` and `defeated`, or the sheet of a person or thing `beside` them with the clip `idle`. The first of several heroes works to the left, so everything is drawn for a hero who faces right. A monster with `back` is so large that it stands behind all heroes, and in the middle of the scene, with the one who fights it on its left and everyone else beside them or on its right.
 - `sprites`: the props, as x, y, width and height in the `props` image.
 - `tiles`: the ground of the map.
 - `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over.
