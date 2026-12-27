@@ -20,12 +20,16 @@ Work on one item at a time, and agree a plan with the owner before starting it. 
 
 ### II. Systems & Logic (Mechanical Depth & Pacing Formulas)
 - [ ] **4. Dual-Formula Scaling: Multiplicative Quests + Stat-Bracket Refinements**
+  - Still missing: quests whose time depends on more than one stat.
 - [ ] **5. Charge-Based & Migrating "Surge" Quests (3/3 Cooldown Pool)**
+  - Still missing: surge quests that move to a neighbouring place when their charges run out.
 - [x] **6. Multi-Character "Party Quests" (Milestone Encounters)**
 
 ### III. Content (Mid-Game Economy, Reworks & Progression Chains)
 - [ ] **7. Elemental & Industrial Mid-Game Rework (Lightning Early-Speed + Ore Smelting Chain)**
+  - Still missing: a repeatable source of Solar Essence, the last of the four starving activities. Only two one-time quests give it.
 - [ ] **8. Ancient Library Overhaul: "Tome Synthesis" & Hidden Cadence Clues**
+  - Still missing: recipes learned across cadences with Cipher Tomes, and a Codex (item 12) that shows the hidden cadence clues.
 - [ ] **9. Active Non-Refinement Cadence Commands (Cooldown Tactics)**
 
 ### IV. Features (Player Agency & Strategic Tooling)

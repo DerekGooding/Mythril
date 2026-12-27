@@ -5,12 +5,13 @@ namespace Mythril.Data;
 /// <summary>One part of the world story.</summary>
 /// <param name="StartsAfter">The quest that opens the act, or null when it opens with the game.</param>
 /// <param name="EndsWith">The quest that closes it.</param>
-public sealed record Act(string Name, string[] Opening, string[] Closing, string? StartsAfter, string EndsWith);
+/// <param name="HasSong">Whether the music of the ending plays when it closes.</param>
+public sealed record Act(string Name, string[] Opening, string[] Closing, string? StartsAfter, string EndsWith, bool HasSong = false);
 
 /// <summary>A piece of the story that the player has reached.</summary>
 /// <param name="Id">What <see cref="GameState.SeenContent"/> keeps once the player has read it.</param>
 /// <param name="Picture">The name of its picture in assets/story, which may not exist.</param>
-public sealed record StoryEntry(string Id, string Title, string[] Lines, string? Picture = null);
+public sealed record StoryEntry(string Id, string Title, string[] Lines, string? Picture = null, bool HasSong = false);
 
 /// <summary>The acts of the world story. What a single quest tells is in its <see cref="QuestDetail.Story"/>.</summary>
 public class Story : IContent<Act>
@@ -22,7 +23,8 @@ public class Story : IContent<Act>
     internal static Act Read(ContentNode node, Dictionary<string, ContentNode> nodes) => new(
         node.Name, Lines(node, "opening"), Lines(node, "closing"),
         node.InEdges.TryGetValue("requires_quest", out var start) && start.Count > 0 ? nodes[start[0].TargetId].Name : null,
-        nodes[node.OutEdges["ends_with"][0].TargetId].Name);
+        nodes[node.OutEdges["ends_with"][0].TargetId].Name,
+        node.Data.TryGetValue("song", out var song) && song is JsonElement { ValueKind: JsonValueKind.True });
 
     private static string[] Lines(ContentNode node, string key) => ((JsonElement)node.Data[key]).Deserialize<string[]>()!;
 
@@ -39,7 +41,7 @@ public class Story : IContent<Act>
         foreach (var name in quests)
         {
             if (details.TryGetValue(name, out var detail) && detail.Story is { } story) journal.Add(new($"story:{name}", name, [story]));
-            journal.AddRange(content.Story.All.Where(a => a.EndsWith == name).Select(a => new StoryEntry($"act-end:{a.Name}", $"{a.Name}: the end", a.Closing, $"{FileName(a)}_closing")));
+            journal.AddRange(content.Story.All.Where(a => a.EndsWith == name).Select(a => new StoryEntry($"act-end:{a.Name}", $"{a.Name}: the end", a.Closing, $"{FileName(a)}_closing", a.HasSong)));
             journal.AddRange(content.Story.All.Where(a => a.StartsAfter == name).Select(Open));
         }
         return journal;

@@ -13,6 +13,9 @@ public sealed record WorldSnapshot(string? Scene, string? Region, bool IsRestore
     /// <summary>Whether the note of the scene's region is among them, which adds to the music there.</summary>
     public bool IsAwake { get; init; }
 
+    /// <summary>Whether the story on screen is told with the music of the ending.</summary>
+    public bool IsEnding { get; init; }
+
     /// <summary>The same for two snapshots that differ only in how far the running tasks are.</summary>
     public string Key => string.Join('|',
         [Scene ?? "", $"{IsRestored}", string.Join(',', Unlocked), .. Heroes.Select(h => $"{h.Name}@{h.Location}:{string.Join('+', h.Cadences)}:{h.Task?.Id}:{h.IsWaiting}")]);

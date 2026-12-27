@@ -83,7 +83,7 @@ public class SoundTests : BunitTestBase
         foreach (var (name, versions, start, end) in Tracks)
         {
             Assert.IsGreaterThanOrEqualTo(0.1, start, name);
-            Assert.IsGreaterThan(75, end - start, $"{name} would soon tire.");
+            if (name != "Ending") Assert.IsGreaterThan(75, end - start, $"{name} would soon tire."); // The ending plays once.
             foreach (var version in versions)
             {
                 var seconds = new FileInfo(Path.Combine(_folder, version)).Length / (double)MusicBytesPerSecond;
@@ -106,6 +106,19 @@ public class SoundTests : BunitTestBase
             var seconds = new FileInfo(Path.Combine(_folder, versions.Single())).Length / (double)AmbienceBytesPerSecond;
             Assert.IsInRange(end + 0.1, end + 0.5, seconds, name);
         }
+    }
+
+    [TestMethod]
+    public void Ending_PlaysOnce_WhenTheStoryOfTheGameCloses()
+    {
+        Assert.IsTrue(_manifest.GetProperty("music").GetProperty("Ending").GetProperty("once").GetBoolean());
+        var content = new GameContent();
+        new ContentLoader(content).LoadFromGraphJson(File.ReadAllText(RepoPaths.ContentGraph));
+        Assert.AreEqual(content.Story.All.Last(), content.Story.All.Single(a => a.HasSong));
+
+        var last = content.Story.All.Last();
+        var journal = Story.GetJournal(GameState.Initial with { CompletedQuests = [.. content.Quests.All.Select(q => q.Name)] }, content);
+        Assert.AreEqual($"act-end:{last.Name}", journal.Single(e => e.HasSong).Id);
     }
 
     [TestMethod]
@@ -176,7 +189,7 @@ public class SoundTests : BunitTestBase
             .Select(n => n.GetProperty("data").GetProperty("region_type").GetString()!)
             .Concat(_manifest.GetProperty("places").EnumerateObject().Select(p => p.Value.GetString()!)).Distinct().ToList();
         CollectionAssert.AreEquivalent(regions, _manifest.GetProperty("ambience").EnumerateObject().Select(m => m.Name).ToList());
-        CollectionAssert.AreEquivalent(regions.Concat(["World", "Boss"]).ToList(), _manifest.GetProperty("music").EnumerateObject().Select(m => m.Name).ToList());
+        CollectionAssert.AreEquivalent(regions.Concat(["World", "Boss", "Ending"]).ToList(), _manifest.GetProperty("music").EnumerateObject().Select(m => m.Name).ToList());
     }
 
     [TestMethod]

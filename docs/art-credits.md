@@ -19,10 +19,10 @@ In `Mythril.Blazor/wwwroot/assets/world`:
 | File | Made from |
 | --- | --- |
 | `protagonist_*.png`, `wifu_*.png`, `himbo_*.png` | MPFB2 bodies and base clothes, with outfits, hair and tools of our own, posed and rendered in Blender. The walk is CMU 16_15; every other action is our own. |
-| `goblin.png`, `elder.png`, `foreman.png`, `villager.png` | MPFB2 bodies, reshaped or dressed and animated by us |
-| `bat.png`, `spider.png`, `slime.png`, `thornling.png`, `sandshark.png`, `guardian.png`, `shade.png`, `slaghound.png`, `pagemoth.png`, `bellcrab.png`, `stormkite.png`, `crystal_warden.png`, `construct.png`, `sovereign.png`, `storm_warden.png`, `tide_warden.png`, `hearth.png`, `forge.png`, `spring.png`, `briarfire.png`, `veil.png`, `voidorb.png`, `tear.png`, `fissure.png`, `fallen.png`, `pylon.png`, `dive.png`, `fournotes.png`, `crucible.png`, `rod.png` | Own work, modelled and animated by script |
+| `goblin.png`, `elder.png`, `foreman.png`, `villager.png`, `miners.png`, `lostminers.png` | MPFB2 bodies, reshaped or dressed and animated by us |
+| `bat.png`, `spider.png`, `slime.png`, `thornling.png`, `sandshark.png`, `guardian.png`, `shade.png`, `slaghound.png`, `pagemoth.png`, `bellcrab.png`, `stormkite.png`, `crystal_warden.png`, `construct.png`, `sovereign.png`, `storm_warden.png`, `tide_warden.png`, `hearth.png`, `forge.png`, `spring.png`, `briarfire.png`, `veil.png`, `voidorb.png`, `tear.png`, `fissure.png`, `fallen.png`, `pylon.png`, `dive.png`, `fournotes.png`, `crucible.png`, `rod.png`, `hollow.png`, `echostag.png`, `breach.png`, `heartnote.png`, `sparktrail.png`, `riftdoor.png`, `beacons.png`, `stormleash.png`, `shoresparks.png`, `sparkbowl.png`, `greatforge.png`, `rootawake.png` | Own work, modelled and animated by script |
 | `village.png`, `greenwood_forest.png`, `forgotten_mines.png`, `ancient_ruins.png`, `ancient_library.png`, `sacred_grove.png`, `sun_drenched_plains.png`, `hidden_oasis.png`, `tidal_caverns.png` | SDXL, reduced to the game's palette |
-| `crystal_peaks.png`, `mythril_sanctum.png`, `void_rift.png`, `old_foundry.png`, `drowned_belfry.png`, `stormspire.png` | SDXL, recoloured and reduced to the game's palette, with the landmarks and some of the floors built by us: the crystals, the sealed door, the tear, the crucible, the bells, the copper cap, the floating steps and the lightning |
+| `crystal_peaks.png`, `mythril_sanctum.png`, `void_rift.png`, `old_foundry.png`, `drowned_belfry.png`, `stormspire.png`, `quiet_fields.png`, `the_far_shore.png` | SDXL, recoloured and reduced to the game's palette, with the landmarks and some of the floors built by us: the crystals, the sealed door, the tear, the crucible, the bells, the copper cap, the floating steps, the lightning, the green hill and the field, the holes in the sky, the beach and the figure in the water |
 | `treant.png` | SDXL for the tree, cut out and recoloured by us, with a face drawn by hand |
 | `props.png`, `tiles.png` | Own work |
 
@@ -34,20 +34,22 @@ In `Mythril.Blazor/wwwroot/assets/story`, the still pictures of the acts:
 | `the_quiet_forge_closing.png` | SDXL, turned to night and given its fire by us |
 | `four_notes_opening.png` | SDXL, with a sky of dusk by us, reduced to the game's palette |
 | `four_notes_closing.png` | SDXL, recoloured by us, with the four notes in the door drawn by hand |
+| `what_was_taken_opening.png` | SDXL, without its colours except for the last strip, with the windmills, the hills and the dead tree by us |
+| `what_was_taken_closing.png` | SDXL, with the forge, its light, the meadow and the six notes drawn by script |
 
 In `Mythril.Blazor/wwwroot/assets/sprites`:
 
 | File | Made from |
 | --- | --- |
 | `basic_gem.png`, `fire_shard.png`, `log.png` | Z-Image Turbo, reduced to the game's palette |
-| `gold.png`, `mana_leaf.png`, `ancient_bark.png`, `moonberry.png`, `potion.png`, `herb.png`, `fire_i.png`, `ice_i.png`, `lightning_i.png`, `web.png`, `ice_shard.png`, `crystal_shards.png`, `slime.png`, `iron_ore.png`, `lost_parchment.png`, `mythril_spark.png`, `water_i.png`, `cure_i.png`, `earth_i.png`, `haste_i.png`, `blue_coral.png`, `leather.png`, `solar_essence.png`, `sun-baked_scale.png`, `oasis_scale.png`, `luminous_algae.png`, `pure_water_crystal.png`, `root_note.png`, `archive_fragment.png`, `fire_ii.png`, `ice_ii.png`, `lightning_ii.png`, `earth_ii.png`, `water_ii.png`, `shadow_i.png`, `void_shard.png`, `void_essence.png`, `mythril_aegis.png`, `sovereign_core.png`, `slag.png`, `iron_ingot.png`, `mythril_component.png`, `conduit.png`, `storm_feather.png`, `bell_bronze.png`, `cipher_tome.png`, `stone_note.png`, `tide_note.png`, `storm_note.png` | Own work |
+| `gold.png`, `mana_leaf.png`, `ancient_bark.png`, `moonberry.png`, `potion.png`, `herb.png`, `fire_i.png`, `ice_i.png`, `lightning_i.png`, `web.png`, `ice_shard.png`, `crystal_shards.png`, `slime.png`, `iron_ore.png`, `lost_parchment.png`, `mythril_spark.png`, `water_i.png`, `cure_i.png`, `earth_i.png`, `haste_i.png`, `blue_coral.png`, `leather.png`, `solar_essence.png`, `sun-baked_scale.png`, `oasis_scale.png`, `luminous_algae.png`, `pure_water_crystal.png`, `root_note.png`, `archive_fragment.png`, `fire_ii.png`, `ice_ii.png`, `lightning_ii.png`, `earth_ii.png`, `water_ii.png`, `shadow_i.png`, `void_shard.png`, `void_essence.png`, `mythril_aegis.png`, `sovereign_core.png`, `slag.png`, `iron_ingot.png`, `mythril_component.png`, `conduit.png`, `storm_feather.png`, `bell_bronze.png`, `cipher_tome.png`, `stone_note.png`, `tide_note.png`, `storm_note.png`, `heart_note.png`, `hollow_ash.png`, `echo_glass.png`, `first_song.png`, `cure_ii.png`, `haste_ii.png`, `shadow_ii.png`, `magma.png`, `tempest.png`, `radiance.png` | Own work |
 
 In `Mythril.Blazor/wwwroot/assets/sound`:
 
 | File | Made from |
 | --- | --- |
 | `axe-1.wav`, `axe-2.wav`, `axe-3.wav`, `strike-1.wav`, `strike-2.wav`, `strike-3.wav`, `gather-1.wav`, `gather-2.wav`, `gather-3.wav`, `pickaxe.wav`, `defeat.wav`, `complete.wav`, `unlock.wav`, `craft.wav`, `equip.wav`, `refused.wav`, `full.wav`, `story.wav`, `tap.wav`, `ready.mp3`, `research.mp3`, `party.mp3`, `boss.mp3`, `victory.mp3`, `act-opens.mp3`, `act-closes.mp3`, `note-root.mp3`, `note-stone.mp3`, `note-tide.mp3`, `note-storm.mp3`, `note-heart.mp3` | Own work: calculated from sine waves and filtered noise by `tools/sound/effects.mjs`, without samples or AI models. The MP3 files are encoded with LAME, which isn't shipped |
-| `world-0.mp3`, `world-1.mp3`, `world-2.mp3`, `world-3.mp3`, `world-4.mp3`, `world-5.mp3`, `forest-0.mp3`, `forest-1.mp3`, `plains-0.mp3`, `plains-1.mp3`, `mine-0.mp3`, `mine-1.mp3`, `water-0.mp3`, `water-1.mp3`, `library-0.mp3`, `library-1.mp3`, `boss-0.mp3`, `silence-0.mp3`, `silence-1.mp3` | Own work: composed by us and calculated by `tools/sound/music.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
+| `world-0.mp3`, `world-1.mp3`, `world-2.mp3`, `world-3.mp3`, `world-4.mp3`, `world-5.mp3`, `forest-0.mp3`, `forest-1.mp3`, `plains-0.mp3`, `plains-1.mp3`, `mine-0.mp3`, `mine-1.mp3`, `water-0.mp3`, `water-1.mp3`, `library-0.mp3`, `library-1.mp3`, `boss-0.mp3`, `silence-0.mp3`, `silence-1.mp3`, `shore-0.mp3`, `ending-0.mp3` | Own work: composed by us and calculated by `tools/sound/music.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
 | `forest.mp3`, `plains.mp3`, `mine.mp3`, `water.mp3`, `library.mp3`, `silence.mp3` in `ambience` | Own work: calculated from filtered noise and short tones by `tools/sound/ambience.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
 
 ## Fonts
@@ -75,5 +77,6 @@ Pixelify Sans and Jersey 15 are under the same licence, so they may ship too if 
 - `effects`: a file for each effect, or a list of takes that are played in turn. Those named in `GameSound` follow what happens in the game, in lower case, `tap` is for buttons and `defeat` for a monster that falls.
 - `work`: the effect of a clip, and the frame of it in which the tool or hand arrives. `onMonster` replaces the effect in a hunt.
 - `music`: a looping track for each kind of region, and `World` for the map. A region with `null` has that of the map. `versions` are files of the same length: the map has one for each number of notes recovered, from none, and a region has one for before and one for after its own note. `Boss` plays in the scene of a fight whose monster has `back` in the world manifest. The loop runs from `start` to `end`, in seconds. What `tools/sound/music.mjs` prints belongs here.
+  `Ending` is played `once`, when an act with `song` closes.
 - `places`: locations that don't sound like the rest of their region, and the name of what they have in `music` and `ambience` instead. The second version of their music plays once the place is restored.
 - `ambience`: a quiet loop for each kind of region, in the same form as `music`. It follows the volume of the effects, and the map has none.

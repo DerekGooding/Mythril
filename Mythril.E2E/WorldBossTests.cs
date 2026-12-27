@@ -6,7 +6,8 @@ namespace Mythril.E2E;
 [TestClass]
 public class WorldBossTests : WorldTestBase
 {
-    private const string Construct = "Defeat the Mythril Construct", Warden = "Defeat the Crystal Warden", Sovereign = "Defeat the Void Sovereign";
+    private const string Construct = "Defeat the Mythril Construct", Warden = "Defeat the Crystal Warden", Sovereign = "Defeat the Void Sovereign",
+        Breach = "Hold the Breach";
 
     /// <param name="quests">What each hero does, in the order of the party. Null is nothing.</param>
     [TestMethod]
@@ -16,6 +17,10 @@ public class WorldBossTests : WorldTestBase
     [DataRow(true, "Crystal Peaks", "", new[] { "High Altitude Survey", Warden, null }, DisplayName = "Phone, one fights, one works, one waits")]
     [DataRow(false, "Void Rift", Construct, new[] { Sovereign, null, null }, DisplayName = "Desktop, one fights, two wait")]
     [DataRow(true, "Void Rift", Construct, new[] { Sovereign, null, null }, DisplayName = "Phone, one fights, two wait")]
+    [DataRow(false, "Void Rift", Construct, new[] { Sovereign, Sovereign, Sovereign }, DisplayName = "Desktop, everyone fights the Sovereign")]
+    [DataRow(true, "Void Rift", Construct, new[] { Sovereign, Sovereign, Sovereign }, DisplayName = "Phone, everyone fights the Sovereign")]
+    [DataRow(false, "Void Rift", Construct, new[] { Breach, Breach, Breach }, DisplayName = "Desktop, everyone holds the breach")]
+    [DataRow(true, "Void Rift", Construct, new[] { Breach, Breach, Breach }, DisplayName = "Phone, everyone holds the breach")]
     public async Task ABoss_IsNeverHidden(bool phone, string place, string completed, string?[] quests)
     {
         string[] heroes = ["Protagonist", "Wifu", "Himbo"];

@@ -25,6 +25,7 @@ const voices = new Set();
 const workers = new Map(); // The clip and frame in which each hero was last seen.
 const turns = new Map(); // How many times each effect was played, which decides its next take.
 let place = { scene: null };
+let isSong = false; // Whether the music of the ending has started and isn't over.
 let music = null, ambience = null; // Each plays one loop at a time.
 
 export function start() {
@@ -43,6 +44,7 @@ export function stop() {
     listeners?.abort();
     context?.close();
     listeners = context = music = ambience = null;
+    isSong = false;
     turns.clear();
     buffers.clear();
     heard.clear();
@@ -100,7 +102,10 @@ function allow() {
         musicGain = new GainNode(context, { gain: gainOf(volumes.music) });
         effectsGain.connect(context.destination);
         musicGain.connect(context.destination);
-        music = new Loops(musicGain);
+        music = new Loops(musicGain, () => {
+            isSong = false;
+            playPlace();
+        });
         ambience = new Loops(effectsGain);
     }
     if (context.state !== 'running') context.resume().catch(() => { });
@@ -184,15 +189,17 @@ export async function work(hero, clip, frame, monster) {
 
 // --- Music and ambience ---
 
-/** Plays one loop after another. */
+/** Plays one loop after another. A track that is played `once` ends by itself. */
 class Loops {
     #output;
+    #onEnd;
     #wanted = null; // What belongs to the place. It may still be loading.
     #playing = null;
     #leftAt = new Map(); // Where in each track the music was left.
 
-    constructor(output) {
+    constructor(output, onEnd) {
         this.#output = output;
+        this.#onEnd = onEnd;
     }
 
     /** Changes to another track, or to none. The one before goes on until the next is loaded. */
@@ -207,10 +214,15 @@ class Loops {
         // Another version of the same track goes on where this one is, and another track where it was left.
         const position = this.#playing?.name === next.name ? this.#position() : this.#leftAt.get(next.name) ?? 0;
         this.#fadeOut();
-        if (!buffer) return;
-        const source = new AudioBufferSourceNode(context, { buffer, loop: true, loopStart: next.start, loopEnd: next.end });
-        const gain = new GainNode(context, { gain: 0 });
-        source.onended = () => gain.disconnect();
+        if (!buffer) return next.once ? this.#onEnd() : undefined;
+        const source = new AudioBufferSourceNode(context, { buffer, loop: !next.once, loopStart: next.start, loopEnd: next.end });
+        const gain = new GainNode(context, { gain: next.once ? 1 : 0 });
+        source.onended = () => {
+            gain.disconnect();
+            if (this.#playing?.source !== source) return;
+            this.#playing = this.#wanted = null;
+            this.#onEnd();
+        };
         source.connect(gain).connect(this.#output);
         gain.gain.setTargetAtTime(1, context.currentTime, FADE);
         source.start(0, next.start + position);
@@ -237,10 +249,11 @@ class Loops {
  * @param next `scene` is the name of the place and `region` its kind, both null for the map. The map has a version of its
  * music for each number of `notes` that the player has recovered, and a region one for before and one for after its own,
  * which `isAwake` tells. `isRestored` does the same for a place with music of its own. `isBoss` says that a fight with
- * one of the great monsters is on screen.
+ * one of the great monsters is on screen, and `isEnding` that the end of the story is told, which has music that plays once.
  */
 export function setPlace(next) {
     if (next.scene !== place.scene) workers.clear();
+    if (next.isEnding && !place.isEnding && context && volumes.music) isSong = true;
     place = next;
     playPlace();
 }
@@ -254,14 +267,15 @@ async function playPlace() {
 
 function trackOf(tracks, name, version) {
     if (!tracks?.[name]) return null;
-    const { versions, start, end } = tracks[name];
-    return { name, start, end, file: versions[Math.min(version, versions.length - 1)] };
+    const { versions, start, end, once } = tracks[name];
+    return { name, start, end, once, file: versions[Math.min(version, versions.length - 1)] };
 }
 
 /** A region without a track of its own has that of the map. */
 function musicOf({ music, places }) {
     const { scene, region, notes, isAwake, isRestored, isBoss } = place;
-    return (isBoss && trackOf(music, 'Boss', 0))
+    return (isSong && trackOf(music, 'Ending', 0))
+        || (isBoss && trackOf(music, 'Boss', 0))
         || trackOf(music, places?.[scene], Number(isRestored))
         || trackOf(music, region, Number(isAwake))
         || trackOf(music, 'World', notes ?? 0);

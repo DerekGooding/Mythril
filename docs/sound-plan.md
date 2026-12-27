@@ -2,7 +2,7 @@
 
 What Mythril should sound like, which files that takes and how they are made. The rules for the files themselves are in [art-credits.md](art-credits.md).
 
-**Status:** Approved by the owner on 2026-12-27. The tracks of the map and all five kinds of region, the versions by notes recovered, all effects, the ambience and the boss music are built. The Far Shore and the ending are left, and come with Act 3.
+**Status:** Approved by the owner on 2026-12-27. Everything in this plan is built. Nobody has listened to all of it yet.
 
 ## The idea
 
@@ -43,10 +43,10 @@ All tracks loop, except the ending.
 | Water | Tidal Caverns, Hidden Oasis, Drowned Belfry | 1:21 | 2 | 1 |
 | Boss | The scene of a boss fight while it is being fought | 1:23 | 1 | 2 |
 | Silence | Void Rift, Quiet Fields | 1:23 | 2 | 3 |
-| Far Shore | The Far Shore | 1:20 | 1 | 3 |
-| The First Song | The ending, once, then back to the map | 1:00 | 1 | 3 |
+| Far Shore | The Far Shore | 1:27 | 1 | 3 |
+| The First Song | The ending, once, then back to the map | 1:04 | 1 | 3 |
 
-All but Far Shore and the ending are built. A region without a track of its own keeps that of the map, and `places` in the sound manifest gives single locations a track that differs from their region.
+A region without a track of its own keeps that of the map, and `places` in the sound manifest gives single locations a track that differs from their region.
 
 ## Effects
 
@@ -101,6 +101,6 @@ Only one track is kept in memory, because a minute of music takes 20 MB there.
 3. Done: the other four regions.
 4. Done: boss music, and the effects for bosses, parties, notes, stories and surges.
 5. Done: ambience, and the music of the Void Rift.
-6. Act 3: Silence in the Quiet Fields, Far Shore and the ending.
+6. Done, Act 3: Silence in the Quiet Fields, Far Shore and the ending.
 
 Every step is measured for loudness, clipping and clean loops, and tested in the browser. Only a person can say whether it sounds good.

@@ -25,6 +25,8 @@ Pick a quest and tap a hero, or drag the quest onto them. If the quest is somewh
 
 Each quest says what it needs and gives, and which stat it uses. The higher that stat is, the sooner the hero is done. A red number is something you don't have enough of.
 
+The five stats are Strength, Vitality, Magic, Speed and Spirit. Every hero starts with 10 in each. At 45 a quest takes half as long as at 10, and at 80 a third. Research and recipes get faster in steps instead, at 30, 75, 140 and 210.
+
 - **Once**: moves the game forward. Look for "Opens a new…".
 - **Repeats**: do it as often as you like.
 - **Surge**: pays more than other work, but each run takes one of its three charges. A charge comes back every 10 minutes, also while the game is closed. You never need these quests to get further.
@@ -49,7 +51,7 @@ The slowest hero in their own stat decides how long it takes, so three good hero
 
 ## Cadences
 
-A cadence is a job. Most come from quests. A few appear when one hero's stats are high enough, so try building a specialist.
+A cadence is a job. Most come from quests. A few appear when one hero's stats are high enough, so try building a specialist. The Ancient Library can give you hints.
 
 - **Equip** a cadence to let a hero use its abilities. A hero can have several, but each cadence can be with only one hero at a time.
 - **Research** its abilities with the items they cost. Any free hero can do the research, but only the hero with the cadence equipped can use the ability.
@@ -73,7 +75,7 @@ Good to know:
 - Spells suit different stats. Fire is good for Strength, and Ice for Magic.
 - If you unequip a cadence, the hero loses the junctions it allowed.
 - **Junction: remove** in the hero's panel clears a stat.
-- You can carry 30 of each spell at first. The Magic Pocket abilities raise that.
+- You can carry 30 of each spell at first. The Magic Pocket abilities raise that to 60 and then 100.
 - No stat goes above 255.
 
 ## Letting it run

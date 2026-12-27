@@ -81,10 +81,23 @@
       "versions": ["music/silence-0.mp3", "music/silence-1.mp3"],
       "start": 0.2,
       "end": 82.958625
+    },
+    "Shore": {
+      "versions": ["music/shore-0.mp3"],
+      "start": 0.2,
+      "end": 87.47271875
+    },
+    "Ending": {
+      "versions": ["music/ending-0.mp3"],
+      "start": 0.2,
+      "end": 64.2,
+      "once": true
     }
   },
   "places": {
-    "Void Rift": "Silence"
+    "Void Rift": "Silence",
+    "Quiet Fields": "Silence",
+    "The Far Shore": "Shore"
   },
   "ambience": {
     "Plains": {
@@ -114,6 +127,11 @@
     },
     "Silence": {
       "versions": ["ambience/silence.mp3"],
+      "start": 0.2,
+      "end": 24.2
+    },
+    "Shore": {
+      "versions": ["ambience/water.mp3"],
       "start": 0.2,
       "end": 24.2
     }

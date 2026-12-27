@@ -357,6 +357,38 @@ public class SoundTests : WorldTestBase
     }
 
     [TestMethod]
+    public async Task Ending_PlaysOnce_ThenTheMapAgain()
+    {
+        var page = await OpenAndListenAsync(phone: false, """
+            "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest", "Defeat the Void Sovereign", "Speak the Founders' Names"],
+            "CharacterLocations": { "Protagonist": "Mythril Sanctum" }, "CharacterStatBoosts": { "Protagonist": { "Magic": 250 } },
+            "ActiveQuests": [{ "ItemName": "Tune the Great Forge", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 12,
+              "StartTime": "2026-12-26T12:00:00", "Description": "" }],
+            """);
+        await page.EvaluateAsync(
+            """
+            () => {
+                const start = AudioBufferSourceNode.prototype.start;
+                AudioBufferSourceNode.prototype.start = function (...args) {
+                    start.apply(this, args);
+                    if (!this.loop && this.buffer.duration > 60) this.stop(this.context.currentTime + 2); // Nobody has to wait for the end.
+                };
+            }
+            """);
+        await PressAsync(page.GetByTestId("world-open-menu"), phone: false);
+        await page.GetByTestId("volume-music").FillAsync("50");
+        await WaitForTracksAsync(page, 1);
+
+        await Assertions.Expect(page.GetByTestId("story-card")).ToContainTextAsync("A sixth note is sounding", new() { Timeout = 30_000 });
+        await PressAsync(page.GetByTestId("story-close"), phone: false);
+        await page.WaitForFunctionAsync("() => sounds.some(s => !s.loop && s.length > 60_000)", null, new() { Timeout = 20_000 });
+        Assert.AreEqual("ending-0.mp3", Music[^1]);
+        await WaitForTracksAsync(page, 2);
+        Assert.StartsWith("world-", Music[^1]);
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
     public async Task WhatCantBeDone_IsHeard()
     {
         var page = await OpenFightAsync("Mythril Sanctum", (Construct, 0, true));
