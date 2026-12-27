@@ -10,6 +10,10 @@ The owner's rulings on game design. Newer entries win over older ones.
 - **Devices**: Every feature works equally well by touch and by mouse from its first version.
 - **Length**: About 6 to 8 hours of content.
 - **Included**: A written world story, music and sound effects. Animated bosses were offered and not chosen.
+- **Hero looks**: A hero's outfit shows the cadence they have equipped, like the job system in Final Fantasy V. With several cadences equipped, the one with the highest priority sets the outfit. The suggested priority is how late in the game a cadence is acquired. Combinations don't get outfits of their own.
+- **Monsters**: Ordinary quest monsters appear in location scenes, fully animated.
+- **Themes**: The light theme is dropped.
+- **Progression**: To be reviewed and redesigned from start to finish. Two known flaws: power ramps up far too fast, and early tasks depend on stats the player has no way to raise yet.
 - **Unchanged core rules**: Blank-slate characters, a party of three, no equipment, and no prestige or resets.
 
 ---
