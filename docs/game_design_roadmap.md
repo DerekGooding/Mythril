@@ -5,6 +5,8 @@
 
 ---
 
+The [face-lift plan](facelift-plan.md) comes first. It covers item 15 and changes how items 12 to 14 are built.
+
 Work on one item at a time, and agree a plan with the owner before starting it. When it's done, tick it below with the date.
 
 ---

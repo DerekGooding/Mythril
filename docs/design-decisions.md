@@ -3,6 +3,16 @@
 The owner's rulings on game design. Newer entries win over older ones.
 
 ---
+## [2026-12-26] Face-lift
+
+- **Art style**: 16-bit pixel art in the style of an SNES JRPG.
+- **World first**: The main screen is an overworld map where the party walks between locations, and any location can be opened to watch the work there. Quests, inventory, cadences and the workshop open as panels over it. This replaces the "minimalist dashboard" rule from 2026-03-04.
+- **Devices**: Every feature works equally well by touch and by mouse from its first version.
+- **Length**: About 6 to 8 hours of content.
+- **Included**: A written world story, music and sound effects. Animated bosses were offered and not chosen.
+- **Unchanged core rules**: Blank-slate characters, a party of three, no equipment, and no prestige or resets.
+
+---
 ## [2026-03-03] Task Scaling, Junction UX & Content Expansion
 
 ### **Task Scaling Mechanics**
