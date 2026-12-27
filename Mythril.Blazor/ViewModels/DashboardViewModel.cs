@@ -128,17 +128,6 @@ public sealed class DashboardViewModel(
         NotifyChanged();
     }
 
-    public async Task CompleteTaskAsync(QuestProgress completedProgress)
-    {
-        // More than one panel can show the same task, and each reports when its animation ends.
-        var isActive = resourceManager.ActiveQuests.Any(completedProgress.IsSameTask);
-        if (!isActive) return;
-
-        await resourceManager.ReceiveRewards(completedProgress);
-        snackbarService.Show($"Completed: {completedProgress.Name}", "success");
-        NotifyChanged();
-    }
-
     public async Task OnVersionClickAsync()
     {
         _versionClicks++;
@@ -155,6 +144,11 @@ public sealed class DashboardViewModel(
     public async Task TickOnceAsync(double deltaSeconds)
     {
         resourceManager.Tick(deltaSeconds);
+        foreach (var progress in await resourceManager.CompleteFinishedTasksAsync())
+        {
+            snackbarService.Show($"Completed: {progress.Name}", "success");
+        }
+
         _saveCounter++;
         if (_saveCounter >= 300)
         {

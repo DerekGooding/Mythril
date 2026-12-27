@@ -1,9 +1,7 @@
-@using Microsoft.JSInterop
 @using Mythril.Data
 @using System.Globalization
-@inject IJSRuntime JS
 
-<div class="task-progress-card" @ref="cardElement">
+<div class="task-progress-card">
     <div class="d-flex justify-content-between align-items-center">
         <div class="task-header text-truncate">@if (QuestProgress?.Item is TravelTask) { <span class="me-1" data-testid="travel-task-indicator">🧭</span> }@QuestProgress?.Name</div>
         <div class="task-duration text-nowrap small text-muted">
@@ -57,30 +55,4 @@
 @code {
     [Parameter]
     public QuestProgress? QuestProgress { get; set; }
-
-    [Parameter]
-    public EventCallback OnCompletionAnimationEnd { get; set; }
-
-    private ElementReference cardElement;
-
-    private bool _hasTriggeredCompletion = false;
-    private QuestProgress? _lastQuestProgress;
-
-    protected override async Task OnParametersSetAsync()
-    {
-        if (QuestProgress != _lastQuestProgress)
-        {
-            _hasTriggeredCompletion = false;
-            _lastQuestProgress = QuestProgress;
-        }
-
-        if (QuestProgress?.IsCompleted == true && !_hasTriggeredCompletion)
-        {
-            _hasTriggeredCompletion = true;
-            // Auto-quest can put the next task in this card during the delay, so keep the callback for this one.
-            var reportCompletion = OnCompletionAnimationEnd;
-            await Task.Delay(1000);
-            await reportCompletion.InvokeAsync();
-        }
-    }
 }

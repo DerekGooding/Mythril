@@ -55,7 +55,7 @@ public class DashboardViewModelTests : BunitTestBase
     }
 
     [TestMethod]
-    public async Task TickOnceAndCompleteTask_UpdatesStateAndNotifies()
+    public async Task TickOnce_AdvancesAndCompletesTasks()
     {
         var hero = ResourceManager.Characters[0];
         var prologue = Content.Quests.All.First(q => q.Name == SandboxContent.Prologue);
@@ -69,26 +69,9 @@ public class DashboardViewModelTests : BunitTestBase
         Assert.IsTrue(notified);
         Assert.AreEqual(1.5, ResourceManager.ActiveQuests[0].SecondsElapsed);
 
-        await DashboardViewModel.CompleteTaskAsync(ResourceManager.ActiveQuests[0]);
+        await DashboardViewModel.TickOnceAsync(4.5);
         Assert.IsEmpty(ResourceManager.ActiveQuests);
         Assert.IsTrue(ResourceManager.IsCompleted(SandboxContent.Prologue));
-    }
-
-    // Home renders the party panel twice (mobile and desktop), and each one reports the completion.
-    [TestMethod]
-    public async Task CompleteTask_ReportedTwice_PaysRewardsOnce()
-    {
-        var quest = Content.Quests.All.First(q => Content.QuestDetails[q] is { Requirements.Length: 0, Rewards.Length: > 0 });
-        var questData = new QuestData(quest, Content.QuestDetails[quest]);
-        var reward = questData.Rewards[0];
-        var before = InventoryManager.GetQuantity(reward.Item);
-        ResourceManager.StartQuest(questData, ResourceManager.Characters[0]);
-        var progress = ResourceManager.ActiveQuests[0];
-
-        await DashboardViewModel.CompleteTaskAsync(progress);
-        await DashboardViewModel.CompleteTaskAsync(progress);
-
-        Assert.AreEqual(before + reward.Quantity, InventoryManager.GetQuantity(reward.Item));
     }
 
     [TestMethod]

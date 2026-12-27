@@ -237,24 +237,6 @@ main, .content {
     border-radius: 50%;
     display: inline-block;
     box-shadow: 0 0 5px rgba(255, 68, 68, 0.5);
-    animation: pulse-red 2s infinite;
-}
-
-@keyframes pulse-red {
-    0% {
-        transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7);
-    }
-
-    70% {
-        transform: scale(1);
-        box-shadow: 0 0 0 6px rgba(255, 68, 68, 0);
-    }
-
-    100% {
-        transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(255, 68, 68, 0);
-    }
 }
 
 .character-drop-zone {
@@ -274,23 +256,32 @@ main, .content {
     box-shadow: 0 0 5px var(--accent-color);
 }
 
-.pulse {
-    animation: dot-pulse 1.5s infinite;
+/* The ring moves only transform and opacity, and stops after three pulses. An endless animation, or one of a shadow,
+   keeps the browser drawing 60 frames a second while nothing else changes. */
+.notification-dot,
+.active-dot {
+    position: relative;
 }
 
-@keyframes dot-pulse {
-    0% {
-        transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(255, 171, 0, 0.7);
+    .notification-dot::after,
+    .active-dot::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background-color: inherit;
+        opacity: 0;
+        animation: dot-ring 1.5s ease-out 3;
     }
 
-    70% {
+@keyframes dot-ring {
+    from {
         transform: scale(1);
-        box-shadow: 0 0 0 6px rgba(255, 171, 0, 0);
+        opacity: 0.7;
     }
 
-    100% {
-        transform: scale(0.95);
-        box-shadow: 0 0 0 0 rgba(255, 171, 0, 0);
+    to {
+        transform: scale(2.4);
+        opacity: 0;
     }
 }
