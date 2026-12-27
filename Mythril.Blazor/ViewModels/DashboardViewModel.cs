@@ -175,6 +175,8 @@ public sealed class DashboardViewModel(
             return $"{NameOf(character)} needs a cadence with {recipe.Ability.Name}.";
         if (resourceManager.ActiveQuests.Count(q => q.Character.Name == character.Name) >= resourceManager.GetTaskLimit(character))
             return $"{NameOf(character)} is busy.";
+        if (task is QuestData quest && resourceManager.GetSurge(quest) is { Charges: 0 } surge)
+            return $"{task.Name} has no charges left. The next one is back in {TimeSpan.FromSeconds(Math.Ceiling(surge.SecondsToNext)):m\\:ss}.";
         foreach (var need in CostsOf(task))
         {
             if (!resourceManager.Inventory.Has(need.Item, need.Quantity)) return $"{task.Name} needs {need.Quantity} {need.Item.Name}.";

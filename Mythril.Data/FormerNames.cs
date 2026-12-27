@@ -67,6 +67,7 @@ public class FormerNames
         save.UnlockedAbilities = save.UnlockedAbilities.ConvertAll(a => GetCurrent("Ability", a));
         save.CompletedQuests = save.CompletedQuests.ConvertAll(Quest);
         save.StoryOrder = save.StoryOrder.ConvertAll(Quest);
+        save.SurgeRecharge = save.SurgeRecharge.ToDictionary(s => Quest(s.Key), s => s.Value);
         save.UnlockedLocations = save.UnlockedLocations.ConvertAll(Location);
         save.StarredRecipes = save.StarredRecipes.ConvertAll(r => GetCurrent("Refinement", r));
         save.SeenContent = save.SeenContent.ConvertAll(UpdateSeen);

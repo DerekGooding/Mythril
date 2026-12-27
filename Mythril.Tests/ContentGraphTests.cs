@@ -97,9 +97,30 @@ public class ContentGraphTests
         AssertNone(
             from quest in OfType("Quest")
             let story = quest.GetProperty("data").TryGetProperty("story", out var s) ? s.GetString()! : ""
-            where quest.GetProperty("data").GetProperty("quest_type").GetString() != nameof(QuestType.Recurring) || story != ""
+            where quest.GetProperty("data").GetProperty("quest_type").GetString() is nameof(QuestType.Single) or nameof(QuestType.Unlock) || story != ""
             where story.Length is < 20 or > 200 || !story.EndsWith('.')
             select $"{Id(quest)} needs a story of 20 to 200 characters, and has {story.Length}");
+
+    // The simulator doesn't do them, so the pacing would no longer hold.
+    [TestMethod]
+    public void SurgeQuests_AreABonus_ThatNothingNeeds()
+    {
+        var surges = OfType("Quest").Where(q => q.GetProperty("data").GetProperty("quest_type").GetString() == nameof(QuestType.Surge)).ToList();
+        var ids = surges.Select(Id).ToHashSet();
+        AssertNone(
+            from node in _nodes
+            from edge in Edges(node, "in_edges", "requires_quest")
+            where ids.Contains(Target(edge))
+            select $"{Id(node)} needs {Target(edge)}");
+        AssertNone(surges.Where(s => Edges(s, "out_edges", "unlocks_cadence").Count > 0).Select(s => $"{Id(s)} unlocks a cadence"));
+
+        var found = _nodes.Where(n => !ids.Contains(Id(n))).SelectMany(n => Edges(n, "out_edges", "rewards").Concat(Edges(n, "out_edges", "produces"))).Select(Target).ToHashSet();
+        AssertNone(
+            from surge in surges
+            from reward in Edges(surge, "out_edges", "rewards")
+            where !found.Contains(Target(reward))
+            select $"{Id(surge)} is the only source of {Target(reward)}");
+    }
 
     // Players name the heroes, so a text can't. Nobody else in the story has a name that could be mixed up with theirs.
     [TestMethod]

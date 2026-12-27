@@ -114,6 +114,7 @@ public partial class ResourceManager
         if (item is Cadence) return true;
         if (item is QuestData quest)
         {
+            if (GetSurge(quest) is { Charges: 0 }) return false;
             if (quest.Requirements != null)
             {
                 foreach (var req in quest.Requirements)
@@ -162,8 +163,12 @@ public partial class ResourceManager
         return false;
     }
 
+    /// <summary>The charges of a surge quest, or null for any other quest.</summary>
+    public SurgeCharges? GetSurge(QuestData quest) => quest.Type == QuestType.Surge ? SurgeQuests.Get(_gameStore.State, quest.Name) : null;
+
     public void PayCosts(IGameTask item)
     {
+        if (item is QuestData { Type: QuestType.Surge }) _gameStore.Dispatch(new SpendSurgeAction(item.Name, 1));
         if (item is QuestData quest && quest.Requirements != null)
         {
             foreach (var req in quest.Requirements) Inventory.Remove(req.Item, req.Quantity);
@@ -184,6 +189,7 @@ public partial class ResourceManager
 
     private void RefundCosts(IGameTask item)
     {
+        if (item is QuestData { Type: QuestType.Surge }) _gameStore.Dispatch(new SpendSurgeAction(item.Name, -1));
         if (item is QuestData quest && quest.Requirements != null)
         {
             foreach (var req in quest.Requirements) Inventory.Add(req.Item, req.Quantity);

@@ -70,7 +70,8 @@ public class PersistenceService(
             LastFinishedActivities = state.LastFinishedActivity.ToDictionary(k => k.Key, v => v.Value),
             CharacterLocations = state.CharacterLocations.ToDictionary(k => k.Key, v => v.Value),
             HeroNames = state.HeroNames.ToDictionary(k => k.Key, v => v.Value),
-            StoryOrder = [.. state.StoryOrder]
+            StoryOrder = [.. state.StoryOrder],
+            SurgeRecharge = state.SurgeRecharge.ToDictionary(k => k.Key, v => v.Value)
         };
 
         var json = JsonSerializer.Serialize(saveData, _options);
@@ -177,10 +178,11 @@ public class PersistenceService(
             CharacterLocations: saveData.CharacterLocations.ToImmutableDictionary(),
             HasSeenPaceNote: saveData.HasSeenPaceNote,
             HeroNames: HeroNames.Change([], saveData.HeroNames.ToDictionary(n => n.Key, n => (string?)n.Value), resourceManager.Characters).Names,
-            StoryOrder: [.. saveData.StoryOrder]
+            StoryOrder: [.. saveData.StoryOrder],
+            SurgeRecharge: saveData.SurgeRecharge.ToImmutableDictionary()
         );
 
-        gameStore.Dispatch(new SetStateAction(state));
+        gameStore.Dispatch(new SetStateAction(SurgeQuests.Recharge(state, Math.Max(0, bonusSeconds))));
         resourceManager.UpdateUsableLocations();
     }
 

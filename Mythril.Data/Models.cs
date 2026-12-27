@@ -7,7 +7,9 @@ public enum QuestType
 {
     Single,
     Recurring,
-    Unlock
+    Unlock,
+    /// <summary>Can be repeated, but every run takes a charge. See <see cref="SurgeQuests"/>.</summary>
+    Surge
 }
 
 public partial record struct Quest(string Name, string Description) : INamed;

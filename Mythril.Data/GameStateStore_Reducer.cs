@@ -36,7 +36,7 @@ public partial class GameStore
             {
                 Junctions = state.Junctions.RemoveAll(j => j.Character.Name == a.Character.Name && j.Stat.Name == a.Stat.Name)
             },
-            TickAction a => state with
+            TickAction a => SurgeQuests.Recharge(state, a.DeltaSeconds) with
             {
                 CurrentTime = state.CurrentTime + a.DeltaSeconds,
                 ActiveQuests = [.. state.ActiveQuests.Select(q => q with { SecondsElapsed = q.SecondsElapsed + a.DeltaSeconds })]
@@ -59,6 +59,7 @@ public partial class GameStore
             SetUnseenFlagsAction a => state with { HasUnseenCadence = a.Cadence, HasUnseenWorkshop = a.Workshop },
             MarkPaceNoteSeenAction => state with { HasSeenPaceNote = true },
             SetHeroNamesAction a => state with { HeroNames = a.Names },
+            SpendSurgeAction a => SurgeQuests.Spend(state, a.QuestName, a.Charges),
             SetTestModeAction a => state with { IsTestMode = a.IsTestMode },
             MarkContentSeenAction a => state with { SeenContent = state.SeenContent.Add(a.ContentId) },
             SetCharacterLocationAction a => state with { CharacterLocations = state.CharacterLocations.SetItem(a.CharacterName, a.LocationName) },
