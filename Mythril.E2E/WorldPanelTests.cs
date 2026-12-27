@@ -102,6 +102,66 @@ public class WorldPanelTests : WorldTestBase
     [TestMethod]
     [DataRow(false, DisplayName = "Desktop")]
     [DataRow(true, DisplayName = "Phone")]
+    public async Task Messages_LeaveTheBarAndThePanelFree(bool phone)
+    {
+        var page = await OpenEquippedAsync(phone);
+        await PressAsync(page.GetByTestId("world-open-cadences"), phone);
+        var bar = (await page.GetByTestId("world-open-locations").Locator("..").BoundingBoxAsync())!;
+        var panel = (await page.GetByTestId("world-panel").BoundingBoxAsync())!;
+        await PressAsync(page.GetByTestId("pick-recruit"), phone);
+        await PressAsync(page.GetByTestId("world-party-himbo"), phone);
+
+        var message = page.GetByTestId("snackbar-message");
+        await Assertions.Expect(message).ToHaveTextAsync("Himbo equipped Recruit");
+        var box = (await message.BoundingBoxAsync())!;
+        foreach (var other in new[] { bar, panel })
+        {
+            var overlaps = box.X < other.X + other.Width && other.X < box.X + box.Width
+                && box.Y < other.Y + other.Height && other.Y < box.Y + box.Height;
+            Assert.IsFalse(overlaps, $"The message at {box.X}, {box.Y} covers what is at {other.X}, {other.Y}.");
+        }
+
+        await PressAsync(page.GetByTestId("world-open-inventory"), phone);
+        await Assertions.Expect(page.GetByTestId("inventory-search")).ToBeVisibleAsync();
+        Assert.IsTrue(await message.IsVisibleAsync(), "The bar should have been pressed while the message was showing.");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task AutoQuest_IsSwitchedOnAndOff(bool phone)
+    {
+        var page = await OpenWorldAsync(phone, """
+            "UnlockedCadences": ["Recruit"], "UnlockedAbilities": ["Recruit:AutoQuest I"],
+            "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Wifu" }],
+            "CharacterLocations": { "Wifu": "Greenwood Forest" }, "LastFinishedActivities": { "Wifu_0": "Chop Wood" },
+            """);
+        await PressAsync(page.GetByTestId("world-hero-himbo"), phone);
+        await Assertions.Expect(page.GetByTestId("hero-stats")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("world-auto")).ToHaveCountAsync(0);
+
+        await PressAsync(page.GetByTestId("world-party-wifu"), phone);
+        var auto = page.GetByTestId("world-auto");
+        await Assertions.Expect(auto).ToHaveTextAsync("Auto-quest: off");
+        await ExpectTextAsync(page, "world-party-wifu", "Idle");
+
+        await PressAsync(auto, phone);
+        await Assertions.Expect(auto).ToHaveTextAsync("Auto-quest: on");
+        await ExpectTextAsync(page, "world-task-0", "Chop Wood");
+
+        await PressAsync(auto, phone);
+        await Assertions.Expect(auto).ToHaveTextAsync("Auto-quest: off");
+        await PressAsync(page.GetByTestId("world-cancel-0"), phone);
+        await ExpectTextAsync(page, "world-party-wifu", "Idle");
+        await page.WaitForTimeoutAsync(500);
+        await ExpectTextAsync(page, "world-party-wifu", "Idle");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
     public async Task Workshop_CraftsWithTheRightHero(bool phone)
     {
         var page = await OpenEquippedAsync(phone);
