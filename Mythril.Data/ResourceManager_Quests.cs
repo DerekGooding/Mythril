@@ -82,12 +82,18 @@ public partial class ResourceManager
         _ => []
     };
 
-    /// <summary>For each spell the task spends that heroes have equipped, whose stats it raises now.</summary>
+    /// <summary>For each spell the task spends that heroes have equipped, whose stats it raises now, and what they fall to.</summary>
     public IReadOnlyList<string> DescribeSpentSpells(IGameTask item) =>
     [
         .. JunctionManager.GetAffectedJunctions(GetCosts(item)).GroupBy(j => j.Magic.Name)
-            .Select(spell => $"Spends {spell.Key}, which raises {string.Join(" and ", spell.Select(j => $"{GetHeroName(j.Character)}'s {j.Stat.Name}"))}")
+            .Select(spell => $"Spends {spell.Key}, which raises {string.Join(" and ", spell.Select(j => DescribeLoss(j, item)))}")
     ];
+
+    private string DescribeLoss(Junction junction, IGameTask item)
+    {
+        var after = JunctionManager.GetStatAfterSpending(junction, GetCosts(item).Where(c => c.Item.Name == junction.Magic.Name).Sum(c => c.Quantity));
+        return $"{GetHeroName(junction.Character)}'s {junction.Stat.Name} ({JunctionManager.GetStatValue(junction.Character, junction.Stat.Name)} → {after})";
+    }
 
     private bool SpendsSpellsOf(QuestData quest, Character character) =>
         JunctionManager.GetAffectedJunctions(quest.Requirements).Any(j => j.Character.Name == character.Name);

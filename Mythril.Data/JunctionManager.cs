@@ -120,7 +120,10 @@ public class JunctionManager(
         CalculateStat(character, statName,
             _gameStore.State.Junctions.FirstOrDefault(j => j.Character.Name == character.Name && j.Stat.Name == statName)?.Magic);
 
-    private int CalculateStat(Character character, string statName, Item? magic)
+    /// <summary>What the junctioned stat falls to when this much of its spell is spent.</summary>
+    public int GetStatAfterSpending(Junction junction, int quantity) => CalculateStat(junction.Character, junction.Stat.Name, junction.Magic, quantity);
+
+    private int CalculateStat(Character character, string statName, Item? magic, int spent = 0)
     {
         var baseValue = 10;
 
@@ -151,7 +154,7 @@ public class JunctionManager(
 
         if (magic is { Name: not null } spell)
         {
-            baseValue += GetJunctionBonus(spell, statName, _inventory.GetQuantity(spell));
+            baseValue += GetJunctionBonus(spell, statName, Math.Max(0, _inventory.GetQuantity(spell) - spent));
         }
 
         return Math.Min(255, baseValue);
