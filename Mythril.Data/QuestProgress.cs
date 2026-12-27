@@ -8,7 +8,18 @@ public record QuestProgress(IGameTask Item, string Description, int DurationSeco
     public DateTime StartTime { get; set; } = DateTime.Now;
     public double SecondsElapsed { get; set; } = 0;
 
+    /// <summary>Started by auto-quest. Only the display uses this: a repeat costs no extra time.</summary>
+    public bool IsRepeat { get; init; }
+
     public double Progress => DurationSeconds > 0 ? Math.Clamp(SecondsElapsed / DurationSeconds, 0, 1) : 1;
+    /// <summary>
+    /// The quest was paid with spells the hero had equipped, so losing their stats doesn't end this run.
+    /// </summary>
+    public bool KeepsRequirement { get; init; }
+
+    /// <summary>True while the card shows that the next run is being prepared. The task is already under way.</summary>
+    public bool IsPreparing => SecondsElapsed < 0 || (IsRepeat && SecondsElapsed < Math.Min(1.5, DurationSeconds / 2.0));
+
     public bool IsCompleted => SecondsElapsed >= DurationSeconds;
 
     /// <summary>

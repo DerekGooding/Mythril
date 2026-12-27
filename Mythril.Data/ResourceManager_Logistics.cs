@@ -10,7 +10,7 @@ public partial class ResourceManager
         {
             foreach (var unlock in cadence.Abilities)
             {
-                if (UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
+                if (_gameStore.State.UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
                 {
                     foreach (var effect in unlock.Ability.Effects)
                     {
@@ -33,10 +33,12 @@ public partial class ResourceManager
             var active = ActiveQuests.Where(p => p.Character.Name == character.Name).OrderBy(p => p.StartTime).ToList();
             foreach (var progress in active.ToList())
             {
-                if (!MeetsRequirements(progress.Item, character))
+                if (!progress.KeepsRequirement && !MeetsRequirements(progress.Item, character))
                 {
+                    var quest = progress.Item as QuestData ?? (progress.Item as TravelTask)?.PendingQuest;
                     CancelQuest(progress);
                     active.Remove(progress);
+                    if (quest != null) ReportMissingStat(quest, character);
                 }
             }
 
@@ -58,7 +60,7 @@ public partial class ResourceManager
         {
             foreach (var unlock in cadence.Abilities)
             {
-                if (UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
+                if (_gameStore.State.UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
                 {
                     foreach (var effect in unlock.Ability.Effects)
                     {
@@ -88,7 +90,7 @@ public partial class ResourceManager
         {
             foreach (var unlock in cadence.Abilities)
             {
-                if (UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
+                if (_gameStore.State.UnlockedAbilities.Contains($"{cadence.Name}:{unlock.Ability.Name}") && unlock.Ability.Effects != null)
                 {
                     foreach (var effect in unlock.Ability.Effects)
                     {
@@ -103,7 +105,33 @@ public partial class ResourceManager
         return maxAuto;
     }
 
-    private void CheckAutoQuestTick()
+    /// <summary>A quest stopped because the hero no longer has the stat it needs. Nothing it cost is lost.</summary>
+    public event Action<QuestStopped>? OnQuestStopped;
+
+    private void ReportMissingStat(QuestData quest, Character character)
+    {
+        foreach (var (stat, value) in quest.RequiredStats ?? [])
+        {
+            var required = GetEffectiveRequiredStat(quest, character, value);
+            if (JunctionManager.GetStatValue(character, stat) >= required) continue;
+            OnQuestStopped?.Invoke(new QuestStopped(character.Name, quest.Name, stat, required));
+            return;
+        }
+    }
+
+    /// <summary>Whether auto-quest can restart what this slot was doing.</summary>
+    public bool IsAutoQuestSlot(Character character, int slot) => slot < Math.Min(GetAutoQuestLimit(character), GetTaskLimit(character));
+
+    // A tick rarely ends exactly when a task does. The rest of it counts towards the next run, so repeats lose no time.
+    // The game loop never ticks more than a second at once; anything longer is time the game was closed.
+    private static double GetTimeLeftOver(QuestProgress? finished, Character character, int slot)
+    {
+        if (finished == null || finished.Character.Name != character.Name || finished.SlotIndex != slot) return 0;
+        var rest = finished.SecondsElapsed - finished.DurationSeconds;
+        return rest is > 0 and <= 1 ? rest : 0;
+    }
+
+    private void CheckAutoQuestTick(QuestProgress? finished = null)
     {
         foreach (var character in Characters)
         {
@@ -131,10 +159,14 @@ public partial class ResourceManager
                                 if (detail.Type == QuestType.Recurring)
                                 {
                                     var questData = new QuestData(quest, detail);
-                                    if (CanAfford(questData, character))
+                                    if (!MeetsRequirements(questData, character))
                                     {
-                                        // Use -1.5 as initialSecondsElapsed to provide a "preparing" visual delay in the UI
-                                        StartQuest(questData, character, -1.5, slot);
+                                        _gameStore.Dispatch(new ForgetLastActivityAction(character.Name, slot));
+                                        ReportMissingStat(questData, character);
+                                    }
+                                    else if (CanAfford(questData, character))
+                                    {
+                                        StartQuest(questData, character, GetTimeLeftOver(finished, character, slot), slot, isRepeat: true);
                                     }
                                 }
                             }
@@ -146,7 +178,7 @@ public partial class ResourceManager
 
                                 if (refData.Name != null && CanAfford(refData, character))
                                 {
-                                    StartQuest(refData, character, -1.5, slot);
+                                    StartQuest(refData, character, GetTimeLeftOver(finished, character, slot), slot, isRepeat: true);
                                 }
                             }
                         }

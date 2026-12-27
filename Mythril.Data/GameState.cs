@@ -24,7 +24,8 @@ public record GameState(
     bool HasUnseenCadence,
     bool HasUnseenWorkshop,
     string ActiveTab,
-    ImmutableDictionary<string, string>? CharacterLocations = null
+    ImmutableDictionary<string, string>? CharacterLocations = null,
+    bool HasSeenPaceNote = true // Only saves from before the progression redesign start without it.
 )
 {
     public ImmutableDictionary<string, string> CharacterLocations { get; init; } = CharacterLocations ?? [];

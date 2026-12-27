@@ -1,4 +1,6 @@
 {
-  "RoutedCompletionMinutes": 129.3,
-  "ReachableQuests": 48
+  "EndQuestMinutes": 185.1,
+  "EndQuestMinutesWithPauses": 213.1,
+  "OneTimePercent": 13.7,
+  "Quests": 48
 }

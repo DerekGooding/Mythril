@@ -37,7 +37,8 @@
     <div class="card-content">
         <div class="card-main">
             <p>@QuestData.Description</p>
-            <p>@QuestData.DurationSeconds s <span class="text-info small ms-2" title="Stat used to improve task time">⚡ @QuestData.PrimaryStat</span></p>
+            @{ var seconds = ResourceManager.Characters.Min(c => ResourceManager.GetTaskDurationSeconds(QuestData, c)); }
+            <p><span data-testid="quest-duration" title="Time for your fastest hero">@(seconds < 120 ? $"{seconds} s" : $"{seconds / 60} min {seconds % 60:00} s")</span> <span class="text-info small ms-2" title="Stat used to improve task time">⚡ @QuestData.PrimaryStat</span></p>
             @{
                 var affectedJunctions = ResourceManager.JunctionManager.GetAffectedJunctions(QuestData.Requirements);
             }

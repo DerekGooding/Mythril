@@ -37,11 +37,14 @@ public class PersistenceService(
                 SecondsElapsed = q.SecondsElapsed,
                 StartTime = q.StartTime,
                 SlotIndex = q.SlotIndex,
+                IsRepeat = q.IsRepeat,
+                KeepsRequirement = q.KeepsRequirement,
                 Description = q.Description,
                 DurationSeconds = q.DurationSeconds,
                 OriginLocation = q.Item is TravelTask tt ? tt.OriginLocation : string.Empty,
                 DestinationLocation = q.Item is TravelTask tt2 ? tt2.DestinationLocation : string.Empty,
-                PendingQuestName = q.Item is TravelTask { PendingQuest: not null } tt3 ? tt3.PendingQuest.Quest.Name : string.Empty
+                PendingQuestName = q.Item is TravelTask { PendingQuest: not null } tt3 ? tt3.PendingQuest.Quest.Name : string.Empty,
+                PendingQuestSeconds = (q.Item as TravelTask)?.PendingQuestSeconds
             })],
             Junctions = [.. state.Junctions.Select(j => new JunctionDTO {
                 CharacterName = j.Character.Name,
@@ -60,6 +63,7 @@ public class PersistenceService(
             HasUnseenWorkshop = state.HasUnseenWorkshop,
             CurrentTime = state.CurrentTime,
             IsTestMode = state.IsTestMode,
+            HasSeenPaceNote = state.HasSeenPaceNote,
             ActiveTab = state.ActiveTab,
             LastSaveTime = DateTime.Now,
             CharacterStatBoosts = state.CharacterPermanentStatBoosts.ToDictionary(k => k.Key, v => v.Value.ToDictionary(ik => ik.Key, iv => iv.Value)),
@@ -126,7 +130,8 @@ public class PersistenceService(
                         dto.DestinationLocation,
                         dto.DurationSeconds,
                         !string.IsNullOrEmpty(dto.PendingQuestName) && quests.All.FirstOrDefault(q => q.Name == dto.PendingQuestName) is var tq && tq.Name != null
-                            ? new QuestData(tq, details[tq]) : null)
+                            ? new QuestData(tq, details[tq]) : null,
+                        dto.PendingQuestSeconds)
                     : null,
                 _ => null
             };
@@ -134,7 +139,9 @@ public class PersistenceService(
             return new QuestProgress(item, dto.Description, dto.DurationSeconds, character, dto.SlotIndex)
             {
                 StartTime = dto.StartTime,
-                SecondsElapsed = dto.SecondsElapsed
+                SecondsElapsed = dto.SecondsElapsed,
+                IsRepeat = dto.IsRepeat,
+                KeepsRequirement = dto.KeepsRequirement
             };
         }).Where(q => q != null).Select(q => q!).ToImmutableList();
 
@@ -164,7 +171,8 @@ public class PersistenceService(
             HasUnseenCadence: saveData.HasUnseenCadence,
             HasUnseenWorkshop: saveData.HasUnseenWorkshop,
             ActiveTab: saveData.ActiveTab,
-            CharacterLocations: saveData.CharacterLocations.ToImmutableDictionary()
+            CharacterLocations: saveData.CharacterLocations.ToImmutableDictionary(),
+            HasSeenPaceNote: saveData.HasSeenPaceNote
         );
 
         gameStore.Dispatch(new SetStateAction(state));

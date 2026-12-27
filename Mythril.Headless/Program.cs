@@ -5,7 +5,7 @@ using Mythril.Headless.Simulation;
 namespace Mythril.Headless;
 
 /// <summary>
-/// Runs the balance simulation on the real game content and writes the full report to output/.
+/// Plays the real game content with a simulated party and writes the full report to output/.
 /// Mythril.Tests runs the same simulation as a pass/fail test; use this to see the details.
 /// </summary>
 [ExcludeFromCodeCoverage]
@@ -29,11 +29,12 @@ internal static class Program
         new ContentLoader(content).LoadFromGraphJson(
             File.ReadAllText(Path.Combine(root, "Mythril.Blazor", "wwwroot", "data", "content_graph.json")));
 
-        var result = new ReachabilitySimulator(
-            content.Items, content.Quests, content.QuestDetails, content.QuestUnlocks,
-            content.QuestToCadenceUnlocks, content.Cadences, content.Locations,
-            content.Refinements, content.StatAugments, content.Stats).Run();
-
-        return result.Passed ? 0 : 1;
+        var report = new BalanceReport(content);
+        var path = Path.Combine(root, "output", "balance_report.md");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, report.ToMarkdown());
+        Console.WriteLine(report.ToMarkdown());
+        Console.WriteLine($"Written to {path}");
+        return report.Run.Unfinished.Count == 0 && report.UnlimitedLoop.Count == 0 ? 0 : 1;
     }
 }

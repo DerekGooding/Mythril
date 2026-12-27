@@ -63,18 +63,35 @@ public class TaskCompletionTests : BunitTestBase
         InventoryManager.Add(Content.Items.All.First(i => i.Name == SandboxContent.Gold), 300);
         ResourceManager.StartQuest(QuestTask(SandboxContent.BuyPotion), Hero);
 
-        await PassAsync(2);
+        await PassAsync(1);
         Assert.AreEqual(1, Quantity(SandboxContent.Potion));
-        Assert.AreEqual(-1.5, ResourceManager.ActiveQuests.Single().SecondsElapsed, "The next run starts with its visual delay.");
+        var next = ResourceManager.ActiveQuests.Single();
+        Assert.AreEqual(0, next.SecondsElapsed);
+        Assert.IsTrue(next.IsPreparing, "The card still shows that a new run begins.");
 
-        // Each later run takes the 1.5 s delay, the 1 s task and the 1 s pause.
-        await PassAsync(3.25);
+        // Each run takes the 1 s of the task and nothing else.
+        await PassAsync(0.75);
         Assert.AreEqual(1, Quantity(SandboxContent.Potion));
+        Assert.IsFalse(ResourceManager.ActiveQuests.Single().IsPreparing);
         await PassAsync(0.25);
         Assert.AreEqual(2, Quantity(SandboxContent.Potion));
         await PassAsync(20);
         Assert.AreEqual(3, Quantity(SandboxContent.Potion), "The gold is spent after three runs.");
         Assert.IsEmpty(ResourceManager.ActiveQuests);
+    }
+
+    [TestMethod]
+    public async Task AutoQuest_LosesNoTimeToTicks()
+    {
+        Equip(SandboxContent.Recruit, SandboxContent.AutoQuestI);
+        ResourceManager.SetAutoQuestEnabled(Hero, true);
+        InventoryManager.Add(Content.Items.All.First(i => i.Name == SandboxContent.Gold), 10_000);
+        ResourceManager.StartQuest(QuestTask(SandboxContent.BuyPotion), Hero);
+
+        // 0.375 s ticks never end exactly on a whole second except every third one.
+        for (var tick = 0; tick < 80; tick++) await DashboardViewModel.TickOnceAsync(0.375);
+
+        Assert.AreEqual(30, Quantity(SandboxContent.Potion));
     }
 
     [TestMethod]

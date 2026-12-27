@@ -19,6 +19,7 @@ public class SaveData
     public bool HasUnseenWorkshop { get; set; }
     public double CurrentTime { get; set; }
     public bool IsTestMode { get; set; }
+    public bool HasSeenPaceNote { get; set; }
     public string ActiveTab { get; set; } = "hand";
     public DateTime LastSaveTime { get; set; }
     public Dictionary<string, Dictionary<string, int>> CharacterStatBoosts { get; set; } = [];
@@ -51,9 +52,12 @@ public class QuestProgressDTO
     public double SecondsElapsed { get; set; }
     public DateTime StartTime { get; set; }
     public int SlotIndex { get; set; }
+    public bool IsRepeat { get; set; }
+    public bool KeepsRequirement { get; set; }
     public string Description { get; set; } = string.Empty;
     public int DurationSeconds { get; set; }
     public string OriginLocation { get; set; } = string.Empty;
     public string DestinationLocation { get; set; } = string.Empty;
     public string PendingQuestName { get; set; } = string.Empty;
+    public int? PendingQuestSeconds { get; set; }
 }

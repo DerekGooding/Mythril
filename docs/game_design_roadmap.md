@@ -76,14 +76,14 @@ Work on one item at a time, and agree a plan with the owner before starting it. 
 - **Design Goal**: Create crisp, memorable mid-game junction targets (*"I only need +12 Magic to hit the 75 bracket!"*) and make every stat feel intentionally mapped to task types.
 - **Architecture & Simulation Hooks**:
   - Extend `IGameTask` with optional `SecondaryStat` and `StatWeight`.
-  - Extract a pure `TaskScalingService` shared across `ResourceManager`, `LatticeSimulator`, `FlowSimulator`, and `RoutedSimulator`.
+  - Extract a pure `TaskScalingService` shared across `ResourceManager` and the simulator (`TaskScaling` already is).
 
 #### 5. Charge-Based & Migrating "Surge" Quests (3/3 Cooldown Pool)
 - **Concept**: Add `QuestType.Charged` alongside `Single`, `Recurring`, and `Unlock`. High-yield Surge quests (e.g., *Slime Outbreak*, *Rift Anomaly*) hold `3/3` charges that deplete on completion and regenerate on a real-time cooldown (optionally migrating to an adjacent unlocked biome when depleted).
 - **Design Goal**: Reinforce the **2/3 idle / 1/3 active** loop—steady recurring farms run automatically while players actively pounce on lucrative charged bursts.
 - **Architecture & Simulation Hooks**:
   - Track `QuestCharges` and `QuestCooldownTimers` in `GameState` (`TickAction`).
-  - Model average charge-replenished throughput in `FlowSimulator`.
+  - Model average charge-replenished throughput in the balance simulator.
 
 #### 6. Multi-Character "Party Quests" (Milestone Encounters)
 - **Concept**: Major milestone encounters (*Defeat Treant Guardian*, *Defeat the Crystal Warden*, *Defeat the Void Sovereign*) require **2 or all 3 characters simultaneously** (occupying one slot per participating character regardless of Logistics) with role-specific stat thresholds.
@@ -103,7 +103,7 @@ Work on one item at a time, and agree a plan with the owner before starting it. 
   - Resolve the 4 currently starving recurring activities (`Power the Forge`, `Purify the Grove`, `Refine Shadow`, `Refine Life:Solar Essence`) to reach `100%` economic sustainability.
 - **Design Goal**: Eliminate dead-end materials, make every biome economically purposeful, and deepen Workshop alchemy chains.
 - **Architecture & Simulation Hooks**:
-  - Author in `content_graph.json` → verify `100%` reachability and sustainability in `FlowSimulator`.
+  - Author in `content_graph.json` → verify `100%` reachability and sustainability in the balance simulator.
 
 #### 8. Ancient Library Overhaul: "Tome Synthesis" & Hidden Cadence Clues
 - **Concept**: Rework *Study Ancient Texts* so Ancient Library yields **Ancient Fragments** refined into **Cipher Tomes**—unlocking cross-Cadence *Mixology / Refine Scrap* redundancies and revealing cryptic in-game riddles that hint at Hidden Cadence stat unlock thresholds.

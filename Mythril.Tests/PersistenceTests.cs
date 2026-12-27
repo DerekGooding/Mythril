@@ -72,6 +72,15 @@ public class PersistenceTests : BunitTestBase
     }
 
     [TestMethod]
+    public async Task ClosedPaceNote_StaysClosedAfterReload()
+    {
+        // The field defaults to false in a save, so the test above would pass if it were never written.
+        Assert.IsTrue(ResourceManager.HasSeenPaceNote, "A new game has no note to show.");
+        await ReloadGameAsync();
+        Assert.IsTrue(ResourceManager.HasSeenPaceNote);
+    }
+
+    [TestMethod]
     public async Task AutoQuest_WaitingForResourcesAtSave_ResumesAfterReload()
     {
         var hero = ResourceManager.Characters[0];
@@ -162,7 +171,7 @@ public class PersistenceTests : BunitTestBase
             chopWoodTask,
             recruit.Abilities.First(a => a.Ability.Name == SandboxContent.JStr),
             new RefinementData(ability, input, recipe, recipes.PrimaryStat),
-            new TravelTask("Starting Area", "Forest", 10, chopWoodTask),
+            new TravelTask("Starting Area", "Forest", 10, chopWoodTask, 15),
             new TravelTask("Forest", "Starting Area", 12)
         ];
 
@@ -181,10 +190,13 @@ public class PersistenceTests : BunitTestBase
                 new QuestProgress(task, $"Description {slot}", task is TravelTask ? task.BaseDurationSeconds : 100 + slot, second, slot)
                 {
                     StartTime = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Local).AddTicks(slot + 1),
-                    SecondsElapsed = 10 + slot
+                    SecondsElapsed = 10 + slot,
+                    IsRepeat = slot == 0,
+                    KeepsRequirement = slot == 1
                 })],
             AutoQuestEnabled = GameState.Initial.AutoQuestEnabled.Add(hero.Name, true),
             LastFinishedActivity = GameState.Initial.LastFinishedActivity.Add($"{hero.Name}_0", SandboxContent.ChopWood),
+            HasSeenPaceNote = false,
             StarredRecipes = ["a starred recipe"],
             UnlockedLocationNames = ["Starting Area", "Forest"],
             UnlockedCadenceNames = [SandboxContent.Recruit],
@@ -209,7 +221,7 @@ public class PersistenceTests : BunitTestBase
         IReadOnlySet<string> s => "{" + string.Join(", ", s.Order(StringComparer.Ordinal)) + "}",
         IEnumerable e => "[" + string.Join(", ", e.Cast<object?>().Select(Describe)) + "]",
         _ => value.GetType().Name + "(" + string.Join(", ", value.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => value is not QuestProgress || p.Name is not (nameof(QuestProgress.SecondsElapsed) or nameof(QuestProgress.Progress) or nameof(QuestProgress.IsCompleted)))
+            .Where(p => value is not QuestProgress || p.Name is not (nameof(QuestProgress.SecondsElapsed) or nameof(QuestProgress.Progress) or nameof(QuestProgress.IsPreparing) or nameof(QuestProgress.IsCompleted)))
             .Select(p => $"{p.Name}={Describe(p.GetValue(value))}")) + ")"
     };
 }

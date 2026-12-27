@@ -5,10 +5,17 @@ public partial class ResourceManager
     /// <summary>How long a finished task stays on screen before it pays out.</summary>
     public const double CompletionPauseSeconds = 1;
 
+    /// <summary>
+    /// The pause before this task pays out. There is none while auto-quest repeats it, because repeats cost no time.
+    /// </summary>
+    public double GetCompletionPauseSeconds(QuestProgress progress) =>
+        progress.Item is RefinementData or QuestData { Type: QuestType.Recurring }
+        && IsAutoQuestEnabled(progress.Character) && IsAutoQuestSlot(progress.Character, progress.SlotIndex) ? 0 : CompletionPauseSeconds;
+
     /// <summary>Pays out every task whose completion pause is over, and returns them.</summary>
     public async Task<IReadOnlyList<QuestProgress>> CompleteFinishedTasksAsync()
     {
-        var finished = ActiveQuests.Where(q => q.SecondsElapsed >= q.DurationSeconds + CompletionPauseSeconds).ToList();
+        var finished = ActiveQuests.Where(q => q.SecondsElapsed >= q.DurationSeconds + GetCompletionPauseSeconds(q)).ToList();
         foreach (var progress in finished)
         {
             await ReceiveRewards(progress);
@@ -25,7 +32,7 @@ public partial class ResourceManager
 
         if (progress.Item is TravelTask { PendingQuest: not null } travel)
         {
-            StartQuest(travel.PendingQuest, progress.Character, 0, progress.SlotIndex, skipCostPayment: true);
+            StartQuest(travel.PendingQuest, progress.Character, 0, progress.SlotIndex, skipCostPayment: true, isRepeat: false, travel.PendingQuestSeconds);
             return Task.CompletedTask;
         }
 
@@ -41,7 +48,7 @@ public partial class ResourceManager
             }
         }
 
-        CheckAutoQuestTick();
+        CheckAutoQuestTick(progress);
         return Task.CompletedTask;
     }
 

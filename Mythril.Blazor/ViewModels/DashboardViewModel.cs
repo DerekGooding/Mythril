@@ -33,6 +33,7 @@ public sealed class DashboardViewModel(
         themeService.OnThemeChanged += NotifyChanged;
         versionService.OnUpdateAvailable += NotifyChanged;
         resourceManager.OnItemOverflow += HandleItemOverflow;
+        resourceManager.OnQuestStopped += HandleQuestStopped;
 
         _loopCts = new CancellationTokenSource();
         _loopTask = RunGameLoopAsync(_loopCts.Token);
@@ -57,6 +58,13 @@ public sealed class DashboardViewModel(
     {
         ShowHelp = false;
         NotifyChanged();
+    }
+
+    public async Task ClosePaceNoteAsync()
+    {
+        resourceManager.MarkPaceNoteSeen();
+        NotifyChanged();
+        await persistenceService.SaveAsync();
     }
 
     public void SelectTab(string tab)
@@ -185,6 +193,9 @@ public sealed class DashboardViewModel(
         inventoryService.NotifyOverflow(itemName);
     }
 
+    private void HandleQuestStopped(QuestStopped stopped) => snackbarService.Show(
+        $"{stopped.CharacterName} stopped {stopped.QuestName}: it needs {stopped.RequiredValue} {stopped.StatName}.", "warning");
+
     private void NotifyChanged() => OnChanged?.Invoke();
 
     public async ValueTask DisposeAsync()
@@ -201,5 +212,6 @@ public sealed class DashboardViewModel(
         themeService.OnThemeChanged -= NotifyChanged;
         versionService.OnUpdateAvailable -= NotifyChanged;
         resourceManager.OnItemOverflow -= HandleItemOverflow;
+        resourceManager.OnQuestStopped -= HandleQuestStopped;
     }
 }

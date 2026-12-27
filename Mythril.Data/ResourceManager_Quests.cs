@@ -2,7 +2,10 @@ namespace Mythril.Data;
 
 public partial class ResourceManager
 {
-    public void StartQuest(IGameTask item, Character character, double initialSecondsElapsed = 0, int? targetSlot = null, bool skipCostPayment = false)
+    public void StartQuest(IGameTask item, Character character, double initialSecondsElapsed = 0, int? targetSlot = null, bool skipCostPayment = false, bool isRepeat = false) =>
+        StartQuest(item, character, initialSecondsElapsed, targetSlot, skipCostPayment, isRepeat, null);
+
+    private void StartQuest(IGameTask item, Character character, double initialSecondsElapsed, int? targetSlot, bool skipCostPayment, bool isRepeat, int? settledSeconds)
     {
         lock (_questLock)
         {
@@ -18,6 +21,10 @@ public partial class ResourceManager
             }
 
             if (!skipCostPayment && !CanAfford(item, character)) return;
+
+            // Spending equipped spells weakens the hero, but not for the quest they were spent on.
+            if (item is QuestData paidQuest && !skipCostPayment && SpendsSpellsOf(paidQuest, character))
+                settledSeconds = GetTaskDurationSeconds(item, character);
 
             if (!skipCostPayment) PayCosts(item);
 
@@ -37,8 +44,11 @@ public partial class ResourceManager
                     var travelSeconds = GetTravelSeconds(character, questLoc);
                     if (travelSeconds > 0)
                     {
-                        var travelTask = new TravelTask(originLoc, questLoc, travelSeconds, targetQuest);
-                        var travelProgress = new QuestProgress(travelTask, travelTask.Description, travelSeconds, character, slot) { SecondsElapsed = initialSecondsElapsed };
+                        var travelTask = new TravelTask(originLoc, questLoc, travelSeconds, targetQuest, settledSeconds);
+                        var travelProgress = new QuestProgress(travelTask, travelTask.Description, travelSeconds, character, slot)
+                        {
+                            SecondsElapsed = initialSecondsElapsed, IsRepeat = isRepeat, KeepsRequirement = settledSeconds != null
+                        };
                         _gameStore.Dispatch(new StartQuestAction(travelProgress));
                         return;
                     }
@@ -46,26 +56,29 @@ public partial class ResourceManager
                 }
             }
 
-            int duration;
-            if (item is TravelTask travel)
+            var duration = settledSeconds ?? GetTaskDurationSeconds(item, character);
+            var progress = new QuestProgress(item, item.Description, duration, character, slot)
             {
-                duration = Math.Max(1, travel.BaseDurationSeconds);
-            }
-            else
-            {
-                double statValue = JunctionManager.GetStatValue(character, item.PrimaryStat);
-                duration = Math.Max(1, (int)(item.BaseDurationSeconds * Math.Pow(0.75, (statValue - 10) / 10.0)));
-                if (item is QuestData qd)
-                {
-                    var activeLoc = GetLocationForQuest(qd.Quest) ?? GetCharacterLocation(character);
-                    var speedAura = LocationAuraService.GetAuraBonus(_gameStore.State, _content, activeLoc, LocationAuraService.QuestSpeedTarget);
-                    duration = LocationAuraService.GetBoostedDuration(duration, speedAura);
-                }
-            }
-
-            var progress = new QuestProgress(item, item.Description, duration, character, slot) { SecondsElapsed = initialSecondsElapsed };
+                SecondsElapsed = initialSecondsElapsed, IsRepeat = isRepeat, KeepsRequirement = settledSeconds != null
+            };
             _gameStore.Dispatch(new StartQuestAction(progress));
         }
+    }
+
+    private bool SpendsSpellsOf(QuestData quest, Character character) =>
+        JunctionManager.GetAffectedJunctions(quest.Requirements).Any(j => j.Character.Name == character.Name);
+
+    /// <summary>How long the task takes this character once they are at its location, with their current stats and auras.</summary>
+    public int GetTaskDurationSeconds(IGameTask item, Character character)
+    {
+        if (item is TravelTask travel) return Math.Max(1, travel.BaseDurationSeconds);
+
+        var duration = TaskScaling.GetDurationSeconds(item, JunctionManager.GetStatValue(character, item.PrimaryStat));
+        if (item is not QuestData quest) return duration;
+
+        var location = GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character);
+        var speedAura = LocationAuraService.GetAuraBonus(_gameStore.State, _content, location, LocationAuraService.QuestSpeedTarget);
+        return LocationAuraService.GetBoostedDuration(duration, speedAura);
     }
 
     public void CancelQuest(QuestProgress progress)

@@ -6,7 +6,7 @@ An incremental RPG in .NET 10 and Blazor WebAssembly, played at https://DerekGoo
 
 - `Mythril.Data`: all game rules. `GameStore` holds an immutable `GameState` and changes it only through actions in its reducer. `ResourceManager`, `JunctionManager` and `InventoryManager` sit on top of it.
 - `Mythril.Blazor`: the UI. Logic belongs in `ViewModels/`, `Services/` or `Mythril.Data`, not in components.
-- `Mythril.Headless`: the balance simulation.
+- `Mythril.Headless`: the balance simulation, which plays the game through `Mythril.Data` with three simulated heroes.
 - `Mythril.Tests`: MSTest and bUnit tests, including the rules for game content and source.
 - `Mythril.E2E`: Playwright tests that play the published game in a browser.
 
