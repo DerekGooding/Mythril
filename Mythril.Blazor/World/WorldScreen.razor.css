@@ -501,6 +501,10 @@ canvas {
             display: none;
         }
 
+        .world-crumbs li:last-child {
+            max-width: none;
+        }
+
     .world-hint {
         grid-area: 1 / 3;
         font-size: 0.7rem;

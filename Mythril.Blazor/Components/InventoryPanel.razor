@@ -1,17 +1,16 @@
 @using Mythril.Data
+@using Mythril.Blazor.Services
 @inject InventoryManager InventoryManager
+@inject PanelFilters Filters
 @implements IDisposable
 
 <div class="inventory-panel shadow-theme">
     <div class="inventory-header d-flex align-items-center gap-2 mb-2 p-1">
-        <div class="inventory-tabs d-flex gap-1">
+        <div class="inventory-tabs d-flex flex-wrap">
             @foreach (var category in _categories)
             {
-                <button @key="category" class="btn btn-xs @(_activeCategory == category ? "btn-primary" : "btn-outline-secondary")"
-                        data-testid="inventory-tab-@category.Replace(" ", "-").ToLower()"
-                        @onclick="() => _activeCategory = category">
-                    @category
-                </button>
+                <FilterButton @key="category" Label="@category" TestId="@($"inventory-tab-{category.Replace(" ", "-").ToLower()}")" IsOn="Filters.Current.Items == category"
+                              OnPress="() => Filters.Current = Filters.Current with { Items = category }" />
             }
         </div>
         
@@ -22,11 +21,8 @@
         </div>
 
         <div class="inventory-sort">
-            <button class="btn btn-xs btn-outline-secondary" 
-                    data-testid="inventory-sort-toggle"
-                    @onclick="ToggleSort">
-                <span class="material-icons" style="font-size: 14px;">@( _isSortByQuantity ? "sort" : "abc" )</span>
-            </button>
+            <FilterButton Label="@(Filters.Current.SortsItemsByName ? "Sorted by name" : "Sorted by amount")" TestId="inventory-sort-toggle"
+                          OnPress="() => Filters.Current = Filters.Current with { SortsItemsByName = !Filters.Current.SortsItemsByName }" />
         </div>
     </div>
 
@@ -67,9 +63,7 @@
     [Parameter]
     public IEnumerable<ItemQuantity>? Spells { get; set; }
 
-    private string _activeCategory = "Materials";
     private string _searchTerm = "";
-    private bool _isSortByQuantity = true;
     private string[] _categories = ["Materials", "Magic", "Key Items", "All"];
 
     private IEnumerable<ItemQuantity> PinnedItems => InventoryManager.GetPinnedItems();
@@ -81,9 +75,9 @@
             var items = InventoryManager.GetAll();
 
             // Filter by Category
-            if (_activeCategory != "All")
+            if (Filters.Current.Items != "All")
             {
-                items = items.Where(i => i.Item.Category == _activeCategory);
+                items = items.Where(i => i.Item.Category == Filters.Current.Items);
             }
 
             // Filter by Search
@@ -97,14 +91,12 @@
             items = items.Where(i => !pinnedNames.Contains(i.Item.Name));
 
             // Sort
-            if (_isSortByQuantity)
+            if (!Filters.Current.SortsItemsByName)
                 return items.OrderByDescending(i => i.Quantity);
             else
                 return items.OrderBy(i => i.Item.Name);
         }
     }
-
-    private void ToggleSort() => _isSortByQuantity = !_isSortByQuantity;
 
     protected override void OnInitialized()
     {
