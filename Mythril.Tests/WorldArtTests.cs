@@ -46,9 +46,26 @@ public class WorldArtTests
         AssertAllIn(Entries("heroes").SelectMany(h => h.Value.EnumerateObject()).Select(v => v.Value.GetString()!), sheets);
         foreach (var task in Entries("tasks"))
         {
-            if (task.Value.TryGetProperty("monster", out var monster)) AssertAllIn([monster.GetString()!], sheets);
+            if (task.Value.TryGetProperty("monster", out var monster)) AssertAllIn(["idle", "hit", "defeated"], ClipsOf(monster));
+            if (task.Value.TryGetProperty("beside", out var beside)) AssertAllIn(["idle"], ClipsOf(beside));
             if (task.Value.TryGetProperty("prop", out var prop)) AssertAllIn([prop.GetString()!], Entries("sprites").Select(s => s.Name));
         }
+    }
+
+    private static IEnumerable<string> ClipsOf(JsonElement sheet) =>
+        _manifest.GetProperty("sheets").GetProperty(sheet.GetString()!).GetProperty("clips").EnumerateObject().Select(c => c.Name);
+
+    [TestMethod]
+    public void EveryQuest_OfAPlaceWithAScene_HasAnAction()
+    {
+        var nodes = JsonDocument.Parse(File.ReadAllText(RepoPaths.ContentGraph)).RootElement.EnumerateArray().ToList();
+        var names = nodes.ToDictionary(n => n.GetProperty("id").GetString()!, n => n.GetProperty("name").GetString()!);
+        var scenes = Entries("scenes").Select(s => s.Name).ToList();
+        var quests = nodes
+            .Where(n => n.GetProperty("type").GetString() == "Location" && scenes.Contains(n.GetProperty("name").GetString()!))
+            .SelectMany(n => n.GetProperty("out_edges").GetProperty("contains").EnumerateArray())
+            .Select(q => names[q.GetProperty("targetId").GetString()!]);
+        AssertAllIn(quests, Entries("tasks").Select(t => t.Name));
     }
 
     [TestMethod]
