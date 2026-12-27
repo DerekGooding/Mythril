@@ -1,6 +1,6 @@
 # Progression redesign
 
-Status: proposal, waiting for the owner. Nothing here is in the game yet.
+Status: approved by the owner on 2026-12-26.
 
 **In short:** make stats speed work up steadily instead of explosively, open the five stats one at a time over the game, and never use a stat before the player can raise it. In a trial with today's 48 quests, this turned a 79-minute game into one of about 7 hours. The trial also shows that the second half needs more content, not just slower content.
 
