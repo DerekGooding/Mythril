@@ -60,7 +60,7 @@ public class WorldStoryTests : WorldTestBase
         var page = await OpenAsync("", "world-hero-himbo", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
             { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest", "Gather Moonberries", "Map the Whispering Paths"],
               "UnlockedLocations": ["Village", "Greenwood Forest"], "CharacterStatBoosts": { "Himbo": { "Speed": 40 } },
-              "SurgeRecharge": { "Moon Harvest": 1190 }, "HasSeenPaceNote": true, "LastSaveTime": "{{DateTime.Now:O}}" }
+              "SurgeRecharge": { "Moon Harvest": 1190 }, "HasSeenPaceNote": true, "LastSaveTime": "{{SaveTime}}" }
             """);
         await PressAsync(page.GetByTestId("world-location-greenwood-forest"), phone);
         var charges = page.GetByTestId("world-quest-moon-harvest").GetByTestId("surge-charges");

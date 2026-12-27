@@ -270,8 +270,24 @@ canvas {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+    min-height: 44px; /* As high as the button that pins an item, so that the heroes below stay in their place. */
     font-size: 0.85rem;
 }
+
+    /* The hint for a picked thing takes at least the room of the one before it. */
+    .world-hint [data-room] {
+        display: grid;
+    }
+
+        .world-hint [data-room]::before {
+            content: attr(data-room);
+            visibility: hidden;
+        }
+
+        .world-hint [data-room]::before,
+        .world-hint [data-room] > span {
+            grid-area: 1 / 1;
+        }
 
 .world-auras {
     display: flex;
@@ -409,7 +425,11 @@ canvas {
         line-height: 1.15;
     }
 
-        .world-hint span {
+        .world-hint [data-room]::before {
+            content: none; /* The row has a fixed height here. */
+        }
+
+        .world-hint [data-room] > span {
             display: -webkit-box;
             overflow: hidden;
             -webkit-box-orient: vertical;

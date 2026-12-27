@@ -68,8 +68,8 @@
                 @if (_panel is not (WorldPanel.Menu or WorldPanel.Feedback or WorldPanel.Journal))
                 {
                     <div class="world-hint" data-testid="world-hint">
-                        <span>@Hint</span>
-                        @if (_pick.Current is ItemQuantity stack)
+                        <span data-room="@Invitation"><span>@Hint</span></span>
+                        @if (_pick is { IsDragged: false, Current: ItemQuantity stack })
                         {
                             <button type="button" class="world-button" data-testid="world-pin" @onclick="() => ViewModel.Resources.Inventory.TogglePin(stack.Item.Name)">
                                 @(ViewModel.Resources.Inventory.IsPinned(stack.Item.Name) ? "Unpin" : "Pin")

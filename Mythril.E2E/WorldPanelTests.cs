@@ -29,6 +29,32 @@ public class WorldPanelTests : WorldTestBase
         }
     }
 
+    /// <summary>The hint above the heroes changes when something is picked. A hero who moves then is missed.</summary>
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task PickingSomething_LeavesTheHeroesWhereTheyAre(bool phone)
+    {
+        var page = await OpenEquippedAsync(phone);
+        await page.AddStyleTagAsync(new() { Content = ".world-hint { letter-spacing: 1px; }" }); // Not every device has a font as narrow as this one's.
+        await PressAsync(page.GetByTestId("world-open-workshop"), phone);
+        var hero = page.GetByTestId("world-party-himbo");
+        var recipe = page.GetByTestId("pick-refine-fire-(basic-gem):-fire-i");
+        var before = await CentreAsync(hero);
+
+        await DragAsync(page, recipe, hero, phone, async () =>
+        {
+            await Assertions.Expect(recipe).ToHaveAttributeAsync("aria-pressed", "true");
+            Assert.AreEqual(before.Y, (await CentreAsync(hero)).Y, 0.5f, "During a drag.");
+        });
+        await Assertions.Expect(page.GetByText("Wren needs a cadence with Refine Fire.")).ToBeVisibleAsync();
+
+        await PressAsync(recipe, phone);
+        await ExpectTextAsync(page, "world-hint", "Who crafts Fire I?");
+        Assert.AreEqual(before.Y, (await CentreAsync(hero)).Y, 0.5f, "After a tap.");
+        await AssertHealthyAsync(page);
+    }
+
     [TestMethod]
     public async Task OnAPhone_AllOfTheMapStaysInSightBesideAPanel()
     {
@@ -305,7 +331,7 @@ public class WorldPanelTests : WorldTestBase
     public async Task LocationList_ReachesPlacesThatAreNotDrawn(bool phone)
     {
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-            { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{DateTime.Now:O}}" }
+            { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{SaveTime}}" }
             """);
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await ExpectTextAsync(page, "world-list-village", "Ash, Rowan, Wren here");
