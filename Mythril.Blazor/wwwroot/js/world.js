@@ -22,6 +22,7 @@ const LANDSCAPE = {
     height: 200,
     trunk: 152,
     river: { x: 116, width: 18 },
+    homes: [[27, 108], [80, 110]],
     well: [-8, 152],
     places: {},
     elsewhere: { x: 188, y: 136, road: 166, spots: [[216, 136], [248, 136], [280, 136]] },
@@ -30,6 +31,7 @@ const PORTRAIT = {
     width: 192,
     height: 320,
     trunk: 160,
+    homes: [[31, 200], [87, 201]], // Low enough that their roofs don't cover the road behind them.
     well: [126, 202],
     places: {},
     elsewhere: { x: 122, y: 262, road: 292, spots: [[92, 262], [60, 262], [28, 262]] },
@@ -60,6 +62,7 @@ let snapshot = null;
 let receivedAt = 0;
 let view = null;
 let background = null;
+let standing = []; // The landmarks of the map, which a hero can walk behind.
 let isReady = false;
 let map = LANDSCAPE;
 let trips = new Map(); // How far along their way the walking heroes are shown, by name.
@@ -185,8 +188,13 @@ function draw() {
         ctx.drawImage(background, 0, 0);
         applyView(ctx);
         ctx.imageSmoothingEnabled = false;
-        // The hero nearest the viewer goes on top.
-        for (const hero of [...heroes].sort((a, b) => a.y - b.y)) drawHero(hero);
+        // What stands nearest to the viewer goes on top.
+        const things = [
+            ...heroes.map(hero => ({ ground: hero.y + feet(), paint: () => drawHero(hero) })),
+            ...standing.map(([name, x, y]) => ({ ground: y, paint: () => art.drawProp(ctx, name, x, y) })),
+        ];
+        for (const thing of things.sort((a, b) => a.ground - b.ground)) thing.paint();
+        for (const hero of heroes) drawBar(hero);
         placeButtons(heroes);
     }
     return heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
@@ -374,6 +382,7 @@ function buildBackground() {
     background.width = canvas.width;
     background.height = canvas.height;
     const g = background.getContext('2d', { alpha: false });
+    standing = [];
     if (snapshot.scene) paintScene(g);
     else paintMap(g);
     lastDrawn = null;
@@ -401,29 +410,54 @@ function roadsOf(map) {
     return roads;
 }
 
+/** The ground between the roads and what they lead to. Heroes stand on it, and the road to elsewhere leaves the map. */
+function yardsOf(map) {
+    const yardOf = ({ road, spots }) => {
+        const xs = spots.map(s => s[0]), top = spots[0][1] + FEET_ON_MAP - 9;
+        return [Math.min(...xs) - 9, top, Math.max(...xs) - Math.min(...xs) + 18, road + ROAD_TOP + 1 - top];
+    };
+    const yards = allPlaces().map(yardOf);
+    const { 'Village': village, 'Greenwood Forest': forest } = map.places;
+    if (village) {
+        const [, top] = yardOf(village);
+        for (const [x, y] of map.homes) if (y - 3 < top) yards.push([x - 5, y - 3, 11, top + 5 - y]);
+    }
+    if (forest) yards.push([forest.x - 9, forest.y + 2, 18, yardOf(forest)[1] - forest.y]);
+    const { road, spots } = map.elsewhere;
+    yards.push([spots[0][0] > map.trunk ? map.trunk : map.trunk - 1000, road + ROAD_TOP, 1000, ROAD]);
+    return yards;
+}
+
 /** The props that show where a location is. */
 function landmarks() {
-    const { 'Village': village, 'Greenwood Forest': forest } = map.places;
+    const forest = map.places['Greenwood Forest'];
     const trees = snapshot.unlocked.includes('Greenwood Forest') ? '' : '_locked';
     return [
-        ['house_red', village.x - 29, village.y + 16],
-        ['house_blue', village.x + 27, village.y + 18],
+        ['house_red', ...map.homes[0]],
+        ['house_blue', ...map.homes[1]],
         ['well', ...map.well],
-        ['grove' + trees, forest.x - 28, forest.y + 6],
-        ['grove' + trees, forest.x + 32, forest.y + 8],
-        ['tree_a' + trees, forest.x + 2, forest.y + 14],
+        ['grove' + trees, forest.x - 34, forest.y + 8],
+        ['grove' + trees, forest.x + 34, forest.y + 8],
+        ['tree_a' + trees, forest.x + 27, forest.y + 17],
         ['sign', map.elsewhere.x, map.elsewhere.y + 18],
     ];
 }
 
-const placesToKeepClear = () => allPlaces().flatMap(({ x, y, spots }) => [
-    [x - 70, y - 48, 140, 72],
-    ...spots.map(([spotX, spotY]) => [spotX - 18, spotY - 34, 36, 60]),
-]);
+const placesToKeepClear = () => [
+    ...allPlaces().flatMap(({ x, y, spots }) => [
+        [x - 70, y - 48, 140, 72],
+        ...spots.map(([spotX, spotY]) => [spotX - 18, spotY - 34, 36, 60]),
+    ]),
+    ...map.homes.map(([x, y]) => [x - 30, y - 56, 60, 58]),
+];
 
 function paintMap(g) {
     const roads = roadsOf(map);
-    if (art.paintMap(g, view, { roads, river: map.river, landmarks: landmarks(), keepClear: placesToKeepClear() })) return;
+    const props = landmarks();
+    if (art.paintMap(g, view, { roads: [...roads, ...yardsOf(map)], river: map.river, landmarks: props, keepClear: placesToKeepClear() })) {
+        standing = props.filter(([name]) => art.hasProp(name));
+        return;
+    }
 
     applyView(g);
     const left = -Math.ceil(view.x / view.scale / TILE), top = -Math.ceil(view.y / view.scale / TILE);
@@ -484,7 +518,9 @@ function drawHero(hero) {
     if (other) art.drawStep(ctx, other.clip, other.step, hero.x + propX, ground + propY);
     if (clip) art.drawStep(ctx, clip, step, hero.x, ground);
     else drawPlaceholder(hero);
+}
 
+function drawBar(hero) {
     if (hero.bar >= 0) {
         const top = hero.y - hero.lift - 5;
         rect(ctx, '#1b1f26', hero.x - 13, top, 26, 4);
@@ -521,16 +557,19 @@ function placeButtons(heroes) {
     }
     for (const button of stage.querySelectorAll('[data-world-place]')) {
         const spot = map.places[button.dataset.worldPlace];
-        if (spot) coverPlace(button, spot);
+        if (spot) coverPlace(button, spot, button.dataset.worldPlace === 'Village' ? Math.max(...map.homes.map(home => home[1])) + 2 - spot.y : PLACE_BOTTOM);
         else place(button, map.elsewhere);
     }
 }
 
-/** Puts the button of a place over what is drawn there, with its name just above that. */
-function coverPlace(button, { x, y }) {
+/**
+ * Puts the button of a place over what is drawn there, with its name just above that. It ends where the heroes stand,
+ * whose own buttons would cover it.
+ */
+function coverPlace(button, { x, y, spots }, bottom) {
     const toScreen = value => (view.y + value * view.scale) / devicePixelRatio;
-    const top = Math.max(2, toScreen(y - PLACE_TOP) - button.firstElementChild.offsetHeight);
-    const height = toScreen(y + PLACE_BOTTOM) - top;
+    const top = Math.max(2, toScreen(y + bottom - PLACE_BOTTOM - PLACE_TOP) - button.firstElementChild.offsetHeight);
+    const height = toScreen(Math.min(y + bottom, spots[0][1] - HERO_ON_MAP / 2)) - top;
     button.style.height = `${height}px`;
     button.style.visibility = 'visible';
     button.style.transform = `translate(${(view.x + x * view.scale) / devicePixelRatio}px, ${top}px) translate(-50%, 0)`;
@@ -551,7 +590,7 @@ function placeName(button, hero, names) {
     button.style.setProperty('--name-height', `${height}px`);
     const label = button.querySelector('.world-name');
     if (!nameWidths.has(hero.name)) nameWidths.set(hero.name, label.offsetWidth);
-    const width = nameWidths.get(hero.name), line = 13;
+    const width = nameWidths.get(hero.name), line = 17;
     const centre = (view.x + hero.x * view.scale) / devicePixelRatio;
     const left = Math.max(2, Math.min(stage.clientWidth - width - 2, centre - width / 2));
     let lift = 0;
