@@ -74,6 +74,25 @@ public class UnknownAbilityTests : BunitTestBase
     }
 
     [TestMethod]
+    public void LockedStat_DoesntNameASecretAbility()
+    {
+        AddPrice();
+        var panel = RenderComponent<HeroPanel>(p => p.AddCascadingValue(new WorldPick(() => { })).Add(h => h.Hero, ResourceManager.Characters[0]));
+        string Tap()
+        {
+            panel.Find("[data-testid='world-stat-speed']").Click();
+            return panel.Find("[data-testid='world-stat-locked']").TextContent;
+        }
+
+        Assert.AreEqual("Speed is locked. Student can open it, but you haven't found everything it needs.", Tap());
+        Assert.DoesNotContain(SandboxContent.JSpd, panel.Markup);
+
+        Complete(SandboxContent.Tutorial);
+        Complete(SandboxContent.HuntGoblins);
+        Assert.AreEqual("Speed is locked. J-Speed opens it: research it with Student.", Tap());
+    }
+
+    [TestMethod]
     public void SearchAndHints_DontGiveTheSecretAway()
     {
         AddPrice();
