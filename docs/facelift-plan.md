@@ -9,8 +9,8 @@ Each phase ends with something the owner can see or play, and the owner approves
 Little of this is visible, but later phases depend on it.
 
 - [ ] Complete tasks in the game loop. Today a task pays out only while its card is on screen, so closing a panel would stop the game.
-- [ ] Make the simulator play like a real party: three workers, the real starting stats of 10, real spell stack sizes, every input of a recipe, and gold from the workshop. Today's 129-minute result depends on these errors.
-- [ ] Redesign progression from start to finish: the stat formula, when each stat can be raised, unlock order, quest times, costs and rewards. Today 29 of the 48 quests are first finished after minute 121 of the simulated run, the hour-long final boss shrinks to about 27 seconds at its required stats, and early tasks use stats the player can't raise yet. The owner approves the design before it is built.
+- [x] Make the simulator play like a real party: three workers, the real starting stats of 10, real spell stack sizes, every input of a recipe, and gold from the workshop. Today's 129-minute result depends on these errors.
+- [ ] Redesign progression from start to finish: the stat formula, when each stat can be raised, unlock order, quest times, costs and rewards. Today 29 of the 48 quests are first finished after minute 121 of the simulated run, the hour-long final boss shrinks to about 27 seconds at its required stats, and early tasks use stats the player can't raise yet. The proposal is in [progression-design.md](progression-design.md). The owner approves the design before it is built.
 - [ ] Give Mountain Crush, Master Slayer and Mass Refine an effect. Players pay for them today and get nothing.
 - [ ] Close the unlimited Cure I and Ancient Bark loop, and make the simulator detect loops like it.
 - [ ] Move travel routes, map positions and hidden cadence thresholds from code into the content file.
