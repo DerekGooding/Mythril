@@ -45,6 +45,9 @@ export function heroClip(hero, view, action) {
     return clip(sheet, `${outfit}/${action}`) ?? clip(sheet, `base/${action}`) ?? clip(sheet, `${outfit}/idle`) ?? clip(sheet, 'base/idle');
 }
 
+/** The name of the sheet with a hero, for the view 'map' or 'scene'. */
+export const sheetOf = (hero, view) => manifest?.heroes[hero]?.[view];
+
 export function clip(sheet, name) {
     const from = manifest?.sheets[sheet];
     const found = from?.clips[name];

@@ -50,7 +50,9 @@ In `Mythril.Blazor/wwwroot/assets/sound`:
 
 ## Fonts
 
-None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Open Font License 1.1, so they may ship if their licence texts ship with them.
+`Mythril.Blazor/wwwroot/assets/fonts/jersey-10.woff2` is Jersey 10 by the Soft Type Project Authors, under the SIL Open Font License 1.1, whose text ships beside it as `jersey-10-OFL.txt`. Ours holds only the letters for Latin languages. Each pixel of a letter is 75 of its 1400 units, so its edges are hard only at a size of 56/3 pixels, or a multiple of that. The notices, the story card and the names on the map use it.
+
+Pixelify Sans and Jersey 15 are under the same licence, so they may ship too if their licence texts do.
 
 ## World manifest
 

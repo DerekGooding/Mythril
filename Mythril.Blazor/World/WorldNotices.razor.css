@@ -1,0 +1,173 @@
+/* One art pixel is --art-pixel wide, and everything here is measured in those. The colours are those of the game's palette. */
+.notices {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    color: #f2f0e6;
+    font: calc(var(--art-pixel) * 56 / 3) / calc(var(--art-pixel) * 12) "Jersey 10", monospace;
+    -webkit-font-smoothing: none;
+    pointer-events: none;
+}
+
+    .notices > * {
+        position: absolute;
+        left: 0;
+        top: 0;
+        visibility: hidden; /* Until notices.js puts it in its place. */
+        width: max-content;
+    }
+
+    .notices ::deep canvas {
+        flex: none;
+        width: calc(var(--art-pixel) * 16);
+        height: calc(var(--art-pixel) * 16);
+        image-rendering: pixelated;
+    }
+
+    .notices ::deep canvas[data-notice-portrait] {
+        width: calc(var(--art-pixel) * 22);
+        height: calc(var(--art-pixel) * 22);
+    }
+
+.notice-floats {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.notice-float {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--art-pixel) * 2);
+    height: calc(var(--art-pixel) * 16);
+    color: #e8c79b;
+    text-shadow: 0 calc(-1 * var(--art-pixel)) #0c0b12, 0 var(--art-pixel) #0c0b12, calc(-1 * var(--art-pixel)) 0 #0c0b12, var(--art-pixel) 0 #0c0b12;
+    animation: notice-rise 2s steps(12, end) both;
+}
+
+    .notice-float[data-notice-kind="Equip"] {
+        color: #9cc5e0;
+    }
+
+    .notice-float[data-notice-kind="Full"] {
+        color: #cf5959;
+    }
+
+@keyframes notice-rise {
+    0% { transform: translateY(calc(var(--art-pixel) * 12)); }
+    50%, 100% { transform: none; }
+    75% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.notice-bubble,
+.notice-banner,
+.notice-chip {
+    background: #1c1a29;
+    box-shadow: var(--pixel-frame);
+}
+
+.notice-bubble {
+    max-width: calc(var(--art-pixel) * 140);
+    text-wrap: balance;
+    padding: calc(var(--art-pixel) * 2) calc(var(--art-pixel) * 5);
+    background: #f2f0e6;
+    color: #1c1a29;
+}
+
+    /* The tail, which points at the hero. */
+    .notice-bubble::after {
+        content: "";
+        position: absolute;
+        left: var(--tail, 50%);
+        top: 100%;
+        width: calc(var(--art-pixel) * 3);
+        height: calc(var(--art-pixel) * 2);
+        background: #f2f0e6;
+        box-shadow: 0 var(--art-pixel) #cfcfe0, calc(-1 * var(--art-pixel)) 0 #cfcfe0, var(--art-pixel) 0 #cfcfe0;
+    }
+
+    .notice-bubble[data-below]::after {
+        top: auto;
+        bottom: 100%;
+        box-shadow: 0 calc(-1 * var(--art-pixel)) #cfcfe0, calc(-1 * var(--art-pixel)) 0 #cfcfe0, var(--art-pixel) 0 #cfcfe0;
+    }
+
+    .notice-bubble[data-beside]::after {
+        content: none;
+    }
+
+.notice-banner {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--art-pixel) * 5);
+    max-width: min(calc(var(--art-pixel) * 310), calc(100% - var(--art-pixel) * 8)); /* Wide rather than high, because a scene is low. */
+    padding: calc(var(--art-pixel) * 3) calc(var(--art-pixel) * 7);
+    text-align: center;
+    text-wrap: balance;
+}
+
+    .notice-banner > div {
+        flex: 1;
+    }
+
+    .notice-banner strong,
+    .notice-banner em,
+    .notice-banner span {
+        display: block;
+        font-style: normal;
+        font-weight: 400;
+    }
+
+    .notice-banner strong {
+        color: #d49b38;
+    }
+
+    .notice-banner em {
+        color: #a8c983;
+    }
+
+    .notice-banner[data-notice-kind="Refused"],
+    .notice-banner[data-notice-kind="Stopped"],
+    .notice-banner[data-notice-kind="Full"] {
+        color: #e8c79b;
+    }
+
+.notice-chips {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--art-pixel) * 6);
+}
+
+.notice-item,
+.notice-chip,
+.notice-banner .notice-item,
+.notice-banner .notice-earned {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--art-pixel) * 2);
+}
+
+.notice-banner .notice-earned {
+    justify-content: center;
+}
+
+.notice-chip {
+    padding: 0 calc(var(--art-pixel) * 4) 0 calc(var(--art-pixel) * 2);
+    color: #e8c79b;
+}
+
+.notices-spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notice-float {
+        animation: none;
+    }
+}

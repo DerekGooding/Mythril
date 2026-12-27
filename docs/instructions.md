@@ -15,7 +15,8 @@ You can rename the heroes when the game starts, or later in each hero's panel.
 
 - **Tap a place** to see its quests and watch the heroes who are there. **Other places** and **Locations** list every place you have found, including those that aren't on the map.
 - **Tap a hero** to see their stats, tasks, cadences and magic.
-- **Map** in a panel, or Esc on a keyboard, takes you back.
+- **Back** in a panel, or Esc on a keyboard, goes one step back. The line at the top of the panel shows how you got there: tap any earlier panel in it, or the map, to go straight there.
+- **What happens is shown in the picture.** Rewards rise from the hero who earned them, a hero who can't do something says why, and news comes at its top. A small portrait stands for a hero who is somewhere else.
 - On a keyboard, 1, 2 and 3 open Locations, Cadences and the Workshop, and ? opens the help.
 
 ## Quests

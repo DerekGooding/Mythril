@@ -4,6 +4,7 @@
 
 import * as art from './world-art.js';
 import * as sound from './sound.js';
+import * as notices from './notices.js';
 import { paintPlainScene } from './world-plain.js';
 
 const TILE = 16;
@@ -106,6 +107,12 @@ export function start(element, callback, places) {
     document.addEventListener('pointercancel', cancelDrag, options);
     document.addEventListener('keydown', pressKey, options);
 
+    notices.start(stage, () => {
+        nameWidths.clear(); // The font may have changed them.
+        lastDrawn = null; // What is new has no place yet.
+        wake();
+    });
+
     resizer = new ResizeObserver(resize);
     resizer.observe(root);
     resizer.observe(stage);
@@ -136,6 +143,7 @@ export function update(next) {
 
 export function stop() {
     sound.stop();
+    notices.stop();
     listeners?.abort();
     resizer?.disconnect();
     stopDrawing();
@@ -424,6 +432,12 @@ function buildBackground() {
         y: Math.floor((canvas.height - size.height * scale) * (snapshot.scene ? 0.7 : 0.5)),
     };
 
+    stage.style.setProperty('--art-pixel', `${scale / devicePixelRatio}px`);
+    // Long texts are smaller where an art pixel is large, but never smaller than one CSS pixel for each pixel of a letter.
+    stage.style.setProperty('--text-pixel', `${Math.min(scale, Math.max(Math.ceil(devicePixelRatio), Math.round(scale * 2 / 3))) / devicePixelRatio}px`);
+
+    nameWidths.clear();
+
     background = backgroundCanvas;
     background.width = canvas.width;
     background.height = canvas.height;
@@ -643,6 +657,11 @@ function placeButtons(heroes) {
         if (spot) coverPlace(button, spot, button.dataset.worldPlace === 'Village' ? Math.max(...map.homes.map(home => home[1])) + 2 - spot.y : PLACE_BOTTOM);
         else place(button, map.elsewhere);
     }
+    const ratio = view.scale / devicePixelRatio;
+    const toScreen = (left, top, width, height) => ({ left: view.x / devicePixelRatio + left * ratio, top: view.y / devicePixelRatio + top * ratio, width: width * ratio, height: height * ratio });
+    const bodies = heroes.map(hero => ({ hero: hero.name, x: toScreen(hero.x, 0, 0, 0).left, ...toScreen(hero.x - 14, hero.y - hero.lift, 28, hero.lift + feet()) }));
+    const faces = heroes.filter(hero => hero.isFighter && hero.other).map(({ other: { clip } }) => toScreen(SCENE.width / 2 - 34, SCENE_HERO_Y + FEET_IN_SCENE - clip.height, 68, 60));
+    notices.place(ratio, bodies, faces);
 }
 
 /**
@@ -674,7 +693,7 @@ function placeName(button, hero, names) {
     const label = button.querySelector('.world-name');
     const text = label.textContent; // The player can change it.
     if (!nameWidths.has(text)) nameWidths.set(text, label.offsetWidth);
-    const width = nameWidths.get(text), line = 17;
+    const width = nameWidths.get(text), line = label.offsetHeight;
     const centre = (view.x + hero.x * view.scale) / devicePixelRatio;
     const left = Math.max(2, Math.min(stage.clientWidth - width - 2, centre - width / 2));
     let lift = 0;
