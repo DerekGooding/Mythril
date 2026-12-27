@@ -61,6 +61,7 @@ public class WorldTrailTests : WorldTestBase
         await page.ScreenshotAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, "crumbs-667.png") });
         await page.Keyboard.PressAsync("Escape");
         await ExpectTitleAsync(page, "Cadences");
+        Assert.IsTrue(await page.GetByTestId("world-crumbs").GetByRole(AriaRole.Heading).EvaluateAsync<bool>("e => e.scrollWidth <= e.clientWidth"), "The title is cut off.");
         await AssertHealthyAsync(page);
     }
 

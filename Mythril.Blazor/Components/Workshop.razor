@@ -3,22 +3,18 @@
 @inject ResourceManager resourceManager
 @inject ItemRefinements refinements
 @inject SnackbarService SnackbarService
+@inject PanelFilters Filters
 
 <div class="workshop-panel shadow-theme" data-testid="workshop-panel">
     <div class="workshop-controls d-flex gap-2 p-2 border-bottom align-items-center">
-        <div class="form-check form-switch me-2">
-            <input class="form-check-input" type="checkbox" id="affordToggle" data-testid="workshop-afford-toggle" @bind="_showAffordableOnly">
-            <label class="form-check-label small" for="affordToggle">Affordable Only</label>
-        </div>
+        <FilterButton Label="Affordable only" TestId="workshop-afford-toggle" HasBox="true" IsOn="Filters.Current.ShowsAffordableOnly"
+                      OnPress="() => Filters.Current = Filters.Current with { ShowsAffordableOnly = !Filters.Current.ShowsAffordableOnly }" />
 
         <div class="workshop-tabs d-flex gap-1 flex-grow-1">
             @foreach (var type in _outputFilters)
             {
-                <button @key="type" class="btn btn-xs @(_activeFilter == type ? "btn-primary" : "btn-outline-secondary")"
-                        data-testid="workshop-filter-@type.ToLower()"
-                        @onclick="() => _activeFilter = type">
-                    @type
-                </button>
+                <FilterButton @key="type" Label="@type" TestId="@($"workshop-filter-{type.ToLower()}")" IsOn="Filters.Current.Recipes == type"
+                              OnPress="() => Filters.Current = Filters.Current with { Recipes = type }" />
             }
         </div>
     </div>
@@ -33,15 +29,15 @@
             var filteredGroups = discoveredRefinements.Select(g => new {
                 Ability = g.Key,
                 Recipes = g.Value.Recipes.Select(r => new RefinementData(g.Key, r.Key, r.Value, g.Value.PrimaryStat))
-                    .Where(rd => !_showAffordableOnly || (resourceManager.Inventory.Has(rd.InputItem, rd.Recipe.InputQuantity) && (rd.Recipe.AdditionalInputs == null || rd.Recipe.AdditionalInputs.All(i => resourceManager.Inventory.GetQuantity(i.Item) >= i.Quantity))))
+                    .Where(rd => !Filters.Current.ShowsAffordableOnly || (resourceManager.Inventory.Has(rd.InputItem, rd.Recipe.InputQuantity) && (rd.Recipe.AdditionalInputs == null || rd.Recipe.AdditionalInputs.All(i => resourceManager.Inventory.GetQuantity(i.Item) >= i.Quantity))))
                     .Where(rd => {
-                        if (_activeFilter == "All") return true;
+                        if (Filters.Current.Recipes == "All") return true;
                         
                         // Map filter to ItemType string
-                        var filterType = _activeFilter switch {
+                        var filterType = Filters.Current.Recipes switch {
                             "Magic" => "Spell",
                             "Materials" => "Material",
-                            _ => _activeFilter
+                            var other => other
                         };
 
                         var outType = rd.Recipe.OutputItem.ItemType.ToString();
@@ -126,7 +122,5 @@
     [Parameter]
     public HashSet<string>? UnlockedAbilities { get; set; }
 
-    private bool _showAffordableOnly = false;
-    private string _activeFilter = "All";
     private string[] _outputFilters = ["All", "Magic", "Materials"];
 }

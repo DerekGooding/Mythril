@@ -65,6 +65,7 @@ public abstract class BunitTestBase : TestContextWrapper
         TestContext.Services.AddSingleton(DragDropService);
         TestContext.Services.AddSingleton(JSRuntimeMock.Object);
         TestContext.Services.AddSingleton(SnackbarService);
+        TestContext.Services.AddSingleton<Mythril.Blazor.Services.PanelFilters>();
         TestContext.Services.AddSingleton(AuthService);
         TestContext.Services.AddSingleton(ContentLoader);
         TestContext.Services.AddSingleton(inventoryService);
