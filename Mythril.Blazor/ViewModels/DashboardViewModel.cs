@@ -228,11 +228,12 @@ public sealed class DashboardViewModel(
     {
         resourceManager.Tick(deltaSeconds);
         var before = gameStore.State;
+        var openBefore = resourceManager.ActiveQuests.Any(q => q.IsCompleted) ? OpenLocations() : [];
         var finished = await resourceManager.CompleteFinishedTasksAsync();
         foreach (var progress in finished)
         {
             // When several tasks finish at once, nothing tells which of them brought what.
-            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State) : "";
+            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, OpenLocations().Except(openBefore)) : "";
             snackbarService.Show($"Completed: {progress.Name}{gains}", "success");
         }
 
@@ -245,14 +246,16 @@ public sealed class DashboardViewModel(
         NotifyChanged();
     }
 
+    private List<string> OpenLocations() => [.. resourceManager.UsableLocations.Where(l => l.Quests.Any()).Select(l => l.Name)];
+
     /// <summary>What there is now that there wasn't before, as the end of a message.</summary>
-    private static string DescribeGains(GameState before, GameState after)
+    private static string DescribeGains(GameState before, GameState after, IEnumerable<string> newLocations)
     {
         var gains = after.Inventory
             .Select(i => (Name: i.Key, Gain: i.Value - before.Inventory.GetValueOrDefault(i.Key)))
             .Where(i => i.Gain > 0).OrderBy(i => i.Name).Select(i => $"+{i.Gain} {i.Name}")
             .Concat(after.UnlockedCadenceNames.Except(before.UnlockedCadenceNames).Order().Select(n => $"new cadence {n}"))
-            .Concat(after.UnlockedLocationNames.Except(before.UnlockedLocationNames).Order().Select(n => $"new location {n}"))
+            .Concat(newLocations.Select(n => $"new location {n}"))
             .ToList();
         return gains.Count == 0 ? "" : $" ({string.Join(", ", gains)})";
     }

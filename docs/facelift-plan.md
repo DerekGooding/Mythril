@@ -29,14 +29,16 @@ The owner approved the look on 2026-12-27.
 
 ## Phase 3: First playable slice
 
-- [ ] A map of the Village, Greenwood Forest and the road between them, with all three heroes. Other locations stay reachable through a list.
-- [ ] A scene for each of the two locations, showing who is there and what they are doing.
+- [x] A map of the Village, Greenwood Forest and the road between them, with all three heroes. Other locations stay reachable through a list.
+- [x] A scene for each of the two locations, showing who is there and what they are doing.
 - [x] Quests, party, inventory, cadences and workshop as panels: from the side on desktop, from the bottom on phones.
 - [x] Assigning by tapping a location, a quest and a hero, as well as by dragging. The same for junctioning.
 
-Built behind a switch (`?world=1`), so the live game keeps today's screen until the new one is better.
+The world is the main screen since 2026-12-27. The old screen stays at `?world=0` for one release, with a link to it in the menu. Everything it does can be done in the new one, except switching to the light theme, which is dropped.
 
-Done when: it holds 30 frames per second on the owner's phone, everything the old screen does can be done in the new one, and browser tests cover both ways of assigning.
+Locations without art get a simple scene in the colours of their region (`wwwroot/js/world-plain.js`). It gives way by itself as soon as a location is in `assets/world/manifest.json`.
+
+Done when: it holds 30 frames per second on the owner's phone, which is still to be tried.
 
 ## Phase 4: The whole world
 
@@ -45,7 +47,7 @@ Done when: it holds 30 frames per second on the owner's phone, everything the ol
 - [ ] Animated monsters for every hunting quest.
 - [ ] Icons for every item, stat, ability and cadence. 13 of the 40 items have none today.
 - [ ] Sound effects, and a music loop for each region. Both have their own volume control, and music is off until the player turns it on.
-- [ ] Remove the old screen, the switch and the light theme.
+- [ ] Remove the old screen, `?world=0`, its links and the light theme, once the new screen has been live for one release.
 
 ## Phase 5: Content and story
 

@@ -89,6 +89,10 @@
                             <AuraBadges Auras="auras" />
                         </div>
                     }
+                    @if (!Quests.Any())
+                    {
+                        <p data-testid="world-empty">There is nothing left to do here for now.</p>
+                    }
                     <ul class="world-list">
                         @foreach (var quest in Quests)
                         {
