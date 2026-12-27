@@ -305,7 +305,7 @@ public class WorldPanelTests : WorldTestBase
     public async Task LocationList_ReachesPlacesThatAreNotDrawn(bool phone)
     {
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-            { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{DateTime.Now:O}}" }
+            { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{SaveTime}}" }
             """);
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await ExpectTextAsync(page, "world-list-village", "Protagonist, Wifu, Himbo here");
