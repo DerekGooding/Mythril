@@ -218,6 +218,7 @@ public class PersistenceService(
             gameStore.Dispatch(new CancelQuestAction(travel));
             gameStore.Dispatch(new StartQuestAction(travel with { IsGathering = true }));
         }
+        gameStore.Dispatch(new SetStateAction(Keepsakes.Restore(gameStore.State, content)));
         resourceManager.UpdateUsableLocations();
     }
 
