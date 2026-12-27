@@ -7,6 +7,37 @@ namespace Mythril.E2E;
 [TestClass]
 public class PinnedGoalTests : WorldTestBase
 {
+    /// <summary>As many pins as the game allows, on the usual phone and on a small one.</summary>
+    [TestMethod]
+    [DataRow(390, 844, 2, DisplayName = "Phone")]
+    [DataRow(360, 640, 3, DisplayName = "Small phone")]
+    public async Task ThreePins_LeaveTheSignAndTheHeroesFree(int width, int height, int density)
+    {
+        var page = await NewPageAsync(new() { ViewportSize = new() { Width = width, Height = height }, IsMobile = true, HasTouch = true, DeviceScaleFactor = density });
+        await page.AddInitScriptAsync("localStorage.setItem('mythril_save_v3', JSON.stringify(" + $$"""
+            { "CompletedQuests": ["Prologue", "Tutorial Section", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Gather Moonberries", "Hunt Goblins"],
+              "UnlockedLocations": ["Village", "Greenwood Forest", "Forgotten Mines", "Sacred Grove"], "UnlockedCadences": ["Recruit", "Student"],
+              "CharacterLocations": { "Protagonist": "Forgotten Mines", "Wifu": "Forgotten Mines", "Himbo": "Forgotten Mines" }, "HasSeenPaceNote": true, "SeenContent": ["hero-names"],
+              "PinnedGoals": ["quest:Defeat Treant Guardian", "quest:Burn Back the Blight", "quest:Map the Whispering Paths"], "LastSaveTime": "{{SaveTime}}" }
+            """ + "));");
+        await page.GotoAsync(GameHost.Url);
+        await WaitUntilVisibleAsync(page, "world-hero-himbo");
+        await Assertions.Expect(page.GetByTestId("pinned-open-map-the-whispering-paths")).ToBeVisibleAsync();
+        await page.ScreenshotAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, $"pins-three-{width}.png") });
+        var covered = await page.EvaluateAsync<string>(
+            """
+            () => {
+                const { top } = document.querySelector('.pins').getBoundingClientRect();
+                return [...document.querySelectorAll('.world-place > span, .world-stage [data-world-hero]')].filter(e => {
+                    const box = e.getBoundingClientRect(); // The middle of a hero's button is the middle of the hero.
+                    return getComputedStyle(e).visibility === 'visible' && (e.dataset.worldHero ? (box.top + box.bottom) / 2 : box.bottom) > top + 1;
+                }).map(e => e.textContent.trim()).join();
+            }
+            """);
+        Assert.AreEqual("", covered);
+        await AssertHealthyAsync(page);
+    }
+
     [TestMethod]
     [DataRow(1366, 768, false, DisplayName = "Desktop")]
     [DataRow(390, 844, true, DisplayName = "Phone")]
