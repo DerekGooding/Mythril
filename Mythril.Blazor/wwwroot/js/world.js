@@ -56,6 +56,8 @@ const DEFEAT_SECONDS = 2; // How long before the end of a hunt the monster falls
 const ART_TIMEOUT_MS = 3000; // How long the screen stays empty before the shapes stand in for art that is still loading.
 const PLACE_TOP = 38; // From the middle of a place on the map to the top of what is drawn there, and to the bottom of it.
 const PLACE_BOTTOM = 18;
+const MUTED = 0.4; // How much colour a place lacks until its story is done, from 0 to 1, unless the manifest says otherwise.
+const FADE_MS = 2500; // How long its colour takes to come back.
 const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the others.
 
 const GRASS = '#45713f'; // The colour of the map until its art is there.
@@ -65,6 +67,7 @@ let snapshot = null;
 let receivedAt = 0;
 let view = null;
 let background = null;
+let faded = null; // The background without its colour, while the colour comes back.
 let standing = []; // The landmarks of the map, which a hero can walk behind.
 let isReady = false;
 let map = LANDSCAPE;
@@ -114,10 +117,14 @@ export function start(element, callback, places) {
 }
 
 export function update(next) {
-    const sceneChanged = snapshot?.scene !== next.scene || snapshot?.unlocked.length !== next.unlocked.length;
+    const isSamePlace = snapshot?.scene === next.scene;
+    const isOutdated = !isSamePlace || snapshot.unlocked.length !== next.unlocked.length || snapshot.isRestored !== next.isRestored;
+    const colourReturns = isSamePlace && !snapshot.isRestored && next.isRestored;
     snapshot = next;
     receivedAt = performance.now();
-    if (sceneChanged) background = null;
+    if (!isSamePlace) faded = null;
+    if (colourReturns && background && !reducedMotion.matches) faded = { background, since: receivedAt };
+    if (isOutdated) background = null;
     lastDrawn = null; // Blazor may have added buttons that have no position yet.
     wake();
 }
@@ -127,7 +134,7 @@ export function stop() {
     resizer?.disconnect();
     stopDrawing();
     finishDrag();
-    snapshot = background = null;
+    snapshot = background = faded = null;
 }
 
 // --- Frames ---
@@ -152,7 +159,7 @@ function resize() {
     map = stage.clientHeight > stage.clientWidth ? PORTRAIT : LANDSCAPE;
     trips.clear();
     nameWidths.clear();
-    background = null;
+    background = faded = null;
     // The new size emptied the canvas, and the browser is about to show it.
     stopDrawing();
     if (canDraw()) tick();
@@ -189,11 +196,18 @@ function draw() {
     const seconds = reducedMotion.matches ? 0 : (performance.now() - receivedAt) / 1000;
     const heroes = snapshot.scene ? sceneHeroes(seconds) : mapHeroes(seconds);
     for (const hero of heroes) dress(hero, seconds);
-    const key = heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|');
+    const colour = faded ? (performance.now() - faded.since) / FADE_MS : 1;
+    if (colour >= 1 || reducedMotion.matches) faded = null;
+    const key = heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|') + (faded ? colour : '');
     if (key !== lastDrawn) {
         lastDrawn = key;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(background, 0, 0);
+        if (faded) {
+            ctx.globalAlpha = 1 - colour;
+            ctx.drawImage(faded.background, 0, 0);
+            ctx.globalAlpha = 1;
+        }
         applyView(ctx);
         ctx.imageSmoothingEnabled = false;
         // What stands nearest to the viewer goes on top.
@@ -206,7 +220,7 @@ function draw() {
         for (const hero of heroes) drawBar(hero);
         placeButtons(heroes);
     }
-    return heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
+    return faded || heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
 }
 
 function elapsed(task, seconds) {
@@ -404,9 +418,21 @@ function buildBackground() {
     background.height = canvas.height;
     const g = background.getContext('2d', { alpha: false });
     standing = [];
-    if (snapshot.scene) paintScene(g);
-    else paintMap(g);
+    if (snapshot.scene) {
+        paintScene(g);
+        if (!snapshot.isRestored) mute(g, art.mutedOf(snapshot.scene) ?? MUTED);
+    } else {
+        paintMap(g);
+    }
     lastDrawn = null;
+}
+
+/** Takes this much of the colour out of everything that is painted so far, and leaves it as light as it was. */
+function mute(g, amount) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'saturation'; // Safari has no canvas filters.
+    g.globalAlpha = amount;
+    rect(g, '#808080', 0, 0, canvas.width, canvas.height);
 }
 
 function applyView(g) {

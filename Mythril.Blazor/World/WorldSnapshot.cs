@@ -4,11 +4,12 @@ namespace Mythril.Blazor.World;
 
 /// <summary>What the world canvas needs in order to draw, and to animate by itself until the next snapshot.</summary>
 /// <param name="Region">The kind of place that the scene is, for locations without art.</param>
-public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] Heroes, string[] Unlocked)
+/// <param name="IsRestored">Whether the scene has its colours. The map always does.</param>
+public sealed record WorldSnapshot(string? Scene, string? Region, bool IsRestored, WorldHero[] Heroes, string[] Unlocked)
 {
     /// <summary>The same for two snapshots that differ only in how far the running tasks are.</summary>
     public string Key => string.Join('|',
-        [Scene ?? "", string.Join(',', Unlocked), .. Heroes.Select(h => $"{h.Name}@{h.Location}:{string.Join('+', h.Cadences)}:{h.Task?.Id}:{h.IsWaiting}")]);
+        [Scene ?? "", $"{IsRestored}", string.Join(',', Unlocked), .. Heroes.Select(h => $"{h.Name}@{h.Location}:{string.Join('+', h.Cadences)}:{h.Task?.Id}:{h.IsWaiting}")]);
 
     public static WorldSnapshot Create(ResourceManager resources, string? scene)
     {
@@ -16,6 +17,7 @@ public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] He
         return new WorldSnapshot(
             scene,
             scene is null ? null : resources.GetLocation(scene).Type,
+            resources.UsableLocations.FirstOrDefault(l => l.Name == scene) is not { } place || resources.IsRestored(place),
             [.. resources.Characters.Select(c => new WorldHero(
                 c.Name, resources.GetHeroName(c), c.Color, resources.GetCharacterLocation(c),
                 [.. resources.JunctionManager.CurrentlyAssigned(c).Select(cadence => cadence.Name)], CurrentTask(tasks, c),

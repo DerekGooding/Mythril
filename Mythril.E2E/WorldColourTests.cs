@@ -1,0 +1,48 @@
+using Microsoft.Playwright;
+
+namespace Mythril.E2E;
+
+/// <summary>A place is muted until the last part of its story is done, and then its colour comes back.</summary>
+[TestClass]
+public class WorldColourTests : WorldTestBase
+{
+    [TestMethod]
+    [DataRow(false, false, DisplayName = "Desktop, with a fade")]
+    [DataRow(true, true, DisplayName = "Phone, with reduced motion")]
+    public async Task Colour_ReturnsToAPlace_WhenItsStoryIsDone(bool phone, bool reducedMotion)
+    {
+        // The forest has one part of the story, which ends a few seconds after the page opens.
+        var page = await OpenWorldAsync(phone, """
+            "CharacterLocations": { "Protagonist": "Greenwood Forest" },
+            "ActiveQuests": [{ "ItemName": "Map the Whispering Paths", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 588,
+              "DurationSeconds": 600, "StartTime": "2026-12-26T12:00:00", "Description": "" }],
+            """);
+        if (reducedMotion) await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        await PressAsync(page.GetByTestId("world-location-greenwood-forest"), phone);
+        await Assertions.Expect(page.GetByTestId("world-back")).ToBeVisibleAsync();
+        await page.WaitForTimeoutAsync(300);
+        var muted = await ColourAsync(page);
+
+        await page.WaitForFunctionAsync($"before => ({MeasureColour})() > before * 1.4", muted);
+
+        // The colour stays, also when the place is opened again.
+        await PressAsync(page.GetByTestId("world-back"), phone);
+        await PressAsync(page.GetByTestId("world-location-greenwood-forest"), phone);
+        await page.WaitForFunctionAsync($"before => ({MeasureColour})() > before * 1.4", muted);
+        await AssertHealthyAsync(page);
+    }
+
+    private static Task<double> ColourAsync(IPage page) => page.EvaluateAsync<double>(MeasureColour);
+
+    /// <summary>How far the colours in the upper third of the scene are from grey. No hero stands there.</summary>
+    private const string MeasureColour =
+        """
+        () => {
+            const canvas = document.querySelector('.world-stage canvas');
+            const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, Math.floor(canvas.height / 3));
+            let sum = 0;
+            for (let i = 0; i < data.length; i += 4) sum += Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]);
+            return sum / data.length * 4;
+        }
+        """;
+}

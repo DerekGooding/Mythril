@@ -56,4 +56,4 @@ None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Ope
 - `tasks`: what a hero does during a quest, and what stands `at` that many pixels from them: a `prop`, a `monster` with the clips `idle`, `hit` and `defeated`, or the sheet of a person or thing `beside` them with the clip `idle`. The first of several heroes works to the left, so everything is drawn for a hero who faces right. A monster with `back` is so large that it stands behind all heroes, and in the middle of the scene, with the one who fights it on its left and everyone else beside them or on its right.
 - `sprites`: the props, as x, y, width and height in the `props` image.
 - `tiles`: the ground of the map.
-- `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over.
+- `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over. Until every one-time quest there that has a `story` is done, the scene is drawn with less colour. `muted` says how much less, from 0 to 1, and most places leave it out.

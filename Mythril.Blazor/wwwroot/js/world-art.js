@@ -78,6 +78,9 @@ export function drawProp(g, name, x, y) {
 
 // --- Backgrounds ---
 
+/** How much colour a place lacks until its story is done, if it isn't the usual amount. */
+export const mutedOf = name => manifest?.scenes[name]?.muted;
+
 /** Paints a location scene whose heroes stand on the ground at x and y. Returns false when there is no art for it. */
 export function paintScene(g, name, view, x, y) {
     const scene = manifest?.scenes[name];
