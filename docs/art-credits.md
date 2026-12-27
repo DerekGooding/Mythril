@@ -20,9 +20,9 @@ In `Mythril.Blazor/wwwroot/assets/world`:
 | --- | --- |
 | `protagonist_*.png`, `wifu_*.png`, `himbo_*.png` | MPFB2 bodies and base clothes, with outfits, hair and tools of our own, posed and rendered in Blender. The walk is CMU 16_15; every other action is our own. |
 | `goblin.png`, `elder.png`, `foreman.png`, `villager.png` | MPFB2 bodies, reshaped or dressed and animated by us |
-| `bat.png`, `spider.png`, `slime.png`, `thornling.png`, `sandshark.png`, `guardian.png`, `shade.png`, `pagemoth.png`, `crystal_warden.png`, `construct.png`, `sovereign.png`, `hearth.png`, `forge.png`, `spring.png`, `briarfire.png`, `veil.png`, `voidorb.png`, `tear.png`, `fissure.png`, `fallen.png`, `pylon.png`, `dive.png`, `fournotes.png` | Own work, modelled and animated by script |
+| `bat.png`, `spider.png`, `slime.png`, `thornling.png`, `sandshark.png`, `guardian.png`, `shade.png`, `slaghound.png`, `pagemoth.png`, `bellcrab.png`, `stormkite.png`, `crystal_warden.png`, `construct.png`, `sovereign.png`, `storm_warden.png`, `tide_warden.png`, `hearth.png`, `forge.png`, `spring.png`, `briarfire.png`, `veil.png`, `voidorb.png`, `tear.png`, `fissure.png`, `fallen.png`, `pylon.png`, `dive.png`, `fournotes.png`, `crucible.png`, `rod.png` | Own work, modelled and animated by script |
 | `village.png`, `greenwood_forest.png`, `forgotten_mines.png`, `ancient_ruins.png`, `ancient_library.png`, `sacred_grove.png`, `sun_drenched_plains.png`, `hidden_oasis.png`, `tidal_caverns.png` | SDXL, reduced to the game's palette |
-| `crystal_peaks.png`, `mythril_sanctum.png`, `void_rift.png` | SDXL landscapes, recoloured and reduced to the game's palette, with the crystals, the sealed door, the tear, the floating rocks and the floor of the rift built by us |
+| `crystal_peaks.png`, `mythril_sanctum.png`, `void_rift.png`, `old_foundry.png`, `drowned_belfry.png`, `stormspire.png` | SDXL, recoloured and reduced to the game's palette, with the landmarks and some of the floors built by us: the crystals, the sealed door, the tear, the crucible, the bells, the copper cap, the floating steps and the lightning |
 | `treant.png` | SDXL for the tree, cut out and recoloured by us, with a face drawn by hand |
 | `props.png`, `tiles.png` | Own work |
 
