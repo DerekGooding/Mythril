@@ -11,6 +11,19 @@ Every node has this shape:
 - `id` is unique, and is the type followed by the name in snake case: `quest_hunt_goblins`, `cadence_slayer`, `ability_recruit_j_str`.
 - An edge is `{ "targetId": "item_gold", "quantity": 100 }`. `requires_quest` and `requires_ability` are lists of plain ids instead.
 
+## Renaming
+
+Saves refer to content by name. To rename something, change its `name` and add the old one to its `former_names`:
+
+```json
+{ "id": "quest_hunt_goblins", "type": "Quest", "name": "Chase Goblins", "former_names": ["Hunt Goblins"], ... }
+```
+
+- Keep every name it ever had, and never give an old name to something else.
+- The `id` isn't saved, so it can change as well.
+- Stats and the `J-` abilities can't be renamed, because the code refers to them. Heroes aren't content; their names are in `ResourceManager`.
+- Search the code and `wwwroot` for the old name. The world screen's art refers to content by name too.
+
 ## Node types
 
 | Type | `data` | Edges |

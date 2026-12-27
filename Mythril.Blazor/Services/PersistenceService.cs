@@ -91,6 +91,7 @@ public class PersistenceService(
         }
 
         if (saveData == null) return;
+        content.FormerNames.Update(saveData);
 
         // Reconstruct GameState from DTOs
         var quests = content.Quests;

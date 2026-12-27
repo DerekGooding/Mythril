@@ -32,4 +32,5 @@ public sealed class GameContent
     public ItemRefinements Refinements { get; } = new();
     public TravelRoutes TravelRoutes { get; } = new();
     public HiddenCadences HiddenCadences { get; } = new();
+    public FormerNames FormerNames { get; } = new();
 }

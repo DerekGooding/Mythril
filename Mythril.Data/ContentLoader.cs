@@ -54,6 +54,7 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
 
         LoadQuestCadenceUnlocks(nodes, nodeMap);
         LoadStatAugments(nodes);
+        content.FormerNames.Load(nodes, content);
     }
 
     private void LoadBaseEntities(List<ContentNode> nodes)

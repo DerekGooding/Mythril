@@ -29,6 +29,10 @@ public class ContentNode
     [JsonPropertyName("name")]
     public string Name { get; set; } = "";
 
+    /// <summary>Every name it had in a released version.</summary>
+    [JsonPropertyName("former_names")]
+    public List<string> FormerNames { get; set; } = [];
+
     [JsonPropertyName("data")]
     public Dictionary<string, object> Data { get; set; } = [];
 

@@ -14,7 +14,7 @@ Little of this is visible, but later phases depend on it.
 - [x] Give Mountain Crush, Master Slayer and Mass Refine an effect.
 - [x] Close the unlimited Cure I and Ancient Bark loop, and make the simulator detect loops like it.
 - [x] Move travel routes, map positions and hidden cadence thresholds from code into the content file.
-- [ ] Let content be renamed without breaking saves.
+- [x] Let content be renamed without breaking saves.
 
 Done when: a simulated three-hero run has no gap of more than 15 minutes without something new, and the new pacing baseline is agreed.
 

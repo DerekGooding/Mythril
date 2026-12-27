@@ -158,6 +158,22 @@ public class ContentGraphTests
             .Select(c => $"{Id(c)} can't be unlocked"));
     }
 
+    // Otherwise a save with that name could mean either of two things.
+    [TestMethod]
+    public void FormerNames_AreNotInUse()
+    {
+        string[] FormerOf(JsonElement node) => node.TryGetProperty("former_names", out var names) ? [.. names.EnumerateArray().Select(n => n.GetString()!)] : [];
+        // Cadences may share the name of an ability, so an ability is only compared with those of the same cadence.
+        var cadenceOf = OfType("Cadence").SelectMany(c => Edges(c, "out_edges", "provides_ability").Select(e => (Ability: Target(e), Cadence: Id(c)))).ToDictionary(x => x.Ability, x => x.Cadence);
+        AssertNone(_nodes
+            .SelectMany(n => FormerOf(n).Append(Name(n)).Select(name => (Type: n.GetProperty("type").GetString(), Cadence: cadenceOf.GetValueOrDefault(Id(n)), Name: name)))
+            .GroupBy(n => n).Where(g => g.Count() > 1 && _nodes.Any(n => FormerOf(n).Contains(g.Key.Name)))
+            .Select(g => $"{g.Key.Type} name used twice: {g.Key.Name}"));
+        // The code refers to these by name.
+        AssertNone(_nodes.Where(n => FormerOf(n).Length > 0 && (n.GetProperty("type").GetString() == "Stat" || FormerOf(n).Any(f => f.StartsWith("J-"))))
+            .Select(n => $"{Id(n)} can't be renamed"));
+    }
+
     [TestMethod]
     public void Locations_AreAllConnectedByRoads()
     {

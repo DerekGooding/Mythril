@@ -1,5 +1,8 @@
 using Bunit;
+using Microsoft.JSInterop;
+using Moq;
 using Mythril.Blazor.Components;
+using Mythril.Blazor.World;
 using Mythril.Data;
 
 namespace Mythril.Tests;
@@ -109,6 +112,22 @@ public class TaskBonusTests : BunitTestBase
         ResourceManager.UnlockAbility("Slayer", "Master Slayer");
         Assert.AreEqual(30, ResourceManager.GetTaskDurationSeconds(Quest("Hunt Bats"), Owner));
         Assert.IsEmpty(ResourceManager.DescribeBonuses(Quest("Hunt Bats")));
+    }
+
+    [TestMethod]
+    public void WorldScreen_ShowsTheBonusBeforeAssigning()
+    {
+        Give("Slayer", "Master Slayer");
+        ResourceManager.RestoreCompletedQuest(Content.Quests.All.First(q => q.Name == "Learn about the Mines"));
+        JSRuntimeMock.Setup(j => j.InvokeAsync<IJSObjectReference>("import", It.IsAny<object?[]>())).ReturnsAsync(new Mock<IJSObjectReference>().Object);
+
+        var screen = RenderComponent<WorldScreen>();
+        screen.Find("[data-testid='world-open-locations']").Click();
+        screen.Find("[data-testid='world-list-forgotten-mines']").Click();
+
+        var hunt = screen.Find("[data-testid='world-quest-hunt-bats']").TextContent;
+        Assert.Contains("Hunt · 30 s", hunt);
+        Assert.Contains($"{Owner.Name}: 23 s with Master Slayer", hunt);
     }
 
     [TestMethod]
