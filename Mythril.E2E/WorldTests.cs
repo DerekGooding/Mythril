@@ -268,7 +268,7 @@ public class WorldTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await PressAsync(page.GetByTestId("world-list-village"), phone);
         await Assertions.Expect(page.GetByTestId("world-quest-tutorial-section")).ToBeVisibleAsync();
-        await PressAsync(page.GetByTestId("world-back"), phone);
+        await PressAsync(page.GetByTestId("world-crumb-map"), phone);
         await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
 
         // The first look, and one for each time that the panel changed the size.

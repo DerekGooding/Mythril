@@ -7,8 +7,6 @@ using Mythril.Data;
 
 namespace Mythril.Blazor.World;
 
-public enum WorldPanel { None, Location, Locations, Inventory, Cadences, Workshop, Hero, Menu, Journal, Feedback }
-
 /// <summary>
 /// The main screen: a map of the world, scenes of its locations, and panels for everything else. It renders only when something other than the progress of a
 /// task changes, and the canvas animates on its own between snapshots.
@@ -33,10 +31,12 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private StoryEntry? _story;
     private long _lastSent;
 
-    private WorldPanel _panel;
-    private string? _location;
-    private string? _scene;
-    private string? _hero;
+    private IReadOnlyList<WorldView> _trail = [];
+    private WorldPanel _panel => _trail.Count > 0 ? _trail[^1].Panel : WorldPanel.None;
+    private string? _hero => _trail.LastOrDefault(v => v.Panel == WorldPanel.Hero).Name;
+
+    /// <summary>The place whose scene is on screen. It stays there while the panel shows a hero.</summary>
+    private string? _location => _trail.LastOrDefault(v => v.Panel == WorldPanel.Location).Name;
 
     /// <summary>The locations that the map draws, with their place in each layout.</summary>
     private Dictionary<string, IReadOnlyDictionary<string, MapPlace>> OnMap =>
@@ -85,7 +85,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
             case "2": Open(WorldPanel.Cadences); break;
             case "3": Open(WorldPanel.Workshop); break;
             case "Escape" when ViewModel.ShowHelp: ViewModel.CloseHelp(); break;
-            case "Escape": Open(WorldPanel.None); break;
+            case "Escape": Show(WorldTrail.Back(_trail)); break;
             default: ViewModel.HandleKeyDown(key); break;
         }
         Update();
@@ -114,11 +114,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
         Update();
     }
 
-    private void OpenHero(string hero)
-    {
-        _hero = hero;
-        _panel = WorldPanel.Hero;
-    }
+    private void OpenHero(string hero) => _trail = WorldTrail.Open(_trail, new(WorldPanel.Hero, hero));
 
     private void Junction(string stat)
     {
@@ -129,20 +125,18 @@ public sealed partial class WorldScreen : IAsyncDisposable
 
     private void OpenLocation(string location)
     {
-        Open(WorldPanel.Location);
-        _location = location;
-        _scene = location;
         ViewModel.Resources.MarkLocationAsSeen(ViewModel.Resources.UsableLocations.First(l => l.Name == location));
-        Update();
+        Show(WorldTrail.Open(_trail, new(WorldPanel.Location, location)));
     }
 
-    private void Open(WorldPanel panel)
+    private void Open(WorldPanel panel) => Show(WorldTrail.Open(_trail, new(panel)));
+
+    private void Show(IReadOnlyList<WorldView> trail)
     {
         _pick.Clear();
-        _panel = panel;
-        _location = _scene = null;
-        if (panel == WorldPanel.Journal) ViewModel.Resources.MarkJournalSeen();
-        ViewModel.SelectTab(panel switch { WorldPanel.Cadences => "cadence", WorldPanel.Workshop => "workshop", _ => "hand" });
+        _trail = trail;
+        if (_panel == WorldPanel.Journal) ViewModel.Resources.MarkJournalSeen();
+        ViewModel.SelectTab(_panel switch { WorldPanel.Cadences => "cadence", WorldPanel.Workshop => "workshop", _ => "hand" });
         Update();
     }
 
@@ -182,7 +176,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private bool Refresh()
     {
         var before = _snapshot?.Key;
-        _snapshot = WorldSnapshot.Create(ViewModel.Resources, _scene);
+        _snapshot = WorldSnapshot.Create(ViewModel.Resources, _location);
         // The snapshot's key covers the tasks. Every other part of the state keeps its reference until it changes.
         var state = Store.State with { CurrentTime = 0, ActiveQuests = [], SurgeRecharge = ImmutableDictionary<string, double>.Empty };
         var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate || ViewModel.Story.Current != _story;
