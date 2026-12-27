@@ -5,11 +5,11 @@
 <HelpOverlay IsVisible="ViewModel.ShowHelp" OnClose="ViewModel.CloseHelp" IsWorld="true" />
 
 <CascadingValue Value="_pick">
-<div class="world @(_panel == WorldPanel.None ? "" : "world-with-panel") @(_scene is null ? "" : "world-with-scene")" data-testid="world-screen" @ref="_root">
+<div class="world @(_panel == WorldPanel.None ? "" : "world-with-panel") @(_location is null ? "" : "world-with-scene")" data-testid="world-screen" @ref="_root">
     <div class="world-stage">
         <canvas aria-hidden="true"></canvas>
 
-        @if (_scene is null)
+        @if (_location is null)
         {
             @foreach (var location in OnMap.Keys)
             {
@@ -59,12 +59,19 @@
         <section class="world-panel" data-testid="world-panel" aria-label="@Title">
             <div class="world-head">
                 <header>
-                    <h2>@Title</h2>
-                    @if (_panel == WorldPanel.Hero && _location is not null)
-                    {
-                        <button type="button" class="world-button" data-testid="world-return" @onclick="() => OpenLocation(_location)">@_location</button>
-                    }
-                    <button type="button" class="world-button" data-testid="world-back" @onclick="() => Open(WorldPanel.None)">Map</button>
+                    <button type="button" class="world-button world-back" data-testid="world-back" @onclick="() => Show(WorldTrail.Back(_trail))">‹ Back</button>
+                    <nav aria-label="Breadcrumb" data-testid="world-crumbs">
+                        <ol class="world-crumbs">
+                            <li><button type="button" data-testid="world-crumb-map" @onclick="() => Open(WorldPanel.None)">Map</button></li>
+                            @for (var i = 1; i < _trail.Count; i++)
+                            {
+                                var steps = i;
+                                var name = TitleOf(_trail[steps - 1]);
+                                <li><button type="button" data-testid="@($"world-crumb-{Slug(name)}")" title="@name" @onclick="() => Show([.. _trail.Take(steps)])">@name</button></li>
+                            }
+                            <li aria-current="page"><h2 title="@Title">@Title</h2></li>
+                        </ol>
+                    </nav>
                 </header>
 
                 @if (_panel is not (WorldPanel.Menu or WorldPanel.Feedback or WorldPanel.Journal))
