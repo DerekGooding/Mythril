@@ -162,7 +162,8 @@ public readonly record struct QuestDetail(
     EffectDefinition[]? Effects = null,
     string? Kind = null,
     string? Story = null,
-    bool IsParty = false);
+    bool IsParty = false,
+    bool IsBoss = false);
 
 public readonly record struct Recipe(int InputQuantity, Item OutputItem, int OutputQuantity, ItemQuantity[]? AdditionalInputs = null);
 

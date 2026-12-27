@@ -2,7 +2,7 @@
 
 What Mythril should sound like, which files that takes and how they are made. The rules for the files themselves are in [art-credits.md](art-credits.md).
 
-**Status:** Approved by the owner on 2026-12-27. The tracks of the map and all five kinds of region, the versions by notes recovered and the new work sounds are built.
+**Status:** Approved by the owner on 2026-12-27. The tracks of the map and all five kinds of region, the versions by notes recovered, all effects except the ambience, and the boss music are built.
 
 ## The idea
 
@@ -41,12 +41,12 @@ All tracks loop, except the ending.
 | Mine | Forgotten Mines, Crystal Peaks, Old Foundry | 1:20 | 2 | 1 |
 | Library | Ancient Library, Ancient Ruins, Mythril Sanctum | 1:22 | 2 | 1 |
 | Water | Tidal Caverns, Hidden Oasis, Drowned Belfry | 1:21 | 2 | 1 |
-| Boss | The scene of a boss fight while it is being fought | 1:10 | 1 | 2 |
+| Boss | The scene of a boss fight while it is being fought | 1:23 | 1 | 2 |
 | Silence | Void Rift, Quiet Fields | 1:20 | 2 | 3 |
 | Far Shore | The Far Shore | 1:20 | 1 | 3 |
 | The First Song | The ending, once, then back to the map | 1:00 | 1 | 3 |
 
-The map and the five regions are built. A region without a track of its own keeps that of the map. The game already picks a track by region. Boss, Silence, Far Shore and the ending need a small addition: a track chosen by place or by running quest.
+The map, the five regions and the boss are built. A region without a track of its own keeps that of the map. Silence, Far Shore and the ending need a small addition: a track chosen by place.
 
 ## Effects
 
@@ -54,16 +54,16 @@ The map and the five regions are built. A region without a track of its own keep
 |---|---|---|---|
 | Axe, strike, gather | A tool or hand arrives | 0.2 to 0.4 s | Built, with three takes each |
 | Pickaxe, defeat, complete, unlock, craft, equip, tap | As today | 0.1 to 1.2 s | Built, kept |
-| Boss begins | A boss fight starts | 1.2 s | Missing |
-| Boss falls | A boss is defeated, instead of `defeat` | 1.5 s | Missing |
-| Party gathers | The last hero joins a party quest that was waiting | 0.6 s | Missing |
-| Story card | A story line appears, very soft | 0.4 s | Missing |
-| Act opens, act closes | The still picture of an act | 2 s each | Missing |
-| Note recovered | A Listen quest ends. One file for each note, so that each is heard at its own pitch | 2.5 s, five files | Missing |
-| Surge ready | A surge quest is full again. At most once a minute | 0.5 s | Missing |
-| Research done | An ability is learnt. Uses `craft` or `unlock` today | 0.5 s | Missing |
-| Not possible | The player tries something that can't be done | 0.15 s | Missing |
-| Stack full | A spell reaches its limit. Once, then not again until there is room | 0.3 s | Missing |
+| Boss begins | A boss fight starts | 1.4 s | Built |
+| Victory | A boss fight is won, three seconds after the boss falls with `defeat` | 1.9 s | Built |
+| Party | A hero is there for a party quest and waits for the others. The last one starts the fight, which has its own sound | 0.6 s | Built |
+| Story card | A story line appears, very soft | 0.4 s | Built |
+| Act opens, act closes | The story card of an act | 2.6 s each | Built |
+| Note recovered | A Listen quest ends. One file for each note, so that each is heard at its own pitch | 2.8 s, five files | Built |
+| Ready | A surge quest is full again, at most once a minute, or a pinned goal has all it needs | 0.5 s | Built |
+| Research done | An ability is learnt | 0.7 s | Built |
+| Not possible | The player tries something that can't be done, or a hero has to stop | 0.2 s | Built |
+| Stack full | Magic is lost because there is no room for it. At most once a minute for each spell | 0.3 s | Built |
 | Ambience | Leaves, wind, dripping, waves, embers, or a low hum, for each kind of region and the silent north | 20 s loops, six files | Missing |
 
 All of these are calculated by script. Ambience plays only inside a place, under the effects volume, and very quietly.
@@ -73,13 +73,14 @@ All of these are calculated by script. Ambience plays only inside a place, under
 - Music stays off until the player turns it on.
 - Loops last at least 75 seconds, have a calm part, and never get suddenly loud.
 - What repeats all day is the quietest. Work sounds have three takes, played in turn, and get softer the longer they go on.
+- When several things happen at once, only the rarest is heard. `GameSound` lists them in that order.
 - Automatic repeats of a quest make no new sounds beyond today's.
 - Nothing plays while the tab is hidden, as today.
 
 ## Files and sizes
 
 - **Music and ambience: MP3.** Every current browser plays it, on iPhones too. Ogg Vorbis needs iOS 18.4.
-- **Effects: WAV,** because they are short and must start at once.
+- **Effects: WAV,** because they are short and must start at once. The longer ones, which may start a moment later, are MP3 to save room.
 - An MP3 has silence at both ends, so each track carries 0.2 seconds of its own loop before and after. The player loops between two points inside the file.
 - Each file is loaded only when it is first needed. A player with music off downloads no music.
 
@@ -98,7 +99,7 @@ Only one track is kept in memory, because a minute of music takes 20 MB there.
 1. Done: the owner chose a direction.
 2. Done: loop points, versions by notes recovered, World, Forest and the new work sounds.
 3. Done: the other four regions.
-4. Act 2: boss music, and the effects for bosses, parties, notes, stories and surges.
+4. Done: boss music, and the effects for bosses, parties, notes, stories and surges.
 5. Ambience.
 6. Act 3: Silence, Far Shore and the ending.
 

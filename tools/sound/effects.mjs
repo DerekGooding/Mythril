@@ -1,10 +1,11 @@
 // Makes the sound effects from sine waves and filtered noise, and measures them. node effects.mjs <output folder>
 import fs from 'node:fs';
 import path from 'node:path';
-import { decibel, loudestMoment, truePeak, wav } from './audio.mjs';
+import { decibel, loudestMoment, mp3, truePeak, wav } from './audio.mjs';
 
 const RATE = 32000, TURN = 2 * Math.PI;
 const NOTES = [293.66, 369.99, 440, 493.88, 587.33].map(f => f * 2); // The five of the story: D, F#, A, B, D.
+const BRASS = [1, 0.7, 0.5, 0.32, 0.2, 0.12, 0.07];
 const BELL = [1, 0.35, 0.12, 0.05], SOFT = [1, 0, 0.16, 0, 0.05]; // Harmonics.
 
 let seed = 1;
@@ -52,9 +53,20 @@ function echo(out, seconds, feedback, level) {
     for (let i = 0; i < out.length; i++) out[i] += wet[i] * level;
 }
 
+/** One of the lost notes: it swells out of silence, rings for long, and its octave answers. */
+function note(i) {
+    const out = silence(2.8), f = NOTES[i];
+    tone(out, { f: f / 2, attack: 0.35, decay: 0.7, level: 0.35, harmonics: SOFT });
+    tone(out, { start: 0.3, f, attack: 0.004, decay: 0.7, level: 0.4, harmonics: BELL });
+    tone(out, { start: 0.3, f: f * 1.004, attack: 0.004, decay: 0.7, level: 0.2 });
+    tone(out, { start: 0.75, f: f * 2, attack: 0.004, decay: 0.35, level: 0.1, harmonics: BELL });
+    echo(out, 0.22, 0.5, 0.4);
+    return out;
+}
+
 /**
  * How loud each effect is, as the loudest tenth of a second in LUFS, and how it is made. What repeats all day is quieter. An effect with `takes` is
- * made that many times, a little different each time, and the game plays them in turn.
+ * made that many times, a little different each time, and the game plays them in turn. A `long` one becomes an MP3, because it may start a moment later.
  */
 const EFFECTS = {
     axe: { loud: -22, takes: 3, make(take) {
@@ -137,6 +149,81 @@ const EFFECTS = {
         tone(out, { start: 0.13, f: NOTES[2], decay: 0.065, level: 0.36, harmonics: SOFT });
         return out;
     } },
+    boss: { loud: -18, long: true, make() {
+        const out = silence(1.4);
+        [0, 0.28].forEach((start, i) => {
+            tone(out, { start, f: t => 62 + 70 * Math.exp(-t / 0.03), decay: 0.2, level: 0.8 });
+            noise(out, { start, f: 700, q: 0.8, decay: 0.03, level: 0.7 });
+            tone(out, { start, f: [NOTES[3], NOTES[1]][i] / 4, attack: 0.02, decay: i ? 0.4 : 0.14, level: 0.4, harmonics: BRASS });
+            tone(out, { start, f: [NOTES[3], NOTES[3]][i] / 2, attack: 0.02, decay: i ? 0.4 : 0.14, level: 0.3, harmonics: BRASS });
+        });
+        echo(out, 0.16, 0.4, 0.3);
+        return out;
+    } },
+    victory: { loud: -18, long: true, make() {
+        const out = silence(1.9);
+        [[0, 0], [0.12, 1], [0.24, 2], [0.36, 3], [0.54, 4]].forEach(([start, i]) => {
+            const last = i === 4;
+            tone(out, { start, f: NOTES[i] / 2, attack: 0.012, decay: last ? 0.5 : 0.1, level: 0.4, harmonics: BRASS });
+            tone(out, { start, f: NOTES[i], attack: 0.004, decay: last ? 0.4 : 0.1, level: 0.2, harmonics: BELL });
+        });
+        [NOTES[1] / 2, NOTES[2] / 2].forEach(f => tone(out, { start: 0.54, f, attack: 0.02, decay: 0.45, level: 0.22, harmonics: BRASS }));
+        echo(out, 0.15, 0.4, 0.3);
+        return out;
+    } },
+    party: { loud: -21, long: true, make() {
+        const out = silence(0.6);
+        [0, 0.1, 0.2].forEach((start, i) => {
+            noise(out, { start, f: 1500, q: 1, decay: 0.012, level: 0.5 });
+            tone(out, { start, f: [NOTES[0], NOTES[2], NOTES[4]][i] / 2, attack: 0.006, decay: i === 2 ? 0.14 : 0.06, level: 0.4, harmonics: BRASS });
+        });
+        return out;
+    } },
+    story: { loud: -28, make() {
+        const out = silence(0.4);
+        noise(out, { f: t => 2200 + 2500 * t, q: 0.8, attack: 0.05, decay: 0.05, level: 0.5 });
+        tone(out, { start: 0.08, f: NOTES[2], attack: 0.01, decay: 0.08, level: 0.2, harmonics: SOFT });
+        return out;
+    } },
+    'act-opens': { loud: -22, long: true, make() {
+        const out = silence(2.6);
+        [[0, NOTES[0] / 4], [0, NOTES[2] / 4], [0.5, NOTES[0] / 2], [1, NOTES[1] / 2]].forEach(([start, f]) =>
+            tone(out, { start, f, attack: 0.4, decay: 0.7, level: 0.3, harmonics: BRASS }));
+        [0, 1, 2].forEach(i => tone(out, { start: 0.5 + i * 0.3, f: NOTES[i], decay: 0.4, level: 0.2, harmonics: BELL }));
+        echo(out, 0.2, 0.45, 0.35);
+        return out;
+    } },
+    'act-closes': { loud: -22, long: true, make() {
+        const out = silence(2.6);
+        [4, 3, 2, 0].forEach((note, i) => tone(out, { start: i * 0.26, f: NOTES[note], decay: i === 3 ? 0.7 : 0.35, level: 0.25, harmonics: BELL }));
+        [NOTES[0] / 4, NOTES[2] / 4, NOTES[0] / 2].forEach(f => tone(out, { start: 0.78, f, attack: 0.15, decay: 0.6, level: 0.26, harmonics: BRASS }));
+        echo(out, 0.2, 0.45, 0.35);
+        return out;
+    } },
+    ...Object.fromEntries(['root', 'stone', 'tide', 'storm', 'heart'].map((name, i) => ['note-' + name, { loud: -19, long: true, make: () => note(i) }])),
+    ready: { loud: -25, long: true, make() {
+        const out = silence(0.5);
+        [NOTES[2], NOTES[3], NOTES[2] * 2].forEach((f, i) => tone(out, { start: i * 0.06, f, decay: i === 2 ? 0.12 : 0.05, level: 0.35, harmonics: SOFT }));
+        return out;
+    } },
+    research: { loud: -20, long: true, make() {
+        const out = silence(0.7);
+        [0, 2, 3, 4].forEach((i, n) => tone(out, { start: n * 0.07, f: NOTES[i], decay: n === 3 ? 0.17 : 0.07, level: 0.4, harmonics: BELL }));
+        noise(out, { f: 5000, q: 1.2, attack: 0.03, decay: 0.06, level: 0.12 });
+        echo(out, 0.12, 0.3, 0.25);
+        return out;
+    } },
+    refused: { loud: -25, make() {
+        const out = silence(0.18);
+        [0, 0.07].forEach((start, i) => tone(out, { start, f: [NOTES[1], NOTES[0]][i] / 2, decay: 0.03, level: 0.5, harmonics: [1, 0, 0.35, 0, 0.18] }));
+        return out;
+    } },
+    full: { loud: -25, make() {
+        const out = silence(0.3);
+        [0, 0.09].forEach(start => tone(out, { start, f: t => NOTES[2] / 2 * (1 - 0.5 * t), decay: 0.045, level: 0.5, harmonics: [1, 0.2, 0.3] }));
+        noise(out, { f: 900, q: 1, attack: 0.01, decay: 0.03, level: 0.3 });
+        return out;
+    } },
     tap: { loud: -30, make() {
         const out = silence(0.06);
         tone(out, { f: t => 520 + 300 * Math.exp(-t / 0.008), attack: 0.0015, decay: 0.011, level: 1 });
@@ -149,7 +236,7 @@ const folder = process.argv[2];
 if (!folder) throw new Error('Which folder?');
 fs.mkdirSync(folder, { recursive: true });
 const rows = [];
-for (const [name, { loud, takes = 1, make }] of Object.entries(EFFECTS)) {
+for (const [name, { loud, takes = 1, long = false, make }] of Object.entries(EFFECTS)) {
     for (let take = 0; take < takes; take++) {
         seed = 7 + take * 101;
         const samples = make(take), fade = Math.round(Math.max(0.012 * RATE, samples.length * 0.15));
@@ -157,7 +244,7 @@ for (const [name, { loud, takes = 1, make }] of Object.entries(EFFECTS)) {
         samples[0] = 0;
         const gain = 10 ** ((loud - loudestMoment(samples, RATE)) / 20), out = samples.map(v => v * gain), peak = decibel(truePeak([out]));
         if (peak > -3) throw new Error(`${name} is too close to clipping: ${peak.toFixed(1)} dB`);
-        const file = `${name}${takes > 1 ? `-${take + 1}` : ''}.wav`, bytes = wav([out], RATE);
+        const file = `${name}${takes > 1 ? `-${take + 1}` : ''}.${long ? 'mp3' : 'wav'}`, bytes = long ? await mp3([out], RATE, 64) : wav([out], RATE);
         fs.writeFileSync(path.join(folder, file), bytes);
         rows.push({ file, seconds: (out.length / RATE).toFixed(2), kB: (bytes.length / 1024).toFixed(1), LUFS: loud, peak: peak.toFixed(1) });
     }

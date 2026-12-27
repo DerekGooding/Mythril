@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Mythril.E2E;
@@ -7,7 +8,7 @@ namespace Mythril.E2E;
 public class SoundTests : WorldTestBase
 {
     // The length of each effect in milliseconds, and nothing else, tells which one it is.
-    private const int Axe = 280, Pickaxe = 360, Strike = 240, Defeat = 580, Complete = 720, Unlock = 1150, Tap = 60;
+    private const int Axe = 280, Pickaxe = 360, Strike = 240, Defeat = 580, Complete = 720, Unlock = 1150, Tap = 60, Boss = 1440, Victory = 1940, Refused = 180;
 
     private static readonly string _forester = $$"""
         "CharacterLocations": { "Protagonist": "{{Forest}}" },
@@ -45,7 +46,7 @@ public class SoundTests : WorldTestBase
         return page;
     }
 
-    private string[] Music => [.. _requests.Where(r => r.EndsWith(".mp3"))];
+    private string[] Music => [.. _requests.Where(r => Regex.IsMatch(r, @"-\d\.mp3$"))];
 
     private static Task WaitForTracksAsync(IPage page, int count) =>
         page.WaitForFunctionAsync("count => sounds.filter(s => s.loop).length >= count", count, new() { Timeout = 20_000 });
@@ -187,7 +188,7 @@ public class SoundTests : WorldTestBase
     public async Task HeroesWhoWaitForTheParty_AreQuiet_UntilItStarts()
     {
         var page = await OpenFightAsync("Mythril Sanctum", (Construct, 0, true), (Construct, 0, true));
-        await LoadAsync(page, "tap");
+        await LoadAsync(page, "tap", "boss");
         await EnterAsync(page, "Mythril Sanctum");
         await WaitForSoundAsync(page, Tap); // So sound works, but two presses in quick succession can be one tap.
         await page.WaitForTimeoutAsync(3000);
@@ -195,6 +196,7 @@ public class SoundTests : WorldTestBase
 
         await PressAsync(page.GetByTestId("world-quest-defeat-the-mythril-construct"), phone: false);
         await PressAsync(page.GetByTestId("world-party-himbo"), phone: false);
+        await WaitForSoundAsync(page, Boss);
         await WaitForSoundAsync(page, Strike, 2);
         await AssertHealthyAsync(page);
     }
@@ -203,11 +205,11 @@ public class SoundTests : WorldTestBase
     public async Task PartyQuest_FinishesWithOneChime()
     {
         var page = await OpenFightAsync("Mythril Sanctum", (Construct, 15, false), (Construct, 15, false), (Construct, 15, false));
-        await LoadAsync(page, "complete", "unlock", "defeat");
+        await LoadAsync(page, "victory", "complete", "unlock", "defeat");
         await EnterAsync(page, "Mythril Sanctum");
-        await page.WaitForFunctionAsync("([a, b]) => sounds.some(s => s.length === a || s.length === b)", new[] { Complete, Unlock }, new() { Timeout = 40_000 });
+        await WaitForSoundAsync(page, Victory);
         await page.WaitForTimeoutAsync(1500);
-        Assert.AreEqual(1, (await HeardAsync(page)).Count(s => s is Complete or Unlock));
+        Assert.AreEqual(1, (await HeardAsync(page)).Count(s => s is Victory or Complete or Unlock));
         Assert.AreEqual(1, (await HeardAsync(page)).Count(s => s == Defeat));
         await AssertHealthyAsync(page);
     }
@@ -316,6 +318,34 @@ public class SoundTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone: false);
         await WaitForTracksAsync(page, 3);
         Assert.AreEqual("forest-1.mp3", Music[2]);
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task BossMusic_PlaysWhileTheFightIsOnScreen()
+    {
+        var page = await OpenFightAsync("Mythril Sanctum", (Construct, 12, false), (Construct, 12, false), (Construct, 12, false));
+        await PressAsync(page.GetByTestId("world-open-menu"), phone: false);
+        await page.GetByTestId("volume-music").FillAsync("50");
+        await WaitForTracksAsync(page, 1);
+        await EnterAsync(page, "Mythril Sanctum");
+        await WaitForTracksAsync(page, 2);
+        Assert.AreEqual("boss-0.mp3", Music[^1]);
+
+        await page.WaitForFunctionAsync("() => sounds.filter(s => s.loop).length >= 3", null, new() { Timeout = 40_000 });
+        Assert.StartsWith("library-", Music[^1], "The place has its own music again.");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task WhatCantBeDone_IsHeard()
+    {
+        var page = await OpenFightAsync("Mythril Sanctum", (Construct, 0, true));
+        await LoadAsync(page, "refused");
+        await EnterAsync(page, "Mythril Sanctum");
+        await PressAsync(page.GetByTestId("world-quest-defeat-the-mythril-construct"), phone: false);
+        await PressAsync(page.GetByTestId("world-party-protagonist"), phone: false); // They have joined already.
+        await WaitForSoundAsync(page, Refused);
         await AssertHealthyAsync(page);
     }
 

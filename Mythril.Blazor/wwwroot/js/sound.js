@@ -4,10 +4,12 @@
 const FOLDER = new URL('../assets/sound/', import.meta.url);
 const SETTINGS = 'mythril_sound';
 const DEFAULTS = { effects: 70, music: 0 }; // In percent. Music starts only when the player turns it on.
-const CHIMES = ['complete', 'craft', 'unlock'];
-const CHIME_GAP = 0.6; // Seconds in which only one of the chimes above is heard.
-const SAME_GAP = 0.09; // Seconds before the same effect can be heard again.
-const VOICES = 4; // How many effects can sound at once.
+const WORK = ['axe', 'strike', 'pickaxe', 'gather', 'tap']; // Each time a little higher or lower.
+const SMALL = [...WORK, 'defeat', 'equip', 'refused', 'story']; // Everything else is a chime.
+const COMMON = ['complete', 'craft', 'full']; // These chimes give way to any that was just heard.
+const CHIME_GAP = 0.6; // For so many seconds.
+const SAME_GAP = 0.09; // Seconds before the same small effect can be heard again.
+const VOICES = 4; // How many effects can sound at once. A rare chime comes on top of them.
 const CROWDED = 0.5; // How much each of them turns down the next one, so that they never add up to something loud.
 const WORN = 0.8, WORN_LEAST = 0.35, REST = 20; // An effect that keeps coming back gets quieter, until it has been silent for so many seconds.
 const FADE = 0.4; // Music gets this many seconds closer to its new volume, and is there after four times as long.
@@ -18,10 +20,11 @@ let manifest = null; // A promise.
 let volumes = readVolumes();
 const buffers = new Map(); // Promises of the loaded takes of each effect, by name.
 const heard = new Map(); // When each effect was last played, and how often lately.
+let chimedAt = -Infinity; // When the last chime was played.
 const voices = new Set();
 const workers = new Map(); // The clip and frame in which each hero was last seen.
 const turns = new Map(); // How many times each effect was played, which decides its next take.
-let place = { region: null, notes: 0, isAwake: false };
+let place = { region: null, notes: 0, isAwake: false, isBoss: false };
 let wanted = null; // The track that belongs to the place. It may still be loading.
 let playing = null;
 const resumeAt = new Map(); // Where in its track the music of each region was left.
@@ -46,6 +49,7 @@ export function stop() {
     turns.clear();
     buffers.clear();
     heard.clear();
+    chimedAt = -Infinity;
     voices.clear();
     workers.clear();
 }
@@ -137,25 +141,24 @@ async function load(file) {
 
 export async function play(name) {
     if (!context || !volumes.effects || document.hidden) return;
-    const asked = performance.now();
+    const asked = performance.now(), isChime = !SMALL.includes(name);
     if (!buffers.has(name)) buffers.set(name, readManifest().then(async ({ effects }) => (await Promise.all([effects[name] ?? []].flat().map(load))).filter(Boolean)));
     const takes = await buffers.get(name);
     const turn = turns.get(name) ?? 0;
     const buffer = takes[turn % takes.length];
     // An effect that took long to load would no longer belong to what the player sees.
-    const isLate = performance.now() - asked > (CHIMES.includes(name) ? 1000 : 250);
-    if (!buffer || isLate || context?.state !== 'running' || document.hidden || voices.size >= VOICES) return;
+    const isLate = performance.now() - asked > (isChime ? 1000 : 250);
+    if (!buffer || isLate || context?.state !== 'running' || document.hidden || voices.size >= VOICES + (isChime && !COMMON.includes(name))) return;
 
     const now = context.currentTime;
-    const since = other => now - (heard.get(other)?.at ?? -Infinity);
-    if (since(name) < SAME_GAP) return;
-    if (CHIMES.some(c => c === name) && (name === 'unlock' ? since('unlock') : Math.min(...CHIMES.map(since))) < CHIME_GAP) return;
-    const times = since(name) < REST ? heard.get(name).times + 1 : 0;
+    const since = now - (heard.get(name)?.at ?? -Infinity);
+    if (since < (isChime ? CHIME_GAP : SAME_GAP) || (COMMON.includes(name) && now - chimedAt < CHIME_GAP)) return;
+    if (isChime) chimedAt = now;
+    const times = since < REST ? heard.get(name).times + 1 : 0;
     heard.set(name, { at: now, times });
     turns.set(name, turn + 1);
 
-    const isTuned = CHIMES.includes(name) || name === 'equip' || name === 'defeat';
-    const source = new AudioBufferSourceNode(context, { buffer, playbackRate: isTuned ? 1 : 0.94 + Math.random() * 0.12 });
+    const source = new AudioBufferSourceNode(context, { buffer, playbackRate: WORK.includes(name) ? 0.94 + Math.random() * 0.12 : 1 });
     const gain = new GainNode(context, { gain: (name === 'tap' ? 1 : Math.max(WORN_LEAST, WORN ** times)) / (1 + CROWDED * voices.size) });
     source.connect(gain).connect(effectsGain);
     source.onended = () => {
@@ -186,18 +189,19 @@ export async function work(hero, clip, frame, monster) {
  * Says what is on screen.
  * @param region The kind of place, or null for the map.
  * @param notes How many notes the player has recovered. The map has a version of its music for each number.
+ * @param isBoss Whether a fight with one of the great monsters is on screen.
  * @param isAwake Whether the note of the region is one of them. Regions have a version of their music for before and after.
  */
-export function setPlace(region, notes = 0, isAwake = false) {
+export function setPlace(region, notes = 0, isAwake = false, isBoss = false) {
     if (region !== place.region) workers.clear();
-    else if (notes === place.notes && isAwake === place.isAwake) return;
-    place = { region, notes, isAwake };
+    else if (notes === place.notes && isAwake === place.isAwake && isBoss === place.isBoss) return;
+    place = { region, notes, isAwake, isBoss };
     playMusic();
 }
 
 /** A region without a track of its own has that of the map. */
-function trackOf({ region, notes, isAwake }, music) {
-    const name = music[region] ? region : 'World';
+function trackOf({ region, notes, isAwake, isBoss }, music) {
+    const name = isBoss && music.Boss ? 'Boss' : music[region] ? region : 'World';
     if (!music[name]) return null;
     const { versions, start, end } = music[name];
     return { name, start, end, file: versions[Math.min(name === 'World' ? notes : Number(isAwake), versions.length - 1)] };

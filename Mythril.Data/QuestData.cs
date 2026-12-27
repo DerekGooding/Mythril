@@ -22,6 +22,9 @@ public class QuestData(Quest quest, QuestDetail detail) : IGameTask
     /// <summary>It takes all three heroes at once. See <see cref="PartyQuests"/>.</summary>
     public bool IsParty { get; init; } = detail.IsParty;
 
+    /// <summary>It is a fight with one of the great monsters, which has sounds and music of its own.</summary>
+    public bool IsBoss { get; init; } = detail.IsBoss;
+
     public string PrimaryStat { get; init; } = detail.PrimaryStat;
 
     public Dictionary<string, int>? RequiredStats { get; init; } = detail.RequiredStats;

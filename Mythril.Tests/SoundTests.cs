@@ -56,7 +56,7 @@ public class SoundTests : BunitTestBase
     [TestMethod]
     public void Files_AreAllUsedAndCredited_AndSmallEnoughToDownload()
     {
-        var files = new DirectoryInfo(_folder).GetFiles("*.wav");
+        var files = new DirectoryInfo(_folder).GetFiles().Where(f => f.Name != "manifest.json").ToList();
         CollectionAssert.AreEquivalent(Effects.Values.SelectMany(f => f).ToList(), files.Select(f => f.Name).ToList());
         Assert.IsLessThan(MaximumBytes, files.Sum(f => f.Length));
         AssertCredited(files.Select(f => f.Name));
@@ -117,11 +117,14 @@ public class SoundTests : BunitTestBase
         (int, bool) Heard(string? scene) => WorldSnapshot.Create(ResourceManager, scene) is var s ? (s.Notes, s.IsAwake) : default;
     }
 
-    /// <summary>Clipping crackles, and a file that ends anywhere but in silence ends with a click.</summary>
+    /// <summary>
+    /// Clipping crackles, and a file that ends anywhere but in silence ends with a click. The script that makes the MP3 files
+    /// checks them before they are encoded.
+    /// </summary>
     [TestMethod]
     public void Files_NeitherClipNorClick()
     {
-        foreach (var file in Effects.Values.SelectMany(f => f))
+        foreach (var file in Effects.Values.SelectMany(f => f).Where(f => f.EndsWith(".wav")))
         {
             var bytes = File.ReadAllBytes(Path.Combine(_folder, file)).AsSpan(HeaderBytes);
             var samples = new double[bytes.Length / 2];
@@ -139,8 +142,19 @@ public class SoundTests : BunitTestBase
         var regions = Read(RepoPaths.ContentGraph).EnumerateArray()
             .Where(n => n.GetProperty("type").GetString() == "Location")
             .Select(n => n.GetProperty("data").GetProperty("region_type").GetString()!)
-            .Append("World").Distinct().ToList();
+            .Concat(["World", "Boss"]).Distinct().ToList();
         CollectionAssert.AreEquivalent(regions, _manifest.GetProperty("music").EnumerateObject().Select(m => m.Name).ToList());
+    }
+
+    [TestMethod]
+    public void Bosses_AreTheMonstersInTheBackground()
+    {
+        var tasks = Read(Path.Combine(RepoPaths.WwwRoot, "assets", "world", "manifest.json")).GetProperty("tasks").EnumerateObject();
+        var large = tasks.Where(t => t.Value.TryGetProperty("back", out var back) && back.GetBoolean()).Select(t => t.Name).ToList();
+        var bosses = Read(RepoPaths.ContentGraph).EnumerateArray()
+            .Where(n => n.GetProperty("data").TryGetProperty("boss", out var boss) && boss.GetBoolean()).Select(n => n.GetProperty("name").GetString()!).ToList();
+        Assert.IsNotEmpty(bosses);
+        CollectionAssert.AreEquivalent(large, bosses, "The scene plays the music, and the game the other sounds.");
     }
 
     private async Task<List<GameSound>> SoundsOfAsync(string quest)

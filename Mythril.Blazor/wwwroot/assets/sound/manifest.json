@@ -9,6 +9,21 @@
     "unlock": "unlock.wav",
     "craft": "craft.wav",
     "equip": "equip.wav",
+    "refused": "refused.wav",
+    "full": "full.wav",
+    "story": "story.wav",
+    "ready": "ready.mp3",
+    "research": "research.mp3",
+    "party": "party.mp3",
+    "boss": "boss.mp3",
+    "victory": "victory.mp3",
+    "actopens": "act-opens.mp3",
+    "actcloses": "act-closes.mp3",
+    "noteforest": "note-root.mp3",
+    "notemine": "note-stone.mp3",
+    "notewater": "note-tide.mp3",
+    "noteplains": "note-storm.mp3",
+    "notelibrary": "note-heart.mp3",
     "tap": "tap.wav"
   },
   "work": {
@@ -56,6 +71,11 @@
       "versions": ["music/library-0.mp3", "music/library-1.mp3"],
       "start": 0.2,
       "end": 82.48571875
+    },
+    "Boss": {
+      "versions": ["music/boss-0.mp3"],
+      "start": 0.2,
+      "end": 83.2769375
     }
   }
 }
