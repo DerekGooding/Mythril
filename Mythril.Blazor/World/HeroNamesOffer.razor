@@ -1,0 +1,19 @@
+@inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
+
+@* Offered at the start of a new game. The names can be changed later in each hero's panel. *@
+<div class="names-offer" data-testid="names-offer">
+    @if (_isNaming)
+    {
+        <HeroNamesForm Heroes="ViewModel.Resources.Characters" OnDone="ViewModel.CloseNamesOffer" />
+    }
+    else
+    {
+        <span>Your heroes are @string.Join(", ", ViewModel.Resources.Characters.Select(ViewModel.Resources.GetHeroName)).</span>
+        <button type="button" data-testid="names-offer-open" @onclick="() => _isNaming = true">Rename</button>
+        <button type="button" data-testid="names-offer-close" @onclick="ViewModel.CloseNamesOffer">Keep</button>
+    }
+</div>
+
+@code {
+    private bool _isNaming;
+}

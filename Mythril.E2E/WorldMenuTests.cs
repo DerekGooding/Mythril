@@ -176,7 +176,7 @@ public class WorldMenuTests : WorldTestBase
             "AssignedCadences": [{ "CadenceName": "Mythril Weaver", "CharacterName": "Wifu" }],
             """);
         await PressAsync(page.GetByTestId("world-location-village"), phone);
-        await Assertions.Expect(page.GetByTestId("location-aura-badge")).ToContainTextAsync("Essence Harvest +25% Drops (Wifu)");
+        await Assertions.Expect(page.GetByTestId("location-aura-badge")).ToContainTextAsync("Essence Harvest +25% Drops (Rowan)");
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone);
         await Assertions.Expect(page.GetByTestId("world-quest-chop-wood")).ToBeVisibleAsync();

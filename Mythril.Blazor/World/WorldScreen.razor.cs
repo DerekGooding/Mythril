@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -6,7 +7,7 @@ using Mythril.Data;
 
 namespace Mythril.Blazor.World;
 
-public enum WorldPanel { None, Location, Locations, Inventory, Cadences, Workshop, Hero, Menu, Feedback }
+public enum WorldPanel { None, Location, Locations, Inventory, Cadences, Workshop, Hero, Menu, Journal, Feedback }
 
 /// <summary>
 /// The main screen: a map of the world, scenes of its locations, and panels for everything else. It renders only when something other than the progress of a
@@ -29,6 +30,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private WorldSnapshot _snapshot = null!;
     private GameState? _rendered;
     private bool _hasUpdate;
+    private StoryEntry? _story;
     private long _lastSent;
 
     private WorldPanel _panel;
@@ -137,6 +139,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
         _pick.Clear();
         _panel = panel;
         _location = _scene = null;
+        if (panel == WorldPanel.Journal) ViewModel.Resources.MarkJournalSeen();
         ViewModel.SelectTab(panel switch { WorldPanel.Cadences => "cadence", WorldPanel.Workshop => "workshop", _ => "hand" });
         Update();
     }
@@ -158,8 +161,10 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private void HandleChanged() => _ = InvokeAsync(async () =>
     {
         var isDue = Stopwatch.GetElapsedTime(_lastSent) >= _resyncInterval;
-        // The panel of a working hero shows the progress of their tasks, and the menu shows the play time.
+        // The panel of a working hero shows the progress of their tasks, the menu shows the play time, and a location when
+        // the next charge of a surge quest is back.
         var showsProgress = _panel == WorldPanel.Menu
+            || (_panel == WorldPanel.Location && !Store.State.SurgeRecharge.IsEmpty)
             || (_panel == WorldPanel.Hero && ViewModel.Resources.ActiveQuests.Any(t => t.Character.Name == _hero));
         if (Refresh() || (isDue && showsProgress)) StateHasChanged();
         else if (isDue) await SendAsync();
@@ -177,10 +182,11 @@ public sealed partial class WorldScreen : IAsyncDisposable
         var before = _snapshot?.Key;
         _snapshot = WorldSnapshot.Create(ViewModel.Resources, _scene);
         // The snapshot's key covers the tasks. Every other part of the state keeps its reference until it changes.
-        var state = Store.State with { CurrentTime = 0, ActiveQuests = [] };
-        var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate;
+        var state = Store.State with { CurrentTime = 0, ActiveQuests = [], SurgeRecharge = ImmutableDictionary<string, double>.Empty };
+        var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate || ViewModel.Story.Current != _story;
         _rendered = state;
         _hasUpdate = ViewModel.Version.IsUpdateAvailable;
+        _story = ViewModel.Story.Current;
         return changed;
     }
 

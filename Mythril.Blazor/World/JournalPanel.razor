@@ -1,0 +1,16 @@
+@inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
+
+@* Everything the player has been told, newest first. *@
+<div class="journal" data-testid="journal">
+    @foreach (var entry in ViewModel.Resources.Journal.Reverse())
+    {
+        <article @key="entry.Id">
+            <h3>@entry.Title</h3>
+            <StoryPicture Entry="entry" />
+            @foreach (var line in entry.Lines)
+            {
+                <p @key="line">@line</p>
+            }
+        </article>
+    }
+</div>

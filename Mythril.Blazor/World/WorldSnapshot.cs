@@ -17,7 +17,7 @@ public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] He
             scene,
             scene is null ? null : resources.GetLocation(scene).Type,
             [.. resources.Characters.Select(c => new WorldHero(
-                c.Name, c.Color, resources.GetCharacterLocation(c),
+                c.Name, resources.GetHeroName(c), c.Color, resources.GetCharacterLocation(c),
                 [.. resources.JunctionManager.CurrentlyAssigned(c).Select(cadence => cadence.Name)], CurrentTask(tasks, c)))],
             [.. resources.UsableLocations.Where(l => IsOpen(resources, l)).Select(l => l.Name)]);
     }
@@ -43,8 +43,10 @@ public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] He
         .FirstOrDefault();
 }
 
+/// <param name="Name">The hero's id, by which world.js finds their art.</param>
+/// <param name="Label">What the player calls them.</param>
 /// <param name="Cadences">What the hero has equipped, which decides their outfit.</param>
-public sealed record WorldHero(string Name, string Color, string Location, string[] Cadences, WorldTask? Task)
+public sealed record WorldHero(string Name, string Label, string Color, string Location, string[] Cadences, WorldTask? Task)
 {
     public string Status => Task switch
     {

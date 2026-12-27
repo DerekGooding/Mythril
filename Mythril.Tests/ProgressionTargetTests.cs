@@ -25,9 +25,11 @@ public class ProgressionTargetTests
         new(20, 2, "Arcanist:J-Magic", (60, 240), default, (30, 60), 10, (2, 4),
             ["Hunt Goblins", "Chop Wood", "Forage for Reagents", "Hunt Spiders", "Hunt Slimes", "Unlock Mining", "Mine Iron Ore", "Recover the Ancient Tome"]),
         new(40, 3, "Defeat Treant Guardian", (180, 480), (480, 720), (45, 75), 20, (3, 8),
-            ["Ancient Inscriptions", "Finding the Hearth", "Archive Sifting", "Study Ancient Texts", "Gather Moonberries", "Defeat Treant Guardian"]),
+            ["Ancient Inscriptions", "Finding the Hearth", "Archive Sifting", "Study Ancient Texts", "Gather Moonberries", "Defeat Treant Guardian",
+             "The Miners' Last Shift", "Read the Cracked Murals", "Map the Whispering Paths", "Burn Back the Blight", "Hunt Thornlings", "Listen to the Root"]),
         new(65, 5, "Channel Oasis Waters", (300, 600), (600, 900), (45, 75), 30, (5, 12),
-            ["Hunt Sand-Sharks", "Locate the Hidden Oasis", "Harvest Sea-Life", "Deep Sea Scavenge", "Gather Luminous Algae", "Hunt Oasis Guardians", "Channel Oasis Waters"]),
+            ["Hunt Sand-Sharks", "Locate the Hidden Oasis", "Harvest Sea-Life", "Deep Sea Scavenge", "Gather Luminous Algae", "Hunt Oasis Guardians", "Channel Oasis Waters",
+             "Dig Out the Caravan", "Follow the Dry Riverbed", "Chart the Drowned Stair", "Restore the Reading Room"]),
     ];
 
     private static readonly string[] _bosses = ["Defeat Treant Guardian", "Channel Oasis Waters"];

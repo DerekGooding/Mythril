@@ -572,6 +572,17 @@
     "out_edges": {}
   },
   {
+    "id": "item_root_note",
+    "type": "Item",
+    "name": "Root Note",
+    "data": {
+      "description": "The lowest of the five notes. It hums quietly when it is held.",
+      "item_type": "KeyItem"
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
     "id": "stat_strength",
     "type": "Stat",
     "name": "Strength",
@@ -626,7 +637,8 @@
     "type": "Quest",
     "name": "Prologue",
     "data": {
-      "description": "Watch the intro cinematic.",
+      "description": "Nobody alive has ever heard the hum. This morning, three people in the village did.",
+      "story": "The hum stopped before noon. Nobody else in the village had noticed it.",
       "duration": 5,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -648,7 +660,7 @@
     "type": "Quest",
     "name": "Tutorial Section",
     "data": {
-      "description": "Complete the tutorial section of the game.",
+      "description": "Help around the village and learn how work gets done.",
       "duration": 30,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
@@ -675,6 +687,7 @@
     "name": "Visit Starting Town",
     "data": {
       "description": "Explore the local village.",
+      "story": "Everyone is talking about the miners. They went down days ago with lamp oil for one shift.",
       "duration": 30,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -700,7 +713,8 @@
     "type": "Quest",
     "name": "Recover the Ancient Tome",
     "data": {
-      "description": "Find the lost book of cadences.",
+      "description": "A book of old working songs, somewhere under the ruins.",
+      "story": "The book is full of working songs, with the steps drawn in the margins. One page has been torn out, very neatly.",
       "duration": 258,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -744,7 +758,8 @@
     "type": "Quest",
     "name": "Learn About Cadences",
     "data": {
-      "description": "Discover the power of your inner voice.",
+      "description": "Everyone works to a rhythm. Find out where yours comes from.",
+      "story": "The old people call it a cadence: a way of working that keeps time with something. Nobody remembers with what.",
       "duration": 30,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -777,6 +792,7 @@
     "name": "Learn about Greenwood Forest",
     "data": {
       "description": "Hear the rumors of the local forest.",
+      "story": "The moss has turned grey and the birds have moved out. The woodcutters say it started at the old grove.",
       "duration": 30,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -873,7 +889,8 @@
     "type": "Quest",
     "name": "Learn about the Mines",
     "data": {
-      "description": "Find out where the miners went.",
+      "description": "The miners went down for one last shift. Ask who saw them.",
+      "story": "They were heard singing on the way down. At the third tunnel, the singing stopped.",
       "duration": 30,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -991,6 +1008,7 @@
     "name": "Unlock Mining",
     "data": {
       "description": "Obtain permission to mine Iron Ore.",
+      "story": "The permit was already signed. The foreman's chair is empty, and the tea on the desk is cold.",
       "duration": 232,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -1049,6 +1067,68 @@
     }
   },
   {
+    "id": "quest_the_miners_last_shift",
+    "type": "Quest",
+    "name": "The Miners' Last Shift",
+    "data": {
+      "description": "Their lamps are still lit. The tunnel ends at a wall nobody in the village built.",
+      "story": "The wall has hinges. The miners' tools are stacked beside it in a neat row, and there is nobody here.",
+      "duration": 429,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 25
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_mine_iron_ore"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 2000
+        },
+        {
+          "targetId": "item_iron_ore",
+          "quantity": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_slime_outbreak",
+    "type": "Quest",
+    "name": "Slime Outbreak",
+    "data": {
+      "description": "The slimes are coming up through every crack at once.",
+      "duration": 86,
+      "quest_type": "Surge",
+      "kind": "Hunt",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 25
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_the_miners_last_shift"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_slime",
+          "quantity": 25
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_gather_moonberries",
     "type": "Quest",
     "name": "Gather Moonberries",
@@ -1081,11 +1161,145 @@
     }
   },
   {
+    "id": "quest_burn_back_the_blight",
+    "type": "Quest",
+    "name": "Burn Back the Blight",
+    "data": {
+      "description": "Grey thorns are choking the grove. Fire still works on them.",
+      "story": "The thorns burned without a sound. By evening, the ones that were left had grown legs.",
+      "duration": 429,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 25
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_gather_moonberries"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_fire_i",
+          "quantity": 30
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_herb",
+          "quantity": 60
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_hunt_thornlings",
+    "type": "Quest",
+    "name": "Hunt Thornlings",
+    "data": {
+      "description": "Cut down what the blight sends out at night.",
+      "duration": 86,
+      "quest_type": "Recurring",
+      "kind": "Hunt",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 25
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_burn_back_the_blight"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_ancient_bark",
+          "quantity": 3
+        },
+        {
+          "targetId": "item_herb",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_map_the_whispering_paths",
+    "type": "Quest",
+    "name": "Map the Whispering Paths",
+    "data": {
+      "description": "The paths move when nobody hums. Draw them anyway.",
+      "story": "The map only works for someone who hums while reading it. Every path on it leads to the grove.",
+      "duration": 309,
+      "quest_type": "Single",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 20
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_gather_moonberries"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 1500
+        },
+        {
+          "targetId": "item_mana_leaf",
+          "quantity": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_moon_harvest",
+    "type": "Quest",
+    "name": "Moon Harvest",
+    "data": {
+      "description": "The moon is up and every bush glows. Pick fast, before it sets.",
+      "duration": 77,
+      "quest_type": "Surge",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 20
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_map_the_whispering_paths"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_moonberry",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_mana_leaf",
+          "quantity": 15
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_defeat_treant_guardian",
     "type": "Quest",
     "name": "Defeat Treant Guardian",
     "data": {
-      "description": "Face the protector of the forest.",
+      "description": "It guards the grove from everyone, even from help.",
+      "story": "The Treant has stopped fighting. It never left the grove, not even to win. Something is under its roots.",
       "duration": 1003,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -1120,11 +1334,49 @@
     }
   },
   {
+    "id": "quest_listen_to_the_root",
+    "type": "Quest",
+    "name": "Listen to the Root",
+    "data": {
+      "description": "The Treant is quiet now. Under its bark, one low note is still sounding.",
+      "story": "The note fits into two hands and weighs nothing. Around the roots, some of the green has come back.",
+      "duration": 617,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 35
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_defeat_treant_guardian"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_root_note",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_ancient_bark",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_mana_leaf",
+          "quantity": 20
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_ancient_inscriptions",
     "type": "Quest",
     "name": "Ancient Inscriptions",
     "data": {
       "description": "Decipher the ruins' entrance.",
+      "story": "The words over the door aren't a curse. They say who left last, and that they locked up.",
       "duration": 446,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1155,6 +1407,7 @@
     "name": "Finding the Hearth",
     "data": {
       "description": "Locate the central power source of the ruins.",
+      "story": "There is a small forge under the ruins, swept clean. Someone put it out with care.",
       "duration": 446,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1184,11 +1437,41 @@
     }
   },
   {
+    "id": "quest_read_the_cracked_murals",
+    "type": "Quest",
+    "name": "Read the Cracked Murals",
+    "data": {
+      "description": "Five giants stand in a ring around a fire. All of them face inward.",
+      "story": "One of the five giants is a tree. None of them is watching the door. They are all watching the fire.",
+      "duration": 471,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 30
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_finding_the_hearth"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 2000
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_rekindling_the_spark",
     "type": "Quest",
     "name": "Rekindling the Spark",
     "data": {
-      "description": "Ignite the ancient Mythril Forge.",
+      "description": "One spark, one hearth. Light it and see who notices.",
+      "story": "The small forge burns without smoke. Every piece of mythril in the ruins has begun to ring.",
       "duration": 1200,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1231,7 +1514,7 @@
     "type": "Quest",
     "name": "Scavenge Scrap",
     "data": {
-      "description": "Search the desert sands for abandoned materials.",
+      "description": "Pick through what the miners left behind.",
       "duration": 30,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
@@ -1287,11 +1570,77 @@
     }
   },
   {
+    "id": "quest_dig_out_the_caravan",
+    "type": "Quest",
+    "name": "Dig Out the Caravan",
+    "data": {
+      "description": "A whole caravan of bronze bells, buried on its way out of the ruins.",
+      "story": "Every bell has its clapper wrapped in cloth. Whoever moved them didn't want them to ring.",
+      "duration": 840,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 45
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_hunt_sand_sharks"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_leather",
+          "quantity": 15
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 3000
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_sandstorm_salvage",
+    "type": "Quest",
+    "name": "Sandstorm Salvage",
+    "data": {
+      "description": "The storm has uncovered more of the caravan. It won't stay uncovered.",
+      "duration": 120,
+      "quest_type": "Surge",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 45
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_dig_out_the_caravan"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_sun_baked_scale",
+          "quantity": 3
+        },
+        {
+          "targetId": "item_leather",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_locate_the_hidden_oasis",
     "type": "Quest",
     "name": "Locate the Hidden Oasis",
     "data": {
       "description": "Find the legendary sanctuary in the waste.",
+      "story": "The water is clear and completely still. A stone channel leads away from it, and the channel is dry.",
       "duration": 875,
       "quest_type": "Single",
       "primary_stat": "Speed",
@@ -1311,6 +1660,39 @@
           "targetId": "item_solar_essence",
           "quantity": 1
         },
+        {
+          "targetId": "item_blue_coral",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 3000
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_follow_the_dry_riverbed",
+    "type": "Quest",
+    "name": "Follow the Dry Riverbed",
+    "data": {
+      "description": "The river didn't dry up. It was led away, on purpose, to the caverns.",
+      "story": "The channel runs straight into the sea caverns. Nobody waters a field there. It was dug to drown something.",
+      "duration": 840,
+      "quest_type": "Single",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 45
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_locate_the_hidden_oasis"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
         {
           "targetId": "item_blue_coral",
           "quantity": 20
@@ -1512,6 +1894,41 @@
     }
   },
   {
+    "id": "quest_chart_the_drowned_stair",
+    "type": "Quest",
+    "name": "Chart the Drowned Stair",
+    "data": {
+      "description": "Steps cut for feet, a long way below the waterline.",
+      "story": "The stair leads down to a tower full of bells, too deep to reach. When the tide turns, they almost ring.",
+      "duration": 960,
+      "quest_type": "Single",
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 45,
+        "Speed": 50
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_deep_sea_scavenge",
+        "quest_follow_the_dry_riverbed"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_blue_coral",
+          "quantity": 30
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 3000
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_archive_sifting",
     "type": "Quest",
     "name": "Archive Sifting",
@@ -1566,11 +1983,51 @@
     }
   },
   {
+    "id": "quest_restore_the_reading_room",
+    "type": "Quest",
+    "name": "Restore the Reading Room",
+    "data": {
+      "description": "Mend the shelves and the books begin to make sense again.",
+      "story": "A note in the margins lists five cadences that can't be taught. They come to a hero who is strong, quick, tough or learned enough, and one to a hero both strong and quick.",
+      "duration": 669,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 40
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_study_ancient_texts"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_log",
+          "quantity": 40
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 3000
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_lost_parchment",
+          "quantity": 40
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_defeat_the_mythril_construct",
     "type": "Quest",
     "name": "Defeat the Mythril Construct",
     "data": {
-      "description": "Face the ultimate defender of the Mythril Heart.",
+      "description": "The last warden stands in front of the last note.",
+      "story": "The Construct has stopped. Behind it, the last door stands open.",
       "duration": 1800,
       "quest_type": "Single",
       "primary_stat": "Vitality",
@@ -1620,7 +2077,8 @@
     "type": "Quest",
     "name": "Ascetic Meditation",
     "data": {
-      "description": "Focus your mind to achieve permanent magical growth.",
+      "description": "Sit still in the sanctum until its ice and lightning come to you.",
+      "story": "In the sanctum, a spell can be heard before it is cast. A few of them stayed.",
       "duration": 600,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1640,6 +2098,16 @@
           "targetId": "item_potion",
           "quantity": 20
         }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_ice_ii",
+          "quantity": 40
+        },
+        {
+          "targetId": "item_lightning_ii",
+          "quantity": 40
+        }
       ]
     }
   },
@@ -1648,7 +2116,8 @@
     "type": "Quest",
     "name": "Heavy Training",
     "data": {
-      "description": "Push your body to achieve permanent physical growth.",
+      "description": "Carry the stones of the sanctum until their earth and fire come along.",
+      "story": "The stones of the sanctum are heavier than they look. Some of what was in them has moved over.",
       "duration": 600,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -1668,6 +2137,16 @@
           "targetId": "item_potion",
           "quantity": 20
         }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_earth_ii",
+          "quantity": 40
+        },
+        {
+          "targetId": "item_fire_ii",
+          "quantity": 40
+        }
       ]
     }
   },
@@ -1677,6 +2156,7 @@
     "name": "Breach the Rift",
     "data": {
       "description": "Tear open a stable passage into the Void Rift.",
+      "story": "On the other side, the colours stop after a few steps. So does the sound.",
       "duration": 300,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1796,7 +2276,8 @@
     "type": "Quest",
     "name": "Commune with the Fallen",
     "data": {
-      "description": "Channel spirit energy to glean wisdom from ancient echoes.",
+      "description": "The Founders are still here. They have been waiting to be asked.",
+      "story": "The Founders answered. They asked whether the bells are still quiet.",
       "duration": 900,
       "quest_type": "Single",
       "primary_stat": "Spirit",
@@ -1827,6 +2308,7 @@
     "name": "Forge the Mythril Aegis",
     "data": {
       "description": "Temper a legendary barrier capable of resisting the Sovereign.",
+      "story": "The shield rings when it is touched, and the rift leans away from it.",
       "duration": 1800,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -1870,7 +2352,8 @@
     "type": "Quest",
     "name": "Defeat the Void Sovereign",
     "data": {
-      "description": "Confront and vanquish the supreme ruler of the Void Rift.",
+      "description": "It has come for what was taken. Stand behind the shield, and stand your ground.",
+      "story": "The Sovereign is gone, and the rift is quiet. The core it left behind is still warm.",
       "duration": 3600,
       "quest_type": "Single",
       "primary_stat": "Vitality",
@@ -1997,6 +2480,7 @@
     "name": "Channel Oasis Waters",
     "data": {
       "description": "Condense the pure springs of the oasis into crystalline form.",
+      "story": "Even in the flask, the water trembles. It keeps time with something a long way below.",
       "duration": 1646,
       "quest_type": "Single",
       "primary_stat": "Magic",
@@ -2061,6 +2545,7 @@
     "name": "Master the Void",
     "data": {
       "description": "Achieve complete spiritual command over umbral energies.",
+      "story": "The shadows in the sanctum have started to wait for orders.",
       "duration": 900,
       "quest_type": "Single",
       "primary_stat": "Spirit",
@@ -2120,6 +2605,7 @@
     "name": "Defeat the Crystal Warden",
     "data": {
       "description": "Overcome the prismatic sentinel guarding the summit.",
+      "story": "The Warden broke into a thousand clear pieces. One of them is still humming.",
       "duration": 1200,
       "quest_type": "Single",
       "primary_stat": "Strength",
@@ -2316,6 +2802,14 @@
         {
           "targetId": "quest_forage_for_reagents",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_map_the_whispering_paths",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_moon_harvest",
+          "quantity": 1
         }
       ],
       "leads_to": [
@@ -2347,6 +2841,18 @@
         {
           "targetId": "quest_purify_the_grove",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_burn_back_the_blight",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_hunt_thornlings",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_listen_to_the_root",
+          "quantity": 1
         }
       ]
     }
@@ -2371,6 +2877,18 @@
         },
         {
           "targetId": "quest_locate_the_hidden_oasis",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_dig_out_the_caravan",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_sandstorm_salvage",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_follow_the_dry_riverbed",
           "quantity": 1
         }
       ],
@@ -2426,6 +2944,14 @@
         },
         {
           "targetId": "quest_power_the_forge",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_the_miners_last_shift",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_slime_outbreak",
           "quantity": 1
         }
       ],
@@ -2491,6 +3017,10 @@
         {
           "targetId": "quest_deep_sea_scavenge",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_chart_the_drowned_stair",
+          "quantity": 1
         }
       ]
     }
@@ -2545,6 +3075,10 @@
         {
           "targetId": "quest_study_ancient_texts",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_restore_the_reading_room",
+          "quantity": 1
         }
       ]
     }
@@ -2573,6 +3107,10 @@
         },
         {
           "targetId": "quest_rekindling_the_spark",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_read_the_cracked_murals",
           "quantity": 1
         }
       ],
@@ -2743,6 +3281,33 @@
     "effects": []
   },
   {
+    "id": "ability_recruit_refine_scrap",
+    "type": "Ability",
+    "name": "Refine Scrap",
+    "data": {
+      "description": "Refine basic items into gold",
+      "primary_stat": "Strength",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_web",
+          "quantity": 40
+        },
+        {
+          "targetId": "item_slime",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 1000
+        }
+      ]
+    }
+  },
+  {
     "id": "cadence_recruit",
     "type": "Cadence",
     "name": "Recruit",
@@ -2762,6 +3327,10 @@
         },
         {
           "targetId": "ability_recruit_alchemy_i",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_recruit_refine_scrap",
           "quantity": 1
         }
       ]
@@ -3185,6 +3754,33 @@
     ]
   },
   {
+    "id": "ability_student_refine_mixology",
+    "type": "Ability",
+    "name": "Refine Mixology",
+    "data": {
+      "description": "Refine herbs into potions",
+      "primary_stat": "Strength",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_herb",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_log",
+          "quantity": 40
+        },
+        {
+          "targetId": "item_moonberry",
+          "quantity": 20
+        }
+      ]
+    }
+  },
+  {
     "id": "cadence_student",
     "type": "Cadence",
     "name": "Student",
@@ -3208,6 +3804,10 @@
         },
         {
           "targetId": "ability_student_wayfinder",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_student_refine_mixology",
           "quantity": 1
         }
       ]
@@ -3873,6 +4473,29 @@
     }
   },
   {
+    "id": "ability_tide_caller_refine_life",
+    "type": "Ability",
+    "name": "Refine Life",
+    "data": {
+      "description": "Refine ancient components into life magic",
+      "primary_stat": "Vitality",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_luminous_algae",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 3000
+        }
+      ]
+    }
+  },
+  {
     "id": "cadence_tide_caller",
     "type": "Cadence",
     "name": "Tide-Caller",
@@ -3911,6 +4534,10 @@
         },
         {
           "targetId": "ability_tide_caller_j_vit",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_tide_caller_refine_life",
           "quantity": 1
         }
       ]
@@ -4204,7 +4831,8 @@
     },
     "in_edges": {
       "requires_ability": [
-        "ability_apprentice_refine_mixology"
+        "ability_apprentice_refine_mixology",
+        "ability_student_refine_mixology"
       ]
     },
     "out_edges": {
@@ -4231,7 +4859,8 @@
     },
     "in_edges": {
       "requires_ability": [
-        "ability_apprentice_refine_scrap"
+        "ability_apprentice_refine_scrap",
+        "ability_recruit_refine_scrap"
       ]
     },
     "out_edges": {
@@ -4258,7 +4887,8 @@
     },
     "in_edges": {
       "requires_ability": [
-        "ability_apprentice_refine_scrap"
+        "ability_apprentice_refine_scrap",
+        "ability_recruit_refine_scrap"
       ]
     },
     "out_edges": {
@@ -4285,7 +4915,8 @@
     },
     "in_edges": {
       "requires_ability": [
-        "ability_mythril_weaver_refine_life"
+        "ability_mythril_weaver_refine_life",
+        "ability_tide_caller_refine_life"
       ]
     },
     "out_edges": {
@@ -4312,7 +4943,8 @@
     },
     "in_edges": {
       "requires_ability": [
-        "ability_mythril_weaver_refine_life"
+        "ability_mythril_weaver_refine_life",
+        "ability_tide_caller_refine_life"
       ]
     },
     "out_edges": {
@@ -4326,6 +4958,34 @@
         {
           "targetId": "item_cure_i",
           "quantity": 15
+        }
+      ]
+    }
+  },
+  {
+    "id": "recipe_refine_life_luminous_algae_cure_i",
+    "type": "Refinement",
+    "name": "Refine Life - Cure I",
+    "data": {
+      "primary_stat": "Magic"
+    },
+    "in_edges": {
+      "requires_ability": [
+        "ability_mythril_weaver_refine_life",
+        "ability_tide_caller_refine_life"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_luminous_algae",
+          "quantity": 1
+        }
+      ],
+      "produces": [
+        {
+          "targetId": "item_cure_i",
+          "quantity": 5
         }
       ]
     }
@@ -4704,6 +5364,33 @@
         {
           "targetId": "item_water_ii",
           "quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "act_the_quiet_forge",
+    "type": "Act",
+    "name": "The Quiet Forge",
+    "data": {
+      "opening": [
+        "Long ago, the Great Forge kept the world in tune.",
+        "Then it went out. The forests turned grey, and in the far north a silence began to spread.",
+        "The village miners went down for one last shift, and have not come back.",
+        "This morning, something under the village hummed."
+      ],
+      "closing": [
+        "The forge is lit.",
+        "In the mountains, a door opens.",
+        "Far to the north, something turns to look."
+      ]
+    },
+    "in_edges": {},
+    "out_edges": {
+      "ends_with": [
+        {
+          "targetId": "quest_rekindling_the_spark",
+          "quantity": 1
         }
       ]
     }

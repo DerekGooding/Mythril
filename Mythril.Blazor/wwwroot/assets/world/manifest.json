@@ -584,6 +584,14 @@
       "prop": "berry_bush",
       "at": [27, 2]
     },
+    "Moon Harvest": {
+      "clip": "gather",
+      "prop": "berry_bush",
+      "at": [27, 2]
+    },
+    "Map the Whispering Paths": {
+      "clip": "read"
+    },
     "Forage for Reagents": {
       "clip": "gather",
       "prop": "herbs",
@@ -608,6 +616,16 @@
       "clip": "talk",
       "beside": "foreman",
       "at": [33, 0]
+    },
+    "The Miners' Last Shift": {
+      "clip": "gather",
+      "prop": "scrap",
+      "at": [30, 2]
+    },
+    "Slime Outbreak": {
+      "clip": "chop",
+      "monster": "slime",
+      "at": [36, 1]
     },
     "Mine Iron Ore": {
       "clip": "mine",
@@ -634,12 +652,22 @@
       "prop": "hearth_cold",
       "at": [40, 1]
     },
+    "Read the Cracked Murals": {
+      "clip": "read",
+      "prop": "stele",
+      "at": [36, -2]
+    },
     "Rekindling the Spark": {
       "clip": "cast",
       "beside": "hearth",
       "at": [40, 0]
     },
     "Archive Sifting": {
+      "clip": "gather",
+      "prop": "books",
+      "at": [31, 2]
+    },
+    "Restore the Reading Room": {
       "clip": "gather",
       "prop": "books",
       "at": [31, 2]

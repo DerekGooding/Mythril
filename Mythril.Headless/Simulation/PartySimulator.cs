@@ -88,7 +88,7 @@ public sealed partial class PartySimulator
 
     private List<string> GetUnfinished() =>
     [
-        .. _content.Quests.All.Select(q => q.Name).Where(q => !Game.IsCompleted(q)),
+        .. _content.Quests.All.Where(q => Game.GetQuestDetails(q).Type != QuestType.Surge && !Game.IsCompleted(q.Name)).Select(q => q.Name),
         .. _content.Cadences.All.SelectMany(c => c.Abilities).Select(a => $"{a.CadenceName}:{a.Name}").Where(a => !_store.State.UnlockedAbilities.Contains(a))
     ];
 

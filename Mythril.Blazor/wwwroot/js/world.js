@@ -594,8 +594,9 @@ function placeName(button, hero, names) {
     const height = (hero.lift + 6) * view.scale / devicePixelRatio;
     button.style.setProperty('--name-height', `${height}px`);
     const label = button.querySelector('.world-name');
-    if (!nameWidths.has(hero.name)) nameWidths.set(hero.name, label.offsetWidth);
-    const width = nameWidths.get(hero.name), line = 17;
+    const text = label.textContent; // The player can change it.
+    if (!nameWidths.has(text)) nameWidths.set(text, label.offsetWidth);
+    const width = nameWidths.get(text), line = 17;
     const centre = (view.x + hero.x * view.scale) / devicePixelRatio;
     const left = Math.max(2, Math.min(stage.clientWidth - width - 2, centre - width / 2));
     let lift = 0;
