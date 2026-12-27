@@ -55,7 +55,7 @@ Three acts, each released on its own with its story, locations, quests, cadence 
 - [ ] Act 2: the industrial and elemental chains (roadmap item 7), the Ancient Library (item 8) and party quests (item 6).
 - [ ] Act 3: today's late game spread out into a proper finale, with surge quests (item 5).
 
-The acts are designed in detail on top of the new progression from Phase 1.
+The acts are planned in detail in [story-and-content.md](story-and-content.md).
 
 Done when: the simulator and the owner's own playthrough both land at 6 to 8 hours.
 
