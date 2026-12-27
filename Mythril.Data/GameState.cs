@@ -25,10 +25,12 @@ public record GameState(
     bool HasUnseenWorkshop,
     string ActiveTab,
     ImmutableDictionary<string, string>? CharacterLocations = null,
-    bool HasSeenPaceNote = true // Only saves from before the progression redesign start without it.
+    bool HasSeenPaceNote = true, // Only saves from before the progression redesign start without it.
+    ImmutableDictionary<string, string>? HeroNames = null // Hero id -> the name the player chose
 )
 {
     public ImmutableDictionary<string, string> CharacterLocations { get; init; } = CharacterLocations ?? [];
+    public ImmutableDictionary<string, string> HeroNames { get; init; } = HeroNames ?? [];
 
     public static GameState Initial => new(
         Inventory: [],

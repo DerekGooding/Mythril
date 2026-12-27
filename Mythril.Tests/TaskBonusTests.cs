@@ -127,7 +127,7 @@ public class TaskBonusTests : BunitTestBase
 
         var hunt = screen.Find("[data-testid='world-quest-hunt-bats']").TextContent;
         Assert.Contains("Hunt · 30 s", hunt);
-        Assert.Contains($"{Owner.Name}: 23 s with Master Slayer", hunt);
+        Assert.Contains($"{ResourceManager.GetHeroName(Owner)}: 23 s with Master Slayer", hunt);
     }
 
     [TestMethod]
@@ -141,13 +141,13 @@ public class TaskBonusTests : BunitTestBase
         var hunt = RenderComponent<QuestCard>(p => p.Add(x => x.QuestData, Quest("Hunt Bats")));
         Assert.AreEqual("Hunt", hunt.Find("[data-testid='quest-kind']").TextContent);
         Assert.AreEqual("23 s", hunt.Find("[data-testid='quest-duration']").TextContent);
-        Assert.AreEqual($"{Owner.Name}: 23 s with Master Slayer", hunt.Find("[data-testid='hero-bonus']").TextContent);
+        Assert.AreEqual($"{ResourceManager.GetHeroName(Owner)}: 23 s with Master Slayer", hunt.Find("[data-testid='hero-bonus']").TextContent);
 
         var mine = RenderComponent<QuestCard>(p => p.Add(x => x.QuestData, Quest("Scavenge Scrap")));
-        Assert.AreEqual($"{Owner.Name}: 3 Iron Ore, 50 Gold with Mountain Crush", mine.Find("[data-testid='hero-bonus']").TextContent);
+        Assert.AreEqual($"{ResourceManager.GetHeroName(Owner)}: 3 Iron Ore, 50 Gold with Mountain Crush", mine.Find("[data-testid='hero-bonus']").TextContent);
 
         var craft = RenderComponent<RefinementCard>(p => p.Add(x => x.Refinement, FirstRecipe("Refine Fire")));
         Assert.AreEqual("10 s", craft.Find("[data-testid='refinement-duration']").TextContent);
-        Assert.AreEqual($"{Owner.Name}: 10 s with Mass Refine", craft.Find("[data-testid='hero-bonus']").TextContent);
+        Assert.AreEqual($"{ResourceManager.GetHeroName(Owner)}: 10 s with Mass Refine", craft.Find("[data-testid='hero-bonus']").TextContent);
     }
 }

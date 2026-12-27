@@ -48,6 +48,19 @@ public partial class ResourceManager
 
     public readonly Character[] Characters = [new Character("Protagonist"), new Character("Wifu"), new Character("Himbo")];
 
+    /// <summary>What the player calls this hero.</summary>
+    public string GetHeroName(Character hero) => GetHeroName(hero.Name);
+
+    public string GetHeroName(string heroId) => HeroNames.Get(_gameStore.State, heroId);
+
+    /// <summary>Names heroes by their id. Changes nothing and says why when the names can't be used.</summary>
+    public string? RenameHeroes(IEnumerable<KeyValuePair<string, string?>> names)
+    {
+        var (changed, problem) = HeroNames.Change(_gameStore.State.HeroNames, names, Characters);
+        if (problem is null) _gameStore.Dispatch(new SetHeroNamesAction(changed));
+        return problem;
+    }
+
     public List<LocationData> UsableLocations => [.. _locations.All
         .Where(l => string.IsNullOrEmpty(l.RequiredQuest) || _gameStore.State.CompletedQuests.Contains(l.RequiredQuest))
         .Select(l => new LocationData(

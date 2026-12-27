@@ -83,7 +83,7 @@ public class ExclusiveSpellTests : BunitTestBase
 
         // 1. InventoryItem owner badge
         var invCut = RenderComponent<InventoryItem>(p => p.Add(x => x.Item, new ItemQuantity(fire, 15)));
-        Assert.Contains("P:S", invCut.Find("[data-testid='spell-owner-badge']").TextContent);
+        Assert.Contains("A:S", invCut.Find("[data-testid='spell-owner-badge']").TextContent);
 
         // 2. JunctionMenu in-use tag for another character
         var menuCut = RenderComponent<JunctionMenu>(p => p
@@ -92,7 +92,7 @@ public class ExclusiveSpellTests : BunitTestBase
             .Add(x => x.Junctions, JunctionManager.Junctions)
             .Add(x => x.Spells, [new ItemQuantity(fire, 15)])
             .Add(x => x.CanJunction, s => s.Name == SandboxContent.Strength));
-        Assert.Contains("[Protagonist STR]", menuCut.Markup);
+        Assert.Contains("[Ash STR]", menuCut.Markup);
 
         // 3. QuestCard spend-to-weaken warning
         var spellQuest = new QuestData(

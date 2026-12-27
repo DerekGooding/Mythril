@@ -25,6 +25,7 @@ public class SaveData
     public Dictionary<string, Dictionary<string, int>> CharacterStatBoosts { get; set; } = [];
     public Dictionary<string, string?> LastFinishedActivities { get; set; } = [];
     public Dictionary<string, string> CharacterLocations { get; set; } = [];
+    public Dictionary<string, string> HeroNames { get; set; } = [];
 }
 
 public class AssignedCadenceDTO

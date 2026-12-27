@@ -93,11 +93,11 @@ public class WorldScreenTests : BunitTestBase
         DashboardViewModel.Assign(QuestTask(SandboxContent.Prologue), other);
         Assert.AreEqual("Prologue is already in progress.", Answer);
         DashboardViewModel.Assign(QuestTask(SandboxContent.ChopWood), Hero);
-        Assert.AreEqual($"{Hero.Name} is busy.", Answer);
+        Assert.AreEqual($"{ResourceManager.GetHeroName(Hero)} is busy.", Answer);
         DashboardViewModel.Assign(QuestTask(SandboxContent.RekindlingTheSpark), other);
         Assert.AreEqual("Rekindling the Spark needs 10 Iron Ore.", Answer);
         DashboardViewModel.Assign(refinement, other);
-        Assert.AreEqual($"{other.Name} needs a cadence with {recipe.Key.Name}.", Answer);
+        Assert.AreEqual($"{ResourceManager.GetHeroName(other)} needs a cadence with {recipe.Key.Name}.", Answer);
 
         Assert.HasCount(1, ResourceManager.ActiveQuests);
     }
@@ -130,7 +130,7 @@ public class WorldScreenTests : BunitTestBase
         InventoryManager.Add(fire, 10);
 
         DashboardViewModel.Junction(Hero, SandboxContent.Strength, fire);
-        Assert.AreEqual($"{Hero.Name} needs a cadence that junctions Strength.", Answer);
+        Assert.AreEqual($"{ResourceManager.GetHeroName(Hero)} needs a cadence that junctions Strength.", Answer);
         Assert.IsEmpty(JunctionManager.Junctions);
 
         ResourceManager.UnlockAbility(SandboxContent.Recruit, SandboxContent.JStr);

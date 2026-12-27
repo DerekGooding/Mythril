@@ -21,7 +21,7 @@ Saves refer to content by name. To rename something, change its `name` and add t
 
 - Keep every name it ever had, and never give an old name to something else.
 - The `id` isn't saved, so it can change as well.
-- Stats and the `J-` abilities can't be renamed, because the code refers to them. Heroes aren't content; their names are in `ResourceManager`.
+- Stats and the `J-` abilities can't be renamed, because the code refers to them. Heroes aren't content: their ids are in `ResourceManager` and never change, and the names the player sees are in `HeroNames`.
 - Search the code and `wwwroot` for the old name. The world screen's art refers to content by name too.
 
 ## Node types

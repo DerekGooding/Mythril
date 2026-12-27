@@ -37,7 +37,7 @@ public partial class CharacterDisplay
         var prevOwner = JunctionManager.JunctionMagic(Character, stat, magic, resourceManager.UnlockedAbilities);
         if (prevOwner != null && magic.Name != null)
         {
-            SnackbarService.Show($"Moved {magic.Name} from {prevOwner.Character.Name} ({prevOwner.Stat.Name}) to {Character.Name} ({stat.Name})", "info");
+            SnackbarService.Show($"Moved {magic.Name} from {resourceManager.GetHeroName(prevOwner.Character)} ({prevOwner.Stat.Name}) to {resourceManager.GetHeroName(Character)} ({stat.Name})", "info");
         }
         StateHasChanged();
     }
@@ -47,7 +47,7 @@ public partial class CharacterDisplay
         if (data is RefinementData refinement)
         {
             if (!resourceManager.HasAbility(Character, refinement.Ability))
-                SnackbarService.Show($"{Character.Name} lacks the '{refinement.Ability.Name}' ability.", "warning");
+                SnackbarService.Show($"{resourceManager.GetHeroName(Character)} lacks the '{refinement.Ability.Name}' ability.", "warning");
             else if (!resourceManager.Inventory.Has(refinement.InputItem, refinement.Recipe.InputQuantity))
                 SnackbarService.Show($"Insufficient materials: {refinement.Recipe.InputQuantity}x {refinement.InputItem.Name} required.", "warning");
         }
@@ -64,7 +64,7 @@ public partial class CharacterDisplay
                 foreach (var req in quest.RequiredStats)
                 {
                     if (JunctionManager.GetStatValue(Character, req.Key) < req.Value)
-                    { SnackbarService.Show($"{Character.Name} needs {req.Value} {req.Key} (Current: {JunctionManager.GetStatValue(Character, req.Key)}).", "warning"); return; }
+                    { SnackbarService.Show($"{resourceManager.GetHeroName(Character)} needs {req.Value} {req.Key} (Current: {JunctionManager.GetStatValue(Character, req.Key)}).", "warning"); return; }
                 }
             }
         }

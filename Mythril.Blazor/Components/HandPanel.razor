@@ -56,7 +56,7 @@
                                 <span @key="@($"{aura.SourceCharacterName}:{aura.AbilityName}")"
                                       class="badge bg-info-subtle text-body border small ms-1"
                                       data-testid="location-aura-badge"
-                                      title="@($"{aura.AbilityName} ({aura.SourceCharacterName})")">
+                                      title="@($"{aura.AbilityName} ({ResourceManager.GetHeroName(aura.SourceCharacterName)})")">
                                     @FormatAuraLabel(aura)
                                 </span>
                             }

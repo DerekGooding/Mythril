@@ -68,6 +68,19 @@ public sealed class DashboardViewModel(
         await persistenceService.SaveAsync();
     }
 
+    /// <summary>Names heroes by their id. Says why, and returns false, when the names can't be used.</summary>
+    public async Task<bool> RenameHeroesAsync(IEnumerable<KeyValuePair<string, string?>> names)
+    {
+        if (resourceManager.RenameHeroes(names) is { } problem)
+        {
+            snackbarService.Show(problem, "warning");
+            return false;
+        }
+        NotifyChanged();
+        await persistenceService.SaveAsync();
+        return true;
+    }
+
     public void SelectTab(string tab)
     {
         resourceManager.ActiveTab = tab;
@@ -110,7 +123,7 @@ public sealed class DashboardViewModel(
         if (item is Cadence cadence)
         {
             junctionManager.AssignCadence(cadence, character, resourceManager.UnlockedAbilities);
-            snackbarService.Show($"{character.Name} equipped {cadence.Name}", "info");
+            snackbarService.Show($"{NameOf(character)} equipped {cadence.Name}", "info");
         }
         else if (item is RefinementData refinement)
         {
@@ -149,9 +162,9 @@ public sealed class DashboardViewModel(
             || (task is CadenceUnlock unlock && resourceManager.UnlockedAbilities.Contains($"{unlock.CadenceName}:{unlock.Name}")))
             return $"{task.Name} is already done.";
         if (task is RefinementData recipe && !resourceManager.HasAbility(character, recipe.Ability))
-            return $"{character.Name} needs a cadence with {recipe.Ability.Name}.";
+            return $"{NameOf(character)} needs a cadence with {recipe.Ability.Name}.";
         if (resourceManager.ActiveQuests.Count(q => q.Character.Name == character.Name) >= resourceManager.GetTaskLimit(character))
-            return $"{character.Name} is busy.";
+            return $"{NameOf(character)} is busy.";
         foreach (var need in CostsOf(task))
         {
             if (!resourceManager.Inventory.Has(need.Item, need.Quantity)) return $"{task.Name} needs {need.Quantity} {need.Item.Name}.";
@@ -159,7 +172,7 @@ public sealed class DashboardViewModel(
         if (resourceManager.CanAfford(task, character)) return null;
         return task is RefinementData full
             ? $"You can't carry more {full.Recipe.OutputItem.Name}."
-            : $"{character.Name}'s stats are too low for {task.Name}.";
+            : $"{NameOf(character)}'s stats are too low for {task.Name}.";
     }
 
     private static IEnumerable<ItemQuantity> CostsOf(IGameTask task) => task switch
@@ -185,13 +198,13 @@ public sealed class DashboardViewModel(
     {
         if (!junctionManager.CanJunction(character, statName))
         {
-            snackbarService.Show($"{character.Name} needs a cadence that junctions {statName}.", "warning");
+            snackbarService.Show($"{NameOf(character)} needs a cadence that junctions {statName}.", "warning");
             return;
         }
         var previous = junctionManager.JunctionMagic(character, new Stat(statName, ""), magic, resourceManager.UnlockedAbilities);
         snackbarService.Show(previous is null
-            ? $"{character.Name} junctioned {magic.Name} to {statName}"
-            : $"Moved {magic.Name} from {previous.Character.Name} ({previous.Stat.Name}) to {character.Name} ({statName})");
+            ? $"{NameOf(character)} junctioned {magic.Name} to {statName}"
+            : $"Moved {magic.Name} from {NameOf(previous.Character)} ({previous.Stat.Name}) to {NameOf(character)} ({statName})");
         NotifyChanged();
     }
 
@@ -266,7 +279,9 @@ public sealed class DashboardViewModel(
     }
 
     private void HandleQuestStopped(QuestStopped stopped) => snackbarService.Show(
-        $"{stopped.CharacterName} stopped {stopped.QuestName}: it needs {stopped.RequiredValue} {stopped.StatName}.", "warning");
+        $"{resourceManager.GetHeroName(stopped.CharacterName)} stopped {stopped.QuestName}: it needs {stopped.RequiredValue} {stopped.StatName}.", "warning");
+
+    private string NameOf(Character hero) => resourceManager.GetHeroName(hero);
 
     private void NotifyChanged() => OnChanged?.Invoke();
 

@@ -58,6 +58,7 @@ public partial class GameStore
             SetActiveTabAction a => state with { ActiveTab = a.TabName },
             SetUnseenFlagsAction a => state with { HasUnseenCadence = a.Cadence, HasUnseenWorkshop = a.Workshop },
             MarkPaceNoteSeenAction => state with { HasSeenPaceNote = true },
+            SetHeroNamesAction a => state with { HeroNames = a.Names },
             SetTestModeAction a => state with { IsTestMode = a.IsTestMode },
             MarkContentSeenAction a => state with { SeenContent = state.SeenContent.Add(a.ContentId) },
             SetCharacterLocationAction a => state with { CharacterLocations = state.CharacterLocations.SetItem(a.CharacterName, a.LocationName) },

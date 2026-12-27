@@ -150,6 +150,6 @@ public class OldSaveTests
         await _dashboard.DisposeAsync();
 
         Assert.DoesNotContain(q => q.Character.Name == hero.Name, _game.Store.State.ActiveQuests);
-        Assert.Contains("Protagonist stopped Mine Iron Ore: it needs 20 Strength.", Messages());
+        Assert.Contains("Ash stopped Mine Iron Ore: it needs 20 Strength.", Messages());
     }
 }
