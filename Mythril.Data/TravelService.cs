@@ -9,7 +9,8 @@ public static class TravelService
         string? originType,
         string? destType,
         IEnumerable<Cadence> assignedCadences,
-        IReadOnlySet<string> unlockedAbilities)
+        IReadOnlySet<string> unlockedAbilities,
+        int partyReduction = 0)
     {
         var baseSeconds = routes.GetSeconds(fromLocation, toLocation);
         if (baseSeconds <= 0) return 0;
@@ -37,7 +38,9 @@ public static class TravelService
         }
 
         if (maxReduction >= 100) return 0;
-        if (maxReduction <= 0) return baseSeconds;
-        return Math.Max(1, (int)Math.Ceiling(baseSeconds * (1.0 - maxReduction / 100.0)));
+        // What the whole party has shortens the way that is left.
+        return Shorten(Shorten(baseSeconds, maxReduction), partyReduction);
+
+        static int Shorten(int seconds, int percent) => percent <= 0 ? seconds : Math.Max(1, (int)Math.Ceiling(seconds * (1.0 - percent / 100.0)));
     }
 }

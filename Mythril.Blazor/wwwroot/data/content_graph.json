@@ -1152,7 +1152,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Gathering"
     },
     "in_edges": {
       "requires_quest": [
@@ -1428,7 +1429,8 @@
       "required_stats": {
         "Speed": 20
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Gathering"
     },
     "in_edges": {
       "requires_quest": [
@@ -1561,7 +1563,8 @@
       "required_stats": {
         "Speed": 20
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Gathering"
     },
     "in_edges": {
       "requires_quest": [
@@ -2573,7 +2576,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Speed",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Gathering"
     },
     "in_edges": {
       "requires_quest": [
@@ -2605,7 +2609,8 @@
       "required_stats": {
         "Speed": 60
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Gathering"
     },
     "in_edges": {
       "requires_quest": [
@@ -2883,7 +2888,8 @@
       "required_stats": {
         "Magic": 30
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Study"
     },
     "in_edges": {
       "requires_quest": [
@@ -2909,7 +2915,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Magic",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Study"
     },
     "in_edges": {
       "requires_quest": [
@@ -2938,7 +2945,8 @@
       "required_stats": {
         "Magic": 40
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Study"
     },
     "in_edges": {
       "requires_quest": [
@@ -2976,7 +2984,8 @@
       "required_stats": {
         "Magic": 45
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Study"
     },
     "in_edges": {
       "requires_quest": [
@@ -3039,7 +3048,8 @@
       "required_stats": {
         "Magic": 80
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Study"
     },
     "in_edges": {
       "requires_quest": [
@@ -3078,7 +3088,8 @@
       "required_stats": {
         "Magic": 95
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Study"
     },
     "in_edges": {
       "requires_quest": [
@@ -4387,7 +4398,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Gathering"
     },
     "in_edges": {
       "requires_quest": [
@@ -4416,7 +4428,8 @@
       "required_stats": {
         "Speed": 25
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Gathering"
     },
     "in_edges": {
       "requires_quest": [

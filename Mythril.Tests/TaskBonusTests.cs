@@ -106,6 +106,61 @@ public class TaskBonusTests : BunitTestBase
         Assert.AreEqual(0, InventoryManager.GetQuantity(recipe.InputItem));
     }
 
+    /// <summary>Finishes a quest that gives the party something for good.</summary>
+    private void Finish(params EffectDefinition[] effects)
+    {
+        var quest = Content.Quests.All.First(q => q.Name == "Prologue");
+        Content.QuestDetails.ByKey[quest] = Content.QuestDetails[quest] with { Effects = effects };
+        ResourceManager.RestoreCompletedQuest(quest);
+    }
+
+    [TestMethod]
+    public async Task PartyBonus_HelpsEveryHero_OnTopOfTheirOwn()
+    {
+        Give("Slayer", "Master Slayer");
+        Give("Geologist", "Mountain Crush");
+        Give("Mythril Weaver", "Mass Refine");
+        var recipe = FirstRecipe("Refine Fire");
+        var road = ResourceManager.GetTravelSeconds(Other, "Greenwood Forest");
+        int Seconds(IGameTask task, Character hero) => ResourceManager.GetTaskDurationSeconds(task, hero);
+        Assert.AreEqual((23, 30), (Seconds(Quest("Hunt Bats"), Owner), Seconds(Quest("Hunt Bats"), Other)));
+        Assert.AreEqual((10, 15), (Seconds(recipe, Owner), Seconds(recipe, Other)));
+
+        Finish(new(EffectType.QuestSpeed, 10, "Hunt"), new(EffectType.MaterialBonus, 25, "Mining"), new(EffectType.WorkshopSpeed, 33), new(EffectType.TravelReduction, 25));
+
+        Assert.AreEqual((21, 27), (Seconds(Quest("Hunt Bats"), Owner), Seconds(Quest("Hunt Bats"), Other)));
+        Assert.AreEqual((8, 12), (Seconds(recipe, Owner), Seconds(recipe, Other)));
+        Assert.AreEqual((int)Math.Ceiling(road * 0.75), ResourceManager.GetTravelSeconds(Other, "Greenwood Forest"));
+        Assert.AreEqual(18, (await FinishAsync(Quest("Mine Iron Ore"), Owner))["Iron Ore"]);
+        Assert.AreEqual(13, (await FinishAsync(Quest("Mine Iron Ore"), Other))["Iron Ore"]);
+        Assert.AreEqual(10, (await FinishAsync(Quest("Chop Wood"), Other))["Log"], "It isn't mining.");
+        Assert.Contains("Everyone: 10% sooner since Prologue", ResourceManager.DescribeBonuses(Quest("Hunt Bats")));
+        Assert.Contains("Everyone: 25% more materials since Prologue", ResourceManager.DescribeBonuses(Quest("Mine Iron Ore")));
+    }
+
+    [TestMethod]
+    public void PartyBonus_ComesOnlyWithTheFinishedQuest()
+    {
+        var quest = Content.Quests.All.First(q => q.Name == "Prologue");
+        Content.QuestDetails.ByKey[quest] = Content.QuestDetails[quest] with { Effects = [new(EffectType.QuestSpeed, 10, "Hunt")] };
+        Assert.AreEqual(30, ResourceManager.GetTaskDurationSeconds(Quest("Hunt Bats"), Other));
+    }
+
+    [TestMethod]
+    public void QuestThatWaitsForAnAbility_OpensWithTheFirstOfThem()
+    {
+        var graph = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(RepoPaths.ContentGraph))!.AsArray();
+        graph.Single(n => (string?)n!["id"] == "quest_prologue")!["in_edges"]!["requires_ability"] = new System.Text.Json.Nodes.JsonArray("ability_recruit_j_str", "ability_apprentice_j_str");
+        ContentLoader.LoadFromGraphJson(graph.ToJsonString());
+        ResourceManager.Initialize();
+        bool IsShown() => ResourceManager.UsableLocations.Any(l => l.Quests.Any(q => q.Name == "Prologue"));
+
+        Assert.IsFalse(IsShown());
+        Assert.Contains("Recruit:J-Str", new PathfindingService(Content).GetPrerequisitePath("Prologue", [], []));
+        ResourceManager.UnlockAbility("Apprentice", "J-Str");
+        Assert.IsTrue(IsShown());
+    }
+
     [TestMethod]
     public void Bonus_NeedsTheEquippedCadence()
     {

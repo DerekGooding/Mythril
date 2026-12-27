@@ -16,7 +16,8 @@ public static class Economy
 
         int BestMaterialBonus(string? kind) => kind == null ? 0 : content.Cadences.All.SelectMany(c => c.Abilities).SelectMany(a => a.Ability.Effects ?? [])
             .Where(e => e.Type == EffectType.MaterialBonus && e.Target == kind)
-            .Select(e => e.Value).DefaultIfEmpty(0).Max();
+            .Select(e => e.Value).DefaultIfEmpty(0).Max()
+            + content.QuestDetails.ByKey.Values.SelectMany(q => q.Effects ?? []).Where(e => e.Type == EffectType.MaterialBonus && e.Target == kind).Sum(e => e.Value);
 
         var quests = content.QuestDetails.ByKey.Where(q => q.Value.Type == QuestType.Recurring)
             .Select(q => new Conversion(q.Key.Name, q.Value.Requirements,

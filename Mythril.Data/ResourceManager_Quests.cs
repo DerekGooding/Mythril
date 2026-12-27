@@ -119,6 +119,7 @@ public partial class ResourceManager
     {
         var duration = TaskScaling.GetDurationSeconds(item, JunctionManager.GetStatValue(character, stat));
         duration = TaskBonusService.Shorten(item, duration, TaskBonusService.GetTimeBonus(_gameStore.State, _content, character.Name, item).Percent);
+        duration = TaskBonusService.Shorten(item, duration, TaskBonusService.GetPartyTimeBonus(_gameStore.State, _content, item).Percent);
         if (item is not QuestData quest) return duration;
 
         var location = GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character);
@@ -130,7 +131,7 @@ public partial class ResourceManager
     public ItemQuantity[] GetRewards(QuestData quest, Character character) => TaskBonusService.GetRewards(
         _gameStore.State, _content, character.Name, quest, GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character));
 
-    /// <summary>For each hero whose abilities help with this task, what it takes or gives them.</summary>
+    /// <summary>For each hero whose abilities help with this task, what it takes or gives them, and what helps the whole party.</summary>
     public IReadOnlyList<string> DescribeBonuses(IGameTask task)
     {
         var notes = new List<string>();
@@ -141,6 +142,10 @@ public partial class ResourceManager
             if (task is QuestData quest && TaskBonusService.GetMaterialBonus(_gameStore.State, _content, hero.Name, task) is { Percent: > 0 } more)
                 notes.Add($"{GetHeroName(hero)}: {string.Join(", ", GetRewards(quest, hero).Select(r => $"{r.Quantity} {r.Item.Name}"))} with {more.Ability}");
         }
+        if (TaskBonusService.GetPartyTimeBonus(_gameStore.State, _content, task) is { Percent: > 0 } sooner)
+            notes.Add($"Everyone: {(task is RefinementData ? $"{sooner.Percent}% more batches in the same time" : $"{sooner.Percent}% sooner")} since {string.Join(" and ", sooner.Quests)}");
+        if (TaskBonusService.GetPartyMaterialBonus(_gameStore.State, _content, task) is { Percent: > 0 } richer)
+            notes.Add($"Everyone: {richer.Percent}% more materials since {string.Join(" and ", richer.Quests)}");
         return notes;
     }
 

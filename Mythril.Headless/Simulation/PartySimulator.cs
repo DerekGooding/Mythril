@@ -29,7 +29,7 @@ public sealed partial class PartySimulator
     private readonly HashSet<string> _joined = [];
     private readonly List<Activity> _recipes;
     private readonly PartyRun _run = new();
-    private object? _sampledFor;
+    private (object? Quests, object? Abilities) _sampledFor;
     private int _openOneTimeQuests;
 
     public PlayerStyle Style { get; set; }
@@ -183,9 +183,10 @@ public sealed partial class PartySimulator
 
     private void SampleParty()
     {
-        if (!ReferenceEquals(_sampledFor, _store.State.CompletedQuests))
+        var (completed, abilities) = (_store.State.CompletedQuests, _store.State.UnlockedAbilities);
+        if (!ReferenceEquals(_sampledFor.Quests, completed) || !ReferenceEquals(_sampledFor.Abilities, abilities))
         {
-            _sampledFor = _store.State.CompletedQuests;
+            _sampledFor = (completed, abilities);
             foreach (var quest in OpenQuests) _run.QuestsOpened.TryAdd(quest.Name, Now);
             _openOneTimeQuests = OpenQuests.Count(q => q.Type != QuestType.Recurring && !Game.IsCompleted(q.Name));
         }

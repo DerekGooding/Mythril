@@ -168,7 +168,9 @@ public readonly record struct QuestDetail(
     EffectDefinition[]? Effects = null,
     string? Kind = null,
     string? Story = null,
-    bool IsParty = false);
+    bool IsParty = false,
+    // "Cadence:Ability". The quest stays hidden until one of these is learned. Null when it waits for none.
+    string[]? OpenedByAbilities = null);
 
 public readonly record struct Recipe(int InputQuantity, Item OutputItem, int OutputQuantity, ItemQuantity[]? AdditionalInputs = null);
 

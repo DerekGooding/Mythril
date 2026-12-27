@@ -106,6 +106,11 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
         var questUnlockDict = new Dictionary<Quest, Quest[]>();
         var refinementDict = new Dictionary<CadenceAbility, (string PrimaryStat, Dictionary<Item, Recipe> Recipes)>();
         var abilityAugmentsDict = new Dictionary<CadenceAbility, Stat>();
+        var abilityKeys = (
+            from cadence in nodes
+            where cadence.Type == "Cadence" && cadence.OutEdges.ContainsKey("provides_ability")
+            from edge in cadence.OutEdges["provides_ability"]
+            select (edge.TargetId, Key: $"{cadence.Name}:{nodeMap[edge.TargetId].Name}")).ToDictionary(a => a.TargetId, a => a.Key);
 
         foreach (var node in nodes)
         {
@@ -163,7 +168,8 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
                     node.Data["primary_stat"].ToString() ?? "Vitality", reqStats, statRews, [.. questEffects],
                     node.Data.TryGetValue("kind", out var kind) ? kind.ToString() : null,
                     node.Data.TryGetValue("story", out var story) ? story.ToString() : null,
-                    node.Data.TryGetValue("party", out var party) && party is JsonElement { ValueKind: JsonValueKind.True });
+                    node.Data.TryGetValue("party", out var party) && party is JsonElement { ValueKind: JsonValueKind.True },
+                    node.InEdges.TryGetValue("requires_ability", out var openers) && openers.Count > 0 ? [.. openers.Select(e => abilityKeys[e.TargetId])] : null);
             }
             else if (node.Type == "Refinement" && node.InEdges.TryGetValue("requires_ability", out var abIds) && abIds.Count > 0)
             {

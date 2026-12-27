@@ -1,6 +1,9 @@
 namespace Mythril.Data;
 
-/// <summary>Bonuses that an ability gives only to the hero who has its cadence equipped.</summary>
+/// <summary>
+/// Bonuses that an ability gives only to the hero who has its cadence equipped, and those that a finished quest gives to
+/// the whole party for good. A hero has both: the second time bonus shortens what the first one left.
+/// </summary>
 public static class TaskBonusService
 {
     /// <summary>The strongest effect of this type the hero has for this kind of quest, and the ability it comes from.</summary>
@@ -25,6 +28,33 @@ public static class TaskBonusService
         }
         return best;
     }
+
+    /// <summary>What the finished quests with this effect give the whole party together, and which quests they are.</summary>
+    public static (int Percent, IReadOnlyList<string> Quests) GetPartyBonus(GameState state, GameContent content, EffectType type, string? kind = null)
+    {
+        var quests = new List<string>();
+        var percent = 0;
+        foreach (var (quest, detail) in content.QuestDetails.ByKey)
+        {
+            if (detail.Effects is not { Length: > 0 } effects || !state.CompletedQuests.Contains(quest.Name)) continue;
+            var given = effects.Where(e => e.Type == type && e.Target == kind).Sum(e => e.Value);
+            if (given <= 0) continue;
+            percent += given;
+            quests.Add(quest.Name);
+        }
+        return (percent, quests);
+    }
+
+    public static (int Percent, IReadOnlyList<string> Quests) GetPartyTimeBonus(GameState state, GameContent content, IGameTask task) => task switch
+    {
+        RefinementData => GetPartyBonus(state, content, EffectType.WorkshopSpeed),
+        QuestData { Kind: { } kind } => GetPartyBonus(state, content, EffectType.QuestSpeed, kind),
+        _ => (0, [])
+    };
+
+    public static (int Percent, IReadOnlyList<string> Quests) GetPartyMaterialBonus(GameState state, GameContent content, IGameTask task) =>
+        task is QuestData { Kind: { } kind } quest && quest.Rewards.Any(r => IsRaised(quest.Type, r))
+            ? GetPartyBonus(state, content, EffectType.MaterialBonus, kind) : (0, []);
 
     public static (int Percent, string Ability) GetTimeBonus(GameState state, GameContent content, string hero, IGameTask task) => task switch
     {
@@ -57,6 +87,6 @@ public static class TaskBonusService
         var drops = Math.Max(
             LocationAuraService.GetAuraBonus(state, content, location, LocationAuraService.DropBonusTarget),
             LocationAuraService.GetPersonalAuraBonus(state, content, hero, LocationAuraService.DropBonusTarget));
-        return RaiseRewards(quest.Type, quest.Rewards ?? [], drops, GetMaterialBonus(state, content, hero, quest).Percent);
+        return RaiseRewards(quest.Type, quest.Rewards ?? [], drops, GetMaterialBonus(state, content, hero, quest).Percent + GetPartyMaterialBonus(state, content, quest).Percent);
     }
 }
