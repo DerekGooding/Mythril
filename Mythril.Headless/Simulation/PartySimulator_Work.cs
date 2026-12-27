@@ -40,6 +40,7 @@ public sealed partial class PartySimulator
             {
                 if (job.Task is QuestData { IsParty: true } party)
                 {
+                    if (!CanGather(party)) continue;
                     foreach (var hero in _heroes.Where(HasFreeSlot)) Start(party, hero);
                     continue;
                 }

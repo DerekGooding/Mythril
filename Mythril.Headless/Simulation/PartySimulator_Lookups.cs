@@ -41,14 +41,20 @@ public sealed partial class PartySimulator
     {
         if (ReferenceEquals(_questsKnownFor, _store.State.CompletedQuests)) return;
         _questsKnownFor = _store.State.CompletedQuests;
+        _opensContent.Clear();
         _openQuests = [.. Game.UsableLocations.SelectMany(l => l.Quests).Select(q => new QuestData(q, Game.GetQuestDetails(q))).Where(q => q.Type != QuestType.Surge)];
         _repeatable = [.. _openQuests.Where(q => q.Type == QuestType.Recurring).Select(q => new Activity(q, q.Requirements, q.Rewards)), .. _recipes];
     }
 
+    /// <summary>Whether finishing the quest opens something at once. Nobody hurries for what stays closed until much later.</summary>
     private bool OpensContent(QuestData quest)
     {
+        LookUpQuests();
         if (!_opensContent.TryGetValue(quest.Name, out var opens))
-            _opensContent[quest.Name] = opens = Game.GetForwardUnlocks(quest.Quest).Count > 0;
+            _opensContent[quest.Name] = opens = _content.QuestToCadenceUnlocks[quest.Quest].Length > 0
+                || _content.Locations.All.Any(l => l.RequiredQuest == quest.Name)
+                || _content.QuestUnlocks.ByKey.Values.Any(needed => needed.Any(q => q.Name == quest.Name)
+                    && needed.All(q => q.Name == quest.Name || Game.IsCompleted(q.Name)));
         return opens;
     }
 

@@ -12,9 +12,14 @@ public sealed partial class PartySimulator
 
     private PartyPlan? _party;
 
+    // Two parties that gather at once would wait for each other's heroes.
+    private bool IsGatheringElsewhere(QuestData quest) => Game.ActiveQuests.Any(q => q.IsGathering && q.PartyQuest!.Name != quest.Name);
+
+    private bool CanGather(QuestData quest) => !IsGatheringElsewhere(quest) && Game.GetPartyRoles(quest).All(r => r.IsCovered);
+
     private Goal? GetPartyGoal(QuestData quest)
     {
-        if (Game.IsCompleted(quest.Name) || (Game.IsInProgress(quest) && !Game.HasRoomInParty(quest))) return null;
+        if (Game.IsCompleted(quest.Name) || (Game.IsInProgress(quest) && !Game.IsGathering(quest)) || IsGatheringElsewhere(quest)) return null;
 
         var needs = quest.Requirements.ToList();
         var roles = Game.GetPartyRoles(quest);
@@ -31,7 +36,7 @@ public sealed partial class PartySimulator
             _party = PlanParty(quest);
         }
 
-        // Once somebody has joined, the rest go first.
+        // Once somebody has joined, the rest go first, and nothing else may use up the cost.
         if (Game.IsGathering(quest)) return new Goal(quest, needs, 0);
         return new Goal(quest, needs, (MissingCost(needs) + roles.Max(r => r.Seconds)) / (OpensContent(quest) ? 2.0 : 1.0));
     }
