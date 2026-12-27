@@ -142,7 +142,6 @@ public class WorldTests : WorldTestBase
             "ActiveQuests": [{{Journey("Protagonist", "Village", Forest, "Chop Wood")}}, {{Journey("Wifu", Forest, "Village", "Visit Starting Town")}}],
             """);
 
-        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
 
         // The larger of the distances sideways and up or down, in art pixels, whenever the two are nearest.
         var nearest = await page.EvaluateAsync<double>(
@@ -234,7 +233,6 @@ public class WorldTests : WorldTestBase
     public async Task LocationWithoutHeroes_StillShowsItsScene(bool phone)
     {
         var page = await OpenWorldAsync(phone);
-        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone);
 

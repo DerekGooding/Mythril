@@ -10,11 +10,16 @@ public abstract class WorldTestBase : GameTestBase
     protected Task<IPage> OpenWorldAsync(bool phone, string extra = "", string items = "") =>
         OpenWorldAsync(phone ? 390 : 1366, phone ? 844 : 768, phone, extra, items);
 
-    protected Task<IPage> OpenWorldAsync(int width, int height, bool phone, string extra = "", string items = "") =>
-        OpenAsync("", "world-screen", width, height, phone, $$"""
+    protected async Task<IPage> OpenWorldAsync(int width, int height, bool phone, string extra = "", string items = "")
+    {
+        var page = await OpenAsync("", "world-screen", width, height, phone, $$"""
             { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
               {{extra}} "HasSeenPaceNote": true, "Inventory": { "Gold": 100{{items}} }, "LastSaveTime": "{{DateTime.Now:O}}" }
             """);
+        // The heroes are hidden until the art is there and they have their places.
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
+        return page;
+    }
 
     protected static Task PressAsync(ILocator target, bool phone) => phone ? target.TapAsync() : target.ClickAsync();
 
