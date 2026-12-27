@@ -1,52 +1,85 @@
-# How to Play Mythril 
+# How to Play Mythril
 
-Mythril is a job-based incremental RPG where you manage a party of characters, unlock powerful abilities (Cadences), and tactically manage stats through Junctioning.
+You lead three heroes, Ash, Rowan and Wren. Send them on quests, teach them jobs, and turn the magic they bring home into strength. Tap and click work the same everywhere, and you can drag things too.
 
-## 🕹️ Core Gameplay Loop
+You can rename the heroes when the game starts, or later in each hero's panel.
 
-### Characters & Stats
-You control multiple characters, each with five primary stats:
-- **Strength (STR)**: Influences gathering and combat task duration.
-- **Vitality (VIT)**: Influences physical endurance and survival tasks.
-- **Magic (MAG)**: Influences research and refinement speed.
-- **Speed (SPD)**: Influences exploration and movement tasks.
-- **Spirit (SPI)**: Influences umbral/rift encounters and advanced late-game quests.
+## First steps
 
-### Quests & Tasks
-- **Starting Tasks**: Drag a Quest card from the **Locations** tab onto a character to start it.
-- **Task Types**: 
-  - **Single**: One-time story quests that unlock new content.
-  - **Recurring**: Repeatable tasks for farming resources.
-  - **Unlock**: Special tasks that grant permanent access to new systems or locations.
-- **Duration**: High stats relevant to a task will reduce its completion time.
-- **Spatial Presence & Travel**: Each character occupies a current location (starting in `Village`, shown by the `📍` badge on their card and party icons in the **Locations** tab). Assigning a quest in a different location automatically inserts a **Travel** (`🧭`) leg based on shortest-path biome distance—travel time is **not** reduced by Speed or stats, only by Mobility Cadence abilities (*Deep Dive* for Water biomes, *Wayfinder* for -50% overland travel, and *Riftstep* for instant `0s` teleport). Canceling mid-travel refunds the queued quest's upfront costs. Workshop refinements and Cadence research remain portable (`0s` travel).
-- **Location-Wide Cadence Auras**: Characters carrying unlocked Aura abilities (*Mythril Weaver*'s *Essence Harvest* for `+25%` quest drops, *The Sentinel*'s *Bastion* for `-10%` stat gates, and *Slayer*'s *Lethal Cadence* for `-15%` quest duration) buff **every party member currently stationed in the same location** (shown as aura badges in the **Locations** tab).
+1. **Tap the Village** on the map and pick **Prologue**. Then tap a hero to send them.
+2. Do the rest of the one-time quests in the Village as they appear. They open new places and give you your first cadences.
+3. Open **Cadences** and equip one on each hero.
+4. Give repeatable quests to heroes who have nothing to do, and spend what they bring home on new abilities.
 
-### The Workshop (Refinement)
-Once you unlock refinement abilities, you can use the **Workshop** to turn raw materials (like Iron Ore or Moonberries) into refined magic (like Fire I or Life I). These are essential for Junctioning.
+## The map
 
-### Junctioning Magic
-Junctioning allows you to assign refined magic to your character's stats for significant bonuses.
-- **Tactile Junctioning**: Drag magic items directly from your **Inventory** onto a character's stat badge (e.g., S for Strength).
-- **Exclusive Spell Allocation**: Each spell stack can only be junctioned to **one character and stat globally** at a time. Assigning an already-junctioned spell moves it from its previous owner (shown by the colored owner badge in Inventory).
-- **Spend-to-Weaken**: Quests and Workshop syntheses that consume a currently junctioned spell display a `⚠ Uses <Spell>` warning and lower the bound stat until you replenish the spell (your junction slot stays bound at `0` so refarming restores it automatically).
-- **Stat Preview**: While dragging, you will see a preview of how the stat will change (↑ for increase, ↓ for decrease).
-- **Removal**: Use the "Link Off" icon on the character display to enter Removal Mode, then click any junctioned stat to clear it.
-- **Limits**: Stats are capped at a maximum of **255**.
+- **Tap a place** to see its quests and watch the heroes who are there. **Other places** and **Locations** list every place you have found, including those that aren't on the map.
+- **Tap a hero** to see their stats, tasks, cadences and magic.
+- **Back** in a panel, or Esc on a keyboard, goes one step back. The line at the top of the panel shows how you got there: tap any earlier panel in it, or the map, to go straight there.
+- **What happens is shown in the picture.** Rewards rise from the hero who earned them, a hero who can't do something says why, and news comes at its top. A small portrait stands for a hero who is somewhere else.
+- On a keyboard, 1, 2 and 3 open Locations, Cadences and the Workshop, and ? opens the help.
 
-### Cadence Completion
-Similarly, you can track your research progress for each job in the **Cadence** tab. The counter shows how many abilities you have unlocked out of the total available for that Cadence. A green checkmark indicates you have mastered that job!
+## Quests
 
-### The Journal
-The **Journal** tab provides a historical log of your party's recent activities.
-- **Task Tracking**: It records the last 50 completed quests, refinements, and cadence unlocks.
-- **Details**: Each entry shows which character completed the task, what was achieved (e.g., rewards gained), and the exact time of completion.
-- **Persistence**: Your journal history is saved automatically and persists across sessions.
+Pick a quest and tap a hero, or drag the quest onto them. If the quest is somewhere else, the hero walks there first. Better stats don't make the walk shorter, but some abilities do.
 
-## 💡 Tips for Success
-- **Specialization**: Differentiate your characters! Give one high Magic for fast research and another high Strength for resource farming.
-- **Task Sorting**: In the **Locations** tab, use the "Sort by Duration" toggle to quickly find short-burst tasks for active play or long-duration quests for idling.
-- **Automation**: Once you unlock "Auto-Quest" abilities, you can toggle automatic task looping for characters. This only affects the **primary (first) task slot**. Quests in additional slots must be restarted manually.
+Each quest says what it needs and gives, and which stat it uses. The higher that stat is, the sooner the hero is done. A red number is something you don't have enough of.
 
-### Magic Capacity
-- **Capacity**: Watch your magic limits. Research "Magic Pocket" abilities to increase the amount of magic you can carry.
+- **Once**: moves the game forward. Look for "Opens a new…".
+- **Repeats**: do it as often as you like.
+- **Surge**: pays more than other work, but each run takes one of its three charges. A charge comes back every 10 minutes, also while the game is closed. You never need these quests to get further.
+
+Cancel a task in the hero's panel and you get back everything it cost.
+
+### Party quests
+
+Some big fights take all three heroes at once, and each of them has to cover a different stat. The quest shows who covers which one.
+
+Pick the quest and tap every hero. Each walks there and waits for the others. The fight starts when all three are there, every stat is high enough and you own what the quest costs. The cost is paid at that moment, not before.
+
+The slowest hero in their own stat decides how long it takes, so three good heroes beat one great one. While they wait, you can take one hero out again. Once the fight has started, stopping it stops it for everyone and gives back the cost.
+
+## Cadences
+
+A cadence is a job. Most come from quests. A few appear when one hero's stats are high enough, so try building a specialist.
+
+- **Equip** a cadence to let a hero use its abilities. A hero can have several, but each cadence can be with only one hero at a time.
+- **Research** its abilities with the items they cost. Any free hero can do the research, but only the hero with the cadence equipped can use the ability.
+- The newest of a hero's cadences decides their outfit.
+
+## The Workshop
+
+Abilities called Refine, Alchemy or Synthesis teach recipes, which turn materials into magic, gold and other items. Give a recipe to a hero whose cadence has its ability. Workshop work can be done anywhere.
+
+## Junctions: magic into stats
+
+There are no levels and no equipment. Heroes get stronger through the magic you own.
+
+1. Equip a cadence and research one of its **J-** abilities, such as J-Str for Strength.
+2. Open the hero, pick a spell under **Magic**, and tap the stat. You can also drag the spell onto it. Green and red numbers show what would change.
+
+Good to know:
+
+- The more you own of a spell, the more it adds. If you spend it, the stat drops until you make more.
+- Each spell can be on one stat of one hero. Put it somewhere else and it leaves the old place.
+- Spells suit different stats. Fire is good for Strength, and Ice for Magic.
+- If you unequip a cadence, the hero loses the junctions it allowed.
+- **Junction: remove** in the hero's panel clears a stat.
+- You can carry 30 of each spell at first. The Magic Pocket abilities raise that.
+- No stat goes above 255.
+
+## Letting it run
+
+- With an **AutoQuest** ability, a hero can repeat a quest or recipe on their own. Turn on **Auto-quest** in the hero's panel. If the ingredients run out, the hero waits for more.
+- **Logistics** abilities let a hero do more than one task at once. AutoQuest I repeats only the first of them.
+- Some abilities are **auras**. They help every hero in the same place, so it can pay to work together.
+- The game saves by itself. While it is closed, tasks under way go on, but no new ones start until you come back.
+- If you open the game in a second tab, that one takes over with everything you did.
+
+## The story
+
+Finishing a one-time quest tells you a little more about the Great Forge. The **Journal**, in the **Menu**, keeps all of it, newest first.
+
+## Sound
+
+The **Menu** has separate volumes for effects and music. Music is off until you turn it up. There are no tracks yet, but they are on their way.

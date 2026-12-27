@@ -10,6 +10,8 @@ const GRASS = 0, PATH = 1, WATER = 2, BRIDGE = 3;
 let manifest = null;
 const images = new Map();
 let loading = null;
+let tilePixels = null;
+const groundCanvas = document.createElement('canvas');
 
 /** Loads everything once. The promise never fails. */
 export function load() {
@@ -43,12 +45,18 @@ export function heroClip(hero, view, action) {
     return clip(sheet, `${outfit}/${action}`) ?? clip(sheet, `base/${action}`) ?? clip(sheet, `${outfit}/idle`) ?? clip(sheet, 'base/idle');
 }
 
+/** The name of the sheet with a hero, for the view 'map' or 'scene'. */
+export const sheetOf = (hero, view) => manifest?.heroes[hero]?.[view];
+
 export function clip(sheet, name) {
     const from = manifest?.sheets[sheet];
     const found = from?.clips[name];
     const image = images.get(from?.image);
     return found && image ? { sheet: from, image, name, height: from.heights[name.split('/')[0]] ?? from.anchor[1], ...found } : null;
 }
+
+/** The picture that a clip shows in one of its steps. */
+export const frameOf = (clip, step) => clip.order?.[step] ?? step;
 
 export const stepsOf = clip => clip.order?.length ?? clip.frames;
 
@@ -61,7 +69,7 @@ export function stepAt(clip, seconds, once = false) {
 /** Draws one step of a clip with its anchor, the point on the ground, at x and y. */
 export function drawStep(g, clip, step, x, y) {
     const { frame: [width, height], anchor, columns } = clip.sheet;
-    const index = clip.start + (clip.order?.[step] ?? step);
+    const index = clip.start + frameOf(clip, step);
     g.drawImage(clip.image, index % columns * width, Math.floor(index / columns) * height, width, height, x - anchor[0], y - anchor[1], width, height);
 }
 
@@ -77,6 +85,9 @@ export function drawProp(g, name, x, y) {
 }
 
 // --- Backgrounds ---
+
+/** How much colour a place lacks until its story is done, if it isn't the usual amount. */
+export const mutedOf = name => manifest?.scenes[name]?.muted;
 
 /** Paints a location scene whose heroes stand on the ground at x and y. Returns false when there is no art for it. */
 export function paintScene(g, name, view, x, y) {
@@ -110,7 +121,7 @@ export function paintMap(g, view, { roads, river, landmarks, keepClear }) {
     const left = -Math.ceil(view.x / scale), top = -Math.ceil(view.y / scale);
     const width = Math.ceil(g.canvas.width / scale) + 1, height = Math.ceil(g.canvas.height / scale) + 1;
 
-    const ground = document.createElement('canvas');
+    const ground = groundCanvas; // Setting its size also empties it.
     ground.width = width;
     ground.height = height;
     const pen = ground.getContext('2d');
@@ -138,6 +149,7 @@ export function paintMap(g, view, { roads, river, landmarks, keepClear }) {
 }
 
 function readTiles() {
+    if (tilePixels) return tilePixels;
     const image = images.get(manifest?.tiles.image);
     if (!image) return null;
     const canvas = document.createElement('canvas');
@@ -145,7 +157,7 @@ function readTiles() {
     canvas.height = image.height;
     const g = canvas.getContext('2d', { willReadFrequently: true });
     g.drawImage(image, 0, 0);
-    return new Uint32Array(g.getImageData(0, 0, image.width, image.height).data.buffer);
+    return tilePixels = new Uint32Array(g.getImageData(0, 0, image.width, image.height).data.buffer);
 }
 
 const wrap = n => (n % 16 + 16) % 16;

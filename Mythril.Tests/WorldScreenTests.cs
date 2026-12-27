@@ -63,6 +63,28 @@ public class WorldScreenTests : BunitTestBase
     }
 
     [TestMethod]
+    public void Place_HasItsColoursOnceItsStoryIsDone()
+    {
+        var place = ResourceManager.UsableLocations.First(l => l.AllQuests.Any(q => q.Name == SandboxContent.Prologue));
+        var story = QuestTask(SandboxContent.Prologue).Quest;
+        bool IsRestored() => WorldSnapshot.Create(ResourceManager, place.Name).IsRestored;
+        Assert.IsTrue(IsRestored(), "A place without a story is always in colour.");
+
+        Content.QuestDetails.ByKey[story] = Content.QuestDetails[story] with { Story = "It begins." };
+        var before = WorldSnapshot.Create(ResourceManager, place.Name);
+        Assert.IsFalse(before.IsRestored);
+        Assert.IsTrue(WorldSnapshot.Create(ResourceManager, null).IsRestored, "The map is always in colour.");
+
+        Content.QuestDetails.ByKey[story] = Content.QuestDetails[story] with { Type = QuestType.Recurring };
+        Assert.IsTrue(IsRestored(), "Only one-time quests can finish a story.");
+        Content.QuestDetails.ByKey[story] = Content.QuestDetails[story] with { Type = QuestType.Single };
+
+        GameStore.Dispatch(new CompleteQuestAction(story));
+        Assert.IsTrue(IsRestored());
+        Assert.AreNotEqual(before.Key, WorldSnapshot.Create(ResourceManager, place.Name).Key);
+    }
+
+    [TestMethod]
     public async Task Screen_RendersOnlyWhenATaskChanges_AndStopsItsCanvas()
     {
         var canvas = new Mock<IJSObjectReference>();

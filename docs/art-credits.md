@@ -1,6 +1,6 @@
-# Art credits
+# Art and sound credits
 
-Where every shipped image comes from and the licence that allows shipping it. Add a line here with every new asset. Nothing from Hunyuan3D, HY-Motion or MusicGen may ship.
+Where every shipped image and sound comes from and the licence that allows shipping it. Add a line here with every new asset. Nothing from Hunyuan3D, HY-Motion or MusicGen may ship.
 
 ## Sources
 
@@ -42,6 +42,12 @@ In `Mythril.Blazor/wwwroot/assets/sprites`:
 | `basic_gem.png`, `fire_shard.png`, `log.png` | Z-Image Turbo, reduced to the game's palette |
 | `gold.png`, `mana_leaf.png`, `ancient_bark.png`, `moonberry.png`, `potion.png`, `herb.png`, `fire_i.png`, `ice_i.png`, `lightning_i.png`, `web.png`, `ice_shard.png`, `crystal_shards.png`, `slime.png`, `iron_ore.png`, `lost_parchment.png`, `mythril_spark.png`, `water_i.png`, `cure_i.png`, `earth_i.png`, `haste_i.png`, `blue_coral.png`, `leather.png`, `solar_essence.png`, `sun-baked_scale.png`, `oasis_scale.png`, `luminous_algae.png`, `pure_water_crystal.png`, `root_note.png`, `archive_fragment.png`, `fire_ii.png`, `ice_ii.png`, `lightning_ii.png`, `earth_ii.png`, `water_ii.png`, `shadow_i.png`, `void_shard.png`, `void_essence.png`, `mythril_aegis.png`, `sovereign_core.png`, `slag.png`, `iron_ingot.png`, `mythril_component.png`, `conduit.png`, `storm_feather.png`, `bell_bronze.png`, `cipher_tome.png`, `stone_note.png`, `tide_note.png`, `storm_note.png` | Own work |
 
+In `Mythril.Blazor/wwwroot/assets/sound`:
+
+| File | Made from |
+| --- | --- |
+| `axe.wav`, `pickaxe.wav`, `strike.wav`, `gather.wav`, `defeat.wav`, `complete.wav`, `unlock.wav`, `craft.wav`, `equip.wav`, `tap.wav` | Own work: calculated from sine waves and filtered noise by a script of ours, without samples or AI models |
+
 ## Fonts
 
 `Mythril.Blazor/wwwroot/assets/fonts/jersey-10.woff2` is Jersey 10 by the Soft Type Project Authors, under the SIL Open Font License 1.1, whose text ships beside it as `jersey-10-OFL.txt`. Ours holds only the letters for Latin languages. Each pixel of a letter is 75 of its 1400 units, so its edges are hard only at a size of 56/3 pixels, or a multiple of that. The notices, the story card and the names on the map use it.
@@ -58,4 +64,12 @@ Pixelify Sans and Jersey 15 are under the same licence, so they may ship too if 
 - `tasks`: what a hero does during a quest, and what stands `at` that many pixels from them: a `prop`, a `monster` with the clips `idle`, `hit` and `defeated`, or the sheet of a person or thing `beside` them with the clip `idle`. The first of several heroes works to the left, so everything is drawn for a hero who faces right. A monster with `back` is so large that it stands behind all heroes, and in the middle of the scene, with the one who fights it on its left and everyone else beside them or on its right.
 - `sprites`: the props, as x, y, width and height in the `props` image.
 - `tiles`: the ground of the map.
-- `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over.
+- `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over. Until every one-time quest there that has a `story` is done, the scene is drawn with less colour. `muted` says how much less, from 0 to 1, and most places leave it out.
+
+## Sound manifest
+
+`assets/sound/manifest.json` tells `js/sound.js` what there is to hear. Whatever is missing is silent.
+
+- `effects`: a file for each effect. Those named in `GameSound` follow what happens in the game, `tap` is for buttons and `defeat` for a monster that falls.
+- `work`: the effect of a clip, and the frame of it in which the tool or hand arrives. `onMonster` replaces the effect in a hunt.
+- `music`: a looping track for each kind of region, and `World` for the map. `null` means that there is none yet.

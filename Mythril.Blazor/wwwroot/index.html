@@ -38,6 +38,11 @@
         }
         document.write('<base href="' + base + '" />');
     </script>
+    <script type="text/javascript">
+        // The page that was opened last has the game. Said before anything is loaded, so that a page that had it can save first; see js/save.js.
+        window.mythrilPage = Date.now() + '-' + Math.random();
+        localStorage.setItem('mythril_page', window.mythrilPage);
+    </script>
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#00adb5" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
