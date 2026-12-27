@@ -2,6 +2,14 @@ using Mythril.Data;
 
 namespace Mythril.Headless.Simulation;
 
+public enum PlayerStyle
+{
+    /// <summary>Works on whatever is cheapest, which often means saving up for abilities first.</summary>
+    BuysFirst,
+    /// <summary>Starts every quest they can as soon as they can, and buys with what is left.</summary>
+    QuestsFirst
+}
+
 /// <summary>
 /// Plays the game with three heroes working at once. Every rule (costs, durations, travel, stat gates, junctions, auras,
 /// unlocks) is applied by the game's own <see cref="ResourceManager"/>; this class only makes the player's choices.
@@ -24,6 +32,7 @@ public sealed partial class PartySimulator
     private object? _sampledFor;
     private int _openOneTimeQuests;
 
+    public PlayerStyle Style { get; set; }
     public string EndQuest { get; set; } = DefaultEndQuest;
     public double TimeLimitSeconds { get; set; } = 100 * 3600;
 

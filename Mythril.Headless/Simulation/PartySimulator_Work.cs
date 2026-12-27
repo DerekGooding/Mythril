@@ -207,7 +207,8 @@ public sealed partial class PartySimulator
                 if (MissingCost(needs) == 0) _focus ??= task;
             }
             var unlocks = OpensContent(task) ? 2.0 : 1.0;
-            goals.Add(new Goal(task, needs, (MissingCost(needs) + seconds) / unlocks));
+            var missing = MissingCost(needs);
+            goals.Add(new Goal(task, needs, Style == PlayerStyle.QuestsFirst && missing == 0 ? 0 : (missing + seconds) / unlocks));
         }
 
         foreach (var unlock in UnlockedCadences.SelectMany(c => c.Abilities))

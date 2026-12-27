@@ -11,11 +11,21 @@ public sealed class BalanceReport(GameContent content)
 
     public PartyRun Run { get; } = new PartySimulator(content).Run();
     public PartyRun RunWithPauses { get; } = new PartySimulator(content) { ReactionSeconds = PauseSeconds }.Run();
+    public PartyRun QuestsFirstRun { get; } = new PartySimulator(content) { ReactionSeconds = PauseSeconds, Style = PlayerStyle.QuestsFirst }.Run();
+    public PaceMeasures QuestsFirstPace => field ??= new PaceMeasures(content, QuestsFirstRun);
     public PaceMeasures Pace => field ??= new PaceMeasures(content, RunWithPauses);
     public List<string> UnlimitedLoop { get; } = Economy.FindUnlimitedLoop(content);
     public List<string> RunsDry { get; } = Economy.FindActivitiesThatRunDry(content);
 
     private static string Minutes(double? seconds) => seconds is { } s ? $"{s / 60:F1}" : "never";
+
+    private static void AppendPace(StringBuilder text, string player, PartyRun run, PaceMeasures pace)
+    {
+        text.AppendLine($"\n### {player}\n");
+        text.AppendLine($"The end quest is finished after {Minutes(run.EndSeconds)} minutes, and the longest wait for something new is {Minutes(run.LongestWaitSeconds)} minutes. Targets marked with ✗ are missed.");
+        AppendMeasures(text, "Whole game", pace.WholeGame);
+        foreach (var stage in pace.Stages) AppendMeasures(text, $"Stage {stage.Name}, minutes {Minutes(stage.From)} to {Minutes(stage.To)}", stage.Measures);
+    }
 
     private static void AppendMeasures(StringBuilder text, string title, IEnumerable<PaceMeasure> measures)
     {
@@ -41,9 +51,8 @@ public sealed class BalanceReport(GameContent content)
         text.AppendLine($"- Repeatable work that runs out of ingredients: {(RunsDry.Count > 0 ? string.Join(", ", RunsDry) : "none")}");
 
         text.AppendLine($"\n## Pace, with {PauseSeconds}-second pauses\n");
-        text.AppendLine($"The end quest is finished after {Minutes(RunWithPauses.EndSeconds)} minutes. Targets marked with ✗ are missed.");
-        AppendMeasures(text, "Whole game", Pace.WholeGame);
-        foreach (var stage in Pace.Stages) AppendMeasures(text, $"Stage {stage.Name}, minutes {Minutes(stage.From)} to {Minutes(stage.To)}", stage.Measures);
+        AppendPace(text, "The player who buys first", RunWithPauses, Pace);
+        AppendPace(text, "The player who does quests first", QuestsFirstRun, QuestsFirstPace);
 
         text.AppendLine("\n## Longest waits for something new\n\n| From | To | Minutes |\n|---|---|---|");
         foreach (var (from, to) in Run.Gaps().Take(10)) text.AppendLine($"| {Minutes(from)} | {Minutes(to)} | {Minutes(to - from)} |");

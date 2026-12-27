@@ -152,6 +152,21 @@ public class PartySimulatorTests
         Assert.IsLessThan(StartOf("Tease"), StartOf("Hurry"));
     }
 
+    // Something to save up for, and a long quest that leads nowhere.
+    [TestMethod]
+    [DataRow(PlayerStyle.BuysFirst, false)]
+    [DataRow(PlayerStyle.QuestsFirst, true)]
+    public void Style_DecidesWhetherAReadyQuestOrASavingGoalComesFirst(PlayerStyle style, bool startsTheQuestAtOnce)
+    {
+        var content = Build(
+        [
+            new("Dig", 10, Rewards: Of(_ore, 5), Type: QuestType.Recurring), new("Buy", 10, Of(_ore, 50)), new("Sell", 10, Of(_ore, 50)), new("End", 10, Of(_ore, 50)),
+            new("Long", 1000)
+        ]);
+        var run = new PartySimulator(content) { EndQuest = "Long", Style = style }.Run();
+        Assert.AreEqual(startsTheQuestAtOnce, run.Starts.First(s => s.Task == "Long").Seconds == 0);
+    }
+
     [TestMethod]
     public void ImpossibleGate_IsReportedAsUnfinished()
     {

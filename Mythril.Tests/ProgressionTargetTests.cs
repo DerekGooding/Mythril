@@ -145,6 +145,17 @@ public class ProgressionTargetTests
     public void OneTimeWork_GetsNoSmallerShare() =>
         Assert.IsGreaterThanOrEqualTo(Math.Min(25, _baseline.OneTimePercent), Math.Round(_run.OneTimeShare * 100, 1));
 
+    // Not yet held to 6 to 8 hours and waits of 15 minutes, as the player who buys first is.
+    [TestMethod]
+    public void PlayerWhoDoesQuestsFirst_AlsoFinishes()
+    {
+        var run = new PartySimulator(_content) { ReactionSeconds = PauseSeconds, Style = PlayerStyle.QuestsFirst }.Run();
+
+        Assert.IsEmpty(run.Unfinished, string.Join(", ", run.Unfinished));
+        Assert.AreEqual(_baseline.EndQuestMinutesQuestsFirst, run.EndSeconds!.Value / 60, _baseline.EndQuestMinutesQuestsFirst * PacingBaseline.Tolerance, PacingBaseline.HowToUpdate);
+        Assert.IsLessThanOrEqualTo(Math.Max(LongestWaitMinutes, _baseline.LongestWaitMinutesQuestsFirst), Math.Round(run.LongestWaitSeconds / 60, 1));
+    }
+
     [TestMethod]
     public void Pace_GetsNoWorse()
     {

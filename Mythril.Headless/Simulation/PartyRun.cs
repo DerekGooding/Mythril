@@ -69,6 +69,8 @@ public sealed class PartyRun
     /// <summary>The share of the heroes' time that went to one-time quests and research.</summary>
     public double OneTimeShare => Totals.Values.Where(t => t.IsOneTime).Sum(t => t.WorkerSeconds) / Totals.Values.Sum(t => t.WorkerSeconds);
 
+    public double LongestWaitSeconds => Gaps().Select(g => g.To - g.From).FirstOrDefault();
+
     /// <summary>The longest stretches before the end quest in which nothing new happened, longest first.</summary>
     public IEnumerable<(double From, double To)> Gaps()
     {
