@@ -91,6 +91,17 @@ public class BlazorServicesTests : BunitTestBase
     }
 
     [TestMethod]
+    public void Snackbar_ShowsAWarningBeforeTheMessagesThatWait()
+    {
+        var snackbar = RenderComponent<Snackbar>();
+        SnackbarService.Show("Completed: Hunt Bats", "success");
+        SnackbarService.Show("Completed: Hunt Spiders", "success");
+        SnackbarService.Show("J-Str needs 10 Iron Ore.", "warning");
+
+        snackbar.WaitForAssertion(() => Assert.Contains("J-Str needs", snackbar.Markup), TimeSpan.FromSeconds(2));
+    }
+
+    [TestMethod]
     public void DropZoneCadence_DropZoneItem_AndCadenceTree_Work()
     {
         var hero = ResourceManager.Characters[0];

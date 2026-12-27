@@ -1,0 +1,45 @@
+.world-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.world-menu > button,
+.world-menu ::deep [data-testid="pwa-install-button"] {
+    min-height: 48px;
+    flex-shrink: 0;
+    justify-content: center;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+}
+
+    .world-menu > button[aria-pressed="true"] {
+        border-color: #ffd166;
+        color: #ffd166;
+    }
+
+    .world-menu > button.danger {
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+
+    .world-menu > button.version {
+        border: 0;
+        opacity: 0.7;
+        font-size: 0.8rem;
+    }
+
+.world-menu ::deep .d-none {
+    display: inline !important;
+}
+
+.world-menu p {
+    margin: 0.5rem 0 0;
+    text-align: center;
+    font-size: 0.85rem;
+}

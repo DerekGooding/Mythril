@@ -4,6 +4,7 @@
     <div class="d-flex flex-column gap-1">
         <div class="d-flex align-items-center gap-2">
             <button class="btn btn-sm btn-primary" data-testid="theme-toggle" @onclick="OnToggleTheme">Toggle Theme</button>
+            <button class="btn btn-sm btn-primary" data-testid="open-world" @onclick="OnOpenWorld">New Screen</button>
             <PwaInstallButton />
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -49,6 +50,7 @@
     [Parameter] public bool IsUpdateAvailable { get; set; }
     [Parameter] public EventCallback OnToggleTheme { get; set; }
     [Parameter] public EventCallback OnResetGame { get; set; }
+    [Parameter] public EventCallback OnOpenWorld { get; set; }
     [Parameter] public EventCallback OnToggleTestMode { get; set; }
     [Parameter] public EventCallback OnVersionClick { get; set; }
     [Parameter] public EventCallback OnRefreshPage { get; set; }

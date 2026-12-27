@@ -21,6 +21,12 @@
     {
         SnackbarService.OnChange += ProcessQueue;
         SnackbarService.OnClear += HandleClear;
+        SnackbarService.OnWarning += HandleWarning;
+    }
+
+    private void HandleWarning()
+    {
+        if (severity != "warning") _delayCts?.Cancel();
     }
 
     private void HandleClear()
@@ -84,6 +90,7 @@
     {
         SnackbarService.OnChange -= ProcessQueue;
         SnackbarService.OnClear -= HandleClear;
+        SnackbarService.OnWarning -= HandleWarning;
         _delayCts?.Cancel();
         _delayCts?.Dispose();
     }

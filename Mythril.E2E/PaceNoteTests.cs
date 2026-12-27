@@ -22,11 +22,11 @@ public class PaceNoteTests
     }
 
     [TestMethod]
-    [DataRow("", "locations-tab", 375, 667, true, DisplayName = "Phone")]
-    [DataRow("", "locations-tab", 667, 375, true, DisplayName = "Phone, landscape")]
-    [DataRow("", "locations-tab", 1366, 768, false, DisplayName = "Laptop")]
-    [DataRow("?world=1", "world-screen", 375, 667, true, DisplayName = "World screen, phone")]
-    [DataRow("?world=1", "world-screen", 1366, 768, false, DisplayName = "World screen, laptop")]
+    [DataRow("?world=0", "locations-tab", 375, 667, true, DisplayName = "Old screen, phone")]
+    [DataRow("?world=0", "locations-tab", 667, 375, true, DisplayName = "Old screen, phone, landscape")]
+    [DataRow("?world=0", "locations-tab", 1366, 768, false, DisplayName = "Old screen, laptop")]
+    [DataRow("", "world-screen", 375, 667, true, DisplayName = "World screen, phone")]
+    [DataRow("", "world-screen", 1366, 768, false, DisplayName = "World screen, laptop")]
     public async Task OldSave_ShowsTheNoteOnce(string query, string screen, int width, int height, bool mobile)
     {
         _context = await GameHost.Browser.NewContextAsync(new()
@@ -59,7 +59,7 @@ public class PaceNoteTests
         _context = await GameHost.Browser.NewContextAsync();
         var page = await _context.NewPageAsync();
         await page.GotoAsync(GameHost.Url);
-        await Assertions.Expect(page.GetByTestId("expander-header-village")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("world-screen")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await Assertions.Expect(page.GetByTestId("pace-note")).ToBeHiddenAsync();
     }
 }

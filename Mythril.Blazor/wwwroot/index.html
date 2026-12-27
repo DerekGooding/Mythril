@@ -118,11 +118,10 @@
             };
         };
 
-        // Run initial theme sync
-        (function() {
-            var savedTheme = localStorage.getItem('theme') || 'dark-theme';
-            window.setTheme(savedTheme);
-        })();
+        // Only the old screen has a light theme.
+        if (new URLSearchParams(location.search).get('world') === '0') {
+            window.setTheme(localStorage.getItem('theme') || 'dark-theme');
+        }
 
         // PWA Installation & Service Worker Registration
         window.deferredPwaPrompt = null;

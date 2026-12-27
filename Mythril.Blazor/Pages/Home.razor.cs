@@ -12,9 +12,9 @@ public partial class Home : IAsyncDisposable
     [Inject] public NavigationManager NavigationManager { get; set; } = null!;
     [Inject] public IJSRuntime JS { get; set; } = null!;
 
-    /// <summary>Opens the prototype of the new main screen: ?world=1.</summary>
+    /// <summary>?world=0 opens the screen from before the face-lift, which stays for one release.</summary>
     [SupplyParameterFromQuery(Name = "world")] public string? World { get; set; }
-    private bool ShowWorld => World == "1";
+    private bool ShowWorld => World != "0";
 
     protected override async Task OnInitializedAsync()
     {
@@ -42,6 +42,12 @@ public partial class Home : IAsyncDisposable
         {
             await ViewModel.ResetGameAsync();
         }
+    }
+
+    private async Task OpenWorldAsync()
+    {
+        await ViewModel.SaveAsync();
+        NavigationManager.NavigateTo("", forceLoad: true);
     }
 
     private void RefreshPage() => NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);

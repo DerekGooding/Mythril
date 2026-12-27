@@ -28,6 +28,7 @@ canvas {
 
 /* world.js shows these and places them over the canvas by their centre. */
 .world-hotspot {
+    visibility: hidden; /* Until world.js puts it in its place. */
     position: absolute;
     left: 0;
     top: 0;
@@ -60,17 +61,33 @@ canvas {
     white-space: nowrap;
 }
 
+/* Heroes stand beside the sign, so its name goes below it. */
+.world-elsewhere {
+    align-items: flex-end;
+}
+
+.world-tip {
+    position: absolute;
+    left: 50%;
+    bottom: 0.75rem;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    background: rgb(16 18 24 / 85%);
+    color: #ffd166;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
 .world-name {
     position: absolute;
-    bottom: calc(50% + var(--name-height, 24px));
+    bottom: calc(50% + var(--name-height, 24px) + var(--name-lift, 0px));
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% + var(--name-shift, 0px)));
     font-size: 0.68rem;
     font-weight: 600;
     line-height: 1.2;
-    max-width: var(--name-room, none);
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
     pointer-events: none;
     text-shadow: 0 1px 2px #000, 0 0 3px #000;
@@ -93,7 +110,8 @@ canvas {
 
 .world-nav {
     grid-area: nav;
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 140px));
     justify-content: center;
     gap: 0.4rem;
     padding: 0.3rem;
@@ -101,15 +119,27 @@ canvas {
 }
 
     .world-nav button {
-        flex: 0 1 140px;
-        min-width: 0;
-        padding: 0.35rem 0.25rem;
+        position: relative;
+        padding: 0.35rem 0;
         font-size: 0.85rem;
     }
 
+    .world-nav .world-update {
+        grid-column: 1 / -1;
+        border-color: #ffd166;
+        color: #ffd166;
+    }
+
+@media (max-width: 400px) {
+    .world-nav button {
+        font-size: 0.78rem;
+    }
+}
+
 .world-dot {
-    display: inline-block;
-    margin-left: 0.25rem;
+    position: absolute;
+    top: 4px;
+    right: 4px;
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -134,6 +164,17 @@ canvas {
 .world-panel ::deep .form-check {
     display: flex;
     align-items: center;
+}
+
+/* A browser gives a tap near a button to the button, so the arrow beside "Equip" needs an area of its own. */
+.world-panel ::deep .expander-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-right: -0.5rem;
+    cursor: pointer;
 }
 
 .world-panel ::deep .cadence-controls,
@@ -197,6 +238,11 @@ canvas {
     background: var(--card-bg);
 }
 
+/* Its parts are laid out as if they were in the panel itself, except on a phone held sideways. */
+.world-head {
+    display: contents;
+}
+
     .world-panel header {
         display: flex;
         align-items: center;
@@ -215,6 +261,17 @@ canvas {
     justify-content: space-between;
     gap: 0.5rem;
     font-size: 0.85rem;
+}
+
+.world-auras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.world-feedback {
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .world-party {
@@ -297,8 +354,10 @@ canvas {
 /* On a phone held sideways the whole panel scrolls, and the heroes stay in sight as targets. */
 @media (max-height: 500px) {
     .world-panel {
+        --head-height: 104px;
         overflow-y: auto;
         padding-top: 0;
+        scroll-padding-top: var(--head-height);
     }
 
         .world-panel > ::deep *,
@@ -308,28 +367,58 @@ canvas {
             overflow: visible !important;
         }
 
-    .world-party {
+    .world-head {
+        display: grid;
+        grid-template: 44px auto / auto minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 0 0.5rem;
         position: sticky;
         top: 0;
         z-index: 2;
-        padding: 0.3rem 0;
+        padding: 4px 0;
         background: var(--card-bg);
+    }
+
+        /* The title, the hint and the buttons share the first row. */
+        .world-head header {
+            display: contents;
+        }
+
+        .world-head h2 {
+            grid-area: 1 / 1;
+            font-size: 1rem;
+        }
+
+        .world-head [data-testid="world-back"] {
+            grid-area: 1 / 4;
+        }
+
+    .world-hint {
+        grid-area: 1 / 2;
+        font-size: 0.7rem;
+        line-height: 1.15;
+    }
+
+        .world-hint span {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+
+    .world-party {
+        grid-area: 2 / 1 / auto / -1;
+        height: 52px;
     }
 }
 
 @media (max-width: 820px) and (orientation: portrait) {
+    /* The map above a panel is wide and low, so world.js shows it in its landscape layout. */
     .world-with-panel {
-        grid-template: "stage" minmax(0, 1fr) "nav" auto / minmax(0, 1fr);
+        grid-template: "stage" var(--map-height, 1fr) "panel" minmax(0, 1fr) "nav" auto / minmax(0, 1fr);
     }
 
     .world-with-scene {
-        grid-template: "stage" var(--scene-height, 1fr) "panel" minmax(0, 1fr) "nav" auto / minmax(0, 1fr);
-    }
-
-    /* Without a scene, the panel covers the lower part of the map. */
-    .world-with-panel:not(.world-with-scene) .world-panel {
-        grid-area: stage;
-        align-self: end;
-        height: 68%;
+        grid-template-rows: var(--scene-height, 1fr) minmax(0, 1fr) auto;
     }
 }

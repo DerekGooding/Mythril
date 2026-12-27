@@ -84,6 +84,20 @@ public class JunctionPreviewTests : BunitTestBase
     }
 
     [TestMethod]
+    public void SpellFromAnotherStat_ShowsWhatThatStatLoses()
+    {
+        Assert.IsNull(JunctionManager.GetPredictedLoss(_fire));
+        Junction(_other, _strength, _fire);
+        var before = JunctionManager.GetStatValue(_other, _strength.Name);
+
+        var loss = JunctionManager.GetPredictedLoss(_fire)!.Value;
+        Junction(_hero, _strength, _fire);
+
+        Assert.AreEqual((_other.Name, _strength.Name, -30), (loss.From.Character.Name, loss.From.Stat.Name, loss.Delta));
+        Assert.AreEqual(-30, JunctionManager.GetStatValue(_other, _strength.Name) - before);
+    }
+
+    [TestMethod]
     public void SpellAlreadyThere_ChangesNothing()
     {
         Junction(_hero, _strength, _fire);
