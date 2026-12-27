@@ -53,6 +53,13 @@ canvas {
     text-shadow: 0 1px 3px #000, 0 0 2px #000;
 }
 
+.world-place > span {
+    padding: 0 0.4rem;
+    border-radius: 4px;
+    background: rgb(16 18 24 / 65%);
+    white-space: nowrap;
+}
+
 .world-name {
     position: absolute;
     bottom: calc(50% + var(--name-height, 24px));
@@ -60,7 +67,7 @@ canvas {
     transform: translateX(-50%);
     font-size: 0.68rem;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.2;
     max-width: var(--name-room, none);
     overflow: hidden;
     text-overflow: ellipsis;

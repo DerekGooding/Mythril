@@ -1,13 +1,18 @@
 // Draws the map and location scenes of the world prototype. WorldScreen.razor.cs sends a snapshot when a task changes
-// and about once a second, and this module animates in between. All art is placeholder shapes.
+// and about once a second, and this module animates in between. world-art.js draws the art, and anything that has none is
+// a placeholder shape here.
+
+import * as art from './world-art.js';
 
 const TILE = 16;
 const FRAME_MS = 1000 / 30;
+const IDLE_FRAME_MS = 100; // Heroes who only breathe need fewer frames.
 
 const SCENE = { width: 320, height: 180 };
 const PANEL_MIN_WIDTH = 300; // CSS pixels, when the panel is beside the scene.
 
-// The places come from content_graph.json when the screen starts. Each layout's size is the part of the map that must always be visible. The ground continues past it to fill the
+// The places come from content_graph.json when the screen starts.
+// Each layout's size is the part of the map that must always be visible. The ground continues past it to fill the
 // screen. 'elsewhere' stands in for every location that the prototype doesn't draw. Every location has a stretch of
 // road at height 'road', which meets the others at x = 'trunk', and heroes stand beside it at 'spots'. Heroes who leave
 // one location for another together have equally long ways, so the spots are in the order in which they line up.
@@ -15,6 +20,8 @@ const LANDSCAPE = {
     width: 320,
     height: 200,
     trunk: 152,
+    river: { x: 116, width: 18 },
+    well: [-8, 152],
     places: {},
     elsewhere: { x: 188, y: 136, road: 166, spots: [[216, 136], [248, 136], [280, 136]] },
 };
@@ -22,15 +29,20 @@ const PORTRAIT = {
     width: 192,
     height: 320,
     trunk: 160,
+    well: [126, 202],
     places: {},
     elsewhere: { x: 122, y: 262, road: 292, spots: [[92, 262], [60, 262], [28, 262]] },
 };
 
 const HERO_ON_MAP = 32;
 const HERO_IN_SCENE = 48;
+const FEET_ON_MAP = 19; // Below the middle of a hero. Sprites with larger heads stand a little lower than the shapes.
+const FEET_IN_SCENE = 24;
+const SCENE_HERO_Y = 126;
 // Two heroes this far apart, in either direction, don't hide each other's face, name or progress bar.
 const CLEAR_X = 32;
 const CLEAR_Y = 30;
+const DEFEAT_SECONDS = 2; // How long before the end of a hunt the monster falls.
 const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the others.
 
 let root, stage, canvas, ctx, dotnet, resizer, listeners;
@@ -71,6 +83,12 @@ export function start(element, callback, places) {
     resizer = new ResizeObserver(resize);
     resizer.observe(root);
     resizer.observe(stage);
+
+    art.load().then(() => {
+        background = null;
+        lastDrawn = '';
+        wake();
+    });
 }
 
 export function update(next) {
@@ -125,34 +143,66 @@ function wake() {
 
 function tick() {
     frame = 0;
-    const moving = draw();
-    if (moving && !reducedMotion.matches) {
-        timer = setTimeout(wake, FRAME_MS - 8); // The rest of the wait is for the next animation frame.
+    const wait = draw();
+    if (wait && !reducedMotion.matches) {
+        timer = setTimeout(wake, wait - 8); // The rest of the wait is for the next animation frame.
     }
 }
 
-/** Draws if anything looks different, and returns whether anything is animating. */
+/** Draws if anything looks different, and returns after how many milliseconds it may look different again, or 0. */
 function draw() {
     if (!background) buildBackground();
 
     const seconds = reducedMotion.matches ? 0 : (performance.now() - receivedAt) / 1000;
     const heroes = snapshot.scene ? sceneHeroes(seconds) : mapHeroes(seconds);
-    const key = heroes.map(h => `${h.x},${h.y},${h.bar}`).join('|');
+    for (const hero of heroes) dress(hero, seconds);
+    const key = heroes.map(h => `${h.x},${h.y},${h.bar},${h.clip?.name},${h.step},${h.monster?.clip.name},${h.monster?.step}`).join('|');
     if (key !== lastDrawn) {
         lastDrawn = key;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(background, 0, 0);
         applyView(ctx);
+        ctx.imageSmoothingEnabled = false;
         // The hero nearest the viewer goes on top.
         for (const hero of [...heroes].sort((a, b) => a.y - b.y)) drawHero(hero);
         placeButtons(heroes);
     }
-    return heroes.some(h => h.moving);
+    return heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
 }
 
 function elapsed(task, seconds) {
     return Math.min(task.elapsed + seconds, task.duration);
 }
+
+/** Chooses the clip and step of a hero, and those of the monster they fight. */
+function dress(hero, seconds) {
+    const working = hero.task && !hero.task.to; // Also when the time is up, until the snapshot without the task arrives.
+    const job = working ? art.taskOf(hero.task.name) : null;
+    const done = working ? elapsed(hero.task, seconds) : 0;
+    const lastStand = working ? hero.task.duration - done : 0;
+    const beaten = !!job?.monster && lastStand < DEFEAT_SECONDS;
+
+    hero.clip = art.heroClip(hero, snapshot.scene ? 'scene' : 'map', hero.facing ? `walk_${hero.facing}` : beaten ? 'idle' : job?.clip ?? 'idle');
+    hero.lift = hero.clip ? hero.clip.height - feet() + 1 : heroSize() / 2; // From the middle of the hero to just above their head.
+    if (!hero.clip) return;
+    // Everyone breathes in their own time. Work follows the task, so that a blow and its effect belong together.
+    const index = snapshot.heroes.findIndex(h => h.name === hero.name);
+    const time = reducedMotion.matches ? 0 : working && isRunning(hero.task, seconds) ? done : performance.now() / 1000 + index * 0.37;
+    hero.step = art.stepAt(hero.clip, time);
+
+    if (!snapshot.scene || !job) return;
+    hero.prop = job;
+    const monster = job.monster;
+    if (!monster) return;
+    const isHit = hero.clip.order && hero.step >= hero.clip.order.length - 4;
+    const clip = art.clip(monster, beaten ? 'defeated' : isHit ? 'hit' : 'idle');
+    if (!clip) return;
+    const since = beaten ? DEFEAT_SECONDS - lastStand : isHit ? (hero.step - hero.clip.order.length + 4) / hero.clip.fps : time;
+    hero.monster = { clip, step: reducedMotion.matches ? 0 : art.stepAt(clip, since, beaten || isHit) };
+}
+
+const heroSize = () => snapshot.scene ? HERO_IN_SCENE : HERO_ON_MAP;
+const feet = () => snapshot.scene ? FEET_IN_SCENE : FEET_ON_MAP;
 
 const isRunning = (task, seconds) => task.elapsed + seconds < task.duration;
 
@@ -167,8 +217,18 @@ function mapHeroes(seconds) {
         const trip = trips.get(hero.name);
         const [x, y] = trip ? trip.at : placeOf(hero.location).spots[index];
         // The progress bar of a hero who stands still can wait for the next snapshot.
-        return { ...hero, x: Math.round(x), y: Math.round(y), bar: barOf(task, seconds), moving: !!trip && (trip.walked < trip.goal || isRunning(task, seconds)) };
+        const moving = !!trip && (trip.walked < trip.goal || isRunning(task, seconds));
+        return { ...hero, x: Math.round(x), y: Math.round(y), bar: barOf(task, seconds), moving, facing: moving ? facingOf(trip) : null };
     });
+}
+
+/** The way a walking hero looks, or null while they wait for somebody else. */
+function facingOf(trip) {
+    if (trip.isWaiting) return null;
+    const [fromX, fromY] = along(trip.points, Math.max(0, trip.walked - 0.5));
+    const [toX, toY] = along(trip.points, Math.min(trip.length, trip.walked + 0.5));
+    if (Math.abs(toX - fromX) > Math.abs(toY - fromY)) return toX > fromX ? 'right' : 'left';
+    return toY > fromY ? 'down' : 'up';
 }
 
 /**
@@ -223,7 +283,11 @@ function walk(seconds) {
         while (trip.walked < limit) {
             const next = Math.min(limit, trip.walked + 1);
             const at = along(trip.points, next);
-            if (!isClear(at)) break;
+            if (!isClear(at)) {
+                trip.isWaiting = true;
+                break;
+            }
+            trip.isWaiting = false;
             trip.walked = next;
             trip.at = at;
         }
@@ -235,8 +299,10 @@ function sceneHeroes(seconds) {
     return present.map((hero, index) => {
         const { task } = hero;
         const working = !!task && isRunning(task, seconds);
-        const bob = working && !reducedMotion.matches ? Math.floor(elapsed(task, seconds) * 4) % 2 * 2 : 0;
-        return { ...hero, x: 160 + (index - (present.length - 1) / 2) * 72, y: 126 - bob, bar: barOf(task, seconds), moving: working };
+        // A placeholder has no clip that shows it at work.
+        const hops = working && !reducedMotion.matches && !art.heroClip(hero, 'scene', 'idle');
+        const bob = hops ? Math.floor(elapsed(task, seconds) * 4) % 2 * 2 : 0;
+        return { ...hero, x: 160 + (index - (present.length - 1) / 2) * 72, y: SCENE_HERO_Y - bob, bar: barOf(task, seconds), moving: working };
     });
 }
 
@@ -271,7 +337,8 @@ function buildBackground() {
     view = {
         scale,
         x: Math.floor((canvas.width - size.width * scale) / 2),
-        y: Math.floor((canvas.height - size.height * scale) / 2),
+        // The room that is left over in a scene is mostly sky.
+        y: Math.floor((canvas.height - size.height * scale) * (snapshot.scene ? 0.7 : 0.5)),
     };
 
     background = document.createElement('canvas');
@@ -292,7 +359,43 @@ function rect(g, color, x, y, width, height) {
     g.fillRect(x, y, width, height);
 }
 
+const allPlaces = () => [...Object.values(map.places), map.elsewhere];
+
+function roadsOf(map) {
+    const roads = allPlaces().map(({ road, spots }) => {
+        const ends = [map.trunk, ...spots.map(s => s[0])];
+        const start = Math.min(...ends) - 13;
+        return [start, road + 1, Math.max(...ends) + 13 - start, 20];
+    });
+    const heights = allPlaces().map(p => p.road);
+    roads.push([map.trunk - 13, Math.min(...heights) + 1, 26, Math.max(...heights) - Math.min(...heights) + 20]);
+    return roads;
+}
+
+/** The props that show where a location is. */
+function landmarks() {
+    const { 'Village': village, 'Greenwood Forest': forest } = map.places;
+    const trees = snapshot.unlocked.includes('Greenwood Forest') ? '' : '_locked';
+    return [
+        ['house_red', village.x - 29, village.y + 16],
+        ['house_blue', village.x + 27, village.y + 18],
+        ['well', ...map.well],
+        ['grove' + trees, forest.x - 28, forest.y + 6],
+        ['grove' + trees, forest.x + 32, forest.y + 8],
+        ['tree_a' + trees, forest.x + 2, forest.y + 14],
+        ['sign', map.elsewhere.x, map.elsewhere.y + 18],
+    ];
+}
+
+const placesToKeepClear = () => allPlaces().flatMap(({ x, y, spots }) => [
+    [x - 70, y - 48, 140, 72],
+    ...spots.map(([spotX, spotY]) => [spotX - 18, spotY - 34, 36, 60]),
+]);
+
 function paintMap(g) {
+    const roads = roadsOf(map);
+    if (art.paintMap(g, view, { roads, river: map.river, landmarks: landmarks(), keepClear: placesToKeepClear() })) return;
+
     applyView(g);
     const left = -Math.ceil(view.x / view.scale / TILE), top = -Math.ceil(view.y / view.scale / TILE);
     const right = Math.ceil((canvas.width - view.x) / view.scale / TILE);
@@ -303,14 +406,6 @@ function paintMap(g) {
         }
     }
 
-    const places = [...Object.values(map.places), map.elsewhere];
-    const roads = places.map(({ road, spots }) => {
-        const ends = [map.trunk, ...spots.map(s => s[0])];
-        const start = Math.min(...ends) - 13;
-        return [start, road + 1, Math.max(...ends) + 13 - start, 20];
-    });
-    const heights = places.map(p => p.road);
-    roads.push([map.trunk - 13, Math.min(...heights) + 1, 26, Math.max(...heights) - Math.min(...heights) + 20]);
     for (const [x, y, width, height] of roads) rect(g, '#8a6f48', x - 1, y - 1, width + 2, height + 2);
     for (const road of roads) rect(g, '#b99b6b', ...road);
 
@@ -329,6 +424,8 @@ function paintMap(g) {
 }
 
 function paintScene(g) {
+    if (art.paintScene(g, snapshot.scene, view, SCENE.width / 2, SCENE_HERO_Y + FEET_IN_SCENE)) return;
+
     const forest = snapshot.scene === 'Greenwood Forest';
     // Sky and ground continue past the scene to fill whatever whole-number scaling leaves over.
     const horizon = view.y + 100 * view.scale;
@@ -347,7 +444,23 @@ function paintScene(g) {
 }
 
 function drawHero(hero) {
-    const size = snapshot.scene ? HERO_IN_SCENE : HERO_ON_MAP;
+    const { clip, step, prop, monster } = hero;
+    const ground = hero.y + feet();
+    const [propX, propY] = prop?.at ?? [0, 0];
+    if (prop?.prop && art.hasProp(prop.prop)) art.drawProp(ctx, prop.prop, hero.x + propX, ground + propY);
+    if (monster) art.drawStep(ctx, monster.clip, monster.step, hero.x + propX, ground + propY);
+    if (clip) art.drawStep(ctx, clip, step, hero.x, ground);
+    else drawPlaceholder(hero);
+
+    if (hero.bar >= 0) {
+        const top = hero.y - hero.lift - 5;
+        rect(ctx, '#1b1f26', hero.x - 13, top, 26, 4);
+        rect(ctx, '#ffd166', hero.x - 12, top + 1, hero.bar, 2);
+    }
+}
+
+function drawPlaceholder(hero) {
+    const size = heroSize();
     const part = (color, x, y, width, height) => {
         // Sizes are given for a 32-pixel hero and rounded, so that edges stay on whole art pixels.
         const px = n => Math.round(n * size / 32);
@@ -357,25 +470,21 @@ function drawHero(hero) {
     part(hero.color, 9, 16, 14, 12);
     part('#f0c9a0', 8, 3, 16, 14);
     part('#3b2a20', 8, 1, 16, 5);
-    if (hero.bar >= 0) {
-        const top = hero.y - size / 2 - 5;
-        rect(ctx, '#1b1f26', hero.x - 13, top, 26, 4);
-        rect(ctx, '#ffd166', hero.x - 12, top + 1, hero.bar, 2);
-    }
 }
 
 function placeButtons(heroes) {
     const shown = new Map(heroes.map(h => [h.name, h]));
     // A finger needs about 48 pixels, even where the hero is drawn smaller.
-    const drawn = (snapshot.scene ? HERO_IN_SCENE : HERO_ON_MAP) * view.scale / devicePixelRatio;
+    const drawn = heroSize() * view.scale / devicePixelRatio;
     const size = Math.max(48, drawn);
     // On the smallest maps, heroes who stand side by side leave no room for a long name.
     stage.style.setProperty('--name-room', drawn < 40 ? `${drawn}px` : 'none');
-    // Names go above the progress bar, which ends 5 art pixels above the hero.
-    stage.style.setProperty('--name-height', `${drawn / 2 + 6 * view.scale / devicePixelRatio}px`);
     for (const button of stage.querySelectorAll('[data-world-hero]')) {
         button.style.width = button.style.height = `${size}px`;
-        place(button, shown.get(button.dataset.worldHero));
+        const hero = shown.get(button.dataset.worldHero);
+        // The name goes above the progress bar, which ends 5 art pixels above the hero.
+        if (hero) button.style.setProperty('--name-height', `${(hero.lift + 6) * view.scale / devicePixelRatio}px`);
+        place(button, hero);
     }
     for (const button of stage.querySelectorAll('[data-world-place]')) place(button, map.places[button.dataset.worldPlace]);
 }
