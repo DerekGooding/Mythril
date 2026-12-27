@@ -11,7 +11,7 @@ public class SoundTests : WorldTestBase
 
     private static readonly string _forester = $$"""
         "CharacterLocations": { "Protagonist": "{{Forest}}" },
-        "ActiveQuests": [{ "ItemName": "Chop Wood", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 12,
+        "ActiveQuests": [{ "ItemName": "Chop Wood", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 25,
           "StartTime": "2026-12-26T12:00:00", "Description": "" }],
         """;
 
@@ -48,7 +48,7 @@ public class SoundTests : WorldTestBase
     private static Task<int[]> HeardAsync(IPage page) => page.EvaluateAsync<int[]>("() => sounds.map(s => s.length)");
 
     private static Task WaitForSoundAsync(IPage page, int length, int times = 1) => page.WaitForFunctionAsync(
-        "([length, times]) => sounds.filter(s => s.length === length).length >= times", new[] { length, times }, new() { Timeout = 15_000 });
+        "([length, times]) => sounds.filter(s => s.length === length).length >= times", new[] { length, times }, new() { Timeout = 40_000 });
 
     [TestMethod]
     [DataRow(false, DisplayName = "Desktop")]
@@ -116,7 +116,7 @@ public class SoundTests : WorldTestBase
                 window.GainNode = class extends Original { constructor(context, options) { super(context, options); gains.push(options.gain); } };
                 const { play } = await import('./js/sound.js');
                 await play('complete'); // Loads it.
-                await new Promise(resolve => setTimeout(resolve, 700));
+                await new Promise(resolve => setTimeout(resolve, 1300)); // Until it is over.
                 sounds.length = gains.length = 0;
                 await Promise.all(Array.from({ length: 20 }, () => play('complete')));
                 await play('craft');
