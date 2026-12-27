@@ -172,6 +172,7 @@ public readonly record struct QuestDetail(
     string? Kind = null,
     string? Story = null,
     bool IsParty = false,
+    bool IsBoss = false,
     // "Cadence:Ability". The quest stays hidden until one of these is learned. Null when it waits for none.
     string[]? OpenedByAbilities = null);
 

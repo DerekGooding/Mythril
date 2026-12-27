@@ -577,7 +577,8 @@
     "name": "Root Note",
     "data": {
       "description": "The first of the five notes. It hums quietly when it is held.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Forest"
     },
     "in_edges": {},
     "out_edges": {}
@@ -676,7 +677,8 @@
     "name": "Stone Note",
     "data": {
       "description": "The second of the five notes. It is as steady as a heartbeat.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Mine"
     },
     "in_edges": {},
     "out_edges": {}
@@ -687,7 +689,8 @@
     "name": "Tide Note",
     "data": {
       "description": "The third of the five notes. It swells and fades, and never stops.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Water"
     },
     "in_edges": {},
     "out_edges": {}
@@ -698,7 +701,8 @@
     "name": "Storm Note",
     "data": {
       "description": "The fourth of the five notes. It is high and thin, like wind in a wire.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Plains"
     },
     "in_edges": {},
     "out_edges": {}
@@ -1593,6 +1597,7 @@
       "story": "The Treant has stopped fighting. It never left the grove, not even to win. Something is under its roots.",
       "duration": 1003,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Strength",
       "required_stats": {
         "Strength": 40,
@@ -2214,6 +2219,7 @@
       "story": "The copper wings fold and the clouds come apart. The warden's empty eyes are turned to the north.",
       "duration": 2160,
       "quest_type": "Single",
+      "boss": true,
       "party": true,
       "primary_stat": "Speed",
       "required_stats": {
@@ -2866,6 +2872,7 @@
       "story": "The stone giant sits down, and the water falls to its knees. It had its back to the bells the whole time.",
       "duration": 2160,
       "quest_type": "Single",
+      "boss": true,
       "party": true,
       "primary_stat": "Vitality",
       "required_stats": {
@@ -3228,6 +3235,7 @@
       "story": "The Construct has stopped. Behind it, the last door stands open.",
       "duration": 2179,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Vitality",
       "party": true,
       "required_stats": {
@@ -3818,6 +3826,7 @@
       "story": "The last wave stopped by itself. The shades weren't attacking the fields. They were looking for something.",
       "duration": 1980,
       "quest_type": "Single",
+      "boss": true,
       "party": true,
       "primary_stat": "Vitality",
       "required_stats": {
@@ -4402,6 +4411,7 @@
       "story": "The Sovereign is gone, and the rift is quiet. The core it left behind is still warm.",
       "duration": 3600,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Vitality",
       "required_stats": {
         "Vitality": 180,
@@ -4715,6 +4725,7 @@
       "story": "The Warden broke into a thousand clear pieces. One of them is still humming.",
       "duration": 1200,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Strength",
       "required_stats": {
         "Strength": 60,
@@ -8632,7 +8643,8 @@
       "closing": [
         "Five notes, and then a sixth that nobody had heard before.",
         "In the village, someone starts to hum."
-      ]
+      ],
+      "song": true
     },
     "in_edges": {
       "requires_quest": [

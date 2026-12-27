@@ -48,7 +48,9 @@ In `Mythril.Blazor/wwwroot/assets/sound`:
 
 | File | Made from |
 | --- | --- |
-| `axe.wav`, `pickaxe.wav`, `strike.wav`, `gather.wav`, `defeat.wav`, `complete.wav`, `unlock.wav`, `craft.wav`, `equip.wav`, `tap.wav` | Own work: calculated from sine waves and filtered noise by a script of ours, without samples or AI models |
+| `axe-1.wav`, `axe-2.wav`, `axe-3.wav`, `strike-1.wav`, `strike-2.wav`, `strike-3.wav`, `gather-1.wav`, `gather-2.wav`, `gather-3.wav`, `pickaxe.wav`, `defeat.wav`, `complete.wav`, `unlock.wav`, `craft.wav`, `equip.wav`, `refused.wav`, `full.wav`, `story.wav`, `tap.wav`, `ready.mp3`, `research.mp3`, `party.mp3`, `boss.mp3`, `victory.mp3`, `act-opens.mp3`, `act-closes.mp3`, `note-root.mp3`, `note-stone.mp3`, `note-tide.mp3`, `note-storm.mp3`, `note-heart.mp3` | Own work: calculated from sine waves and filtered noise by `tools/sound/effects.mjs`, without samples or AI models. The MP3 files are encoded with LAME, which isn't shipped |
+| `world-0.mp3`, `world-1.mp3`, `world-2.mp3`, `world-3.mp3`, `world-4.mp3`, `world-5.mp3`, `forest-0.mp3`, `forest-1.mp3`, `plains-0.mp3`, `plains-1.mp3`, `mine-0.mp3`, `mine-1.mp3`, `water-0.mp3`, `water-1.mp3`, `library-0.mp3`, `library-1.mp3`, `boss-0.mp3`, `silence-0.mp3`, `silence-1.mp3`, `shore-0.mp3`, `ending-0.mp3` | Own work: composed by us and calculated by `tools/sound/music.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
+| `forest.mp3`, `plains.mp3`, `mine.mp3`, `water.mp3`, `library.mp3`, `silence.mp3` in `ambience` | Own work: calculated from filtered noise and short tones by `tools/sound/ambience.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
 
 ## Fonts
 
@@ -72,6 +74,9 @@ Pixelify Sans and Jersey 15 are under the same licence, so they may ship too if 
 
 `assets/sound/manifest.json` tells `js/sound.js` what there is to hear. Whatever is missing is silent.
 
-- `effects`: a file for each effect. Those named in `GameSound` follow what happens in the game, `tap` is for buttons and `defeat` for a monster that falls.
+- `effects`: a file for each effect, or a list of takes that are played in turn. Those named in `GameSound` follow what happens in the game, in lower case, `tap` is for buttons and `defeat` for a monster that falls.
 - `work`: the effect of a clip, and the frame of it in which the tool or hand arrives. `onMonster` replaces the effect in a hunt.
-- `music`: a looping track for each kind of region, and `World` for the map. `null` means that there is none yet.
+- `music`: a looping track for each kind of region, and `World` for the map. A region with `null` has that of the map. `versions` are files of the same length: the map has one for each number of notes recovered, from none, and a region has one for before and one for after its own note. `Boss` plays in the scene of a fight whose monster has `back` in the world manifest. The loop runs from `start` to `end`, in seconds. What `tools/sound/music.mjs` prints belongs here.
+  `Ending` is played `once`, when an act with `song` closes.
+- `places`: locations that don't sound like the rest of their region, and the name of what they have in `music` and `ambience` instead. The second version of their music plays once the place is restored.
+- `ambience`: a quiet loop for each kind of region, in the same form as `music`. It follows the volume of the effects, and the map has none.

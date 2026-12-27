@@ -81,7 +81,8 @@ public partial class ResourceManager
 
     public HashSet<string> UnlockedLocationNames => [.. _gameStore.State.UnlockedLocationNames];
 
-    public List<Cadence> UnlockedCadences => [.. _gameStore.State.UnlockedCadenceNames.Select(name => _cadences.All.First(c => c.Name == name))];
+    /// <summary>In the order of the content file. That of the stored names is different each time the game is opened.</summary>
+    public List<Cadence> UnlockedCadences => [.. _cadences.All.Where(c => _gameStore.State.UnlockedCadenceNames.Contains(c.Name))];
     public List<string> UnlockedCadenceNames => [.. _gameStore.State.UnlockedCadenceNames];
     public HashSet<string> UnlockedAbilities => [.. _gameStore.State.UnlockedAbilities];
 
