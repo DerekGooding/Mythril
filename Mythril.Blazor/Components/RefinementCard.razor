@@ -34,7 +34,7 @@
             </div>
             @foreach (var bonus in ResourceManager.DescribeBonuses(Refinement))
             {
-                <div @key="bonus" class="text-success x-small-text" data-testid="hero-bonus">@bonus</div>
+                <div @key="bonus" class="hero-bonus" data-testid="hero-bonus">@bonus</div>
             }
             @if (affectedJunctions.Count > 0)
             {
