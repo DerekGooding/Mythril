@@ -3,6 +3,7 @@
 // a placeholder shape here.
 
 import * as art from './world-art.js';
+import * as sound from './sound.js';
 import { paintPlainScene } from './world-plain.js';
 
 const TILE = 16;
@@ -64,7 +65,8 @@ let root, stage, canvas, ctx, dotnet, resizer, listeners;
 let snapshot = null;
 let receivedAt = 0;
 let view = null;
-let background = null;
+const backgroundCanvas = document.createElement('canvas'); // Reused, because phones limit the memory of all canvases together.
+let background = null; // That canvas, or null when it has to be painted again.
 let standing = []; // The landmarks of the map, which a hero can walk behind.
 let isReady = false;
 let map = LANDSCAPE;
@@ -79,6 +81,7 @@ let drag = null;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function start(element, callback, places) {
+    sound.start();
     for (const [name, place] of Object.entries(places)) {
         LANDSCAPE.places[name] = place.landscape;
         PORTRAIT.places[name] = place.portrait;
@@ -117,12 +120,14 @@ export function update(next) {
     const sceneChanged = snapshot?.scene !== next.scene || snapshot?.unlocked.length !== next.unlocked.length;
     snapshot = next;
     receivedAt = performance.now();
+    sound.setRegion(next.region);
     if (sceneChanged) background = null;
     lastDrawn = null; // Blazor may have added buttons that have no position yet.
     wake();
 }
 
 export function stop() {
+    sound.stop();
     listeners?.abort();
     resizer?.disconnect();
     stopDrawing();
@@ -188,7 +193,10 @@ function draw() {
 
     const seconds = reducedMotion.matches ? 0 : (performance.now() - receivedAt) / 1000;
     const heroes = snapshot.scene ? sceneHeroes(seconds) : mapHeroes(seconds);
-    for (const hero of heroes) dress(hero, seconds);
+    for (const hero of heroes) {
+        dress(hero, seconds);
+        if (snapshot.scene && hero.prop && hero.clip) sound.work(hero.name, hero.clip.name, art.frameOf(hero.clip, hero.step), hero.prop.monster && hero.other?.clip.name);
+    }
     const key = heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|');
     if (key !== lastDrawn) {
         lastDrawn = key;
@@ -399,7 +407,7 @@ function buildBackground() {
         y: Math.floor((canvas.height - size.height * scale) * (snapshot.scene ? 0.7 : 0.5)),
     };
 
-    background = document.createElement('canvas');
+    background = backgroundCanvas;
     background.width = canvas.width;
     background.height = canvas.height;
     const g = background.getContext('2d', { alpha: false });
