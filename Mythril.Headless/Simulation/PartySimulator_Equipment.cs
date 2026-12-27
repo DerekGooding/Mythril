@@ -16,7 +16,7 @@ public sealed partial class PartySimulator
         task is QuestData { RequiredStats.Count: > 0 } || task is TravelTask { PendingQuest.RequiredStats.Count: > 0 };
 
     // The game cancels a gated quest when its hero's stats drop, so equipment has to wait for it.
-    private bool IsLocked(Character hero) => _store.State.ActiveQuests.Any(q => q.Character.Name == hero.Name && IsGated(q.Item));
+    private bool IsLocked(Character hero) => _store.State.ActiveQuests.Any(q => q.Character.Name == hero.Name && !q.KeepsRequirement && IsGated(q.Item));
 
     private void EquipParty()
     {

@@ -38,6 +38,7 @@ public class PersistenceService(
                 StartTime = q.StartTime,
                 SlotIndex = q.SlotIndex,
                 IsRepeat = q.IsRepeat,
+                KeepsRequirement = q.KeepsRequirement,
                 Description = q.Description,
                 DurationSeconds = q.DurationSeconds,
                 OriginLocation = q.Item is TravelTask tt ? tt.OriginLocation : string.Empty,
@@ -138,7 +139,8 @@ public class PersistenceService(
             {
                 StartTime = dto.StartTime,
                 SecondsElapsed = dto.SecondsElapsed,
-                IsRepeat = dto.IsRepeat
+                IsRepeat = dto.IsRepeat,
+                KeepsRequirement = dto.KeepsRequirement
             };
         }).Where(q => q != null).Select(q => q!).ToImmutableList();
 

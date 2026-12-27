@@ -33,7 +33,7 @@ public partial class ResourceManager
             var active = ActiveQuests.Where(p => p.Character.Name == character.Name).OrderBy(p => p.StartTime).ToList();
             foreach (var progress in active.ToList())
             {
-                if (!MeetsRequirements(progress.Item, character))
+                if (!progress.KeepsRequirement && !MeetsRequirements(progress.Item, character))
                 {
                     var quest = progress.Item as QuestData ?? (progress.Item as TravelTask)?.PendingQuest;
                     CancelQuest(progress);

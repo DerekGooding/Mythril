@@ -45,7 +45,10 @@ public partial class ResourceManager
                     if (travelSeconds > 0)
                     {
                         var travelTask = new TravelTask(originLoc, questLoc, travelSeconds, targetQuest, settledSeconds);
-                        var travelProgress = new QuestProgress(travelTask, travelTask.Description, travelSeconds, character, slot) { SecondsElapsed = initialSecondsElapsed, IsRepeat = isRepeat };
+                        var travelProgress = new QuestProgress(travelTask, travelTask.Description, travelSeconds, character, slot)
+                        {
+                            SecondsElapsed = initialSecondsElapsed, IsRepeat = isRepeat, KeepsRequirement = settledSeconds != null
+                        };
                         _gameStore.Dispatch(new StartQuestAction(travelProgress));
                         return;
                     }
@@ -54,7 +57,10 @@ public partial class ResourceManager
             }
 
             var duration = settledSeconds ?? GetTaskDurationSeconds(item, character);
-            var progress = new QuestProgress(item, item.Description, duration, character, slot) { SecondsElapsed = initialSecondsElapsed, IsRepeat = isRepeat };
+            var progress = new QuestProgress(item, item.Description, duration, character, slot)
+            {
+                SecondsElapsed = initialSecondsElapsed, IsRepeat = isRepeat, KeepsRequirement = settledSeconds != null
+            };
             _gameStore.Dispatch(new StartQuestAction(progress));
         }
     }
