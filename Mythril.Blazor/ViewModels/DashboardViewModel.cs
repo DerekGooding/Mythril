@@ -20,10 +20,15 @@ public sealed class DashboardViewModel(
     private int _saveCounter;
     private int _versionClicks;
 
+    private const string NamesOffer = "hero-names";
+    private const double NamesOfferSeconds = 600;
+
     public ResourceManager Resources => resourceManager;
     public JunctionManager Junctions => junctionManager;
     public AuthService Auth => authService;
     public VersionService Version => versionService;
+
+    public StoryTeller Story { get; } = new(resourceManager);
 
     public bool ShowHelp { get; private set; }
     public event Action? OnChanged;
@@ -31,6 +36,7 @@ public sealed class DashboardViewModel(
     public async Task InitializeAsync()
     {
         await persistenceService.LoadAsync();
+        Story.Restart();
 
         themeService.OnThemeChanged += NotifyChanged;
         versionService.OnUpdateAvailable += NotifyChanged;
@@ -69,6 +75,28 @@ public sealed class DashboardViewModel(
         await persistenceService.SaveAsync();
     }
 
+    /// <summary>Names heroes by their id. Says why, and returns false, when the names can't be used.</summary>
+    public async Task<bool> RenameHeroesAsync(IEnumerable<KeyValuePair<string, string?>> names)
+    {
+        if (resourceManager.RenameHeroes(names) is { } problem)
+        {
+            snackbarService.Show(problem, "warning");
+            return false;
+        }
+        NotifyChanged();
+        await persistenceService.SaveAsync();
+        return true;
+    }
+
+    /// <summary>Whether to ask what the heroes are called. A new player can do that at any time during the first minutes.</summary>
+    public bool OffersNames => Story.Current is null && resourceManager.CurrentTime < NamesOfferSeconds && !resourceManager.SeenContent.Contains(NamesOffer);
+
+    public void CloseNamesOffer()
+    {
+        resourceManager.MarkSeen(NamesOffer);
+        NotifyChanged();
+    }
+
     public Task SaveAsync() => persistenceService.SaveAsync();
 
     public void SelectTab(string tab)
@@ -91,6 +119,12 @@ public sealed class DashboardViewModel(
         NotifyChanged();
     }
 
+    public void CloseStory()
+    {
+        Story.Close();
+        NotifyChanged();
+    }
+
     public Task ToggleThemeAsync() => themeService.ToggleTheme();
 
     public void ToggleTestMode()
@@ -103,6 +137,7 @@ public sealed class DashboardViewModel(
     {
         await persistenceService.ClearSaveAsync();
         resourceManager.Initialize();
+        Story.Restart();
         snackbarService.Clear();
         snackbarService.Show("Game Reset", "warning");
         NotifyChanged();
@@ -113,7 +148,7 @@ public sealed class DashboardViewModel(
         if (item is Cadence cadence)
         {
             junctionManager.AssignCadence(cadence, character, resourceManager.UnlockedAbilities);
-            snackbarService.Show($"{character.Name} equipped {cadence.Name}", "info");
+            snackbarService.Show($"{NameOf(character)} equipped {cadence.Name}", "info");
         }
         else if (item is RefinementData refinement)
         {
@@ -152,9 +187,11 @@ public sealed class DashboardViewModel(
             || (task is CadenceUnlock unlock && resourceManager.UnlockedAbilities.Contains($"{unlock.CadenceName}:{unlock.Name}")))
             return $"{task.Name} is already done.";
         if (task is RefinementData recipe && !resourceManager.HasAbility(character, recipe.Ability))
-            return $"{character.Name} needs a cadence with {recipe.Ability.Name}.";
+            return $"{NameOf(character)} needs a cadence with {recipe.Ability.Name}.";
         if (resourceManager.ActiveQuests.Count(q => q.Character.Name == character.Name) >= resourceManager.GetTaskLimit(character))
-            return $"{character.Name} is busy.";
+            return $"{NameOf(character)} is busy.";
+        if (task is QuestData quest && resourceManager.GetSurge(quest) is { Charges: 0 } surge)
+            return $"{task.Name} has no charges left. The next one is back in {TimeSpan.FromSeconds(Math.Ceiling(surge.SecondsToNext)):m\\:ss}.";
         foreach (var need in CostsOf(task))
         {
             if (!resourceManager.Inventory.Has(need.Item, need.Quantity)) return $"{task.Name} needs {need.Quantity} {need.Item.Name}.";
@@ -162,7 +199,7 @@ public sealed class DashboardViewModel(
         if (resourceManager.CanAfford(task, character)) return null;
         return task is RefinementData full
             ? $"You can't carry more {full.Recipe.OutputItem.Name}."
-            : $"{character.Name}'s stats are too low for {task.Name}.";
+            : $"{NameOf(character)}'s stats are too low for {task.Name}.";
     }
 
     private static IEnumerable<ItemQuantity> CostsOf(IGameTask task) => task switch
@@ -188,13 +225,13 @@ public sealed class DashboardViewModel(
     {
         if (!junctionManager.CanJunction(character, statName))
         {
-            snackbarService.Show($"{character.Name} needs a cadence that junctions {statName}.", "warning");
+            snackbarService.Show($"{NameOf(character)} needs a cadence that junctions {statName}.", "warning");
             return;
         }
         var previous = junctionManager.JunctionMagic(character, new Stat(statName, ""), magic, resourceManager.UnlockedAbilities);
         snackbarService.Show(previous is null
-            ? $"{character.Name} junctioned {magic.Name} to {statName}"
-            : $"Moved {magic.Name} from {previous.Character.Name} ({previous.Stat.Name}) to {character.Name} ({statName})");
+            ? $"{NameOf(character)} junctioned {magic.Name} to {statName}"
+            : $"Moved {magic.Name} from {NameOf(previous.Character)} ({previous.Stat.Name}) to {NameOf(character)} ({statName})");
         NotifyChanged();
     }
 
@@ -227,8 +264,11 @@ public sealed class DashboardViewModel(
     public async Task TickOnceAsync(double deltaSeconds)
     {
         resourceManager.Tick(deltaSeconds);
+        Story.Tick(deltaSeconds);
         var before = gameStore.State;
-        var openBefore = resourceManager.ActiveQuests.Any(q => q.IsCompleted) ? OpenLocations() : [];
+        var isAnyFinished = resourceManager.ActiveQuests.Any(q => q.IsCompleted);
+        var openBefore = isAnyFinished ? OpenLocations() : [];
+        var told = isAnyFinished ? resourceManager.Journal.Select(e => e.Id).ToHashSet() : [];
         var finished = await resourceManager.CompleteFinishedTasksAsync();
         foreach (var progress in finished)
         {
@@ -236,6 +276,7 @@ public sealed class DashboardViewModel(
             var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, OpenLocations().Except(openBefore)) : "";
             snackbarService.Show($"Completed: {progress.Name}{gains}", "success");
         }
+        if (finished.Count > 0) Story.Tell(resourceManager.Journal.Where(e => !told.Contains(e.Id)));
 
         _saveCounter++;
         if (_saveCounter >= 300)
@@ -288,7 +329,9 @@ public sealed class DashboardViewModel(
     }
 
     private void HandleQuestStopped(QuestStopped stopped) => snackbarService.Show(
-        $"{stopped.CharacterName} stopped {stopped.QuestName}: it needs {stopped.RequiredValue} {stopped.StatName}.", "warning");
+        $"{resourceManager.GetHeroName(stopped.CharacterName)} stopped {stopped.QuestName}: it needs {stopped.RequiredValue} {stopped.StatName}.", "warning");
+
+    private string NameOf(Character hero) => resourceManager.GetHeroName(hero);
 
     private void NotifyChanged() => OnChanged?.Invoke();
 

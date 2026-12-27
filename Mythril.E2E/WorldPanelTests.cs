@@ -29,6 +29,32 @@ public class WorldPanelTests : WorldTestBase
         }
     }
 
+    /// <summary>The hint above the heroes changes when something is picked. A hero who moves then is missed.</summary>
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task PickingSomething_LeavesTheHeroesWhereTheyAre(bool phone)
+    {
+        var page = await OpenEquippedAsync(phone);
+        await page.AddStyleTagAsync(new() { Content = ".world-hint { letter-spacing: 1px; }" }); // Not every device has a font as narrow as this one's.
+        await PressAsync(page.GetByTestId("world-open-workshop"), phone);
+        var hero = page.GetByTestId("world-party-himbo");
+        var recipe = page.GetByTestId("pick-refine-fire-(basic-gem):-fire-i");
+        var before = await CentreAsync(hero);
+
+        await DragAsync(page, recipe, hero, phone, async () =>
+        {
+            await Assertions.Expect(recipe).ToHaveAttributeAsync("aria-pressed", "true");
+            Assert.AreEqual(before.Y, (await CentreAsync(hero)).Y, 0.5f, "During a drag.");
+        });
+        await Assertions.Expect(page.GetByText("Wren needs a cadence with Refine Fire.")).ToBeVisibleAsync();
+
+        await PressAsync(recipe, phone);
+        await ExpectTextAsync(page, "world-hint", "Who crafts Fire I?");
+        Assert.AreEqual(before.Y, (await CentreAsync(hero)).Y, 0.5f, "After a tap.");
+        await AssertHealthyAsync(page);
+    }
+
     [TestMethod]
     public async Task OnAPhone_AllOfTheMapStaysInSightBesideAPanel()
     {
@@ -103,7 +129,7 @@ public class WorldPanelTests : WorldTestBase
         var loss = page.GetByTestId("world-stat-loss");
         await Assertions.Expect(loss).ToHaveCountAsync(0);
         await PressAsync(page.GetByTestId("inventory-item-fire-i"), phone);
-        await Assertions.Expect(loss).ToContainTextAsync("Himbo's Strength has it now and would change by −");
+        await Assertions.Expect(loss).ToContainTextAsync("Wren's Strength has it now and would change by −");
 
         await PressAsync(page.GetByTestId("world-party-himbo"), phone);
         await Assertions.Expect(page.GetByTestId("world-stat-strength").GetByTestId("world-stat-delta")).ToHaveClassAsync("loss");
@@ -213,7 +239,7 @@ public class WorldPanelTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-party-himbo"), phone);
 
         var message = page.GetByTestId("snackbar-message");
-        await Assertions.Expect(message).ToHaveTextAsync("Himbo equipped Recruit");
+        await Assertions.Expect(message).ToHaveTextAsync("Wren equipped Recruit");
         var box = (await message.BoundingBoxAsync())!;
         foreach (var other in new[] { bar, panel })
         {
@@ -270,7 +296,7 @@ public class WorldPanelTests : WorldTestBase
         var recipe = page.GetByTestId("pick-refine-fire-(basic-gem):-fire-i");
 
         await DragAsync(page, recipe, page.GetByTestId("world-party-himbo"), phone);
-        await Assertions.Expect(page.GetByText("Himbo needs a cadence with Refine Fire.")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("Wren needs a cadence with Refine Fire.")).ToBeVisibleAsync();
         await ExpectTextAsync(page, "world-party-himbo", "Idle");
 
         await PressAsync(recipe, phone);
@@ -305,10 +331,10 @@ public class WorldPanelTests : WorldTestBase
     public async Task LocationList_ReachesPlacesThatAreNotDrawn(bool phone)
     {
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-            { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{DateTime.Now:O}}" }
+            { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{SaveTime}}" }
             """);
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
-        await ExpectTextAsync(page, "world-list-village", "Protagonist, Wifu, Himbo here");
+        await ExpectTextAsync(page, "world-list-village", "Ash, Rowan, Wren here");
         await PressAsync(page.GetByTestId("world-list-forgotten-mines"), phone);
 
         await PressAsync(page.GetByTestId("world-quest-hunt-bats"), phone);

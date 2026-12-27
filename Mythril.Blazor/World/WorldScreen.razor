@@ -30,16 +30,26 @@
         {
             <button @key="hero.Name" type="button" class="world-hotspot" data-world-hero="@hero.Name"
                     data-testid="@($"world-hero-{Slug(hero.Name)}")" data-location="@hero.Location"
-                    aria-label="@($"{hero.Name}: {hero.Status}")" title="@($"{hero.Name}: {hero.Status}")"
+                    aria-label="@($"{hero.Label}: {hero.Status}")" title="@($"{hero.Label}: {hero.Status}")"
                     @onclick="() => TapHero(hero.Name)">
-                <span class="world-name">@hero.Name</span>
+                <span class="world-name">@hero.Label</span>
             </button>
         }
 
-        @if (Tip is not null)
-        {
-            <p class="world-tip" data-testid="world-tip">@Tip</p>
-        }
+        <div class="world-notices">
+            @if (Tip is not null)
+            {
+                <p class="world-tip" data-testid="world-tip">@Tip</p>
+            }
+            @if (ViewModel.Story.Current is { } story)
+            {
+                <StoryCard Entry="story" HasRoom="_panel == WorldPanel.None" OnClose="ViewModel.CloseStory" />
+            }
+            else if (_panel == WorldPanel.None && ViewModel.OffersNames)
+            {
+                <HeroNamesOffer />
+            }
+        </div>
     </div>
 
     @if (_panel != WorldPanel.None)
@@ -55,11 +65,11 @@
                     <button type="button" class="world-button" data-testid="world-back" @onclick="() => Open(WorldPanel.None)">Map</button>
                 </header>
 
-                @if (_panel is not (WorldPanel.Menu or WorldPanel.Feedback))
+                @if (_panel is not (WorldPanel.Menu or WorldPanel.Feedback or WorldPanel.Journal))
                 {
                     <div class="world-hint" data-testid="world-hint">
-                        <span>@Hint</span>
-                        @if (_pick.Current is ItemQuantity stack)
+                        <span data-room="@Invitation"><span>@Hint</span></span>
+                        @if (_pick is { IsDragged: false, Current: ItemQuantity stack })
                         {
                             <button type="button" class="world-button" data-testid="world-pin" @onclick="() => ViewModel.Resources.Inventory.TogglePin(stack.Item.Name)">
                                 @(ViewModel.Resources.Inventory.IsPinned(stack.Item.Name) ? "Unpin" : "Pin")
@@ -71,7 +81,7 @@
                         {
                             <button @key="hero.Name" type="button" class="world-button @(_panel == WorldPanel.Hero && _hero == hero.Name ? "selected" : "")" data-world-hero="@hero.Name"
                                     data-testid="@($"world-party-{Slug(hero.Name)}")" @onclick="() => TapHero(hero.Name)">
-                                <strong>@hero.Name</strong>
+                                <strong>@hero.Label</strong>
                                 <small>@(_panel == WorldPanel.Cadences ? CadencesOf(hero.Name) : hero.Status)</small>
                             </button>
                         }
@@ -156,7 +166,11 @@
                     break;
 
                 case WorldPanel.Menu:
-                    <MenuPanel OnHelp='() => ViewModel.HandleKeyDown("?")' OnFeedback="() => Open(WorldPanel.Feedback)" OnReset="ResetAsync" OnOldScreen='() => ReloadAsync("?world=0")' />
+                    <MenuPanel OnHelp='() => ViewModel.HandleKeyDown("?")' OnFeedback="() => Open(WorldPanel.Feedback)" OnJournal="() => Open(WorldPanel.Journal)" OnReset="ResetAsync" OnOldScreen='() => ReloadAsync("?world=0")' />
+                    break;
+
+                case WorldPanel.Journal:
+                    <JournalPanel />
                     break;
 
                 case WorldPanel.Feedback:

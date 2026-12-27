@@ -7,7 +7,9 @@ public enum QuestType
 {
     Single,
     Recurring,
-    Unlock
+    Unlock,
+    /// <summary>Can be repeated, but every run takes a charge. See <see cref="SurgeQuests"/>.</summary>
+    Surge
 }
 
 public partial record struct Quest(string Name, string Description) : INamed;
@@ -158,7 +160,8 @@ public readonly record struct QuestDetail(
     Dictionary<string, int>? RequiredStats = null,
     Dictionary<string, int>? StatRewards = null,
     EffectDefinition[]? Effects = null,
-    string? Kind = null);
+    string? Kind = null,
+    string? Story = null);
 
 public readonly record struct Recipe(int InputQuantity, Item OutputItem, int OutputQuantity, ItemQuantity[]? AdditionalInputs = null);
 

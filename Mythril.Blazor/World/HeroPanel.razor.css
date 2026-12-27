@@ -93,6 +93,10 @@ button {
     gap: 0.5rem;
 }
 
+.hero-details ::deep .hero-names {
+    margin-top: 0.5rem;
+}
+
 .hero-magic {
     padding: 4px;
 }

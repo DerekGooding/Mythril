@@ -1,0 +1,27 @@
+.names-offer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 420px;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    background: rgb(16 18 24 / 88%);
+    color: #f1ead8;
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+.names-offer ::deep button,
+.names-offer ::deep input {
+    pointer-events: auto;
+}
+
+.names-offer > button {
+    min-height: 44px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #ffd166;
+    border-radius: 6px;
+    background: transparent;
+    color: #ffd166;
+}

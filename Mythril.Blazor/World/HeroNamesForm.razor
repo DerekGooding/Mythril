@@ -1,0 +1,28 @@
+@using Mythril.Data
+@inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
+
+<form class="hero-names" @onsubmit="SaveAsync" @onsubmit:preventDefault="true" data-testid="hero-names">
+    @foreach (var hero in Heroes)
+    {
+        <input @key="hero.Name" @bind="_names[hero.Name]" @bind:event="oninput" maxlength="@(HeroNames.MaxLength * 2)" autocomplete="off" enterkeyhint="done"
+               placeholder="@HeroNames.GetDefault(hero.Name)" aria-label="@($"Name of {ViewModel.Resources.GetHeroName(hero)}")"
+               data-testid="@($"hero-name-{WorldScreen.Slug(hero.Name)}")" />
+    }
+    <button type="submit" data-testid="hero-names-save">Save</button>
+    <button type="button" data-testid="hero-names-cancel" @onclick="OnDone">Cancel</button>
+</form>
+
+@code {
+    private Dictionary<string, string?> _names = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<Character> Heroes { get; set; } = [];
+    /// <summary>Called when the names are saved, or the player leaves them as they were.</summary>
+    [Parameter, EditorRequired] public EventCallback OnDone { get; set; }
+
+    protected override void OnInitialized() => _names = Heroes.ToDictionary(h => h.Name, h => (string?)ViewModel.Resources.GetHeroName(h));
+
+    private async Task SaveAsync()
+    {
+        if (await ViewModel.RenameHeroesAsync(_names)) await OnDone.InvokeAsync();
+    }
+}

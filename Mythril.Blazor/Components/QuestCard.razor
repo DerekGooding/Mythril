@@ -43,6 +43,7 @@
             <p>@QuestData.Description</p>
             @{ var seconds = ResourceManager.Characters.Min(c => ResourceManager.GetTaskDurationSeconds(QuestData, c)); }
             <p><span data-testid="quest-duration" title="Time for your fastest hero">@(seconds < 120 ? $"{seconds} s" : $"{seconds / 60} min {seconds % 60:00} s")</span> <span class="text-info small ms-2" title="Stat used to improve task time">⚡ @QuestData.PrimaryStat</span></p>
+            <SurgeStatus Quest="QuestData" />
             @foreach (var bonus in ResourceManager.DescribeBonuses(QuestData))
             {
                 <p @key="bonus" class="text-success small" data-testid="hero-bonus">@bonus</p>
@@ -56,7 +57,7 @@
                     @foreach (var j in affectedJunctions)
                     {
                         <span @key="@($"{j.Character.Name}-{j.Stat.Name}")" class="badge bg-warning text-dark small" title="Consuming this spell lowers the character's junctioned stat">
-                            ⚠ Uses @j.Magic.Name (@j.Character.Name @j.Stat.Name[..Math.Min(3, j.Stat.Name.Length)].ToUpperInvariant())
+                            ⚠ Uses @j.Magic.Name (@ResourceManager.GetHeroName(j.Character) @j.Stat.Name[..Math.Min(3, j.Stat.Name.Length)].ToUpperInvariant())
                         </span>
                     }
                 </div>

@@ -59,6 +59,8 @@ public partial class GameStore
                 }
             }
 
+            if (!nextState.CompletedQuests.Contains(questData.Name) && content.QuestDetails[questData.Quest].Story is not null)
+                nextState = nextState with { StoryOrder = nextState.StoryOrder.Add(questData.Name) };
             nextState = nextState with { CompletedQuests = nextState.CompletedQuests.Add(questData.Quest.Name) };
 
             if (questData.Type is QuestType.Single or QuestType.Unlock)

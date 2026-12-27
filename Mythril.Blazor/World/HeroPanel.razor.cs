@@ -16,6 +16,7 @@ public sealed partial class HeroPanel
     [Parameter, EditorRequired] public EventCallback<string> OnJunction { get; set; }
 
     private bool _removing;
+    private bool _isRenaming;
 
     private Item? Magic => Pick.Current is ItemQuantity { Item: { ItemType: ItemType.Spell } item } ? item : null;
 
