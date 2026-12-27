@@ -37,6 +37,8 @@ const HERO_IN_SCENE = 48;
 // Two heroes this far apart, in either direction, don't hide each other's face, name or progress bar.
 const CLEAR_X = 32;
 const CLEAR_Y = 30;
+// Heroes keep to the right, so those who meet pass on two sides of the road: this many art pixels apart.
+const LANE = 14;
 const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the others.
 
 let root, stage, canvas, ctx, dotnet, resizer, listeners;
@@ -46,6 +48,7 @@ let view = null;
 let background = null;
 let map = LANDSCAPE;
 let trips = new Map(); // How far along their way the walking heroes are shown, by name.
+let nameWidths = new Map();
 let steppedAt = 0;
 let lastDrawn = '';
 let timer = 0;
@@ -69,6 +72,7 @@ export function start(element, callback) {
     document.addEventListener('pointermove', moveDrag, options);
     document.addEventListener('pointerup', endDrag, options);
     document.addEventListener('pointercancel', cancelDrag, options);
+    document.addEventListener('keydown', pressKey, options);
 
     resizer = new ResizeObserver(resize);
     resizer.observe(root);
@@ -97,12 +101,13 @@ export function stop() {
 // --- Frames ---
 
 function resize() {
-    // The style sheet gives the scene exactly this much room, and the panel gets the rest.
+    // The style sheet gives the scene or map exactly this much room, and the panel gets the rest.
     const scaleBelow = Math.max(1, Math.floor(root.clientWidth * devicePixelRatio / SCENE.width));
     const scaleBeside = Math.max(1, Math.floor(Math.min(
         (root.clientWidth - PANEL_MIN_WIDTH) * devicePixelRatio / SCENE.width,
         stage.clientHeight * devicePixelRatio / SCENE.height)));
     root.style.setProperty('--scene-height', `${SCENE.height * scaleBelow / devicePixelRatio}px`);
+    root.style.setProperty('--map-height', `${LANDSCAPE.height * scaleBelow / devicePixelRatio}px`);
     root.style.setProperty('--scene-width', `${SCENE.width * scaleBeside / devicePixelRatio}px`);
 
     // Work in whole device pixels, so that every art pixel covers the same number of them.
@@ -110,6 +115,7 @@ function resize() {
     canvas.height = Math.max(1, Math.round(stage.clientHeight * devicePixelRatio));
     map = stage.clientHeight > stage.clientWidth ? PORTRAIT : LANDSCAPE;
     trips.clear();
+    nameWidths.clear();
     background = null;
     wake();
 }
@@ -248,7 +254,10 @@ function route(from, to, index) {
     const [start, end] = [placeOf(from), placeOf(to)];
     const [startX, startY] = start.spots[index], [endX, endY] = end.spots[index];
     if (start === end) return [[startX, startY], [endX, endY]];
-    return [[startX, startY], [startX, start.road], [map.trunk, start.road], [map.trunk, end.road], [endX, end.road], [endX, endY]];
+    // Up on the right half of the road and down on the left, and to the left on the far half and to the right on the near one.
+    const x = map.trunk - Math.sign(end.road - start.road) * LANE / 2;
+    const leaveY = start.road + (map.trunk > startX ? LANE : 0), arriveY = end.road + (endX > map.trunk ? LANE : 0);
+    return [[startX, startY], [startX, leaveY], [x, leaveY], [x, arriveY], [endX, arriveY], [endX, endY]];
 }
 
 const distance = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -308,11 +317,11 @@ function paintMap(g) {
     const places = [...Object.values(map.places), map.elsewhere];
     const roads = places.map(({ road, spots }) => {
         const ends = [map.trunk, ...spots.map(s => s[0])];
-        const start = Math.min(...ends) - 13;
-        return [start, road + 1, Math.max(...ends) + 13 - start, 20];
+        const start = Math.min(...ends) - 15;
+        return [start, road + 1, Math.max(...ends) + 15 - start, 16 + LANE];
     });
     const heights = places.map(p => p.road);
-    roads.push([map.trunk - 13, Math.min(...heights) + 1, 26, Math.max(...heights) - Math.min(...heights) + 20]);
+    roads.push([map.trunk - 15, Math.min(...heights) + 1, 30, Math.max(...heights) - Math.min(...heights) + 16 + LANE]);
     for (const [x, y, width, height] of roads) rect(g, '#8a6f48', x - 1, y - 1, width + 2, height + 2);
     for (const road of roads) rect(g, '#b99b6b', ...road);
 
@@ -371,13 +380,17 @@ function placeButtons(heroes) {
     // A finger needs about 48 pixels, even where the hero is drawn smaller.
     const drawn = (snapshot.scene ? HERO_IN_SCENE : HERO_ON_MAP) * view.scale / devicePixelRatio;
     const size = Math.max(48, drawn);
-    // On the smallest maps, heroes who stand side by side leave no room for a long name.
-    stage.style.setProperty('--name-room', drawn < 40 ? `${drawn}px` : 'none');
     // Names go above the progress bar, which ends 5 art pixels above the hero.
-    stage.style.setProperty('--name-height', `${drawn / 2 + 6 * view.scale / devicePixelRatio}px`);
+    const nameHeight = drawn / 2 + 6 * view.scale / devicePixelRatio;
+    stage.style.setProperty('--name-height', `${nameHeight}px`);
+    const names = [];
     for (const button of stage.querySelectorAll('[data-world-hero]')) {
-        button.style.width = button.style.height = `${size}px`;
-        place(button, shown.get(button.dataset.worldHero));
+        const hero = shown.get(button.dataset.worldHero);
+        // Heroes stand as close together on the map as they are wide, so wider buttons would cover each other.
+        button.style.width = `${snapshot.scene ? size : drawn}px`;
+        button.style.height = `${size}px`;
+        place(button, hero);
+        if (hero) placeName(button, hero, nameHeight, names);
     }
     for (const button of stage.querySelectorAll('[data-world-place]')) place(button, map.places[button.dataset.worldPlace]);
 }
@@ -388,6 +401,30 @@ function place(button, point) {
     const x = (view.x + point.x * view.scale) / devicePixelRatio;
     const y = (view.y + point.y * view.scale) / devicePixelRatio;
     button.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+}
+
+/** Raises a name that would cover another one, and keeps it inside the screen. */
+function placeName(button, hero, height, names) {
+    const label = button.querySelector('.world-name');
+    if (!nameWidths.has(hero.name)) nameWidths.set(hero.name, label.offsetWidth);
+    const width = nameWidths.get(hero.name), line = 12;
+    const centre = (view.x + hero.x * view.scale) / devicePixelRatio;
+    const left = Math.max(2, Math.min(stage.clientWidth - width - 2, centre - width / 2));
+    let lift = 0;
+    const bottom = (view.y + hero.y * view.scale) / devicePixelRatio - height;
+    while (names.some(n => Math.abs(n.bottom - bottom + lift) < line && left < n.right + 4 && n.left < left + width + 4)) lift++;
+    names.push({ left, right: left + width, bottom: bottom - lift });
+    label.style.setProperty('--name-lift', `${lift}px`);
+    label.style.setProperty('--name-shift', `${left + width / 2 - centre}px`);
+}
+
+// --- Keyboard shortcuts ---
+
+function pressKey(event) {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || drag) return;
+    if (!['1', '2', '3', '?', '/', 'Escape'].includes(event.key) || event.target.closest?.('input, textarea, select')) return;
+    event.preventDefault();
+    dotnet.invokeMethodAsync('PressKey', event.key);
 }
 
 // --- Dragging a quest, cadence, recipe or magic onto a hero or a stat, by mouse, pen or touch ---
