@@ -25,6 +25,9 @@ public sealed class DashboardViewModel(
     private readonly List<(string Item, int Amount)> _lost = [];
     private readonly Dictionary<string, bool> _pins = []; // Whether the player knows that a pinned goal is ready.
 
+    private readonly AwayProgress _away = new(resourceManager);
+    private bool _isCatchingUp;
+
     private const string NamesOffer = "hero-names";
     private const double NamesOfferSeconds = 600;
 
@@ -41,6 +44,17 @@ public sealed class DashboardViewModel(
     /// <summary>Whether the game is open in another page. This one no longer plays or saves it.</summary>
     public bool IsOpenElsewhere => persistenceService.IsOpenElsewhere;
 
+    /// <summary>What happened while the player was away for a minute or more, until they close it.</summary>
+    public AwayReport? Away { get; private set; }
+
+    private const double ShortestAwayReport = 60;
+
+    public void CloseAway()
+    {
+        Away = null;
+        NotifyChanged();
+    }
+
     public bool ShowHelp { get; private set; }
     public event Action? OnChanged;
     public event Action<GameSound>? OnSound;
@@ -56,6 +70,7 @@ public sealed class DashboardViewModel(
         versionService.OnUpdateAvailable += NotifyChanged;
         resourceManager.OnItemOverflow += HandleItemOverflow;
         resourceManager.OnQuestStopped += HandleQuestStopped;
+        if (persistenceService.SecondsAway > 0) await CatchUpAsync(persistenceService.SecondsAway);
 
         _loopCts = new CancellationTokenSource();
         _loopTask = RunGameLoopAsync(_loopCts.Token);
@@ -149,6 +164,8 @@ public sealed class DashboardViewModel(
 
     public async Task ResetGameAsync()
     {
+        _away.Reset();
+        Away = null;
         resourceManager.Initialize(); // First, so that nothing can save the old game after its save is gone.
         await persistenceService.ClearSaveAsync();
         Story.Restart();
@@ -312,20 +329,51 @@ public sealed class DashboardViewModel(
 
     public async Task TickOnceAsync(double deltaSeconds)
     {
+        _away.Tick(deltaSeconds);
         resourceManager.Tick(deltaSeconds);
         Story.Tick(deltaSeconds);
         Notices.Tick(deltaSeconds);
+        await FinishTasksAsync(resourceManager.CompleteFinishedTasksAsync);
+    }
+
+    /// <summary>
+    /// Plays time that the clock missed, and doesn't count it as time the player had to read something. After a long
+    /// absence one report says what happened, instead of a message for each task.
+    /// </summary>
+    public async Task CatchUpAsync(double seconds)
+    {
+        _isCatchingUp = true;
+        try
+        {
+            await FinishTasksAsync(() => _away.PlayAsync(seconds));
+        }
+        finally
+        {
+            _isCatchingUp = false;
+        }
+    }
+
+    private async Task FinishTasksAsync(Func<Task<IReadOnlyList<QuestProgress>>> play)
+    {
         var before = gameStore.State;
-        var isAnyFinished = resourceManager.ActiveQuests.Any(q => q.IsCompleted);
+        var isAnyFinished = _isCatchingUp || resourceManager.ActiveQuests.Any(q => q.IsCompleted);
         var openBefore = isAnyFinished ? OpenLocations() : [];
         var told = isAnyFinished ? resourceManager.Journal.Select(e => e.Id).ToHashSet() : [];
         // A party quest finishes for three heroes, but it is one quest.
-        var finished = (await resourceManager.CompleteFinishedTasksAsync()).DistinctBy(t => t.PartyQuest is { } party ? party.Name : (object)t).ToList();
+        var finished = (await play()).DistinctBy(t => t.PartyQuest is { } party ? party.Name : (object)t).ToList();
         var newLocations = finished.Count == 0 ? [] : OpenLocations().Except(openBefore).ToList();
         var newCadences = gameStore.State.UnlockedCadenceNames.Except(before.UnlockedCadenceNames).Order().ToList();
         var story = finished.Count == 0 ? [] : resourceManager.Journal.Where(e => !told.Contains(e.Id)).ToList();
         List<string> opened = [.. newLocations.Select(n => $"New place: {n}"), .. newCadences.Select(n => $"New cadence: {n}")];
-        foreach (var progress in finished)
+        var report = _isCatchingUp && (finished.Count > 0 || Away is not null) ? _away.GetReport() : null;
+        if (report?.Seconds >= ShortestAwayReport)
+        {
+            Away = report;
+            _lost.Clear();
+            var most = report.Finished.Count > 0 ? $" Finished: {string.Join(", ", report.Finished.Take(3).Select(f => f.Runs > 1 ? $"{f.Runs}x {f.Task.Name}" : f.Task.Name))}." : "";
+            if (finished.Count > 0) snackbarService.Show(new Notice(NoticeKind.Info, $"You were away for {report.Seconds / 60:0} min.{most}"));
+        }
+        foreach (var progress in report is null || Away != report ? finished : [])
         {
             // When several tasks finish at once, nothing tells which of them brought what.
             var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, newLocations) : "";
@@ -342,7 +390,7 @@ public sealed class DashboardViewModel(
 
         _saveCounter++;
         // What can't be done again is saved at once.
-        if (_saveCounter >= 300 || finished.Any(p => p.Item is CadenceUnlock or QuestData { Type: QuestType.Single or QuestType.Unlock }))
+        if (_saveCounter >= 300 || report?.Seconds >= ShortestAwayReport || finished.Any(p => p.Item is CadenceUnlock or QuestData { Type: QuestType.Single or QuestType.Unlock }))
         {
             _saveCounter = 0;
             await persistenceService.SaveAsync();
@@ -438,16 +486,20 @@ public sealed class DashboardViewModel(
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
         var stopwatch = Stopwatch.StartNew();
         var lastElapsed = stopwatch.Elapsed;
+        var lastTime = DateTime.UtcNow;
 
         try
         {
             while (await timer.WaitForNextTickAsync(ct))
             {
                 var now = stopwatch.Elapsed;
-                var delta = Math.Clamp((now - lastElapsed).TotalSeconds, 0.01, 1.0);
-                lastElapsed = now;
+                var time = DateTime.UtcNow;
+                var delta = Math.Max((now - lastElapsed).TotalSeconds, 0.01);
+                // On some devices the stopwatch stands still while they sleep, but the time of day doesn't.
+                if ((time - lastTime).TotalSeconds is var passed && passed > delta + 2) delta = passed;
+                (lastElapsed, lastTime) = (now, time);
                 if (IsOpenElsewhere) return;
-                await TickOnceAsync(delta);
+                await (delta > AwayProgress.LongestTick ? CatchUpAsync(delta) : TickOnceAsync(delta));
             }
         }
         catch (OperationCanceledException)
@@ -458,7 +510,7 @@ public sealed class DashboardViewModel(
     private void HandleItemOverflow(string itemName, int overflowAmount)
     {
         _lost.Add((itemName, overflowAmount)); // The next tick knows who earned it.
-        inventoryService.NotifyOverflow(itemName);
+        if (!_isCatchingUp) inventoryService.NotifyOverflow(itemName);
     }
 
     private void ShowOverflow(string itemName, int amount, string? hero, Item? item = null) =>

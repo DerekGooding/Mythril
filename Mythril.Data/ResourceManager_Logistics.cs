@@ -137,8 +137,12 @@ public partial class ResourceManager
         return rest is > 0 and <= 1 ? rest : 0;
     }
 
+    /// <summary>Whether finished work waits for the player, who has been away for too long.</summary>
+    internal bool AreRepeatsPaused { get; set; }
+
     private void CheckAutoQuestTick(QuestProgress? finished = null)
     {
+        if (AreRepeatsPaused) return;
         foreach (var character in Characters)
         {
             if (IsAutoQuestEnabled(character))

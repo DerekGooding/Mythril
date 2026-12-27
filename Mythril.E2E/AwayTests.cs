@@ -1,0 +1,46 @@
+using System.Text.Json;
+using Microsoft.Playwright;
+
+namespace Mythril.E2E;
+
+/// <summary>Heroes go on working while the device sleeps.</summary>
+[TestClass]
+public class AwayTests : WorldTestBase
+{
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task TenMinutesAsleep_MoveTheQuestsByTenMinutes(bool phone)
+    {
+        var page = await NewPageAsync(new()
+        {
+            ViewportSize = new() { Width = phone ? 390 : 1366, Height = phone ? 844 : 768 },
+            IsMobile = phone,
+            HasTouch = phone,
+            ServiceWorkers = ServiceWorkerPolicy.Block,
+        });
+        await page.Clock.InstallAsync();
+        await page.AddInitScriptAsync("localStorage.getItem('mythril_save_v3') ?? localStorage.setItem('mythril_save_v3', JSON.stringify(" + $$"""
+            { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
+              "UnlockedCadences": ["Recruit"], "UnlockedAbilities": ["Recruit:AutoQuest I"], "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Wifu" }],
+              "AutoQuestEnabled": { "Wifu": true }, "CharacterLocations": { "Protagonist": "{{Forest}}", "Wifu": "{{Forest}}" },
+              "HasSeenPaceNote": true, "SeenContent": ["hero-names"], "LastSaveTime": "{{SaveTime}}",
+              "ActiveQuests": [
+                { "ItemName": "Map the Whispering Paths", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 0, "DurationSeconds": 1800, "StartTime": "2026-12-26T12:00:00", "Description": "" },
+                { "ItemName": "Chop Wood", "ItemType": "Quest", "CharacterName": "Wifu", "SecondsElapsed": 0, "DurationSeconds": 58, "StartTime": "2026-12-26T12:00:01", "Description": "" }] }
+            """ + "));");
+        await page.GotoAsync(GameHost.Url);
+        await WaitUntilVisibleAsync(page, "world-hero-wifu");
+
+        await page.Clock.FastForwardAsync("10:00");
+        await Assertions.Expect(page.GetByText("You were away for 10 min")).ToBeVisibleAsync();
+
+        await page.EvaluateAsync("() => dispatchEvent(new Event('pagehide'))");
+        var save = JsonDocument.Parse(await page.EvaluateAsync<string>("() => localStorage.getItem('mythril_save_v3')")).RootElement;
+        var walk = save.GetProperty("ActiveQuests").EnumerateArray().Single(q => q.GetProperty("ItemName").GetString() == "Map the Whispering Paths");
+        var seconds = walk.GetProperty("SecondsElapsed").GetDouble();
+        Assert.IsTrue(seconds is >= 600 and < 700, $"The quest moved by {seconds} seconds.");
+        Assert.IsGreaterThanOrEqualTo(100, save.GetProperty("Inventory").GetProperty("Log").GetInt32());
+        await AssertHealthyAsync(page);
+    }
+}

@@ -44,6 +44,9 @@ public partial class ResourceManager
 
     private readonly Lock _questLock = new();
 
+    internal GameStore Store => _gameStore;
+    internal GameContent Content => _content;
+
     public QuestDetail GetQuestDetails(Quest quest) => _questDetails[quest];
 
     public readonly Character[] Characters = [new Character("Protagonist"), new Character("Wifu"), new Character("Himbo")];

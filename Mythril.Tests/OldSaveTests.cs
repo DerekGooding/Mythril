@@ -20,7 +20,7 @@ public class OldSaveTests
     private async Task LoadAsync(string file, Action<SaveData>? change = null, bool stopLoop = true)
     {
         _save = JsonSerializer.Deserialize<SaveData>(File.ReadAllText(Path.Combine(RepoPaths.Root, "Mythril.Tests", "Saves", file)))!;
-        _save.LastSaveTime = DateTime.Now;
+        _save.LastSaveTime = DateTime.Now.AddMinutes(1); // So that no time passes while it loads.
         change?.Invoke(_save);
 
         var content = new GameContent();

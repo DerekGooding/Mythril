@@ -28,6 +28,9 @@ public class PersistenceService(
     /// <summary>Raised when <see cref="IsOpenElsewhere"/> becomes true.</summary>
     public event Action? OnOpenedElsewhere;
 
+    /// <summary>How long ago the loaded game was saved. The time since then hasn't been played yet.</summary>
+    public double SecondsAway { get; private set; }
+
     /// <summary>From now on, saves the game whenever the page is hidden or closed.</summary>
     public async Task SaveOnLeavingAsync()
     {
@@ -152,6 +155,7 @@ public class PersistenceService(
     {
         var json = await js.InvokeAsync<string>("localStorage.getItem", STORAGE_KEY);
         _savedJson = json;
+        SecondsAway = 0;
         if (string.IsNullOrEmpty(json)) return;
 
         SaveData? saveData = null;
@@ -221,9 +225,9 @@ public class PersistenceService(
             };
         }).Where(q => q != null).Select(q => q!).ToImmutableList();
 
-        // Calculate bonus time since last save
-        var bonusSeconds = (DateTime.Now - saveData.LastSaveTime).TotalSeconds;
-        var activeQuestsWithBonus = activeQuests.Select(q => q.IsWaiting ? q : q with { SecondsElapsed = q.SecondsElapsed + Math.Max(0, bonusSeconds) }).ToImmutableList();
+        // A clock that was put forward or back, as for summer, isn't time that passed.
+        if (saveData.LastSaveTime != default)
+            SecondsAway = Math.Max(0, (DateTime.UtcNow - saveData.LastSaveTime.ToUniversalTime()).TotalSeconds);
 
         var state = new GameState(
             Inventory: inventory,
@@ -234,7 +238,7 @@ public class PersistenceService(
             CharacterPermanentStatBoosts: saveData.CharacterStatBoosts.ToImmutableDictionary(k => k.Key, v => v.Value.ToImmutableDictionary()),
             CompletedQuests: [.. saveData.CompletedQuests],
             UnlockedAbilities: [.. saveData.UnlockedAbilities],
-            ActiveQuests: activeQuestsWithBonus,
+            ActiveQuests: activeQuests,
             AutoQuestEnabled: saveData.AutoQuestEnabled.ToImmutableDictionary(),
             StarredRecipes: [.. saveData.StarredRecipes],
             UnlockedLocationNames: [.. saveData.UnlockedLocations],
@@ -255,7 +259,7 @@ public class PersistenceService(
             PinnedGoals: [.. saveData.PinnedGoals]
         );
 
-        gameStore.Dispatch(new SetStateAction(SurgeQuests.Recharge(state, Math.Max(0, bonusSeconds))));
+        gameStore.Dispatch(new SetStateAction(state));
         // Before there were party quests, a hero paid for one on departure. Now the party pays when it starts.
         foreach (var travel in state.ActiveQuests.Where(q => q is { Item: TravelTask, PartyQuest: not null, IsGathering: false }))
         {
