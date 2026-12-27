@@ -58,6 +58,9 @@
 </div>
 
 @code {
+    // Renders the panel again whenever the world screen does, as it has no parameters that change.
+    [CascadingParameter] public WorldPick? Pick { get; set; }
+
     [Parameter]
     public IEnumerable<ItemQuantity>? Items { get; set; } // Keep for compatibility if needed, but we use InventoryManager directly
 

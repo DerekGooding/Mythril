@@ -10,11 +10,13 @@
     var spellOwner = Item.Item.ItemType == ItemType.Spell ? JunctionManager.GetSpellOwner(Item.Item.Name) : null;
 }
 
-<div class="inventory-item @(showOverflowGlow ? "overflowing" : "") @(isAtMaxCapacity ? "at-capacity" : "") @(InventoryManager.IsPinned(Item.Item.Name) ? "pinned" : "") @(spellOwner != null ? "junctioned-spell" : "")" 
+<div class="inventory-item @(showOverflowGlow ? "overflowing" : "") @(isAtMaxCapacity ? "at-capacity" : "") @(InventoryManager.IsPinned(Item.Item.Name) ? "pinned" : "") @(spellOwner != null ? "junctioned-spell" : "") @(Pick?.IsPicked(Item) == true ? "picked" : "")" 
      data-testid="inventory-item-@Item.Item.Name.Replace(" ", "-").ToLower()"
-     draggable="true" 
+     draggable="@(Pick is null ? "true" : "false")"
+     data-world-pick="@(CanPick ? Pick!.Offer(Item) : null)"
+     data-world-grip="@(CanPick ? "" : null)"
      @ondragstart="HandleDragStart"
-     @onclick:ctrlKey="TogglePin"
+     @onclick="HandleClick"
      title="@Item.Item.Name: @Item.Item.Description @(isAtMaxCapacity ? "(MAX)" : "") @(spellOwner != null ? $"(Junctioned: {spellOwner.Character.Name} - {spellOwner.Stat.Name})" : "")">
     
     <div class="item-icon-container">
@@ -47,6 +49,11 @@
     [Parameter]
     public ItemQuantity Item { get; set; }
 
+    [CascadingParameter] public WorldPick? Pick { get; set; }
+
+    // Only magic can be given to a hero.
+    private bool CanPick => Pick is not null && Item.Item.ItemType == ItemType.Spell;
+
     private int previousQuantity;
     private int quantityChange;
     private bool showAnimation;
@@ -66,10 +73,10 @@
         return qty.ToString();
     }
 
-    private void TogglePin()
+    private void HandleClick(MouseEventArgs args)
     {
-        InventoryManager.TogglePin(Item.Item.Name);
-        StateHasChanged();
+        if (Pick is not null) Pick.Toggle(Item);
+        else if (args.CtrlKey) InventoryManager.TogglePin(Item.Item.Name);
     }
 
     private void HandleOverflow(string itemName)

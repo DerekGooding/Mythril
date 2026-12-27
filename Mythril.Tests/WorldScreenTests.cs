@@ -1,6 +1,7 @@
 using Bunit;
 using Microsoft.JSInterop;
 using Moq;
+using Mythril.Blazor.Components;
 using Mythril.Blazor.World;
 using Mythril.Data;
 
@@ -66,17 +67,77 @@ public class WorldScreenTests : BunitTestBase
         Assert.IsTrue(canvas.Invocations.Any(i => i.Arguments[0] is "stop"));
     }
 
+    private string? Answer => SnackbarService.TryDequeue(out var message) ? message.Message : null;
+
     [TestMethod]
-    [DataRow(SandboxContent.RekindlingTheSpark, null, DisplayName = "Not available")]
-    [DataRow(SandboxContent.Prologue, "Prologue is already in progress.", DisplayName = "In progress")]
-    public void AssignQuest_ThatCannotStart_SaysWhy(string quest, string? expected)
+    public void Assign_ThatCannotStart_SaysWhy()
     {
         ResourceManager.StartQuest(QuestTask(SandboxContent.Prologue), Hero);
+        var other = ResourceManager.Characters[1];
+        var recipe = Content.Refinements.ByKey.First();
+        var refinement = new RefinementData(recipe.Key, recipe.Value.Recipes.First().Key, recipe.Value.Recipes.First().Value);
 
-        DashboardViewModel.AssignQuest(quest, ResourceManager.Characters[1].Name);
+        DashboardViewModel.Assign(QuestTask(SandboxContent.Prologue), other);
+        Assert.AreEqual("Prologue is already in progress.", Answer);
+        DashboardViewModel.Assign(QuestTask(SandboxContent.ChopWood), Hero);
+        Assert.AreEqual($"{Hero.Name} is busy.", Answer);
+        DashboardViewModel.Assign(QuestTask(SandboxContent.RekindlingTheSpark), other);
+        Assert.AreEqual("Rekindling the Spark needs 10 Iron Ore.", Answer);
+        DashboardViewModel.Assign(refinement, other);
+        Assert.AreEqual($"{other.Name} needs a cadence with {recipe.Key.Name}.", Answer);
 
         Assert.HasCount(1, ResourceManager.ActiveQuests);
-        Assert.AreEqual(expected, SnackbarService.TryDequeue(out var message) ? message.Message : null);
+    }
+
+    [TestMethod]
+    public void CancelTask_RefundsOnce_AndNotAfterTheTaskFinished()
+    {
+        InventoryManager.Add(Content.Items.All.First(i => i.Name == SandboxContent.Gold), 100);
+        int Gold() => InventoryManager.GetQuantity(Content.Items.All.First(i => i.Name == SandboxContent.Gold));
+        DashboardViewModel.Assign(QuestTask(SandboxContent.BuyPotion), Hero);
+        var task = ResourceManager.ActiveQuests.Single();
+        Assert.AreEqual(0, Gold());
+
+        DashboardViewModel.CancelTask(task);
+        DashboardViewModel.CancelTask(task);
+        Assert.AreEqual(100, Gold());
+        Assert.IsEmpty(ResourceManager.ActiveQuests);
+
+        DashboardViewModel.Assign(QuestTask(SandboxContent.BuyPotion), Hero);
+        ResourceManager.Tick(1);
+        DashboardViewModel.CancelTask(ResourceManager.ActiveQuests.Single());
+        Assert.HasCount(1, ResourceManager.ActiveQuests);
+        Assert.AreEqual(0, Gold());
+    }
+
+    [TestMethod]
+    public void Junction_NeedsACadenceThatJunctionsTheStat()
+    {
+        var fire = Content.Items.All.First(i => i.Name == SandboxContent.FireI);
+        InventoryManager.Add(fire, 10);
+
+        DashboardViewModel.Junction(Hero, SandboxContent.Strength, fire);
+        Assert.AreEqual($"{Hero.Name} needs a cadence that junctions Strength.", Answer);
+        Assert.IsEmpty(JunctionManager.Junctions);
+
+        ResourceManager.UnlockAbility(SandboxContent.Recruit, SandboxContent.JStr);
+        JunctionManager.AssignCadence(Cadences.All.First(c => c.Name == SandboxContent.Recruit), Hero, ResourceManager.UnlockedAbilities);
+        DashboardViewModel.Junction(Hero, SandboxContent.Strength, fire);
+        Assert.HasCount(1, JunctionManager.Junctions);
+    }
+
+    [TestMethod]
+    public void OldScreen_PinsWithControlClick_AndShowsNoPickButtons()
+    {
+        var item = RenderComponent<InventoryItem>(p => p.Add(x => x.Item, new ItemQuantity(Content.Items.All[0], 1)));
+        item.Find(".inventory-item").Click();
+        Assert.IsFalse(InventoryManager.IsPinned(Content.Items.All[0].Name));
+        item.Find(".inventory-item").Click(ctrlKey: true);
+        Assert.IsTrue(InventoryManager.IsPinned(Content.Items.All[0].Name));
+
+        var cadences = RenderComponent<CadencePanel>(p => p.Add(x => x.UnlockedCadences, Cadences.All));
+        Assert.IsEmpty(cadences.FindAll("[data-world-grip]"));
+        Assert.IsNotEmpty(cadences.FindAll("[draggable='true']"));
     }
 
     [TestMethod]

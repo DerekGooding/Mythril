@@ -28,19 +28,7 @@ public partial class CharacterDisplay
 
     private void CancelQuest(QuestProgress progress) => resourceManager.CancelQuest(progress);
 
-    private bool CanJunction(Stat stat)
-    {
-        var assigned = JunctionManager.CurrentlyAssigned(Character);
-        var abilityName = stat.Name switch
-        {
-            "Vitality" => "J-Vit",
-            "Strength" => "J-Str",
-            "Speed" => "J-Speed",
-            "Magic" => "J-Magic",
-            _ => "J-" + stat.Name
-        };
-        return assigned.Any(c => c.Abilities.Any(a => a.Ability.Name == abilityName && resourceManager.UnlockedAbilities.Contains($"{c.Name}:{a.Ability.Name}")));
-    }
+    private bool CanJunction(Stat stat) => JunctionManager.CanJunction(Character, stat.Name);
 
     private void HandleJunctionChange(Stat stat, ChangeEventArgs e)
     {

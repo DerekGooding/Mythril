@@ -5,49 +5,9 @@ namespace Mythril.E2E;
 
 /// <summary>The prototype of the new main screen, opened with ?world=1.</summary>
 [TestClass]
-public class WorldTests : GameTestBase
+public class WorldTests : WorldTestBase
 {
     private const string Chop = "world-quest-chop-wood";
-    private const string Forest = "Greenwood Forest";
-
-    private Task<IPage> OpenWorldAsync(bool phone, string extra = "") =>
-        OpenAsync("?world=1", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
-              {{extra}} "Inventory": { "Gold": 100 }, "LastSaveTime": "{{DateTime.Now:O}}" }
-            """);
-
-    private static Task PressAsync(ILocator target, bool phone) => phone ? target.TapAsync() : target.ClickAsync();
-
-    private static async Task<(float X, float Y)> CentreAsync(ILocator target)
-    {
-        var box = (await target.BoundingBoxAsync())!;
-        return (box.X + box.Width / 2, box.Y + box.Height / 2);
-    }
-
-    /// <summary>Drags a quest by its grip, with a finger on a phone and the mouse otherwise.</summary>
-    private static async Task DragAsync(IPage page, ILocator from, ILocator to, bool phone)
-    {
-        var (startX, startY) = await CentreAsync(from);
-        var (endX, endY) = await CentreAsync(to);
-        if (!phone)
-        {
-            await page.Mouse.MoveAsync(startX, startY);
-            await page.Mouse.DownAsync();
-            await page.Mouse.MoveAsync(endX, endY, new() { Steps = 8 });
-            await page.Mouse.UpAsync();
-            return;
-        }
-
-        var cdp = await page.Context.NewCDPSessionAsync(page);
-        Task TouchAsync(string type, params object[] points) =>
-            cdp.SendAsync("Input.dispatchTouchEvent", new() { ["type"] = type, ["touchPoints"] = points });
-        await TouchAsync("touchStart", new { x = startX, y = startY });
-        for (var i = 1; i <= 8; i++)
-        {
-            await TouchAsync("touchMove", new { x = startX + (endX - startX) * i / 8, y = startY + (endY - startY) * i / 8 });
-        }
-        await TouchAsync("touchEnd");
-    }
 
     [TestMethod]
     [DataRow(false, DisplayName = "Desktop")]
@@ -202,7 +162,9 @@ public class WorldTests : GameTestBase
         var panel = (await page.GetByTestId("world-panel").BoundingBoxAsync())!;
         // The scene is 180 art pixels high and an art pixel is one CSS pixel here (three device pixels in real life).
         Assert.AreEqual(180, panel.Y, 1);
-        Assert.AreEqual(844 - 180, panel.Height, 1);
+        var tabs = (await page.GetByTestId("world-open-locations").Locator("..").BoundingBoxAsync())!;
+        Assert.AreEqual(tabs.Y, panel.Y + panel.Height, 1);
+        Assert.IsLessThan(70, tabs.Height);
         await AssertHealthyAsync(page);
     }
 

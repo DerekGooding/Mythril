@@ -90,7 +90,7 @@ export function stop() {
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     timer = frame = 0;
-    cancelDrag();
+    finishDrag();
     snapshot = background = null;
 }
 
@@ -101,7 +101,7 @@ function resize() {
     const scaleBelow = Math.max(1, Math.floor(root.clientWidth * devicePixelRatio / SCENE.width));
     const scaleBeside = Math.max(1, Math.floor(Math.min(
         (root.clientWidth - PANEL_MIN_WIDTH) * devicePixelRatio / SCENE.width,
-        root.clientHeight * devicePixelRatio / SCENE.height)));
+        stage.clientHeight * devicePixelRatio / SCENE.height)));
     root.style.setProperty('--scene-height', `${SCENE.height * scaleBelow / devicePixelRatio}px`);
     root.style.setProperty('--scene-width', `${SCENE.width * scaleBeside / devicePixelRatio}px`);
 
@@ -371,6 +371,8 @@ function placeButtons(heroes) {
     // A finger needs about 48 pixels, even where the hero is drawn smaller.
     const drawn = (snapshot.scene ? HERO_IN_SCENE : HERO_ON_MAP) * view.scale / devicePixelRatio;
     const size = Math.max(48, drawn);
+    // On the smallest maps, heroes who stand side by side leave no room for a long name.
+    stage.style.setProperty('--name-room', drawn < 40 ? `${drawn}px` : 'none');
     // Names go above the progress bar, which ends 5 art pixels above the hero.
     stage.style.setProperty('--name-height', `${drawn / 2 + 6 * view.scale / devicePixelRatio}px`);
     for (const button of stage.querySelectorAll('[data-world-hero]')) {
@@ -388,13 +390,13 @@ function place(button, point) {
     button.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
 }
 
-// --- Dragging a quest onto a hero, by mouse, pen or touch ---
+// --- Dragging a quest, cadence, recipe or magic onto a hero or a stat, by mouse, pen or touch ---
 
 function beginDrag(event) {
-    const row = event.target.closest('[data-world-quest]');
-    if (!row || event.button !== 0 || drag) return;
+    const card = event.target.closest('[data-world-pick]');
+    if (!card || event.button !== 0 || drag) return;
     if (event.pointerType === 'touch' && !event.target.closest('[data-world-grip]')) return;
-    drag = { id: event.pointerId, quest: row.dataset.worldQuest, x: event.clientX, y: event.clientY, label: null, target: null };
+    drag = { id: event.pointerId, key: card.dataset.worldPick, x: event.clientX, y: event.clientY, label: null, target: null };
 }
 
 function moveDrag(event) {
@@ -402,27 +404,35 @@ function moveDrag(event) {
     if (!drag.label) {
         if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
         drag.label = document.createElement('div');
-        drag.label.textContent = drag.quest;
+        drag.label.textContent = drag.key.split(':').slice(2).join(':');
         drag.label.style.cssText = 'position:fixed;left:0;top:0;z-index:3000;pointer-events:none;padding:4px 8px;border-radius:6px;background:#ffd166;color:#222';
         document.body.append(drag.label);
+        dotnet.invokeMethodAsync('PickUp', drag.key);
     }
     drag.label.style.transform = `translate(${event.clientX + 12}px, ${event.clientY - 32}px)`;
-    setTarget(document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-world-hero]') ?? null);
+    setTarget(document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-world-hero], [data-world-stat]') ?? null);
 }
 
 function endDrag(event) {
     if (!drag || event.pointerId !== drag.id) return;
-    const { quest, label, target } = drag;
-    cancelDrag();
+    const { key, label, target } = drag;
+    finishDrag();
     if (!label) return; // It never moved, so it is a tap and the click handles it.
     const swallow = e => { e.preventDefault(); e.stopPropagation(); };
     document.addEventListener('click', swallow, { capture: true, once: true });
     setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 0);
-    if (target) dotnet.invokeMethodAsync('AssignAsync', quest, target.dataset.worldHero);
+    if (target) dotnet.invokeMethodAsync('Drop', key, target.dataset.worldHero ?? null, target.dataset.worldStat ?? null);
+    else dotnet.invokeMethodAsync('PickUp', null);
 }
 
 function cancelDrag(event) {
-    if (!drag || (event && event.pointerId !== drag.id)) return;
+    if (!drag || event.pointerId !== drag.id) return;
+    if (drag.label) dotnet.invokeMethodAsync('PickUp', null);
+    finishDrag();
+}
+
+function finishDrag() {
+    if (!drag) return;
     setTarget(null);
     drag.label?.remove();
     drag = null;
@@ -430,7 +440,8 @@ function cancelDrag(event) {
 
 function setTarget(element) {
     if (drag.target === element) return;
-    drag.target?.classList.remove('world-drop-target');
-    element?.classList.add('world-drop-target');
+    // An attribute, because Blazor may rewrite the class of an element while something is dragged over it.
+    drag.target?.removeAttribute('data-world-target');
+    element?.setAttribute('data-world-target', '');
     drag.target = element;
 }

@@ -1,0 +1,162 @@
+using Microsoft.Playwright;
+
+namespace Mythril.E2E;
+
+/// <summary>Everything the panels of the world screen can do, by mouse on a desktop and by touch on a phone.</summary>
+[TestClass]
+public class WorldPanelTests : WorldTestBase
+{
+    private Task<IPage> OpenEquippedAsync(bool phone, string student = "Wifu") => OpenWorldAsync(phone, $$"""
+        "UnlockedCadences": ["Recruit", "Student"], "UnlockedAbilities": ["Recruit:J-Str", "Student:Refine Fire"],
+        "AssignedCadences": [{ "CadenceName": "Student", "CharacterName": "{{student}}" }],
+        """, """, "Basic Gem": 5, "Fire I": 20, "Ice I": 10""");
+
+    private static async Task ExpectTextAsync(IPage page, string testId, string text) =>
+        await Assertions.Expect(page.GetByTestId(testId)).ToContainTextAsync(text);
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task HeroPanel_CancelsATask(bool phone)
+    {
+        var page = await OpenWorldAsync(phone);
+        await PressAsync(page.GetByTestId("world-location-greenwood-forest"), phone);
+        await PressAsync(page.GetByTestId("world-quest-chop-wood"), phone);
+        await PressAsync(page.GetByTestId("world-party-wifu"), phone);
+        await ExpectTextAsync(page, "world-party-wifu", "Walking to");
+
+        await PressAsync(page.GetByTestId("world-party-wifu"), phone);
+        await ExpectTextAsync(page, "world-task-0", "Chop Wood");
+        await PressAsync(page.GetByTestId("world-cancel-0"), phone);
+
+        await Assertions.Expect(page.GetByTestId("world-task-0")).ToHaveCountAsync(0);
+        await ExpectTextAsync(page, "world-party-wifu", "Idle in Village");
+        await PressAsync(page.GetByTestId("world-return"), phone);
+        await Assertions.Expect(page.GetByTestId("world-quest-chop-wood")).ToBeVisibleAsync();
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Cadences_AreEquippedResearchedAndUnequipped(bool phone)
+    {
+        var page = await OpenEquippedAsync(phone);
+        await PressAsync(page.GetByTestId("world-open-cadences"), phone);
+        await ExpectTextAsync(page, "world-party-himbo", "No cadence");
+
+        await PressAsync(page.GetByTestId("pick-recruit"), phone);
+        await ExpectTextAsync(page, "world-hint", "Who equips Recruit?");
+        await PressAsync(page.GetByTestId("world-party-himbo"), phone);
+        await ExpectTextAsync(page, "world-party-himbo", "Recruit");
+
+        await DragAsync(page, page.GetByTestId("pick-student"), page.GetByTestId("world-party-protagonist"), phone);
+        await ExpectTextAsync(page, "world-party-protagonist", "Student");
+        await ExpectTextAsync(page, "world-party-wifu", "No cadence");
+
+        await PressAsync(page.GetByText("Recruit", new() { Exact = true }).Last, phone);
+        await PressAsync(page.GetByTestId("pick-recruit-autoquest-i"), phone);
+        await PressAsync(page.GetByTestId("world-party-himbo"), phone);
+        await Assertions.Expect(page.GetByTestId("pick-recruit-autoquest-i")).ToHaveCountAsync(0);
+
+        await PressAsync(page.GetByTestId("world-party-himbo"), phone);
+        await ExpectTextAsync(page, "world-task-0", "AutoQuest I");
+        await PressAsync(page.GetByTestId("world-unequip-recruit"), phone);
+        await Assertions.Expect(page.GetByTestId("world-unequip-recruit")).ToHaveCountAsync(0);
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Magic_IsJunctionedAndRemoved_WithAPreview(bool phone)
+    {
+        var page = await OpenEquippedAsync(phone);
+        await PressAsync(page.GetByTestId("world-open-cadences"), phone);
+        await PressAsync(page.GetByTestId("pick-recruit"), phone);
+        await PressAsync(page.GetByTestId("world-party-himbo"), phone);
+        await PressAsync(page.GetByTestId("world-party-himbo"), phone);
+
+        var strength = page.GetByTestId("world-stat-strength");
+        var preview = page.GetByTestId("world-stat-delta");
+        await Assertions.Expect(preview).ToHaveCountAsync(0);
+        await PressAsync(page.GetByTestId("inventory-item-fire-i"), phone);
+        await Assertions.Expect(preview).ToHaveCountAsync(1); // The other stats are locked.
+        await Assertions.Expect(preview).ToHaveClassAsync("gain");
+        await PressAsync(strength, phone);
+        await Assertions.Expect(strength).ToContainTextAsync("Fire I");
+        await Assertions.Expect(preview).ToHaveCountAsync(0);
+
+        await DragAsync(page, page.GetByTestId("inventory-item-ice-i"), strength, phone, async () =>
+            await Assertions.Expect(preview).ToHaveClassAsync("loss"));
+        await Assertions.Expect(strength).ToContainTextAsync("Ice I");
+        await Assertions.Expect(preview).ToHaveCountAsync(0);
+
+        await PressAsync(page.GetByTestId("world-junction"), phone);
+        await PressAsync(strength, phone);
+        await Assertions.Expect(strength).ToContainTextAsync("Empty");
+        await Assertions.Expect(page.GetByTestId("world-junction")).ToHaveCountAsync(0);
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Workshop_CraftsWithTheRightHero(bool phone)
+    {
+        var page = await OpenEquippedAsync(phone);
+        await PressAsync(page.GetByTestId("world-open-workshop"), phone);
+        var recipe = page.GetByTestId("pick-refine-fire-(basic-gem):-fire-i");
+
+        await DragAsync(page, recipe, page.GetByTestId("world-party-himbo"), phone);
+        await Assertions.Expect(page.GetByText("Himbo needs a cadence with Refine Fire.")).ToBeVisibleAsync();
+        await ExpectTextAsync(page, "world-party-himbo", "Idle");
+
+        await PressAsync(recipe, phone);
+        await ExpectTextAsync(page, "world-hint", "Who crafts Fire I?");
+        await PressAsync(page.GetByTestId("world-party-wifu"), phone);
+        await ExpectTextAsync(page, "world-party-wifu", "Refine Fire");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Inventory_NamesPinsAndHandsOverItems(bool phone)
+    {
+        var page = await OpenEquippedAsync(phone);
+        await PressAsync(page.GetByTestId("world-open-inventory"), phone);
+        await PressAsync(page.GetByTestId("inventory-item-basic-gem"), phone);
+        await ExpectTextAsync(page, "world-hint", "Basic Gem:");
+        await PressAsync(page.GetByTestId("world-pin"), phone);
+        await Assertions.Expect(page.GetByTestId("inventory-item-basic-gem").GetByTestId("pin-icon")).ToBeVisibleAsync();
+
+        await PressAsync(page.GetByTestId("inventory-tab-magic"), phone);
+        await DragAsync(page, page.GetByTestId("inventory-item-fire-i"), page.GetByTestId("world-party-wifu"), phone);
+        await ExpectTextAsync(page, "world-hint", "Fire I:");
+        await Assertions.Expect(page.GetByTestId("hero-stats")).ToBeVisibleAsync();
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task LocationList_ReachesPlacesThatAreNotDrawn(bool phone)
+    {
+        var page = await OpenAsync("?world=1", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
+            { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{DateTime.Now:O}}" }
+            """);
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await ExpectTextAsync(page, "world-list-village", "Protagonist, Wifu, Himbo here");
+        await PressAsync(page.GetByTestId("world-list-forgotten-mines"), phone);
+
+        await PressAsync(page.GetByTestId("world-quest-hunt-bats"), phone);
+        await PressAsync(page.GetByTestId("world-party-protagonist"), phone);
+        await ExpectTextAsync(page, "world-party-protagonist", "Walking to Forgotten Mines");
+
+        await PressAsync(page.GetByTestId("world-back"), phone);
+        await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.GetByTestId("world-hero-protagonist")).ToBeVisibleAsync();
+        await AssertHealthyAsync(page);
+    }
+}
