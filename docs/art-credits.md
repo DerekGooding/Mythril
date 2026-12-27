@@ -20,8 +20,9 @@ In `Mythril.Blazor/wwwroot/assets/world`:
 | --- | --- |
 | `protagonist_*.png`, `wifu_*.png`, `himbo_*.png` | MPFB2 bodies and base clothes, with outfits, hair and tools of our own, posed and rendered in Blender. The walk is CMU 16_15; every other action is our own. |
 | `goblin.png`, `elder.png`, `foreman.png`, `villager.png` | MPFB2 bodies, reshaped or dressed and animated by us |
-| `bat.png`, `spider.png`, `slime.png`, `thornling.png`, `sandshark.png`, `guardian.png`, `hearth.png`, `forge.png`, `spring.png`, `briarfire.png` | Own work, modelled and animated by script |
+| `bat.png`, `spider.png`, `slime.png`, `thornling.png`, `sandshark.png`, `guardian.png`, `shade.png`, `crystal_warden.png`, `construct.png`, `sovereign.png`, `hearth.png`, `forge.png`, `spring.png`, `briarfire.png`, `veil.png`, `voidorb.png`, `tear.png`, `fissure.png`, `fallen.png` | Own work, modelled and animated by script |
 | `village.png`, `greenwood_forest.png`, `forgotten_mines.png`, `ancient_ruins.png`, `ancient_library.png`, `sacred_grove.png`, `sun_drenched_plains.png`, `hidden_oasis.png`, `tidal_caverns.png` | SDXL, reduced to the game's palette |
+| `crystal_peaks.png`, `mythril_sanctum.png`, `void_rift.png` | SDXL landscapes, recoloured and reduced to the game's palette, with the crystals, the sealed door, the tear, the floating rocks and the floor of the rift built by us |
 | `treant.png` | SDXL for the tree, cut out and recoloured by us, with a face drawn by hand |
 | `props.png`, `tiles.png` | Own work |
 
@@ -37,7 +38,7 @@ In `Mythril.Blazor/wwwroot/assets/sprites`:
 | File | Made from |
 | --- | --- |
 | `basic_gem.png`, `fire_shard.png`, `log.png` | Z-Image Turbo, reduced to the game's palette |
-| `gold.png`, `mana_leaf.png`, `ancient_bark.png`, `moonberry.png`, `potion.png`, `herb.png`, `fire_i.png`, `ice_i.png`, `lightning_i.png`, `web.png`, `ice_shard.png`, `crystal_shards.png`, `slime.png`, `iron_ore.png`, `lost_parchment.png`, `mythril_spark.png`, `water_i.png`, `cure_i.png`, `earth_i.png`, `haste_i.png`, `blue_coral.png`, `leather.png`, `solar_essence.png`, `sun-baked_scale.png`, `oasis_scale.png`, `luminous_algae.png`, `pure_water_crystal.png`, `root_note.png`, `archive_fragment.png` | Own work |
+| `gold.png`, `mana_leaf.png`, `ancient_bark.png`, `moonberry.png`, `potion.png`, `herb.png`, `fire_i.png`, `ice_i.png`, `lightning_i.png`, `web.png`, `ice_shard.png`, `crystal_shards.png`, `slime.png`, `iron_ore.png`, `lost_parchment.png`, `mythril_spark.png`, `water_i.png`, `cure_i.png`, `earth_i.png`, `haste_i.png`, `blue_coral.png`, `leather.png`, `solar_essence.png`, `sun-baked_scale.png`, `oasis_scale.png`, `luminous_algae.png`, `pure_water_crystal.png`, `root_note.png`, `archive_fragment.png`, `fire_ii.png`, `ice_ii.png`, `lightning_ii.png`, `earth_ii.png`, `water_ii.png`, `shadow_i.png`, `void_shard.png`, `void_essence.png`, `mythril_aegis.png`, `sovereign_core.png`, `slag.png`, `iron_ingot.png`, `mythril_component.png`, `conduit.png`, `storm_feather.png`, `bell_bronze.png`, `cipher_tome.png`, `stone_note.png`, `tide_note.png`, `storm_note.png` | Own work |
 
 ## Fonts
 
@@ -50,7 +51,7 @@ None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Ope
 - `sheets`: an image with frames of `frame` pixels in `columns` columns. `anchor` is the point of a frame that stands on the ground, and `heights` is how far each outfit reaches above it. A clip has its first frame `start`, its number of `frames`, its `fps`, and optionally the `order` in which they play.
 - `heroes`: the sheets of a hero for the map and for scenes. Clips are named `outfit/action`, and `base` is the outfit without a cadence.
 - `outfits`: the cadences that have an outfit, in the order in which they are acquired. The last one that a hero has equipped decides their look.
-- `tasks`: what a hero does during a quest, and what stands `at` that many pixels from them: a `prop`, a `monster` with the clips `idle`, `hit` and `defeated`, or the sheet of a person or thing `beside` them with the clip `idle`. The first of several heroes works to the left, so everything is drawn for a hero who faces right. A monster with `back` is so large that it stands behind all heroes, and always on the right of the one who fights it.
+- `tasks`: what a hero does during a quest, and what stands `at` that many pixels from them: a `prop`, a `monster` with the clips `idle`, `hit` and `defeated`, or the sheet of a person or thing `beside` them with the clip `idle`. The first of several heroes works to the left, so everything is drawn for a hero who faces right. A monster with `back` is so large that it stands behind all heroes, and on the right of the one who fights it. When all three heroes fight it, it stands in the middle and they surround it.
 - `sprites`: the props, as x, y, width and height in the `props` image.
 - `tiles`: the ground of the map.
 - `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over.

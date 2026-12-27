@@ -43,6 +43,7 @@ const HERO_IN_SCENE = 48;
 const FEET_ON_MAP = 19; // Below the middle of a hero. Sprites with larger heads stand a little lower than the shapes.
 const FEET_IN_SCENE = 24;
 const SCENE_HERO_Y = 126;
+const PARTY_X = [54, 104, 252]; // Where three heroes stand around a boss in the middle, clear of its face.
 // Two heroes this far apart, in either direction, don't hide each other's face, name or progress bar.
 const CLEAR_X = 32;
 const CLEAR_Y = 30;
@@ -192,7 +193,7 @@ function draw() {
         // What stands nearest to the viewer goes on top.
         const things = [
             ...heroes.map(hero => ({ ground: hero.y + feet(), paint: () => drawHero(hero) })),
-            ...heroes.filter(hero => hero.prop?.back).map(hero => ({ ground: hero.y + feet() - 1, paint: () => drawOther(hero) })),
+            ...heroes.filter(hero => hero.prop?.back && (!hero.bossX || hero === heroes[0])).map(hero => ({ ground: hero.y + feet() - 1, paint: () => drawOther(hero) })),
             ...standing.map(([name, x, y]) => ({ ground: y, paint: () => art.drawProp(ctx, name, x, y) })),
         ];
         for (const thing of things.sort((a, b) => a.ground - b.ground)) thing.paint();
@@ -332,6 +333,8 @@ function walk(seconds) {
 
 function sceneHeroes(seconds) {
     const present = snapshot.heroes.filter(h => h.location === snapshot.scene && !h.task?.to);
+    // Three heroes at the same boss surround it.
+    const party = present.length === PARTY_X.length && !!art.taskOf(present[0].task?.name)?.back && present.every(h => h.task?.name === present[0].task.name);
     return present.map((hero, index) => {
         const { task } = hero;
         const working = !!task && isRunning(task, seconds);
@@ -340,6 +343,7 @@ function sceneHeroes(seconds) {
         const bob = hops ? Math.floor(elapsed(task, seconds) * 4) % 2 * 2 : 0;
         // The first of several heroes works to the left, so that everyone's work spreads out from the middle.
         const turned = index === 0 && present.length > 1 && !!task && !art.taskOf(task.name)?.back;
+        if (party) return { ...hero, turned: index === 2, x: PARTY_X[index], bossX: SCENE.width / 2, y: SCENE_HERO_Y, bar: barOf(task, seconds), moving: working };
         return { ...hero, turned, x: 160 + (index - (present.length - 1) / 2) * 72, y: SCENE_HERO_Y - bob, bar: barOf(task, seconds), moving: working };
     });
 }
@@ -530,9 +534,9 @@ function drawHero(hero) {
 }
 
 /** Draws the monster, person or thing beside a hero. */
-function drawOther({ x, y, prop, other }) {
+function drawOther({ x, y, prop, other, bossX }) {
     const [propX, propY] = prop?.at ?? [0, 0];
-    if (other) art.drawStep(ctx, other.clip, other.step, x + propX, y + feet() + propY);
+    if (other) art.drawStep(ctx, other.clip, other.step, bossX ?? x + propX, y + feet() + propY);
 }
 
 function drawBar(hero) {
