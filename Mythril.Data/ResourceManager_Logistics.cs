@@ -103,7 +103,19 @@ public partial class ResourceManager
         return maxAuto;
     }
 
-    private void CheckAutoQuestTick()
+    /// <summary>Whether auto-quest can restart what this slot was doing.</summary>
+    public bool IsAutoQuestSlot(Character character, int slot) => slot < Math.Min(GetAutoQuestLimit(character), GetTaskLimit(character));
+
+    // A tick rarely ends exactly when a task does. The rest of it counts towards the next run, so repeats lose no time.
+    // The game loop never ticks more than a second at once; anything longer is time the game was closed.
+    private static double GetTimeLeftOver(QuestProgress? finished, Character character, int slot)
+    {
+        if (finished == null || finished.Character.Name != character.Name || finished.SlotIndex != slot) return 0;
+        var rest = finished.SecondsElapsed - finished.DurationSeconds;
+        return rest is > 0 and <= 1 ? rest : 0;
+    }
+
+    private void CheckAutoQuestTick(QuestProgress? finished = null)
     {
         foreach (var character in Characters)
         {
@@ -133,8 +145,7 @@ public partial class ResourceManager
                                     var questData = new QuestData(quest, detail);
                                     if (CanAfford(questData, character))
                                     {
-                                        // Use -1.5 as initialSecondsElapsed to provide a "preparing" visual delay in the UI
-                                        StartQuest(questData, character, -1.5, slot);
+                                        StartQuest(questData, character, GetTimeLeftOver(finished, character, slot), slot, isRepeat: true);
                                     }
                                 }
                             }
@@ -146,7 +157,7 @@ public partial class ResourceManager
 
                                 if (refData.Name != null && CanAfford(refData, character))
                                 {
-                                    StartQuest(refData, character, -1.5, slot);
+                                    StartQuest(refData, character, GetTimeLeftOver(finished, character, slot), slot, isRepeat: true);
                                 }
                             }
                         }

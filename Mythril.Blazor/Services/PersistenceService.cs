@@ -37,6 +37,7 @@ public class PersistenceService(
                 SecondsElapsed = q.SecondsElapsed,
                 StartTime = q.StartTime,
                 SlotIndex = q.SlotIndex,
+                IsRepeat = q.IsRepeat,
                 Description = q.Description,
                 DurationSeconds = q.DurationSeconds,
                 OriginLocation = q.Item is TravelTask tt ? tt.OriginLocation : string.Empty,
@@ -136,7 +137,8 @@ public class PersistenceService(
             return new QuestProgress(item, dto.Description, dto.DurationSeconds, character, dto.SlotIndex)
             {
                 StartTime = dto.StartTime,
-                SecondsElapsed = dto.SecondsElapsed
+                SecondsElapsed = dto.SecondsElapsed,
+                IsRepeat = dto.IsRepeat
             };
         }).Where(q => q != null).Select(q => q!).ToImmutableList();
 

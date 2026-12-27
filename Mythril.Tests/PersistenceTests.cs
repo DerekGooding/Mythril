@@ -181,7 +181,8 @@ public class PersistenceTests : BunitTestBase
                 new QuestProgress(task, $"Description {slot}", task is TravelTask ? task.BaseDurationSeconds : 100 + slot, second, slot)
                 {
                     StartTime = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Local).AddTicks(slot + 1),
-                    SecondsElapsed = 10 + slot
+                    SecondsElapsed = 10 + slot,
+                    IsRepeat = slot == 0
                 })],
             AutoQuestEnabled = GameState.Initial.AutoQuestEnabled.Add(hero.Name, true),
             LastFinishedActivity = GameState.Initial.LastFinishedActivity.Add($"{hero.Name}_0", SandboxContent.ChopWood),
@@ -209,7 +210,7 @@ public class PersistenceTests : BunitTestBase
         IReadOnlySet<string> s => "{" + string.Join(", ", s.Order(StringComparer.Ordinal)) + "}",
         IEnumerable e => "[" + string.Join(", ", e.Cast<object?>().Select(Describe)) + "]",
         _ => value.GetType().Name + "(" + string.Join(", ", value.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(p => value is not QuestProgress || p.Name is not (nameof(QuestProgress.SecondsElapsed) or nameof(QuestProgress.Progress) or nameof(QuestProgress.IsCompleted)))
+            .Where(p => value is not QuestProgress || p.Name is not (nameof(QuestProgress.SecondsElapsed) or nameof(QuestProgress.Progress) or nameof(QuestProgress.IsPreparing) or nameof(QuestProgress.IsCompleted)))
             .Select(p => $"{p.Name}={Describe(p.GetValue(value))}")) + ")"
     };
 }

@@ -11,17 +11,11 @@ public sealed partial class PartySimulator
 {
     public const string DefaultEndQuest = "Defeat the Void Sovereign";
 
-    /// <summary>A finished task card waits this long before it pays out.</summary>
-    public const double PayoutDelaySeconds = ResourceManager.CompletionPauseSeconds;
-
-    /// <summary>Repeating a task passes through auto-quest, which starts it below zero.</summary>
-    public const double RepeatDelaySeconds = 1.5;
-
     private readonly GameContent _content;
     private readonly GameStore _store;
     private readonly JunctionManager _junctions;
     private readonly Character[] _heroes;
-    private readonly Dictionary<(string Hero, int Slot), double> _payAt = [];
+    private readonly HashSet<(string Hero, int Slot)> _running = [];
     private readonly Dictionary<(string Hero, int Slot), string> _lastTask = [];
     private readonly HashSet<(MilestoneKind, string)> _seen = [];
     private readonly List<Activity> _recipes;
@@ -30,7 +24,7 @@ public sealed partial class PartySimulator
     public string EndQuest { get; set; } = DefaultEndQuest;
     public double TimeLimitSeconds { get; set; } = 100 * 3600;
 
-    /// <summary>How long the player takes to notice a free hero and choose something new. Repeats don't wait for it.</summary>
+    /// <summary>How long the player takes to notice a free hero and choose something, or to repeat a task by hand. Auto-quest doesn't wait for it.</summary>
     public double ReactionSeconds { get; set; }
 
     /// <summary>The game being played. Tests set up its state before calling <see cref="Run"/>.</summary>
@@ -45,6 +39,7 @@ public sealed partial class PartySimulator
         Game = new ResourceManager(_store, content, _junctions, inventory, new PathfindingService(content));
         Game.Initialize();
         _heroes = Game.Characters;
+        foreach (var hero in _heroes) Game.SetAutoQuestEnabled(hero, true);
         _recipes = GetRecipes(content);
     }
 
@@ -68,11 +63,12 @@ public sealed partial class PartySimulator
 
             var active = Game.ActiveQuests;
             if (active.Count == 0) break;
-            var next = active.Min(q => _payAt[Key(q)]);
+            var next = Now + active.Min(GetSecondsLeft);
             _run.IdleWorkerSeconds += (_heroes.Sum(Game.GetTaskLimit) - active.Count) * (next - Now);
             Game.Tick(Math.Max(0, next - Now));
 
-            foreach (var done in Game.CompleteFinishedTasksAsync().GetAwaiter().GetResult()) _payAt.Remove(Key(done));
+            foreach (var done in Game.CompleteFinishedTasksAsync().GetAwaiter().GetResult()) _running.Remove(Key(done));
+            CancelRepeats(Game, _running);
             // Arriving somewhere starts the waiting quest at once, so its timer has to be picked up here.
             TrackNewTasks(isRepeat: false);
             RecordProgress();
@@ -98,6 +94,17 @@ public sealed partial class PartySimulator
 
     private static (string, int) Key(QuestProgress q) => (q.Character.Name, q.SlotIndex);
 
+    private double GetSecondsLeft(QuestProgress q) => q.DurationSeconds - q.SecondsElapsed + Game.GetCompletionPauseSeconds(q);
+
+    /// <summary>
+    /// Undoes what auto-quest has just restarted, at no cost. The simulated player decides anew after every task and
+    /// starts the same one again when it is still the best.
+    /// </summary>
+    public static void CancelRepeats(ResourceManager game, IReadOnlySet<(string Hero, int Slot)> running)
+    {
+        foreach (var repeat in game.ActiveQuests.Where(q => q.IsRepeat && !running.Contains(Key(q)))) game.CancelQuest(repeat);
+    }
+
     private bool Start(IGameTask task, Character hero)
     {
         var used = Game.ActiveQuests.Where(q => q.Character.Name == hero.Name).Select(q => q.SlotIndex).ToHashSet();
@@ -107,21 +114,21 @@ public sealed partial class PartySimulator
         var repeatSlot = free.FindIndex(s => _lastTask.GetValueOrDefault((hero.Name, s)) == task.Name);
         var slot = repeatSlot >= 0 ? free[repeatSlot] : free[0];
         var before = Game.ActiveQuests.Count;
-        Game.StartQuest(task, hero, repeatSlot >= 0 ? -RepeatDelaySeconds : -ReactionSeconds, slot);
+        var isRepeat = repeatSlot >= 0 && Game.IsAutoQuestSlot(hero, slot);
+        Game.StartQuest(task, hero, isRepeat ? 0 : -ReactionSeconds, slot, isRepeat: isRepeat);
         if (Game.ActiveQuests.Count == before) return false;
 
-        _run.Actions.Add(new PlayerAction(Now, hero, task, slot, repeatSlot >= 0));
+        _run.Actions.Add(new PlayerAction(Now, hero, task, slot, isRepeat));
         _lastTask[(hero.Name, slot)] = task.Name;
-        TrackNewTasks(repeatSlot >= 0);
+        TrackNewTasks(isRepeat);
         return true;
     }
 
     private void TrackNewTasks(bool isRepeat)
     {
-        foreach (var q in Game.ActiveQuests.Where(q => !_payAt.ContainsKey(Key(q))))
+        foreach (var q in Game.ActiveQuests.Where(q => _running.Add(Key(q))))
         {
-            var seconds = q.DurationSeconds - q.SecondsElapsed + PayoutDelaySeconds;
-            _payAt[Key(q)] = Now + seconds;
+            var seconds = GetSecondsLeft(q);
             _run.Starts.Add(new TaskStart(Now, q.Character.Name, q.SlotIndex, q.Name, q.DurationSeconds, isRepeat));
 
             var name = q.Item is TravelTask ? "Travel" : q.Item is CadenceUnlock u ? $"Research {u.CadenceName}: {u.Name}" : q.Name;
@@ -139,7 +146,7 @@ public sealed partial class PartySimulator
     private void ForgetCancelledTasks()
     {
         var active = Game.ActiveQuests.Select(Key).ToHashSet();
-        foreach (var key in _payAt.Keys.Where(k => !active.Contains(k)).ToList()) _payAt.Remove(key);
+        _running.IntersectWith(active);
     }
 
     private void RecordProgress()

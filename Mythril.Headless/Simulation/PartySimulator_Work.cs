@@ -50,11 +50,15 @@ public sealed partial class PartySimulator
         {
             var paid = OpenQuests
                 .Where(q => q.Type == QuestType.Recurring && !IsGated(q) && q.Requirements.Length == 0 && Income(q) > 0)
-                .OrderByDescending(q => Income(q) / (GetSeconds(q, hero) + PayoutDelaySeconds + RepeatDelaySeconds))
+                .OrderByDescending(q => Income(q) / GetSecondsPerRun(q, hero))
                 .FirstOrDefault();
             while (paid != null && HasFreeSlot(hero) && Start(paid, hero)) { }
         }
     }
+
+    /// <summary>What one of many runs takes, including what a repeat by hand costs a hero without auto-quest.</summary>
+    private double GetSecondsPerRun(IGameTask task, Character hero) =>
+        GetSeconds(task, hero) + (Game.IsAutoQuestSlot(hero, 0) ? 0 : ResourceManager.CompletionPauseSeconds + ReactionSeconds);
 
     private static double Income(QuestData quest) => quest.Rewards.Where(r => r.Item.ItemType == ItemType.Currency).Sum(r => r.Quantity);
 
@@ -78,7 +82,7 @@ public sealed partial class PartySimulator
             var seconds = SecondsFor(best);
             foreach (var busy in _heroes.Where(h => !HasFreeSlot(h) && Game.CanAfford(task, h)))
             {
-                var wait = Game.ActiveQuests.Where(q => q.Character.Name == busy.Name).Min(q => _payAt[Key(q)]) - Now;
+                var wait = Game.ActiveQuests.Where(q => q.Character.Name == busy.Name).Min(GetSecondsLeft);
                 if (wait + SecondsFor(busy) < seconds * 0.7) return null;
             }
         }
@@ -100,7 +104,7 @@ public sealed partial class PartySimulator
         var timed = Repeatable
             .Select(a => (Activity: a, Able: _heroes.Where(h => IsAllowed(a.Task, h)).ToList()))
             .Where(a => a.Able.Count > 0)
-            .Select(a => (a.Activity, Seconds: a.Able.Min(h => GetSeconds(a.Activity.Task, h)) + PayoutDelaySeconds + RepeatDelaySeconds))
+            .Select(a => (a.Activity, Seconds: a.Able.Min(h => GetSecondsPerRun(a.Activity.Task, h))))
             .ToList();
 
         double PriceOf(ItemQuantity input, bool isLeftover)

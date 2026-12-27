@@ -177,23 +177,27 @@ public sealed partial class PartySimulator
     {
         var plan = new Dictionary<string, Character>();
         var left = UnlockedCadences.ToList();
-        int Slots(Cadence c) => c.Abilities
+        int Best(Cadence c, EffectType type) => c.Abilities
             .Where(a => _store.State.UnlockedAbilities.Contains($"{c.Name}:{a.Name}"))
-            .SelectMany(a => a.Ability.Effects ?? []).Where(e => e.Type == EffectType.Logistics)
+            .SelectMany(a => a.Ability.Effects ?? []).Where(e => e.Type == type)
             .Select(e => e.Value).DefaultIfEmpty(0).Max();
 
         foreach (var hero in _heroes)
         {
             var covered = new HashSet<string>();
-            var slots = 0;
+            var (slots, repeats) = (0, 0);
             while (left.Count > 0)
             {
-                var pick = left.MaxBy(c => (GetJunctionableStats(c).Except(covered).Count() * 10) + Math.Max(0, Slots(c) - slots));
-                if (GetJunctionableStats(pick).IsSubsetOf(covered) && Slots(pick) <= slots) break;
+                double Gain(Cadence c) => (GetJunctionableStats(c).Except(covered).Count() * 10)
+                    + Math.Max(0, Best(c, EffectType.Logistics) - slots)
+                    + (0.5 * Math.Max(0, Best(c, EffectType.AutoQuest) - repeats));
+                var pick = left.MaxBy(Gain);
+                if (Gain(pick) <= 0) break;
                 plan[pick.Name] = hero;
                 left.Remove(pick);
                 covered.UnionWith(GetJunctionableStats(pick));
-                slots = Math.Max(slots, Slots(pick));
+                slots = Math.Max(slots, Best(pick, EffectType.Logistics));
+                repeats = Math.Max(repeats, Best(pick, EffectType.AutoQuest));
             }
         }
 

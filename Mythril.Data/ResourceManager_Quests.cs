@@ -2,10 +2,10 @@ namespace Mythril.Data;
 
 public partial class ResourceManager
 {
-    public void StartQuest(IGameTask item, Character character, double initialSecondsElapsed = 0, int? targetSlot = null, bool skipCostPayment = false) =>
-        StartQuest(item, character, initialSecondsElapsed, targetSlot, skipCostPayment, null);
+    public void StartQuest(IGameTask item, Character character, double initialSecondsElapsed = 0, int? targetSlot = null, bool skipCostPayment = false, bool isRepeat = false) =>
+        StartQuest(item, character, initialSecondsElapsed, targetSlot, skipCostPayment, isRepeat, null);
 
-    private void StartQuest(IGameTask item, Character character, double initialSecondsElapsed, int? targetSlot, bool skipCostPayment, int? settledSeconds)
+    private void StartQuest(IGameTask item, Character character, double initialSecondsElapsed, int? targetSlot, bool skipCostPayment, bool isRepeat, int? settledSeconds)
     {
         lock (_questLock)
         {
@@ -45,7 +45,7 @@ public partial class ResourceManager
                     if (travelSeconds > 0)
                     {
                         var travelTask = new TravelTask(originLoc, questLoc, travelSeconds, targetQuest, settledSeconds);
-                        var travelProgress = new QuestProgress(travelTask, travelTask.Description, travelSeconds, character, slot) { SecondsElapsed = initialSecondsElapsed };
+                        var travelProgress = new QuestProgress(travelTask, travelTask.Description, travelSeconds, character, slot) { SecondsElapsed = initialSecondsElapsed, IsRepeat = isRepeat };
                         _gameStore.Dispatch(new StartQuestAction(travelProgress));
                         return;
                     }
@@ -54,7 +54,7 @@ public partial class ResourceManager
             }
 
             var duration = settledSeconds ?? GetTaskDurationSeconds(item, character);
-            var progress = new QuestProgress(item, item.Description, duration, character, slot) { SecondsElapsed = initialSecondsElapsed };
+            var progress = new QuestProgress(item, item.Description, duration, character, slot) { SecondsElapsed = initialSecondsElapsed, IsRepeat = isRepeat };
             _gameStore.Dispatch(new StartQuestAction(progress));
         }
     }

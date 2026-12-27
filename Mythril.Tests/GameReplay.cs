@@ -17,6 +17,7 @@ internal static class GameReplay
     {
         var game = TestEngineFactory.Create(content);
         setup?.Invoke(game);
+        foreach (var hero in game.Resources.Characters) game.Resources.SetAutoQuestEnabled(hero, true);
         var next = 0;
         while (true)
         {
@@ -26,8 +27,10 @@ internal static class GameReplay
             }
             if (game.Store.State.CurrentTime >= run.TotalSeconds) break;
 
+            var before = game.Resources.ActiveQuests;
             game.Resources.Tick(tickSeconds);
-            game.Resources.CompleteFinishedTasksAsync().GetAwaiter().GetResult();
+            var done = game.Resources.CompleteFinishedTasksAsync().GetAwaiter().GetResult();
+            PartySimulator.CancelRepeats(game.Resources, before.Where(q => !done.Any(q.IsSameTask)).Select(q => (q.Character.Name, q.SlotIndex)).ToHashSet());
         }
 
         Assert.AreEqual(run.Actions.Count, next, "The simulator acted after its own end.");
@@ -52,7 +55,7 @@ internal static class GameReplay
         if (game.Resources.ActiveQuests.Any(q => q.Character.Name == action.Hero.Name && q.SlotIndex == action.Slot)) return false;
         if (!IsOpen(game, action.Task!)) return false;
         var before = game.Resources.ActiveQuests.Count;
-        game.Resources.StartQuest(action.Task!, action.Hero, action.IsRepeat ? -PartySimulator.RepeatDelaySeconds : 0, action.Slot);
+        game.Resources.StartQuest(action.Task!, action.Hero, 0, action.Slot, isRepeat: action.IsRepeat);
         return game.Resources.ActiveQuests.Count > before;
     }
 
