@@ -19,6 +19,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     [Inject] public DashboardViewModel ViewModel { get; set; } = null!;
     [Inject] public GameStore Store { get; set; } = null!;
     [Inject] public IJSRuntime JS { get; set; } = null!;
+    [Inject] public Locations Locations { get; set; } = null!;
 
     private ElementReference _root;
     private DotNetObjectReference<WorldScreen>? _self;
@@ -33,6 +34,10 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private string? _scene;
     private string? _hero;
 
+    /// <summary>The locations that the map draws, with their place in each layout.</summary>
+    private Dictionary<string, IReadOnlyDictionary<string, MapPlace>> OnMap =>
+        Locations.All.Where(l => l.Map is not null).ToDictionary(l => l.Name, l => l.Map!);
+
     protected override void OnInitialized()
     {
         _pick = new WorldPick(StateHasChanged);
@@ -46,7 +51,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
         {
             _self = DotNetObjectReference.Create(this);
             _canvas = await JS.InvokeAsync<IJSObjectReference>("import", "./js/world.js");
-            await _canvas.InvokeVoidAsync("start", _root, _self);
+            await _canvas.InvokeVoidAsync("start", _root, _self, OnMap);
         }
         await SendAsync();
     }
@@ -104,7 +109,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     {
         Open(WorldPanel.Location);
         _location = location;
-        _scene = WorldMap.Locations.Contains(location) ? location : null;
+        _scene = OnMap.ContainsKey(location) ? location : null;
         ViewModel.Resources.MarkLocationAsSeen(ViewModel.Resources.UsableLocations.First(l => l.Name == location));
         Update();
     }

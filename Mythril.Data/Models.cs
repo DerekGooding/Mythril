@@ -115,7 +115,16 @@ public readonly record struct CadenceUnlock(string CadenceName, CadenceAbility A
 
 public partial record struct Cadence(string Name, string Description, CadenceUnlock[] Abilities) : INamed, IDroppable;
 
-public partial record struct Location(string Name, IEnumerable<Quest> Quests, string? RequiredQuest = null, string? Type = null) : INamed;
+public partial record struct Location(string Name, IEnumerable<Quest> Quests, string? RequiredQuest = null, string? Type = null) : INamed
+{
+    /// <summary>Where the world screen draws it in each of its layouts, or null while the map doesn't show it.</summary>
+    public IReadOnlyDictionary<string, MapPlace>? Map { get; init; }
+}
+
+/// <summary>A location on the map, in art pixels.</summary>
+/// <param name="Road">The height of the road that leads there.</param>
+/// <param name="Spots">Where each of the three heroes stands.</param>
+public sealed record MapPlace(int X, int Y, int Road, int[][] Spots);
 
 public partial record struct Character(string Name)
 {

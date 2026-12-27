@@ -42,6 +42,16 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
         content.Refinements.Load(refinementDict);
         content.AbilityAugments.Load(abilityAugmentsDict);
 
+        content.TravelRoutes.Load(
+            from node in nodes
+            where node.Type == "Location" && node.OutEdges.ContainsKey("leads_to")
+            from edge in node.OutEdges["leads_to"]
+            select new TravelRoute(node.Name, nodeMap[edge.TargetId].Name, edge.Quantity));
+        content.HiddenCadences.Load(
+            from node in nodes
+            where node.Type == "Cadence" && node.InEdges.ContainsKey("requires_stat")
+            select new HiddenCadenceRule(node.Name, [.. node.InEdges["requires_stat"].Select(e => new StatRequirement(nodeMap[e.TargetId].Name, e.Quantity))]));
+
         LoadQuestCadenceUnlocks(nodes, nodeMap);
         LoadStatAugments(nodes);
     }
@@ -106,8 +116,11 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
             {
                 var questsInLoc = node.OutEdges.TryGetValue("contains", out var edges)
                     ? edges.ConvertAll(e => content.Quests.All.First(q => q.Name == nodeMap[e.TargetId].Name)) : [];
-                var reqQuest = node.InEdges.TryGetValue("requires_quest", out var inEdges) && inEdges.Count != 0 ? nodeMap[inEdges[0]].Name : null;
-                locationList.Add(new Location(node.Name, questsInLoc, reqQuest, node.Data["region_type"].ToString()));
+                var reqQuest = node.InEdges.TryGetValue("requires_quest", out var inEdges) && inEdges.Count != 0 ? nodeMap[inEdges[0].TargetId].Name : null;
+                locationList.Add(new Location(node.Name, questsInLoc, reqQuest, node.Data["region_type"].ToString())
+                {
+                    Map = node.Data.TryGetValue("map", out var map) && map is JsonElement places ? places.Deserialize<Dictionary<string, MapPlace>>(_options) : null
+                });
             }
             else if (node.Type == "Cadence")
             {
@@ -131,7 +144,7 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
             {
                 var quest = content.Quests.All.First(q => q.Name == node.Name);
                 if (node.InEdges.TryGetValue("requires_quest", out var inEdges))
-                    questUnlockDict[quest] = [.. inEdges.Select(id => content.Quests.All.First(q => q.Name == nodeMap[id].Name))];
+                    questUnlockDict[quest] = [.. inEdges.Select(e => content.Quests.All.First(q => q.Name == nodeMap[e.TargetId].Name))];
 
                 var reqs = node.OutEdges.TryGetValue("consumes", out var costs) ? costs.Select(c => new ItemQuantity(content.Items.All.First(i => i.Name == nodeMap[c.TargetId].Name), c.Quantity)).ToArray() : [];
                 var rews = node.OutEdges.TryGetValue("rewards", out var rewards) ? rewards.Select(r => new ItemQuantity(content.Items.All.First(i => i.Name == nodeMap[r.TargetId].Name), r.Quantity)).ToArray() : [];
@@ -149,7 +162,7 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
             }
             else if (node.Type == "Refinement" && node.InEdges.TryGetValue("requires_ability", out var abIds) && abIds.Count > 0)
             {
-                var abNode = nodeMap[abIds[0]];
+                var abNode = nodeMap[abIds[0].TargetId];
                 var ability = content.Abilities.All.First(a => a.Name == abNode.Name);
                 if (!refinementDict.ContainsKey(ability))
                     refinementDict[ability] = (node.Data.TryGetValue("primary_stat", out var ps) ? ps.ToString() ?? "Strength" : "Strength", []);

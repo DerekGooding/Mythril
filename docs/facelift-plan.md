@@ -13,7 +13,7 @@ Little of this is visible, but later phases depend on it.
 - [ ] Redesign progression from start to finish: the stat formula, when each stat can be raised, unlock order, quest times, costs and rewards. Today 29 of the 48 quests are first finished after minute 121 of the simulated run, the hour-long final boss shrinks to about 27 seconds at its required stats, and early tasks use stats the player can't raise yet. The proposal is in [progression-design.md](progression-design.md). The owner approved it on 2026-12-26. The formula and stages 1 to 4 are built; stages 5 and 6 come with the Phase 5 content.
 - [x] Give Mountain Crush, Master Slayer and Mass Refine an effect.
 - [x] Close the unlimited Cure I and Ancient Bark loop, and make the simulator detect loops like it.
-- [ ] Move travel routes, map positions and hidden cadence thresholds from code into the content file.
+- [x] Move travel routes, map positions and hidden cadence thresholds from code into the content file.
 - [ ] Let content be renamed without breaking saves.
 
 Done when: a simulated three-hero run has no gap of more than 15 minutes without something new, and the new pacing baseline is agreed.

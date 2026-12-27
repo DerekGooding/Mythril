@@ -134,20 +134,54 @@ public class ContentGraphTests
             .Where(g => g.Count() > 1)
             .Select(g => $"{string.Join(" and ", g.Select(Id))} share an ability and first input"));
 
-    // The game reads these thresholds from HiddenCadenceRules; the graph repeats them.
     [TestMethod]
-    public void HiddenCadences_MatchTheRulesInCode()
+    public void HiddenCadences_AreDiscoveredAtTheirThresholds()
     {
-        var statById = OfType("Stat").ToDictionary(Id, Name);
-        var inGraph = OfType("Cadence")
-            .Where(c => Edges(c, "in_edges", "requires_stat").Count > 0)
-            .Select(c => $"{Name(c)}: " + string.Join(", ", Edges(c, "in_edges", "requires_stat")
-                .Select(e => $"{statById[Target(e)]} {e.GetProperty("quantity").GetInt32()}").Order()))
-            .Order().ToList();
-        var inCode = HiddenCadenceRules.All
-            .Select(r => $"{r.CadenceName}: " + string.Join(", ", r.Requirements.Select(q => $"{q.StatName} {q.MinValue}").Order()))
-            .Order().ToList();
+        var content = new GameContent();
+        new ContentLoader(content).LoadFromGraphJson(File.ReadAllText(RepoPaths.ContentGraph));
 
-        CollectionAssert.AreEqual(inCode, inGraph);
+        string At(int strength, int speed) => string.Join(", ", content.HiddenCadences.GetEligible(s => s switch { "Strength" => strength, "Speed" => speed, _ => 10 }).Order());
+
+        Assert.AreEqual("", At(59, 59));
+        Assert.AreEqual("Geologist", At(60, 59));
+        Assert.AreEqual("Geologist, Tide-Caller", At(99, 100));
+        Assert.AreEqual("Geologist, Slayer, Tide-Caller", At(100, 100));
+    }
+
+    // Nobody could get one that has neither, and the game wouldn't say so.
+    [TestMethod]
+    public void Cadences_AreGivenByAQuestOrFoundByStats()
+    {
+        var given = OfType("Quest").SelectMany(q => Edges(q, "out_edges", "unlocks_cadence")).Select(Target).ToHashSet();
+        AssertNone(OfType("Cadence")
+            .Where(c => !given.Contains(Id(c)) && !Edges(c, "in_edges", "requires_stat").Any(e => e.GetProperty("quantity").GetInt32() > TaskScaling.BaseStat))
+            .Select(c => $"{Id(c)} can't be unlocked"));
+    }
+
+    [TestMethod]
+    public void Locations_AreAllConnectedByRoads()
+    {
+        var roads = OfType("Location").SelectMany(l => Edges(l, "out_edges", "leads_to").Select(e => (From: Id(l), To: Target(e), Seconds: e.GetProperty("quantity").GetInt32()))).ToList();
+        AssertNone(roads.Where(r => r.Seconds < 1).Select(r => $"{r.From} to {r.To} takes no time"));
+
+        var reached = new HashSet<string> { "location_village" };
+        while (roads.Any(r => reached.Contains(r.From) != reached.Contains(r.To)))
+            foreach (var (from, to, _) in roads.Where(r => reached.Contains(r.From) || reached.Contains(r.To)).ToList()) reached.UnionWith([from, to]);
+        AssertNone(OfType("Location").Select(Id).Except(reached).Select(l => $"No road leads to {l}"));
+    }
+
+    [TestMethod]
+    public void MapPlaces_HaveBothLayoutsAndRoomForThreeHeroes()
+    {
+        var content = new GameContent();
+        new ContentLoader(content).LoadFromGraphJson(File.ReadAllText(RepoPaths.ContentGraph));
+        var onMap = content.Locations.All.Where(l => l.Map != null).ToList();
+
+        Assert.IsNotEmpty(onMap);
+        foreach (var location in onMap)
+        {
+            CollectionAssert.AreEquivalent(new[] { "landscape", "portrait" }, location.Map!.Keys.ToList(), location.Name);
+            Assert.IsTrue(location.Map.Values.All(p => p.Road > 0 && p.Spots.Length == 3 && p.Spots.All(s => s.Length == 2)), location.Name);
+        }
     }
 }

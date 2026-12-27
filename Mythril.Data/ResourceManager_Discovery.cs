@@ -19,7 +19,7 @@ public partial class ResourceManager
     {
         foreach (var character in Characters)
         {
-            foreach (var cadenceName in HiddenCadenceRules.GetEligibleCadences(stat => JunctionManager.GetStatValue(character, stat)))
+            foreach (var cadenceName in _content.HiddenCadences.GetEligible(stat => JunctionManager.GetStatValue(character, stat)))
             {
                 UnlockCadenceByName(cadenceName);
             }

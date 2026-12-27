@@ -30,4 +30,6 @@ public sealed class GameContent
     public StatAugments StatAugments { get; } = new();
     public AbilityAugments AbilityAugments { get; } = new();
     public ItemRefinements Refinements { get; } = new();
+    public TravelRoutes TravelRoutes { get; } = new();
+    public HiddenCadences HiddenCadences { get; } = new();
 }

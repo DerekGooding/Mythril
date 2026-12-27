@@ -10,14 +10,24 @@ namespace Mythril.Tests;
 [TestClass]
 public class TravelTests : BunitTestBase
 {
-    [TestMethod]
-    public void TravelService_ShortestPaths_AndFallback()
+    private static readonly TravelRoutes _routes = LoadRoutes();
+
+    private static TravelRoutes LoadRoutes()
     {
-        Assert.AreEqual(0, TravelService.GetBaseTravelSeconds("Village", "Village"));
-        Assert.AreEqual(10, TravelService.GetBaseTravelSeconds("Village", "Greenwood Forest"));
-        Assert.AreEqual(45, TravelService.GetBaseTravelSeconds("Village", "Void Rift"));
-        Assert.AreEqual(32, TravelService.GetBaseTravelSeconds("Greenwood Forest", "Tidal Caverns"));
-        Assert.AreEqual(10, TravelService.GetBaseTravelSeconds("Starting Area", "Forest"));
+        var content = new GameContent();
+        new ContentLoader(content).LoadFromGraphJson(File.ReadAllText(RepoPaths.ContentGraph));
+        return content.TravelRoutes;
+    }
+
+    [TestMethod]
+    public void TravelRoutes_ShortestPaths_AndFallback()
+    {
+        Assert.AreEqual(0, _routes.GetSeconds("Village", "Village"));
+        Assert.AreEqual(10, _routes.GetSeconds("Village", "Greenwood Forest"));
+        Assert.AreEqual(45, _routes.GetSeconds("Village", "Void Rift"));
+        Assert.AreEqual(45, _routes.GetSeconds("Void Rift", "Village"), "Roads go both ways.");
+        Assert.AreEqual(32, _routes.GetSeconds("Greenwood Forest", "Tidal Caverns"));
+        Assert.AreEqual(10, _routes.GetSeconds("Starting Area", "Forest"));
     }
 
     [TestMethod]
@@ -35,17 +45,17 @@ public class TravelTests : BunitTestBase
 
         var unlocked = new HashSet<string> { "Tide-Caller:Deep Dive" };
         // Village -> Tidal Caverns is 22s; 75% off => ceil(5.5) = 6s for Water biome
-        Assert.AreEqual(6, TravelService.GetTravelSeconds("Village", "Tidal Caverns", "Village", "Water", [deepDive], unlocked));
+        Assert.AreEqual(6, TravelService.GetTravelSeconds(_routes, "Village", "Tidal Caverns", "Village", "Water", [deepDive], unlocked));
         // Village -> Greenwood Forest (Forest biome): Deep Dive does NOT apply
-        Assert.AreEqual(10, TravelService.GetTravelSeconds("Village", "Greenwood Forest", "Village", "Forest", [deepDive], unlocked));
+        Assert.AreEqual(10, TravelService.GetTravelSeconds(_routes, "Village", "Greenwood Forest", "Village", "Forest", [deepDive], unlocked));
 
         // Wayfinder halves overland travel (45s -> ceil(22.5) = 23s)
         unlocked.Add("Student:Wayfinder");
-        Assert.AreEqual(23, TravelService.GetTravelSeconds("Village", "Void Rift", "Village", "Void", [wayfinder], unlocked));
+        Assert.AreEqual(23, TravelService.GetTravelSeconds(_routes, "Village", "Void Rift", "Village", "Void", [wayfinder], unlocked));
 
         // Riftstep grants instant 0s teleport
         unlocked.Add("Mythril Weaver:Riftstep");
-        Assert.AreEqual(0, TravelService.GetTravelSeconds("Village", "Void Rift", "Village", "Void", [riftstep], unlocked));
+        Assert.AreEqual(0, TravelService.GetTravelSeconds(_routes, "Village", "Void Rift", "Village", "Void", [riftstep], unlocked));
     }
 
     [TestMethod]

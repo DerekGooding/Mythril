@@ -3,43 +3,18 @@ using System.Text.Json.Serialization;
 
 namespace Mythril.Data;
 
-public class FlexibleInEdgesConverter : JsonConverter<Dictionary<string, List<string>>>
+/// <summary>Reads incoming edges, which may be plain ids instead of objects with a quantity.</summary>
+public class FlexibleInEdgesConverter : JsonConverter<Dictionary<string, List<ContentEdge>>>
 {
-    public override Dictionary<string, List<string>> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override Dictionary<string, List<ContentEdge>> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        var result = new Dictionary<string, List<string>>();
-        if (reader.TokenType != JsonTokenType.StartObject)
-            return result;
-
         using var doc = JsonDocument.ParseValue(ref reader);
-        foreach (var prop in doc.RootElement.EnumerateObject())
-        {
-            var list = new List<string>();
-            if (prop.Value.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var item in prop.Value.EnumerateArray())
-                {
-                    if (item.ValueKind == JsonValueKind.String)
-                    {
-                        var str = item.GetString();
-                        if (str != null) list.Add(str);
-                    }
-                    else if (item.ValueKind == JsonValueKind.Object)
-                    {
-                        if (item.TryGetProperty("targetId", out var targetProp) && targetProp.ValueKind == JsonValueKind.String)
-                        {
-                            var targetId = targetProp.GetString();
-                            if (targetId != null) list.Add(targetId);
-                        }
-                    }
-                }
-            }
-            result[prop.Name] = list;
-        }
-        return result;
+        return doc.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.EnumerateArray()
+            .Select(e => e.ValueKind == JsonValueKind.String ? new ContentEdge { TargetId = e.GetString()! } : e.Deserialize<ContentEdge>()!)
+            .ToList());
     }
 
-    public override void Write(Utf8JsonWriter writer, Dictionary<string, List<string>> value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, Dictionary<string, List<ContentEdge>> value, JsonSerializerOptions options)
         => JsonSerializer.Serialize(writer, value, options);
 }
 
@@ -59,7 +34,7 @@ public class ContentNode
 
     [JsonPropertyName("in_edges")]
     [JsonConverter(typeof(FlexibleInEdgesConverter))]
-    public Dictionary<string, List<string>> InEdges { get; set; } = [];
+    public Dictionary<string, List<ContentEdge>> InEdges { get; set; } = [];
 
     [JsonPropertyName("out_edges")]
     public Dictionary<string, List<ContentEdge>> OutEdges { get; set; } = [];

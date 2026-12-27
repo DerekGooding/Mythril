@@ -2153,7 +2153,47 @@
     "type": "Location",
     "name": "Village",
     "data": {
-      "region_type": "Plains"
+      "region_type": "Plains",
+      "map": {
+        "landscape": {
+          "x": 56,
+          "y": 92,
+          "road": 166,
+          "spots": [
+            [
+              24,
+              136
+            ],
+            [
+              56,
+              136
+            ],
+            [
+              88,
+              136
+            ]
+          ]
+        },
+        "portrait": {
+          "x": 60,
+          "y": 154,
+          "road": 214,
+          "spots": [
+            [
+              28,
+              184
+            ],
+            [
+              60,
+              184
+            ],
+            [
+              92,
+              184
+            ]
+          ]
+        }
+      }
     },
     "in_edges": {},
     "out_edges": {
@@ -2186,6 +2226,24 @@
           "targetId": "quest_learn_about_the_mines",
           "quantity": 1
         }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_greenwood_forest",
+          "quantity": 10
+        },
+        {
+          "targetId": "location_sun_drenched_plains",
+          "quantity": 10
+        },
+        {
+          "targetId": "location_forgotten_mines",
+          "quantity": 10
+        },
+        {
+          "targetId": "location_ancient_ruins",
+          "quantity": 10
+        }
       ]
     }
   },
@@ -2194,7 +2252,47 @@
     "type": "Location",
     "name": "Greenwood Forest",
     "data": {
-      "region_type": "Forest"
+      "region_type": "Forest",
+      "map": {
+        "landscape": {
+          "x": 248,
+          "y": 34,
+          "road": 100,
+          "spots": [
+            [
+              216,
+              70
+            ],
+            [
+              248,
+              70
+            ],
+            [
+              280,
+              70
+            ]
+          ]
+        },
+        "portrait": {
+          "x": 72,
+          "y": 44,
+          "road": 112,
+          "spots": [
+            [
+              104,
+              82
+            ],
+            [
+              72,
+              82
+            ],
+            [
+              40,
+              82
+            ]
+          ]
+        }
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -2218,6 +2316,12 @@
         {
           "targetId": "quest_forage_for_reagents",
           "quantity": 1
+        }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_sacred_grove",
+          "quantity": 12
         }
       ]
     }
@@ -2269,6 +2373,16 @@
           "targetId": "quest_locate_the_hidden_oasis",
           "quantity": 1
         }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_tidal_caverns",
+          "quantity": 12
+        },
+        {
+          "targetId": "location_hidden_oasis",
+          "quantity": 15
+        }
       ]
     }
   },
@@ -2313,6 +2427,12 @@
         {
           "targetId": "quest_power_the_forge",
           "quantity": 1
+        }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_crystal_peaks",
+          "quantity": 15
         }
       ]
     }
@@ -2455,6 +2575,16 @@
           "targetId": "quest_rekindling_the_spark",
           "quantity": 1
         }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_ancient_library",
+          "quantity": 12
+        },
+        {
+          "targetId": "location_mythril_sanctum",
+          "quantity": 15
+        }
       ]
     }
   },
@@ -2491,6 +2621,12 @@
         {
           "targetId": "quest_master_the_void",
           "quantity": 1
+        }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_void_rift",
+          "quantity": 20
         }
       ]
     }
