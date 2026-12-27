@@ -144,7 +144,8 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
                 var questEffects = node.Effects ?? [];
                 questDetailDict[quest] = new QuestDetail(int.Parse(node.Data["duration"].ToString() ?? "10"), reqs, rews,
                     Enum.Parse<QuestType>(node.Data.TryGetValue("quest_type", out var qt) ? qt.ToString() ?? "Single" : "Single"),
-                    node.Data["primary_stat"].ToString() ?? "Vitality", reqStats, statRews, [.. questEffects]);
+                    node.Data["primary_stat"].ToString() ?? "Vitality", reqStats, statRews, [.. questEffects],
+                    node.Data.TryGetValue("kind", out var kind) ? kind.ToString() : null);
             }
             else if (node.Type == "Refinement" && node.InEdges.TryGetValue("requires_ability", out var abIds) && abIds.Count > 0)
             {

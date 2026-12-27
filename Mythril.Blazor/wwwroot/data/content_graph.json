@@ -813,7 +813,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -909,7 +910,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -935,7 +937,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -965,7 +968,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -1027,7 +1031,8 @@
       "required_stats": {
         "Strength": 20
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Mining"
     },
     "in_edges": {
       "requires_quest": [
@@ -1231,7 +1236,8 @@
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {},
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Mining"
     },
     "in_edges": {
       "requires_quest": [
@@ -1263,7 +1269,8 @@
       "required_stats": {
         "Strength": 40
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -1397,7 +1404,8 @@
       "required_stats": {
         "Strength": 30
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Mining"
     },
     "in_edges": {
       "requires_quest": [
@@ -1965,7 +1973,8 @@
         "Strength": 35,
         "Speed": 25
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Hunt"
     },
     "in_edges": {
       "requires_quest": [
@@ -2087,7 +2096,8 @@
       "required_stats": {
         "Strength": 40
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "kind": "Mining"
     },
     "in_edges": {
       "requires_quest": [
@@ -2733,7 +2743,7 @@
         },
         {
           "targetId": "item_gold",
-          "quantity": 30000
+          "quantity": 5000
         }
       ]
     }
@@ -3097,7 +3107,7 @@
     "type": "Ability",
     "name": "Mass Refine",
     "data": {
-      "description": "Reduces refinement costs.",
+      "description": "This hero makes three workshop batches in the time of two. Each batch still costs its full ingredients.",
       "primary_stat": "Magic",
       "metadata": {}
     },
@@ -3113,7 +3123,13 @@
           "quantity": 1
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "Type": "WorkshopSpeed",
+        "Value": 50
+      }
+    ]
   },
   {
     "id": "ability_mythril_weaver_essence_harvest",
@@ -3496,7 +3512,7 @@
     "type": "Ability",
     "name": "Mountain Crush",
     "data": {
-      "description": "Gather rare minerals with high strength",
+      "description": "This hero brings back 50% more materials from repeatable mining quests.",
       "primary_stat": "Strength",
       "metadata": {}
     },
@@ -3508,7 +3524,14 @@
           "quantity": 5000
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "Type": "MaterialBonus",
+        "Value": 50,
+        "Target": "Mining"
+      }
+    ]
   },
   {
     "id": "ability_geologist_refine_earth",
@@ -3762,7 +3785,7 @@
     "type": "Ability",
     "name": "Master Slayer",
     "data": {
-      "description": "Defeat high-tier threats",
+      "description": "This hero finishes hunts in 25% less time.",
       "primary_stat": "Strength",
       "metadata": {}
     },
@@ -3774,7 +3797,14 @@
           "quantity": 15000
         }
       ]
-    }
+    },
+    "effects": [
+      {
+        "Type": "QuestSpeed",
+        "Value": 25,
+        "Target": "Hunt"
+      }
+    ]
   },
   {
     "id": "ability_slayer_j_spirit",

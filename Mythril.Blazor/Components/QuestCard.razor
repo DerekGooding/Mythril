@@ -20,6 +20,10 @@
             @(QuestData!.Type == QuestType.Single ? "flag" : "repeat")
         </span>
         <span class="header-text ms-1">@QuestData.Name</span>
+        @if (QuestData.Kind is { } kind)
+        {
+            <span class="badge bg-secondary small ms-1" data-testid="quest-kind">@kind</span>
+        }
         @if (inProgress)
         {
             <span class="active-dot ms-2" title="Active Task In Progress"></span>
@@ -39,6 +43,10 @@
             <p>@QuestData.Description</p>
             @{ var seconds = ResourceManager.Characters.Min(c => ResourceManager.GetTaskDurationSeconds(QuestData, c)); }
             <p><span data-testid="quest-duration" title="Time for your fastest hero">@(seconds < 120 ? $"{seconds} s" : $"{seconds / 60} min {seconds % 60:00} s")</span> <span class="text-info small ms-2" title="Stat used to improve task time">⚡ @QuestData.PrimaryStat</span></p>
+            @foreach (var bonus in ResourceManager.DescribeBonuses(QuestData))
+            {
+                <p @key="bonus" class="text-success small" data-testid="hero-bonus">@bonus</p>
+            }
             @{
                 var affectedJunctions = ResourceManager.JunctionManager.GetAffectedJunctions(QuestData.Requirements);
             }

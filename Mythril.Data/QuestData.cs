@@ -16,6 +16,9 @@ public class QuestData(Quest quest, QuestDetail detail) : IGameTask
 
     public QuestType Type { get; init; } = detail.Type;
 
+    /// <summary>What sort of work it is, such as Hunt or Mining. Some abilities help with one kind only.</summary>
+    public string? Kind { get; init; } = detail.Kind;
+
     public string PrimaryStat { get; init; } = detail.PrimaryStat;
 
     public Dictionary<string, int>? RequiredStats { get; init; } = detail.RequiredStats;

@@ -1,0 +1,134 @@
+using Bunit;
+using Mythril.Blazor.Components;
+using Mythril.Data;
+
+namespace Mythril.Tests;
+
+/// <summary>Mountain Crush, Master Slayer and Mass Refine, as the real content defines them.</summary>
+[TestClass]
+public class TaskBonusTests : BunitTestBase
+{
+    private Character Owner => ResourceManager.Characters[0];
+    private Character Other => ResourceManager.Characters[1];
+
+    [TestInitialize]
+    public void UseRealContent()
+    {
+        ContentLoader.LoadFromGraphJson(File.ReadAllText(RepoPaths.ContentGraph));
+        ResourceManager.Initialize();
+    }
+
+    private void Give(string cadence, string ability)
+    {
+        ResourceManager.UnlockAbility(cadence, ability);
+        JunctionManager.AssignCadence(Content.Cadences.All.First(c => c.Name == cadence), Owner, ResourceManager.UnlockedAbilities);
+    }
+
+    private QuestData Quest(string name)
+    {
+        var quest = Content.Quests.All.First(q => q.Name == name);
+        return new QuestData(quest, Content.QuestDetails[quest]);
+    }
+
+    private RefinementData FirstRecipe(string ability)
+    {
+        var (key, value) = Content.Refinements.ByKey.First(r => r.Key.Name == ability);
+        var (input, recipe) = value.Recipes.First();
+        return new RefinementData(key, input, recipe, value.PrimaryStat);
+    }
+
+    private async Task<Dictionary<string, int>> FinishAsync(QuestData quest, Character hero)
+    {
+        InventoryManager.Clear();
+        await ResourceManager.ReceiveRewards(new QuestProgress(quest, "", 1, hero));
+        return GameStore.State.Inventory.ToDictionary();
+    }
+
+    [TestMethod]
+    public async Task MountainCrush_RaisesMinedMaterials_ButNotGoldOrOtherQuests()
+    {
+        Give("Geologist", "Mountain Crush");
+
+        Assert.AreEqual(15, (await FinishAsync(Quest("Mine Iron Ore"), Owner))["Iron Ore"]);
+        Assert.AreEqual(10, (await FinishAsync(Quest("Mine Iron Ore"), Other))["Iron Ore"], "Only the hero with the cadence.");
+        var scrap = await FinishAsync(Quest("Scavenge Scrap"), Owner);
+        Assert.AreEqual((3, 50), (scrap["Iron Ore"], scrap["Gold"]));
+        Assert.AreEqual(10, (await FinishAsync(Quest("Chop Wood"), Owner))["Log"]);
+    }
+
+    [TestMethod]
+    public async Task MountainCrush_LeavesOneTimeRewardsAlone()
+    {
+        Give("Geologist", "Mountain Crush");
+        var once = Quest("Mine Iron Ore");
+        once = new QuestData(once.Quest, Content.QuestDetails[once.Quest] with { Type = QuestType.Single });
+        Assert.AreEqual(10, (await FinishAsync(once, Owner))["Iron Ore"]);
+    }
+
+    [TestMethod]
+    public async Task MountainCrush_AddsUpWithEssenceHarvest()
+    {
+        Give("Geologist", "Mountain Crush");
+        Give("Mythril Weaver", "Essence Harvest");
+        // 25% and 50% of 20, on top of the 20.
+        Assert.AreEqual(35, (await FinishAsync(Quest("Shatter the Crystals"), Owner))["Crystal Shards"]);
+    }
+
+    [TestMethod]
+    public void MasterSlayer_ShortensHuntsOnly()
+    {
+        Give("Slayer", "Master Slayer");
+
+        Assert.AreEqual(30, ResourceManager.GetTaskDurationSeconds(Quest("Hunt Bats"), Other));
+        Assert.AreEqual(23, ResourceManager.GetTaskDurationSeconds(Quest("Hunt Bats"), Owner));
+        Assert.AreEqual(ResourceManager.GetTaskDurationSeconds(Quest("Chop Wood"), Other), ResourceManager.GetTaskDurationSeconds(Quest("Chop Wood"), Owner));
+    }
+
+    [TestMethod]
+    public void MassRefine_MakesThreeBatchesInTheTimeOfTwo_AtFullCost()
+    {
+        Give("Student", "Refine Fire");
+        Give("Mythril Weaver", "Mass Refine");
+        var recipe = FirstRecipe("Refine Fire");
+
+        foreach (var (stat, _) in TaskScaling.WorkshopSteps)
+        {
+            var normal = TaskScaling.GetDurationSeconds(recipe, stat);
+            Assert.AreEqual(2 * normal, 3 * TaskBonusService.Shorten(recipe, normal, 50), $"At {stat}.");
+        }
+
+        InventoryManager.Add(recipe.InputItem, recipe.Recipe.InputQuantity);
+        ResourceManager.StartQuest(recipe, Owner);
+        Assert.AreEqual(10, ResourceManager.ActiveQuests.Single().DurationSeconds);
+        Assert.AreEqual(0, InventoryManager.GetQuantity(recipe.InputItem));
+    }
+
+    [TestMethod]
+    public void Bonus_NeedsTheEquippedCadence()
+    {
+        ResourceManager.UnlockAbility("Slayer", "Master Slayer");
+        Assert.AreEqual(30, ResourceManager.GetTaskDurationSeconds(Quest("Hunt Bats"), Owner));
+        Assert.IsEmpty(ResourceManager.DescribeBonuses(Quest("Hunt Bats")));
+    }
+
+    [TestMethod]
+    public void Cards_ShowTheBonusBeforeAssigning()
+    {
+        Give("Slayer", "Master Slayer");
+        Give("Geologist", "Mountain Crush");
+        Give("Mythril Weaver", "Mass Refine");
+        Give("Student", "Refine Fire");
+
+        var hunt = RenderComponent<QuestCard>(p => p.Add(x => x.QuestData, Quest("Hunt Bats")));
+        Assert.AreEqual("Hunt", hunt.Find("[data-testid='quest-kind']").TextContent);
+        Assert.AreEqual("23 s", hunt.Find("[data-testid='quest-duration']").TextContent);
+        Assert.AreEqual($"{Owner.Name}: 23 s with Master Slayer", hunt.Find("[data-testid='hero-bonus']").TextContent);
+
+        var mine = RenderComponent<QuestCard>(p => p.Add(x => x.QuestData, Quest("Scavenge Scrap")));
+        Assert.AreEqual($"{Owner.Name}: 3 Iron Ore, 50 Gold with Mountain Crush", mine.Find("[data-testid='hero-bonus']").TextContent);
+
+        var craft = RenderComponent<RefinementCard>(p => p.Add(x => x.Refinement, FirstRecipe("Refine Fire")));
+        Assert.AreEqual("10 s", craft.Find("[data-testid='refinement-duration']").TextContent);
+        Assert.AreEqual($"{Owner.Name}: 10 s with Mass Refine", craft.Find("[data-testid='hero-bonus']").TextContent);
+    }
+}

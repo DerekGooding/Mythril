@@ -70,6 +70,7 @@ public sealed partial class WorldScreen
         var needs = quest.Requirements.Select(r => $"{r.Quantity} {r.Item.Name}")
             .Concat((quest.RequiredStats ?? []).Select(s => $"{s.Value} {s.Key}")).ToList();
         var parts = new List<string> { $"{quest.DurationSeconds} s", $"uses {quest.PrimaryStat}" };
+        if (quest.Kind is { } kind) parts.Insert(0, kind);
         if (needs.Count > 0) parts.Add("needs " + string.Join(", ", needs));
         if (quest.Rewards.Length > 0) parts.Add("gives " + string.Join(", ", quest.Rewards.Select(r => $"{r.Quantity} {r.Item.Name}")));
         return string.Join(" · ", parts);

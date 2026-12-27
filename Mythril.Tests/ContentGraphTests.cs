@@ -71,6 +71,22 @@ public class ContentGraphTests
             where !_statNames.Contains(stat)
             select $"{Id(quest)} uses unknown stat {stat}");
 
+    // An ability for a kind of quest that doesn't exist would do nothing, without an error.
+    [TestMethod]
+    public void QuestBonuses_AreForAKindThatQuestsHave()
+    {
+        var kinds = OfType("Quest").Where(q => q.GetProperty("data").TryGetProperty("kind", out _))
+            .Select(q => q.GetProperty("data").GetProperty("kind").GetString()!).ToHashSet();
+        AssertNone(
+            from ability in OfType("Ability")
+            where ability.TryGetProperty("effects", out _)
+            from effect in ability.GetProperty("effects").EnumerateArray()
+            where effect.GetProperty("Type").GetString() is nameof(EffectType.QuestSpeed) or nameof(EffectType.MaterialBonus)
+            let target = effect.TryGetProperty("Target", out var t) ? t.GetString() : null
+            where target == null || !kinds.Contains(target)
+            select $"{Id(ability)} helps with \"{target}\", which no quest is");
+    }
+
     private static IEnumerable<string> StatKeys(JsonElement data, string property) =>
         data.TryGetProperty(property, out var stats) && stats.ValueKind == JsonValueKind.Object
             ? stats.EnumerateObject().Select(s => s.Name)

@@ -200,13 +200,15 @@ Each spell can only be on one stat of one hero, and three heroes have 15 stats t
 | Tempest | Speed 220, Magic 230 | Compound Magic |
 | Radiance | Spirit 255, Magic 200 | Compound Magic |
 
-### Abilities that do nothing today
+### Abilities that did nothing before
 
-| Ability | Planned effect |
+Built on 2026-12-27.
+
+| Ability | Effect |
 |---|---|
-| Mountain Crush (Geologist) | This hero's quests in mines give 50% more materials |
-| Master Slayer (Slayer) | This hero finishes hunts 25% faster |
-| Mass Refine (Mythril Weaver) | This hero's workshop runs make three batches in the time of two |
+| Mountain Crush (Geologist) | This hero's repeatable mining quests give 50% more materials, but not more gold |
+| Master Slayer (Slayer) | This hero finishes hunts in 25% less time |
+| Mass Refine (Mythril Weaver) | This hero makes three workshop batches in the time of two, each at its full cost |
 
 ## Where each stage's new thing opens
 

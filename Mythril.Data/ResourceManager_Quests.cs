@@ -74,11 +74,30 @@ public partial class ResourceManager
         if (item is TravelTask travel) return Math.Max(1, travel.BaseDurationSeconds);
 
         var duration = TaskScaling.GetDurationSeconds(item, JunctionManager.GetStatValue(character, item.PrimaryStat));
+        duration = TaskBonusService.Shorten(item, duration, TaskBonusService.GetTimeBonus(_gameStore.State, _content, character.Name, item).Percent);
         if (item is not QuestData quest) return duration;
 
         var location = GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character);
         var speedAura = LocationAuraService.GetAuraBonus(_gameStore.State, _content, location, LocationAuraService.QuestSpeedTarget);
         return LocationAuraService.GetBoostedDuration(duration, speedAura);
+    }
+
+    /// <summary>What the quest pays this character once they are at its location, with their current bonuses and auras.</summary>
+    public ItemQuantity[] GetRewards(QuestData quest, Character character) => TaskBonusService.GetRewards(
+        _gameStore.State, _content, character.Name, quest, GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character));
+
+    /// <summary>For each hero whose abilities help with this task, what it takes or gives them.</summary>
+    public IReadOnlyList<string> DescribeBonuses(IGameTask task)
+    {
+        var notes = new List<string>();
+        foreach (var hero in Characters)
+        {
+            if (TaskBonusService.GetTimeBonus(_gameStore.State, _content, hero.Name, task) is { Percent: > 0 } time)
+                notes.Add($"{hero.Name}: {GetTaskDurationSeconds(task, hero)} s with {time.Ability}");
+            if (task is QuestData quest && TaskBonusService.GetMaterialBonus(_gameStore.State, _content, hero.Name, task) is { Percent: > 0 } more)
+                notes.Add($"{hero.Name}: {string.Join(", ", GetRewards(quest, hero).Select(r => $"{r.Quantity} {r.Item.Name}"))} with {more.Ability}");
+        }
+        return notes;
     }
 
     public void CancelQuest(QuestProgress progress)

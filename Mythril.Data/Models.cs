@@ -43,6 +43,12 @@ public enum EffectType
     StatBoost,
     TravelReduction,
     LocationAura,
+    /// <summary>The hero takes Value percent less time for quests of the kind in Target.</summary>
+    QuestSpeed,
+    /// <summary>The hero brings back Value percent more materials from repeatable quests of the kind in Target.</summary>
+    MaterialBonus,
+    /// <summary>The hero makes Value percent more workshop batches in the same time.</summary>
+    WorkshopSpeed,
 }
 
 public record EffectDefinition(EffectType Type, int Value, string? Target = null);
@@ -142,7 +148,8 @@ public readonly record struct QuestDetail(
     string PrimaryStat = "Vitality",
     Dictionary<string, int>? RequiredStats = null,
     Dictionary<string, int>? StatRewards = null,
-    EffectDefinition[]? Effects = null);
+    EffectDefinition[]? Effects = null,
+    string? Kind = null);
 
 public readonly record struct Recipe(int InputQuantity, Item OutputItem, int OutputQuantity, ItemQuantity[]? AdditionalInputs = null);
 
