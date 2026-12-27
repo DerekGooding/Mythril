@@ -20,7 +20,7 @@
     background-color: var(--card-bg);
 }
 
-    .refinement-group.locked {
+    .refinement-group.locked .recipe-grid {
         opacity: 0.6;
         filter: grayscale(0.5);
         background-color: rgba(0, 0, 0, 0.05);

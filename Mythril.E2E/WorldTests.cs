@@ -439,4 +439,28 @@ public class WorldTests : WorldTestBase
                 return colours.size;
             }
             """);
+
+    /// <summary>A short quest can end while its hero still walks the last steps on the screen.</summary>
+    [TestMethod]
+    public async Task HeroWhoseTaskEndsOnTheRoad_StillArrives()
+    {
+        var page = await OpenWorldAsync(phone: false);
+        await page.EvaluateAsync(
+            """
+            async () => {
+                const { update } = await import('./js/world.js');
+                const hero = (name, location, task) => ({ name, label: name, color: '#fff', location, cadences: [], task, isWaiting: false });
+                const send = (location, task) => update({ scene: null, region: null, isRestored: true, unlocked: ['Village', 'Greenwood Forest'],
+                    heroes: [hero('Protagonist', location, task), hero('Wifu', 'Village', null), hero('Himbo', 'Village', null)] });
+                // Three times, because the page's own state can come in between.
+                for (let i = 0; i < 3; i++) {
+                    send('Village', { id: `walk ${i}-False`, name: 'Hunt Goblins', from: 'Village', to: 'Greenwood Forest', elapsed: 9.8, duration: 10 });
+                    await new Promise(done => setTimeout(done, 50));
+                    send('Greenwood Forest', null);
+                    await new Promise(done => setTimeout(done, 250));
+                }
+            }
+            """);
+        await AssertHealthyAsync(page);
+    }
 }

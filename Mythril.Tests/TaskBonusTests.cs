@@ -137,6 +137,9 @@ public class TaskBonusTests : BunitTestBase
     private AngleSharp.Dom.IElement NeedsOf(string quest) =>
         RenderComponent<Mythril.Blazor.World.QuestDetails>(p => p.Add(d => d.Quest, Quest(quest))).Find("[data-testid='quest-needs']");
 
+    // A pin and the quest itself have to agree on what is missing.
+    private IEnumerable<GoalNeed> PinnedStats(string quest) => ResourceManager.GetNeeds(Quest(quest)).Where(n => n.Hero is not null);
+
     [TestMethod]
     public void Needs_CountBastion_LikeTheQuestItself()
     {
@@ -147,6 +150,7 @@ public class TaskBonusTests : BunitTestBase
         var needs = NeedsOf("Open the Locked Wing").TextContent;
         Assert.Contains("72 Vitality", needs);
         Assert.DoesNotContain("your best is", needs);
+        Assert.AreEqual(new GoalNeed("Vitality", 72, 72, Owner), PinnedStats("Open the Locked Wing").Single());
     }
 
     [TestMethod]
@@ -155,9 +159,11 @@ public class TaskBonusTests : BunitTestBase
         Raise(Owner, "Speed", 200);
         Raise(Other, "Spirit", 130);
         Assert.Contains("all on one hero", NeedsOf("Step Through").TextContent);
+        Assert.IsFalse(PinnedStats("Step Through").All(n => n.IsMet));
 
         Raise(Owner, "Spirit", 130);
         Assert.DoesNotContain("all on one hero", NeedsOf("Step Through").TextContent);
+        Assert.IsTrue(PinnedStats("Step Through").All(n => n.IsMet && n.Hero == Owner));
     }
 
     [TestMethod]

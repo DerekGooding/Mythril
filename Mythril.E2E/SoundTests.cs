@@ -349,10 +349,25 @@ public class SoundTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await page.WaitForTimeoutAsync(1000);
         Assert.IsFalse(await page.EvaluateAsync<bool>("() => sounds.some(s => s.loop)"), "The map is quiet.");
+        await page.EvaluateAsync(
+            """
+            () => {
+                window.targets = [];
+                const original = AudioParam.prototype.setTargetAtTime;
+                AudioParam.prototype.setTargetAtTime = function (value, at, ...args) {
+                    targets.push([value, at]);
+                    return original.call(this, value, at, ...args);
+                };
+            }
+            """);
 
         await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone);
         await page.WaitForFunctionAsync("() => sounds.some(s => s.loop)");
         CollectionAssert.Contains(_requests, "forest.mp3");
+        var volumes = await page.EvaluateAsync<double[][]>("() => targets");
+        Assert.HasCount(2, volumes);
+        Assert.IsLessThan(volumes[0][0], volumes[1][0], "It gets quieter");
+        Assert.IsGreaterThan(volumes[0][1] + 3, volumes[1][1], "once the player has noticed it.");
         Assert.IsEmpty(Music, "The music is off.");
         await AssertHealthyAsync(page);
     }

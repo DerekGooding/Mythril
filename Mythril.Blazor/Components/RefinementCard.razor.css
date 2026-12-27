@@ -48,6 +48,12 @@
     margin-top: 2px;
 }
 
+.hero-bonus {
+    margin-top: 2px;
+    color: #a8c983;
+    font-size: 0.75rem;
+}
+
 .input {
     white-space: nowrap;
     overflow: hidden;

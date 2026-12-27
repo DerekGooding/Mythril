@@ -32,7 +32,7 @@
             {
                 var have = Resources.Inventory.GetQuantity(need.Item);
                 var isMissing = have < need.Quantity && !isPaid;
-                <span @key="need.Item.Name" class="@(isMissing ? "missing" : "")">@need.Quantity @need.Item.Name@(isMissing ? $" (you have {have})" : "")</span>
+                <span @key="need.Item.Name" class="@(isMissing ? "missing" : "")">@need.Quantity @need.Item.Name@(isMissing ? $" (you have {have}{LimitOf(need)})" : "")</span>
             }
             @foreach (var need in soloStats)
             {
@@ -61,9 +61,18 @@
 @code {
     [Parameter, EditorRequired] public QuestData Quest { get; set; }
 
+    /// <summary>More magic than anybody can hold is out of reach until the limit goes up, however much the player refines.</summary>
+    private string LimitOf(ItemQuantity need) =>
+        need.Item.ItemType == ItemType.Spell && need.Quantity > Resources.Inventory.MagicCapacity ? $" and can hold {Resources.Inventory.MagicCapacity}" : "";
+
     private ResourceManager Resources => ViewModel.Resources;
 
-    private string Unlocks => string.Join(" and a new ", Resources.GetForwardUnlocks(Quest.Quest).Select(u => u.Replace("unlock new ", "")));
+    private string Unlocks => Resources.GetForwardUnlocks(Quest.Quest).Select(u => u.Replace("unlock new ", "")).ToList() switch
+    {
+        [] => "",
+        [var only] => only,
+        [.. var most, var last] => $"{string.Join(", ", most)} and {last}",
+    };
 
     private string Seconds
     {

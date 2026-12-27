@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace Mythril.Data;
 
 public partial class ResourceManager
@@ -18,12 +20,18 @@ public partial class ResourceManager
             unlocks.Add("unlock new cadence");
         }
 
-        // 3. Check if this quest unlocks any locations
-        if (_locations.All.Any(l => l.RequiredQuest == quest.Name))
+        // 3. Check if this quest brings the first quest to any locations. They can become usable before there is something to do.
+        var before = _gameStore.State.CompletedQuests;
+        var after = before.Add(quest.Name);
+        if (_locations.All.Any(l => HasQuestAfter(l, after) && !HasQuestAfter(l, before)))
         {
             unlocks.Add("unlock new location");
         }
 
         return [.. unlocks.Distinct()];
     }
+
+    private bool HasQuestAfter(Location location, ImmutableHashSet<string> completed) =>
+        (string.IsNullOrEmpty(location.RequiredQuest) || completed.Contains(location.RequiredQuest))
+        && location.Quests.Any(q => _questUnlocks[q].All(required => completed.Contains(required.Name)));
 }

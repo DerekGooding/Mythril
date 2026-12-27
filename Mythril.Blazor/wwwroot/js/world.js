@@ -296,7 +296,8 @@ function mapHeroes(seconds) {
         const trip = trips.get(hero.name);
         const [x, y] = trip ? trip.at : placeOf(hero.location).spots[index];
         // The progress bar of a hero who stands still can wait for the next snapshot.
-        const moving = !!trip && (trip.walked < trip.goal || isRunning(task, seconds));
+        // The task can be over before a hero has caught up with it.
+        const moving = !!trip && (trip.walked < trip.goal || (!!task && isRunning(task, seconds)));
         return { ...hero, x: Math.round(x), y: Math.round(y), bar: barOf(task, seconds), moving, facing: moving ? facingOf(trip) : null };
     });
 }
