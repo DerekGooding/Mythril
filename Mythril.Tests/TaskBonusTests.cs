@@ -131,6 +131,35 @@ public class TaskBonusTests : BunitTestBase
         Assert.Contains($"{ResourceManager.GetHeroName(Owner)}: 23 s with Master Slayer", hunt);
     }
 
+    private void Raise(Character hero, string stat, int to) =>
+        GameStore.Dispatch(new AddStatBoostAction(hero.Name, stat, to - JunctionManager.GetStatValue(hero, stat)));
+
+    private AngleSharp.Dom.IElement NeedsOf(string quest) =>
+        RenderComponent<Mythril.Blazor.World.QuestDetails>(p => p.Add(d => d.Quest, Quest(quest))).Find("[data-testid='quest-needs']");
+
+    [TestMethod]
+    public void Needs_CountBastion_LikeTheQuestItself()
+    {
+        Give("The Sentinel", "Bastion");
+        Raise(Owner, "Vitality", 72); // 80 less a tenth
+
+        Assert.IsTrue(ResourceManager.MeetsRequirements(Quest("Open the Locked Wing"), Owner));
+        var needs = NeedsOf("Open the Locked Wing").TextContent;
+        Assert.Contains("72 Vitality", needs);
+        Assert.DoesNotContain("your best is", needs);
+    }
+
+    [TestMethod]
+    public void Needs_SayWhenOneHeroMustHaveEveryStat()
+    {
+        Raise(Owner, "Speed", 200);
+        Raise(Other, "Spirit", 130);
+        Assert.Contains("all on one hero", NeedsOf("Step Through").TextContent);
+
+        Raise(Owner, "Spirit", 130);
+        Assert.DoesNotContain("all on one hero", NeedsOf("Step Through").TextContent);
+    }
+
     [TestMethod]
     public void Cards_ShowTheBonusBeforeAssigning()
     {

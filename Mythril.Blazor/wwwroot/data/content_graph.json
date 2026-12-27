@@ -15,7 +15,7 @@
     "type": "Item",
     "name": "Potion",
     "data": {
-      "description": "Restores a small amount of health.",
+      "description": "A small, bitter tonic. Hard fights and long training use up plenty of them.",
       "item_type": "Consumable",
       "augments": [
         {
@@ -32,7 +32,7 @@
     "type": "Item",
     "name": "Basic Gem",
     "data": {
-      "description": "Is refined into the primary elemental magic.",
+      "description": "A rough stone with a warm core. It can be refined into fire magic or sold.",
       "item_type": "Material"
     },
     "in_edges": {},
@@ -109,7 +109,7 @@
     "type": "Item",
     "name": "Moonberry",
     "data": {
-      "description": "A glowing berry from the Whispering Woods.",
+      "description": "A glowing berry from Greenwood Forest.",
       "item_type": "Consumable"
     },
     "in_edges": {},
@@ -576,7 +576,7 @@
     "type": "Item",
     "name": "Root Note",
     "data": {
-      "description": "The lowest of the five notes. It hums quietly when it is held.",
+      "description": "The first of the five notes. It hums quietly when it is held.",
       "item_type": "KeyItem"
     },
     "in_edges": {},
@@ -874,7 +874,7 @@
     "type": "Stat",
     "name": "Strength",
     "data": {
-      "description": "Determines the physical power of a character."
+      "description": "Tasks that use Strength finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -884,7 +884,7 @@
     "type": "Stat",
     "name": "Vitality",
     "data": {
-      "description": "Affects the robust physical defense of a character."
+      "description": "Tasks that use Vitality finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -894,7 +894,7 @@
     "type": "Stat",
     "name": "Magic",
     "data": {
-      "description": "Influences the effectiveness of magical abilities."
+      "description": "Tasks that use Magic finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -904,7 +904,7 @@
     "type": "Stat",
     "name": "Speed",
     "data": {
-      "description": "Determines the frequency of character actions."
+      "description": "Tasks that use Speed finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -914,7 +914,7 @@
     "type": "Stat",
     "name": "Spirit",
     "data": {
-      "description": "The ability to defend against magical afflictions."
+      "description": "Tasks that use Spirit finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -1329,7 +1329,7 @@
     "type": "Quest",
     "name": "Mine Iron Ore",
     "data": {
-      "description": "Extract precious metals from the earth.",
+      "description": "Dig iron ore out of the old tunnels.",
       "duration": 58,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
@@ -2472,7 +2472,7 @@
     "type": "Quest",
     "name": "Power the Forge",
     "data": {
-      "description": "Channel intense fire magic to reignite the ancient Mythril Forge.",
+      "description": "Feed the small forge with fire magic until it gives up another spark.",
       "duration": 180,
       "quest_type": "Recurring",
       "primary_stat": "Magic",
@@ -3307,7 +3307,7 @@
     "type": "Quest",
     "name": "Breach the Rift",
     "data": {
-      "description": "Tear open a stable passage into the Void Rift.",
+      "description": "The rift is already open. Hold it steady long enough to walk in.",
       "story": "On the other side, the colours stop after a few steps. So does the sound.",
       "duration": 300,
       "quest_type": "Single",
@@ -6358,7 +6358,7 @@
     "type": "Ability",
     "name": "Refine Life",
     "data": {
-      "description": "Refine ancient components into life magic",
+      "description": "Refine Ancient Bark, Luminous Algae or Solar Essence into healing magic",
       "primary_stat": "Magic",
       "metadata": {}
     },
@@ -6377,7 +6377,7 @@
     "type": "Ability",
     "name": "Synthesis I",
     "data": {
-      "description": "Master the art of compounding elemental spells into Tier 2 magic",
+      "description": "Strengthens fire, ice, lightning, earth and water spells to Tier II",
       "primary_stat": "Magic",
       "metadata": {}
     },
@@ -7088,7 +7088,7 @@
     "type": "Ability",
     "name": "Refine Life",
     "data": {
-      "description": "Refine ancient components into life magic",
+      "description": "Refine Ancient Bark, Luminous Algae or Solar Essence into healing magic",
       "primary_stat": "Vitality",
       "metadata": {}
     },
