@@ -61,6 +61,7 @@ A cadence is a job. Most come from quests. A few appear when one hero's stats ar
 
 - **Equip** a cadence to let a hero use its abilities. A hero can have several, but each cadence can be with only one hero at a time.
 - **Research** its abilities with the items they cost. Any free hero can do the research, but only the hero with the cadence equipped can use the ability.
+- An ability called **???** costs something you haven't found yet. Once you have found all of it, you can read what it does.
 - The newest of a hero's cadences decides their outfit.
 
 ## The Workshop

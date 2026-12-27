@@ -9,7 +9,7 @@ public sealed record ItemSource(IGameTask Task, int Quantity, string Place, bool
 /// <summary>What there is to do, and where to get what it needs.</summary>
 public partial class ResourceManager
 {
-    /// <summary>What gives an item, as far as the player has got: quests that are open now and recipes of cadences they have.</summary>
+    /// <summary>What gives an item, as far as the player has got: quests that are open now and recipes of cadences they have. A recipe that still is a secret isn't given away.</summary>
     public IReadOnlyList<ItemSource> GetSources(string item)
     {
         var quests =
@@ -23,7 +23,7 @@ public partial class ResourceManager
             from entry in _refinements.ByKey
             from recipe in entry.Value.Recipes
             where recipe.Value.OutputItem.Name == item
-            let teachers = UnlockedCadences.Where(c => c.Abilities.Any(a => a.Ability.Name == entry.Key.Name)).Select(c => c.Name).ToList()
+            let teachers = UnlockedCadences.Where(c => c.Abilities.Any(a => a.Ability.Name == entry.Key.Name && !IsUnknown(a))).Select(c => c.Name).ToList()
             where teachers.Count > 0
             let known = teachers.Where(c => UnlockedAbilities.Contains($"{c}:{entry.Key.Name}")).ToList()
             select new ItemSource(new RefinementData(entry.Key, recipe.Key, recipe.Value, entry.Value.PrimaryStat), recipe.Value.OutputQuantity,

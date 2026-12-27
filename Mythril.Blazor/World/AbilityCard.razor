@@ -1,0 +1,62 @@
+@using Mythril.Data
+@inject ResourceManager Resources
+
+@* An ability that a cadence teaches. One that costs something the player hasn't come across yet keeps its secret. *@
+@{
+    var isLearned = Resources.UnlockedAbilities.Contains($"{Unlock.CadenceName}:{Unlock.Name}");
+    var isUnknown = Resources.IsUnknown(Unlock);
+    var isRunning = Resources.IsInProgress(Unlock);
+    var canPick = !isLearned && !isUnknown && !isRunning;
+}
+<article class="ability @(isUnknown ? "unknown" : isLearned ? "learned" : "")" data-testid="@(isUnknown ? "ability-unknown" : "ability-known")"
+         data-world-pick="@(canPick ? Pick.Offer(Unlock) : null)">
+    <header>
+        <h4>@(isUnknown ? "???" : Unlock.Name)@if (isLearned) {<span class="done"> · learned</span>}</h4>
+        @if (canPick)
+        {
+            <PickHandle Thing="Unlock" Verb="Research" />
+        }
+        @if (!isLearned && !isUnknown)
+        {
+            <PinButton Goal="Unlock" />
+        }
+    </header>
+    <p>@(isUnknown ? "You haven't found everything it needs." : Unlock.Ability.Description)</p>
+    @if (isRunning)
+    {
+        <p class="done">Being researched</p>
+    }
+    else if (!isLearned)
+    {
+        @if (!isUnknown)
+        {
+            var (time, who) = WorldScreen.DescribeFastest(Resources, Unlock);
+            <p class="time" data-testid="ability-time">@time to research@(who) · more @Unlock.PrimaryStat makes it faster</p>
+        }
+        <ul>
+            @foreach (var need in Unlock.Requirements ?? [])
+            {
+                var have = Resources.Inventory.GetQuantity(need.Item);
+                <li @key="need.Item.Name" class="@(have >= need.Quantity ? "done" : "")">
+                    @if (Resources.IsDiscovered(need.Item.Name))
+                    {
+                        <ItemSprite Name="@need.Item.Name" />
+                        <span>@have / @need.Quantity @need.Item.Name</span>
+                    }
+                    else
+                    {
+                        <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" role="img" aria-label="Something you haven't found">
+                            <path fill="#0c0b12" d="M1 0h14v16H1zM0 1h16v14H0z" /><path fill="#2e2b42" d="M1 1h14v14H1z" /><path fill="#47466b" d="M1 1h14v1H1zM1 1h1v14H1z" />
+                            <path fill="#8a8aa8" d="M6 3h4v2H6zM5 4h2v2H5zM9 4h2v4H9zM7 7h3v2H7zM7 8h2v2H7zM7 11h2v2H7z" />
+                        </svg>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public CadenceUnlock Unlock { get; set; }
+    [CascadingParameter] public WorldPick Pick { get; set; } = null!;
+}
