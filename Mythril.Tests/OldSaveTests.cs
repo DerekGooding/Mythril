@@ -92,6 +92,27 @@ public class OldSaveTests
     }
 
     [TestMethod]
+    public async Task OldSave_GetsThePaceNoteUntilItIsClosed()
+    {
+        await LoadAsync("mid-game.json");
+        Assert.IsFalse(_game.Resources.HasSeenPaceNote);
+
+        await _dashboard.TickOnceAsync(1);
+        Assert.IsFalse(_game.Resources.HasSeenPaceNote, "Playing on without closing it doesn't count.");
+
+        await _dashboard.ClosePaceNoteAsync();
+        Assert.IsTrue(_game.Resources.HasSeenPaceNote);
+    }
+
+    [TestMethod]
+    public async Task ResetGame_ShowsNoPaceNote()
+    {
+        await LoadAsync("mid-game.json");
+        await _dashboard.ResetGameAsync();
+        Assert.IsTrue(_game.Resources.HasSeenPaceNote);
+    }
+
+    [TestMethod]
     public async Task RepeatingQuest_StopsWithAMessage_WhenItsRequirementRose()
     {
         // This hero has 30 Strength: enough for Hunt Sand-Sharks before the redesign, when it needed 20, but not for the 40 it needs now.

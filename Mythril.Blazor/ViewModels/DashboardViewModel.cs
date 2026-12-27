@@ -60,6 +60,13 @@ public sealed class DashboardViewModel(
         NotifyChanged();
     }
 
+    public async Task ClosePaceNoteAsync()
+    {
+        resourceManager.MarkPaceNoteSeen();
+        NotifyChanged();
+        await persistenceService.SaveAsync();
+    }
+
     public void SelectTab(string tab)
     {
         resourceManager.ActiveTab = tab;

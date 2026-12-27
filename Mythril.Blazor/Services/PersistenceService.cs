@@ -63,6 +63,7 @@ public class PersistenceService(
             HasUnseenWorkshop = state.HasUnseenWorkshop,
             CurrentTime = state.CurrentTime,
             IsTestMode = state.IsTestMode,
+            HasSeenPaceNote = state.HasSeenPaceNote,
             ActiveTab = state.ActiveTab,
             LastSaveTime = DateTime.Now,
             CharacterStatBoosts = state.CharacterPermanentStatBoosts.ToDictionary(k => k.Key, v => v.Value.ToDictionary(ik => ik.Key, iv => iv.Value)),
@@ -170,7 +171,8 @@ public class PersistenceService(
             HasUnseenCadence: saveData.HasUnseenCadence,
             HasUnseenWorkshop: saveData.HasUnseenWorkshop,
             ActiveTab: saveData.ActiveTab,
-            CharacterLocations: saveData.CharacterLocations.ToImmutableDictionary()
+            CharacterLocations: saveData.CharacterLocations.ToImmutableDictionary(),
+            HasSeenPaceNote: saveData.HasSeenPaceNote
         );
 
         gameStore.Dispatch(new SetStateAction(state));

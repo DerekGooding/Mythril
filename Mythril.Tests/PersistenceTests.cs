@@ -72,6 +72,15 @@ public class PersistenceTests : BunitTestBase
     }
 
     [TestMethod]
+    public async Task ClosedPaceNote_StaysClosedAfterReload()
+    {
+        // The field defaults to false in a save, so the test above would pass if it were never written.
+        Assert.IsTrue(ResourceManager.HasSeenPaceNote, "A new game has no note to show.");
+        await ReloadGameAsync();
+        Assert.IsTrue(ResourceManager.HasSeenPaceNote);
+    }
+
+    [TestMethod]
     public async Task AutoQuest_WaitingForResourcesAtSave_ResumesAfterReload()
     {
         var hero = ResourceManager.Characters[0];
@@ -187,6 +196,7 @@ public class PersistenceTests : BunitTestBase
                 })],
             AutoQuestEnabled = GameState.Initial.AutoQuestEnabled.Add(hero.Name, true),
             LastFinishedActivity = GameState.Initial.LastFinishedActivity.Add($"{hero.Name}_0", SandboxContent.ChopWood),
+            HasSeenPaceNote = false,
             StarredRecipes = ["a starred recipe"],
             UnlockedLocationNames = ["Starting Area", "Forest"],
             UnlockedCadenceNames = [SandboxContent.Recruit],

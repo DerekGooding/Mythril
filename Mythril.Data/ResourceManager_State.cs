@@ -85,6 +85,10 @@ public partial class ResourceManager
 
     public void ToggleRecipeStar(string recipeKey) => _gameStore.Dispatch(new ToggleRecipeStarAction(recipeKey));
 
+    public bool HasSeenPaceNote => _gameStore.State.HasSeenPaceNote;
+
+    public void MarkPaceNoteSeen() => _gameStore.Dispatch(new MarkPaceNoteSeenAction());
+
     public bool IsTestMode
     {
         get => _gameStore.State.IsTestMode;

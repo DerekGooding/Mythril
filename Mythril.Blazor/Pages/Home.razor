@@ -9,6 +9,7 @@
      style="outline: none;">
 
     <HelpOverlay IsVisible="ViewModel.ShowHelp" OnClose="ViewModel.CloseHelp" />
+    <PaceNote IsVisible="!ViewModel.Resources.HasSeenPaceNote" OnClose="ViewModel.ClosePaceNoteAsync" />
 
     <DashboardHeader CurrentTimeFormatted="@ViewModel.Resources.CurrentTimeFormatted"
                      IsAuthenticated="ViewModel.Auth.IsAuthenticated"

@@ -33,6 +33,7 @@ public record ClearHighlightedPathAction() : IGameAction;
 public record FinishQuestAction(QuestProgress Progress) : IGameAction;
 public record SetActiveTabAction(string TabName) : IGameAction;
 public record SetUnseenFlagsAction(bool Cadence, bool Workshop) : IGameAction;
+public record MarkPaceNoteSeenAction : IGameAction;
 public record SetTestModeAction(bool IsTestMode) : IGameAction;
 public record MarkContentSeenAction(string ContentId) : IGameAction;
 public record SetCharacterLocationAction(string CharacterName, string LocationName) : IGameAction;
