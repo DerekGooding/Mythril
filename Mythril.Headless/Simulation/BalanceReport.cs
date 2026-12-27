@@ -1,0 +1,47 @@
+using System.Text;
+using Mythril.Data;
+
+namespace Mythril.Headless.Simulation;
+
+/// <summary>One simulated playthrough and the supply checks, for reading.</summary>
+public sealed class BalanceReport(GameContent content)
+{
+    public PartyRun Run { get; } = new PartySimulator(content).Run();
+    public List<string> UnlimitedLoop { get; } = Economy.FindUnlimitedLoop(content);
+    public List<string> RunsDry { get; } = Economy.FindActivitiesThatRunDry(content);
+
+    private static string Minutes(double? seconds) => seconds is { } s ? $"{s / 60:F1}" : "never";
+
+    public string ToMarkdown()
+    {
+        var text = new StringBuilder();
+        text.AppendLine("# Balance report");
+        text.AppendLine();
+        text.AppendLine($"- End quest finished after {Minutes(Run.EndSeconds)} minutes");
+        text.AppendLine($"- Every quest and ability done after {Minutes(Run.EverythingSeconds)} minutes");
+        var active = Run.Totals.Values.Where(t => t.IsOneTime).Sum(t => t.WorkerSeconds) / Run.Totals.Values.Sum(t => t.WorkerSeconds);
+        text.AppendLine($"- {active:P0} of the work was one-time quests and research; the rest was repeatable or travel");
+        text.AppendLine($"- The player made {Run.Actions.Count(a => a is { IsRepeat: false })} choices, not counting repeats");
+        if (Run.Unfinished.Count > 0) text.AppendLine($"- **Never finished:** {string.Join(", ", Run.Unfinished)}");
+        text.AppendLine($"- Unlimited loop: {(UnlimitedLoop.Count > 0 ? $"**{string.Join(" + ", UnlimitedLoop)}**" : "none")}");
+        text.AppendLine($"- Repeatable work that runs out of ingredients: {(RunsDry.Count > 0 ? string.Join(", ", RunsDry) : "none")}");
+
+        text.AppendLine("\n## Longest waits for something new\n\n| From | To | Minutes |\n|---|---|---|");
+        foreach (var (from, to) in Run.Gaps().Take(10)) text.AppendLine($"| {Minutes(from)} | {Minutes(to)} | {Minutes(to - from)} |");
+
+        text.AppendLine($"\n## Best stats in the party\n\n| Minute | Task slots | {string.Join(" | ", content.Stats.All.Select(s => s.Name))} |");
+        text.AppendLine($"|---|---|{string.Concat(content.Stats.All.Select(_ => "---|"))}");
+        foreach (var group in Run.Stats.GroupBy(s => (int)(s.Seconds / 300)))
+        {
+            var sample = group.Last();
+            text.AppendLine($"| {Minutes(sample.Seconds)} | {sample.TaskSlots} | {string.Join(" | ", content.Stats.All.Select(s => sample.BestStats[s.Name]))} |");
+        }
+
+        text.AppendLine("\n## First time each thing appeared\n\n| Minute | Kind | Name |\n|---|---|---|");
+        foreach (var m in Run.Milestones) text.AppendLine($"| {Minutes(m.Seconds)} | {m.Kind} | {m.Name} |");
+
+        text.AppendLine("\n## Where the work went\n\n| Task | Runs | Worker minutes |\n|---|---|---|");
+        foreach (var (name, total) in Run.Totals.OrderByDescending(t => t.Value.WorkerSeconds)) text.AppendLine($"| {name} | {total.Runs} | {Minutes(total.WorkerSeconds)} |");
+        return text.ToString();
+    }
+}

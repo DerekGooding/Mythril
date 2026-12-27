@@ -1,0 +1,169 @@
+using Mythril.Data;
+
+namespace Mythril.Headless.Simulation;
+
+/// <summary>
+/// Plays the game with three heroes working at once. Every rule (costs, durations, travel, stat gates, junctions, auras,
+/// unlocks) is applied by the game's own <see cref="ResourceManager"/>; this class only makes the player's choices.
+/// The simulated player never hesitates and always knows the content, so real players take longer.
+/// </summary>
+public sealed partial class PartySimulator
+{
+    public const string DefaultEndQuest = "Defeat the Void Sovereign";
+
+    /// <summary>A finished task card waits this long before it pays out.</summary>
+    public const double PayoutDelaySeconds = 1.0;
+
+    /// <summary>Repeating a task passes through auto-quest, which starts it below zero.</summary>
+    public const double RepeatDelaySeconds = 1.5;
+
+    private readonly GameContent _content;
+    private readonly GameStore _store;
+    private readonly JunctionManager _junctions;
+    private readonly Character[] _heroes;
+    private readonly Dictionary<(string Hero, int Slot), double> _payAt = [];
+    private readonly Dictionary<(string Hero, int Slot), string> _lastTask = [];
+    private readonly HashSet<(MilestoneKind, string)> _seen = [];
+    private readonly List<Activity> _recipes;
+    private readonly PartyRun _run = new();
+
+    public string EndQuest { get; set; } = DefaultEndQuest;
+    public double TimeLimitSeconds { get; set; } = 100 * 3600;
+
+    /// <summary>How long the player takes to notice a free hero and choose something new. Repeats don't wait for it.</summary>
+    public double ReactionSeconds { get; set; }
+
+    /// <summary>The game being played. Tests set up its state before calling <see cref="Run"/>.</summary>
+    public ResourceManager Game { get; }
+
+    public PartySimulator(GameContent content)
+    {
+        _content = content;
+        _store = new GameStore(content);
+        var inventory = new InventoryManager(_store, content);
+        _junctions = new JunctionManager(_store, inventory, content);
+        Game = new ResourceManager(_store, content, _junctions, inventory, new PathfindingService(content));
+        Game.Initialize();
+        _heroes = Game.Characters;
+        _recipes = GetRecipes(content);
+    }
+
+    private double Now => _store.State.CurrentTime;
+
+    public PartyRun Run()
+    {
+        RecordProgress();
+        while (Now < TimeLimitSeconds)
+        {
+            EquipParty();
+            RecordProgress();
+            AssignIdleHeroes();
+
+            if (Game.ActiveQuests.Count == 0)
+            {
+                // The party may first have to change spells for a stat gate.
+                EquipParty();
+                AssignIdleHeroes();
+            }
+
+            var active = Game.ActiveQuests;
+            if (active.Count == 0) break;
+            var next = active.Min(q => _payAt[Key(q)]);
+            _run.IdleWorkerSeconds += (_heroes.Sum(Game.GetTaskLimit) - active.Count) * (next - Now);
+            Game.Tick(Math.Max(0, next - Now));
+
+            foreach (var done in Game.ActiveQuests.Where(q => _payAt[Key(q)] <= Now + 1e-6)) PayOut(done);
+            RecordProgress();
+
+            if (_run.EndSeconds == null && Game.IsCompleted(EndQuest)) _run.EndSeconds = Now;
+            if (GetUnfinished().Count == 0)
+            {
+                _run.EverythingSeconds = Now;
+                break;
+            }
+        }
+        _run.TotalSeconds = Now;
+        _run.Unfinished = GetUnfinished();
+        _run.FinalInventory = _store.State.Inventory.ToDictionary();
+        return _run;
+    }
+
+    private List<string> GetUnfinished() =>
+    [
+        .. _content.Quests.All.Select(q => q.Name).Where(q => !Game.IsCompleted(q)),
+        .. _content.Cadences.All.SelectMany(c => c.Abilities).Select(a => $"{a.CadenceName}:{a.Name}").Where(a => !_store.State.UnlockedAbilities.Contains(a))
+    ];
+
+    private static (string, int) Key(QuestProgress q) => (q.Character.Name, q.SlotIndex);
+
+    private void PayOut(QuestProgress progress)
+    {
+        _payAt.Remove(Key(progress));
+        // Arriving somewhere starts the waiting quest at once, so its timer has to be picked up here.
+        Game.ReceiveRewards(progress).GetAwaiter().GetResult();
+        TrackNewTasks(isRepeat: false);
+    }
+
+    private bool Start(IGameTask task, Character hero)
+    {
+        var used = Game.ActiveQuests.Where(q => q.Character.Name == hero.Name).Select(q => q.SlotIndex).ToHashSet();
+        var free = Enumerable.Range(0, Game.GetTaskLimit(hero)).Where(s => !used.Contains(s)).ToList();
+        if (free.Count == 0) return false;
+
+        var repeatSlot = free.FindIndex(s => _lastTask.GetValueOrDefault((hero.Name, s)) == task.Name);
+        var slot = repeatSlot >= 0 ? free[repeatSlot] : free[0];
+        var before = Game.ActiveQuests.Count;
+        Game.StartQuest(task, hero, repeatSlot >= 0 ? -RepeatDelaySeconds : -ReactionSeconds, slot);
+        if (Game.ActiveQuests.Count == before) return false;
+
+        _run.Actions.Add(new PlayerAction(Now, hero, task, slot, repeatSlot >= 0));
+        _lastTask[(hero.Name, slot)] = task.Name;
+        TrackNewTasks(repeatSlot >= 0);
+        return true;
+    }
+
+    private void TrackNewTasks(bool isRepeat)
+    {
+        foreach (var q in Game.ActiveQuests.Where(q => !_payAt.ContainsKey(Key(q))))
+        {
+            var seconds = q.DurationSeconds - q.SecondsElapsed + PayoutDelaySeconds;
+            _payAt[Key(q)] = Now + seconds;
+            _run.Starts.Add(new TaskStart(Now, q.Character.Name, q.SlotIndex, q.Name, q.DurationSeconds, isRepeat));
+
+            var name = q.Item is TravelTask ? "Travel" : q.Item is CadenceUnlock u ? $"Research {u.CadenceName}: {u.Name}" : q.Name;
+            if (!_run.Totals.TryGetValue(name, out var total))
+            {
+                var isOneTime = q.Item is CadenceUnlock || q.Item is QuestData { Type: not QuestType.Recurring };
+                _run.Totals[name] = total = new TaskTotal { IsOneTime = isOneTime };
+            }
+            total.Runs++;
+            total.WorkerSeconds += seconds;
+        }
+    }
+
+    // A change of equipment can make the game cancel tasks.
+    private void ForgetCancelledTasks()
+    {
+        var active = Game.ActiveQuests.Select(Key).ToHashSet();
+        foreach (var key in _payAt.Keys.Where(k => !active.Contains(k)).ToList()) _payAt.Remove(key);
+    }
+
+    private void RecordProgress()
+    {
+        var state = _store.State;
+        void Record(MilestoneKind kind, IEnumerable<string> names)
+        {
+            foreach (var name in names.Order(StringComparer.Ordinal))
+                if (_seen.Add((kind, name))) _run.Milestones.Add(new Milestone(Now, kind, name));
+        }
+        Record(MilestoneKind.Quest, state.CompletedQuests);
+        Record(MilestoneKind.Ability, state.UnlockedAbilities);
+        Record(MilestoneKind.Cadence, state.UnlockedCadenceNames);
+        // A location without quests isn't shown to the player.
+        Record(MilestoneKind.Location, Game.UsableLocations.Where(l => l.Quests.Count > 0).Select(l => l.Name));
+
+        var best = _content.Stats.All.ToDictionary(s => s.Name, s => _heroes.Max(h => _junctions.GetStatValue(h, s.Name)));
+        if (_run.Stats.Count == 0 || best.Any(b => _run.Stats[^1].BestStats[b.Key] != b.Value))
+            _run.Stats.Add(new StatSample(Now, best, _heroes.Sum(Game.GetTaskLimit)));
+    }
+}

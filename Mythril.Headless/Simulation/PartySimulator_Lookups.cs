@@ -1,0 +1,78 @@
+using Mythril.Data;
+
+namespace Mythril.Headless.Simulation;
+
+// The game's answers, remembered until something they depend on changes. Without this a run takes several times longer.
+public sealed partial class PartySimulator
+{
+    private readonly Dictionary<(string Task, string Hero), (int Seconds, bool IsAllowed)> _answers = [];
+    private int[] _answeredStats = [];
+    private (object Cadences, object Abilities, object Locations) _answeredState;
+
+    private readonly Dictionary<string, bool> _opensContent = [];
+    private object? _questsKnownFor;
+    private List<QuestData> _openQuests = [];
+    private List<Activity> _repeatable = [];
+
+    /// <summary>Every quest the player can see now, including recurring ones they have done before.</summary>
+    private List<QuestData> OpenQuests
+    {
+        get
+        {
+            LookUpQuests();
+            return _openQuests;
+        }
+    }
+
+    /// <summary>The open recurring quests and every recipe.</summary>
+    private List<Activity> Repeatable
+    {
+        get
+        {
+            LookUpQuests();
+            return _repeatable;
+        }
+    }
+
+    private void LookUpQuests()
+    {
+        if (ReferenceEquals(_questsKnownFor, _store.State.CompletedQuests)) return;
+        _questsKnownFor = _store.State.CompletedQuests;
+        _openQuests = [.. Game.UsableLocations.SelectMany(l => l.Quests).Select(q => new QuestData(q, Game.GetQuestDetails(q)))];
+        _repeatable = [.. _openQuests.Where(q => q.Type == QuestType.Recurring).Select(q => new Activity(q, q.Requirements, q.Rewards)), .. _recipes];
+    }
+
+    private bool OpensContent(QuestData quest)
+    {
+        if (!_opensContent.TryGetValue(quest.Name, out var opens))
+            _opensContent[quest.Name] = opens = Game.GetForwardUnlocks(quest.Quest).Count > 0;
+        return opens;
+    }
+
+    private int GetSeconds(IGameTask task, Character hero) => Ask(task, hero).Seconds;
+
+    /// <summary>Whether the hero has the stats or ability for the task. Doesn't look at its cost.</summary>
+    private bool IsAllowed(IGameTask task, Character hero) => Ask(task, hero).IsAllowed;
+
+    private void RefreshAnswers()
+    {
+        var state = _store.State;
+        var stats = _heroes.SelectMany(h => _content.Stats.All.Select(s => _junctions.GetStatValue(h, s.Name))).ToArray();
+        var isSame = ReferenceEquals(_answeredState.Cadences, state.AssignedCadences)
+            && ReferenceEquals(_answeredState.Abilities, state.UnlockedAbilities)
+            && ReferenceEquals(_answeredState.Locations, state.CharacterLocations)
+            && stats.AsSpan().SequenceEqual(_answeredStats);
+        if (isSame) return;
+        _answers.Clear();
+        _answeredStats = stats;
+        _answeredState = (state.AssignedCadences, state.UnlockedAbilities, state.CharacterLocations);
+    }
+
+    private (int Seconds, bool IsAllowed) Ask(IGameTask task, Character hero)
+    {
+        var key = (task is CadenceUnlock unlock ? $"{unlock.CadenceName}:{unlock.Name}" : task.Name, hero.Name);
+        if (!_answers.TryGetValue(key, out var answer))
+            _answers[key] = answer = (Game.GetTaskDurationSeconds(task, hero), Game.MeetsRequirements(task, hero));
+        return answer;
+    }
+}

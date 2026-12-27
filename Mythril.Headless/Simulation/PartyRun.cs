@@ -1,0 +1,52 @@
+using Mythril.Data;
+
+namespace Mythril.Headless.Simulation;
+
+public enum MilestoneKind { Quest, Ability, Cadence, Location }
+
+/// <summary>Something the player sees for the first time.</summary>
+public sealed record Milestone(double Seconds, MilestoneKind Kind, string Name);
+
+/// <summary>A task that was started. The seconds include travel and the pause before the task pays out.</summary>
+public sealed record TaskStart(double Seconds, string Character, int Slot, string Task, int DurationSeconds, bool IsRepeat);
+
+/// <summary>One thing the simulated player did: start a task, equip a cadence or junction a spell.</summary>
+public sealed record PlayerAction(double Seconds, Character Hero, IGameTask? Task = null, int Slot = 0, bool IsRepeat = false, Cadence? Cadence = null, Stat? Stat = null, Item? Spell = null);
+
+public sealed record StatSample(double Seconds, IReadOnlyDictionary<string, int> BestStats, int TaskSlots);
+
+public sealed class TaskTotal
+{
+    public int Runs { get; set; }
+    public double WorkerSeconds { get; set; }
+    public bool IsOneTime { get; init; }
+}
+
+/// <summary>What happened in one simulated playthrough.</summary>
+public sealed class PartyRun
+{
+    /// <summary>When the end quest was finished, or null if it never was.</summary>
+    public double? EndSeconds { get; set; }
+
+    /// <summary>When every quest was done and every ability was learned, or null if that never happened.</summary>
+    public double? EverythingSeconds { get; set; }
+
+    public double TotalSeconds { get; set; }
+    public double IdleWorkerSeconds { get; set; }
+    public List<Milestone> Milestones { get; } = [];
+    public List<PlayerAction> Actions { get; } = [];
+    public List<TaskStart> Starts { get; } = [];
+    public List<StatSample> Stats { get; } = [];
+    public Dictionary<string, TaskTotal> Totals { get; } = [];
+    public Dictionary<string, int> FinalInventory { get; set; } = [];
+
+    /// <summary>Quests and abilities the party never finished.</summary>
+    public List<string> Unfinished { get; set; } = [];
+
+    /// <summary>The longest stretches before the end quest in which nothing new happened, longest first.</summary>
+    public IEnumerable<(double From, double To)> Gaps()
+    {
+        var times = Milestones.Select(m => m.Seconds).Where(t => t <= (EndSeconds ?? TotalSeconds)).Prepend(0).Distinct().Order().ToList();
+        return times.Zip(times.Skip(1)).OrderByDescending(g => g.Second - g.First).Select(g => (g.First, g.Second));
+    }
+}
