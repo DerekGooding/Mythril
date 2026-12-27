@@ -11,6 +11,25 @@ public class PlayThroughTests : BunitTestBase
 {
     private Quest Quest(string name) => Content.Quests.All.First(q => q.Name == name);
 
+    /// <summary>.NET orders a set of names differently each time the game is opened, and the lists used to follow it.</summary>
+    [TestMethod]
+    public void Lists_KeepTheOrderOfTheContent()
+    {
+        string[] names = [.. Enumerable.Range(1, 12).Select(i => $"Thing {i}")];
+        Content.Cadences.Load(names.Select(n => new Cadence(n, "", [])));
+        Content.Items.Load(names.Select(n => new Item(n, "", ItemType.Spell)));
+        foreach (var name in names.Reverse())
+        {
+            GameStore.Dispatch(new UnlockCadenceAction(name));
+            GameStore.Dispatch(new AddResourceAction(name, 1));
+            GameStore.Dispatch(new TogglePinAction(name));
+        }
+
+        Assert.AreSequenceEqual(names, ResourceManager.UnlockedCadences.Select(c => c.Name));
+        Assert.AreSequenceEqual(names, ResourceManager.Inventory.GetSpells().Select(i => i.Item.Name));
+        Assert.AreSequenceEqual(names, ResourceManager.Inventory.GetPinnedItems().Select(i => i.Item.Name));
+    }
+
     
 
     [TestMethod]
