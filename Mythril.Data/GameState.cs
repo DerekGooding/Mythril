@@ -13,12 +13,11 @@ public record GameState(
     ImmutableHashSet<string> UnlockedAbilities,
     ImmutableList<QuestProgress> ActiveQuests,
     ImmutableDictionary<string, bool> AutoQuestEnabled,
-    ImmutableDictionary<string, string?> LastFinishedActivity, // CharacterName -> TaskName
+    ImmutableDictionary<string, string?> LastFinishedActivity, // "CharacterName_SlotIndex" -> TaskName
     ImmutableHashSet<string> StarredRecipes,
     ImmutableHashSet<string> UnlockedLocationNames,
     ImmutableHashSet<string> UnlockedCadenceNames,
     ImmutableHashSet<string> HighlightedPath,
-    ImmutableHashSet<string> EverPerformedActivities,
     ImmutableHashSet<string> SeenContent,
     double CurrentTime,
     bool IsTestMode,
@@ -46,7 +45,6 @@ public record GameState(
         UnlockedLocationNames: [],
         UnlockedCadenceNames: [],
         HighlightedPath: [],
-        EverPerformedActivities: [],
         SeenContent: [],
         CurrentTime: 0,
         IsTestMode: false,

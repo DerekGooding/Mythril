@@ -63,6 +63,7 @@ public class PersistenceService(
             ActiveTab = state.ActiveTab,
             LastSaveTime = DateTime.Now,
             CharacterStatBoosts = state.CharacterPermanentStatBoosts.ToDictionary(k => k.Key, v => v.Value.ToDictionary(ik => ik.Key, iv => iv.Value)),
+            LastFinishedActivities = state.LastFinishedActivity.ToDictionary(k => k.Key, v => v.Value),
             CharacterLocations = state.CharacterLocations.ToDictionary(k => k.Key, v => v.Value)
         };
 
@@ -157,7 +158,6 @@ public class PersistenceService(
             UnlockedCadenceNames: [.. saveData.UnlockedCadences],
             LastFinishedActivity: saveData.LastFinishedActivities.ToImmutableDictionary(),
             HighlightedPath: [],
-            EverPerformedActivities: [.. saveData.EverPerformedActivities],
             SeenContent: [.. saveData.SeenContent],
             CurrentTime: saveData.CurrentTime,
             IsTestMode: saveData.IsTestMode,

@@ -23,7 +23,6 @@ public class SaveData
     public DateTime LastSaveTime { get; set; }
     public Dictionary<string, Dictionary<string, int>> CharacterStatBoosts { get; set; } = [];
     public Dictionary<string, string?> LastFinishedActivities { get; set; } = [];
-    public List<string> EverPerformedActivities { get; set; } = [];
     public Dictionary<string, string> CharacterLocations { get; set; } = [];
 }
 
