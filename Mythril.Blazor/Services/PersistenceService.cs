@@ -18,9 +18,33 @@ public class PersistenceService(
         PropertyNameCaseInsensitive = true
     };
 
+    private GameState? _saved;
+    private bool _isStopped;
+
+    /// <summary>From now on, saves the game whenever the page is hidden or closed.</summary>
+    public async Task SaveOnLeavingAsync()
+    {
+        var page = await js.InvokeAsync<IJSObjectReference>("import", "./js/save.js");
+        await page.InvokeVoidAsync("start", DotNetObjectReference.Create(this));
+    }
+
+    /// <summary>Called by save.js when the page is hidden or closed.</summary>
+    [JSInvokable]
+    public void SaveNow() => _ = SaveAsync();
+
+    /// <summary>Called by save.js when this page holds an old game, which must not replace the saved one.</summary>
+    [JSInvokable]
+    public void StopSaving() => _isStopped = true;
+
+    /// <summary>
+    /// Saves the game, unless nothing changed since the last time. In the browser this is done when the method returns, so
+    /// two saves never overlap and a page that is being closed can still finish one.
+    /// </summary>
     public async Task SaveAsync()
     {
         var state = gameStore.State;
+        if (_isStopped || ReferenceEquals(state, _saved)) return;
+
         var saveData = new SaveData
         {
             Inventory = state.Inventory.ToDictionary(k => k.Key, v => v.Value),
@@ -76,7 +100,9 @@ public class PersistenceService(
         };
 
         var json = JsonSerializer.Serialize(saveData, _options);
-        await js.InvokeVoidAsync("localStorage.setItem", STORAGE_KEY, json);
+        if (js is IJSInProcessRuntime browser) browser.InvokeVoid("localStorage.setItem", STORAGE_KEY, json);
+        else await js.InvokeVoidAsync("localStorage.setItem", STORAGE_KEY, json);
+        _saved = state;
     }
 
     public async Task LoadAsync()
@@ -201,5 +227,9 @@ public class PersistenceService(
         return !string.IsNullOrEmpty(json);
     }
 
-    public async Task ClearSaveAsync() => await js.InvokeVoidAsync("localStorage.removeItem", STORAGE_KEY);
+    public async Task ClearSaveAsync()
+    {
+        _saved = null;
+        await js.InvokeVoidAsync("localStorage.removeItem", STORAGE_KEY);
+    }
 }
