@@ -271,8 +271,9 @@ public class WorldTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-back"), phone);
         await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
 
+        // The first look, and one for each time that the panel changed the size.
+        await page.WaitForFunctionAsync("() => frames.length > 2");
         var frames = await page.EvaluateAsync<int[]>("() => frames");
-        Assert.IsGreaterThan(2, frames.Length);
         Assert.IsGreaterThan(1, frames.Min(), $"Colours in each frame: {string.Join(", ", frames)}");
         await AssertHealthyAsync(page);
     }
