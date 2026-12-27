@@ -3,6 +3,7 @@
 // a placeholder shape here.
 
 import * as art from './world-art.js';
+import * as sound from './sound.js';
 import { paintPlainScene } from './world-plain.js';
 
 const TILE = 16;
@@ -66,8 +67,10 @@ let root, stage, canvas, ctx, dotnet, resizer, listeners;
 let snapshot = null;
 let receivedAt = 0;
 let view = null;
-let background = null;
-let faded = null; // The background without its colour, while the colour comes back.
+const backgroundCanvas = document.createElement('canvas'); // Reused, because phones limit the memory of all canvases together.
+let background = null; // That canvas, or null when it has to be painted again.
+const mutedCanvas = document.createElement('canvas'); // A copy of the muted background while its colour comes back, and empty otherwise.
+let fadingSince = 0;
 let standing = []; // The landmarks of the map, which a hero can walk behind.
 let isReady = false;
 let map = LANDSCAPE;
@@ -82,6 +85,7 @@ let drag = null;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function start(element, callback, places) {
+    sound.start();
     for (const [name, place] of Object.entries(places)) {
         LANDSCAPE.places[name] = place.landscape;
         PORTRAIT.places[name] = place.portrait;
@@ -122,19 +126,22 @@ export function update(next) {
     const colourReturns = isSamePlace && !snapshot.isRestored && next.isRestored;
     snapshot = next;
     receivedAt = performance.now();
-    if (!isSamePlace) faded = null;
-    if (colourReturns && background && !reducedMotion.matches) faded = { background, since: receivedAt };
+    sound.setRegion(next.region);
+    if (!isSamePlace) endFade();
+    if (colourReturns && background && !reducedMotion.matches) startFade();
     if (isOutdated) background = null;
     lastDrawn = null; // Blazor may have added buttons that have no position yet.
     wake();
 }
 
 export function stop() {
+    sound.stop();
     listeners?.abort();
     resizer?.disconnect();
     stopDrawing();
     finishDrag();
-    snapshot = background = faded = null;
+    endFade();
+    snapshot = background = null;
 }
 
 // --- Frames ---
@@ -159,7 +166,8 @@ function resize() {
     map = stage.clientHeight > stage.clientWidth ? PORTRAIT : LANDSCAPE;
     trips.clear();
     nameWidths.clear();
-    background = faded = null;
+    endFade();
+    background = null;
     // The new size emptied the canvas, and the browser is about to show it.
     stopDrawing();
     if (canDraw()) tick();
@@ -195,17 +203,20 @@ function draw() {
 
     const seconds = reducedMotion.matches ? 0 : (performance.now() - receivedAt) / 1000;
     const heroes = snapshot.scene ? sceneHeroes(seconds) : mapHeroes(seconds);
-    for (const hero of heroes) dress(hero, seconds);
-    const colour = faded ? (performance.now() - faded.since) / FADE_MS : 1;
-    if (colour >= 1 || reducedMotion.matches) faded = null;
-    const key = heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|') + (faded ? colour : '');
+    for (const hero of heroes) {
+        dress(hero, seconds);
+        if (snapshot.scene && hero.prop && hero.clip) sound.work(hero.name, hero.clip.name, art.frameOf(hero.clip, hero.step), hero.prop.monster && hero.other?.clip.name);
+    }
+    const colour = fadingSince ? (performance.now() - fadingSince) / FADE_MS : 1;
+    if (colour >= 1 || reducedMotion.matches) endFade();
+    const key = heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|') + (fadingSince ? colour : '');
     if (key !== lastDrawn) {
         lastDrawn = key;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(background, 0, 0);
-        if (faded) {
+        if (fadingSince) {
             ctx.globalAlpha = 1 - colour;
-            ctx.drawImage(faded.background, 0, 0);
+            ctx.drawImage(mutedCanvas, 0, 0);
             ctx.globalAlpha = 1;
         }
         applyView(ctx);
@@ -220,7 +231,7 @@ function draw() {
         for (const hero of heroes) drawBar(hero);
         placeButtons(heroes);
     }
-    return faded || heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
+    return fadingSince || heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
 }
 
 function elapsed(task, seconds) {
@@ -413,7 +424,7 @@ function buildBackground() {
         y: Math.floor((canvas.height - size.height * scale) * (snapshot.scene ? 0.7 : 0.5)),
     };
 
-    background = document.createElement('canvas');
+    background = backgroundCanvas;
     background.width = canvas.width;
     background.height = canvas.height;
     const g = background.getContext('2d', { alpha: false });
@@ -425,6 +436,20 @@ function buildBackground() {
         paintMap(g);
     }
     lastDrawn = null;
+}
+
+/** Keeps the muted background, over which the one that replaces it appears. */
+function startFade() {
+    mutedCanvas.width = background.width;
+    mutedCanvas.height = background.height;
+    mutedCanvas.getContext('2d', { alpha: false }).drawImage(background, 0, 0);
+    fadingSince = performance.now();
+}
+
+function endFade() {
+    if (!fadingSince) return;
+    fadingSince = 0;
+    mutedCanvas.width = mutedCanvas.height = 0; // Frees its memory.
 }
 
 /** Takes this much of the colour out of everything that is painted so far, and leaves it as light as it was. */

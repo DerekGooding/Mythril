@@ -4,6 +4,9 @@ using Mythril.Data;
 
 namespace Mythril.Blazor.ViewModels;
 
+/// <summary>What happened in the game that can be heard. The names are those of the effects in assets/sound/manifest.json.</summary>
+public enum GameSound { Complete, Craft, Unlock, Equip }
+
 public sealed class DashboardViewModel(
     ResourceManager resourceManager,
     JunctionManager junctionManager,
@@ -30,13 +33,18 @@ public sealed class DashboardViewModel(
 
     public StoryTeller Story { get; } = new(resourceManager);
 
+    /// <summary>Whether the game is open in another page. This one no longer plays or saves it.</summary>
+    public bool IsOpenElsewhere => persistenceService.IsOpenElsewhere;
+
     public bool ShowHelp { get; private set; }
     public event Action? OnChanged;
+    public event Action<GameSound>? OnSound;
 
     public async Task InitializeAsync()
     {
         await persistenceService.LoadAsync();
         Story.Restart();
+        persistenceService.OnOpenedElsewhere += NotifyChanged;
         await persistenceService.SaveOnLeavingAsync();
 
         themeService.OnThemeChanged += NotifyChanged;
@@ -150,6 +158,7 @@ public sealed class DashboardViewModel(
         {
             junctionManager.AssignCadence(cadence, character, resourceManager.UnlockedAbilities);
             snackbarService.Show($"{NameOf(character)} equipped {cadence.Name}", "info");
+            OnSound?.Invoke(GameSound.Equip);
         }
         else if (item is RefinementData refinement)
         {
@@ -239,6 +248,7 @@ public sealed class DashboardViewModel(
         snackbarService.Show(previous is null
             ? $"{NameOf(character)} junctioned {magic.Name} to {statName}"
             : $"Moved {magic.Name} from {NameOf(previous.Character)} ({previous.Stat.Name}) to {NameOf(character)} ({statName})");
+        OnSound?.Invoke(GameSound.Equip);
         NotifyChanged();
     }
 
@@ -278,13 +288,16 @@ public sealed class DashboardViewModel(
         var told = isAnyFinished ? resourceManager.Journal.Select(e => e.Id).ToHashSet() : [];
         // A party quest finishes for three heroes, but it is one quest.
         var finished = (await resourceManager.CompleteFinishedTasksAsync()).DistinctBy(t => t.PartyQuest is { } party ? party.Name : (object)t).ToList();
+        var newLocations = finished.Count == 0 ? [] : OpenLocations().Except(openBefore).ToList();
         foreach (var progress in finished)
         {
             // When several tasks finish at once, nothing tells which of them brought what.
-            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, OpenLocations().Except(openBefore)) : "";
+            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, newLocations) : "";
             snackbarService.Show($"Completed: {progress.Name}{gains}", "success");
         }
         if (finished.Count > 0) Story.Tell(resourceManager.Journal.Where(e => !told.Contains(e.Id)));
+        var opensSomething = newLocations.Count > 0 || gameStore.State.UnlockedCadenceNames.Except(before.UnlockedCadenceNames).Any();
+        if (SoundOf(finished, opensSomething) is { } sound) OnSound?.Invoke(sound);
 
         _saveCounter++;
         // What can't be done again is saved at once.
@@ -294,6 +307,15 @@ public sealed class DashboardViewModel(
             await persistenceService.SaveAsync();
         }
         NotifyChanged();
+    }
+
+    /// <summary>One sound for everything that finished at once: that of the rarest thing. Arriving somewhere has none.</summary>
+    private static GameSound? SoundOf(IEnumerable<QuestProgress> finished, bool opensSomething)
+    {
+        var tasks = finished.Select(p => p.Item).Where(t => t is not TravelTask).ToList();
+        if (opensSomething || tasks.Any(t => t is CadenceUnlock)) return GameSound.Unlock;
+        if (tasks.Any(t => t is QuestData)) return GameSound.Complete;
+        return tasks.Count > 0 ? GameSound.Craft : null;
     }
 
     private List<string> OpenLocations() => [.. resourceManager.UsableLocations.Where(l => l.Quests.Any()).Select(l => l.Name)];
@@ -323,6 +345,7 @@ public sealed class DashboardViewModel(
                 var now = stopwatch.Elapsed;
                 var delta = Math.Clamp((now - lastElapsed).TotalSeconds, 0.01, 1.0);
                 lastElapsed = now;
+                if (IsOpenElsewhere) return;
                 await TickOnceAsync(delta);
             }
         }
@@ -355,6 +378,7 @@ public sealed class DashboardViewModel(
         {
             try { await _loopTask; } catch (OperationCanceledException) { }
         }
+        persistenceService.OnOpenedElsewhere -= NotifyChanged;
         themeService.OnThemeChanged -= NotifyChanged;
         versionService.OnUpdateAvailable -= NotifyChanged;
         resourceManager.OnItemOverflow -= HandleItemOverflow;

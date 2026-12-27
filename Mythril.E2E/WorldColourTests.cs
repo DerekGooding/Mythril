@@ -21,9 +21,14 @@ public class WorldColourTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-location-greenwood-forest"), phone);
         await Assertions.Expect(page.GetByTestId("world-back")).ToBeVisibleAsync();
         await page.WaitForTimeoutAsync(300);
-        var muted = await ColourAsync(page);
+        var muted = await page.EvaluateAsync<double>(MeasureColour);
 
-        await page.WaitForFunctionAsync($"before => ({MeasureColour})() > before * 1.4", muted);
+        await page.EvaluateAsync($"() => {{ window.colours = []; setInterval(() => window.colours.push(({MeasureColour})()), 100); }}");
+        await page.WaitForFunctionAsync("before => window.colours.at(-1) > before * 1.4 && window.colours.slice(-5).every(c => c === window.colours.at(-1))", muted);
+        var colours = await page.EvaluateAsync<double[]>("() => window.colours");
+        var full = colours[^1];
+        var isFading = colours.Any(c => c > muted + (full - muted) * 0.2 && c < muted + (full - muted) * 0.8);
+        Assert.AreEqual(!reducedMotion, isFading, $"From {muted:F1} to {full:F1}: {string.Join(", ", colours.Select(c => $"{c:F1}"))}");
 
         // The colour stays, also when the place is opened again.
         await PressAsync(page.GetByTestId("world-back"), phone);
@@ -31,8 +36,6 @@ public class WorldColourTests : WorldTestBase
         await page.WaitForFunctionAsync($"before => ({MeasureColour})() > before * 1.4", muted);
         await AssertHealthyAsync(page);
     }
-
-    private static Task<double> ColourAsync(IPage page) => page.EvaluateAsync<double>(MeasureColour);
 
     /// <summary>How far the colours in the upper third of the scene are from grey. No hero stands there.</summary>
     private const string MeasureColour =
