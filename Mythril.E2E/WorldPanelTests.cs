@@ -47,7 +47,7 @@ public class WorldPanelTests : WorldTestBase
             await Assertions.Expect(recipe).ToHaveAttributeAsync("aria-pressed", "true");
             Assert.AreEqual(before.Y, (await CentreAsync(hero)).Y, 0.5f, "During a drag.");
         });
-        await Assertions.Expect(page.GetByText("Himbo needs a cadence with Refine Fire.")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("Wren needs a cadence with Refine Fire.")).ToBeVisibleAsync();
 
         await PressAsync(recipe, phone);
         await ExpectTextAsync(page, "world-hint", "Who crafts Fire I?");
