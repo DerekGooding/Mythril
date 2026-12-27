@@ -14,7 +14,7 @@
         <div class="workshop-tabs d-flex gap-1 flex-grow-1">
             @foreach (var type in _outputFilters)
             {
-                <button class="btn btn-xs @(_activeFilter == type ? "btn-primary" : "btn-outline-secondary")"
+                <button @key="type" class="btn btn-xs @(_activeFilter == type ? "btn-primary" : "btn-outline-secondary")"
                         data-testid="workshop-filter-@type.ToLower()"
                         @onclick="() => _activeFilter = type">
                     @type

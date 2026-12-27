@@ -54,7 +54,7 @@
                             <div class="d-flex flex-wrap gap-1 mt-1">
                                 @foreach (var cadence in assignedCadences)
                                 {
-                                    <div class="badge bg-secondary d-flex align-items-center gap-1">
+                                    <div @key="cadence.Name" class="badge bg-secondary d-flex align-items-center gap-1">
                                         <span class="text-truncate" style="max-width: 80px;">@cadence.Name</span>
                                         <button class="btn btn-xs p-0 text-white" @onclick="() => OnUnequip.InvokeAsync(cadence)" title="Unequip">&times;</button>
                                     </div>

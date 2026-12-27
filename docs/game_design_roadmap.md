@@ -5,16 +5,7 @@
 
 ---
 
-## Execution Protocol (Mandatory for Every Item)
-
-Each item in this roadmap **must** be executed one at a time (or as an explicitly user-approved bundle) following this exact lifecycle:
-
-1. **Select Item**: Choose the next unchecked `[ ]` item (or one specified by the user).
-2. **Plan (`/plan`)**: Research affected files across `Mythril.Data`, `Mythril.Blazor`, `Mythril.Headless`, `Mythril.Tests`, and `scripts/`, then produce a detailed Implementation Plan artifact (`RequestFeedback: true`).
-3. **User Confirmation**: Wait for explicit user approval before modifying any source or data files.
-4. **Implement & Verify**: Implement the approved plan strictly obeying [GEMINI.md](../GEMINI.md) (file `<250` lines, Razor `<=150` markup / `<=100` code-behind / `<=5` injects, `TreatWarningsAsErrors`, unit + bUnit tests) and verify `python -u scripts/check_health.py` exits `0`.
-5. **Mark Complete**: Update the item's checkbox below from `- [ ]` to `- [x]` and record the completion date and commit SHA.
-6. **Commit & Push**: Commit all verified changes (including the updated roadmap checkbox and refreshed health shields) and push to `origin/main`.
+Work on one item at a time, and agree a plan with the owner before starting it. When it's done, tick it below with the date.
 
 ---
 
@@ -110,7 +101,7 @@ Each item in this roadmap **must** be executed one at a time (or as an explicitl
   - Resolve the 4 currently starving recurring activities (`Power the Forge`, `Purify the Grove`, `Refine Shadow`, `Refine Life:Solar Essence`) to reach `100%` economic sustainability.
 - **Design Goal**: Eliminate dead-end materials, make every biome economically purposeful, and deepen Workshop alchemy chains.
 - **Architecture & Simulation Hooks**:
-  - Author in flat JSONs → recompile via `scripts/migrate_to_graph.py` → verify `100%` reachability and sustainability in `FlowSimulator`.
+  - Author in `content_graph.json` → verify `100%` reachability and sustainability in `FlowSimulator`.
 
 #### 8. Ancient Library Overhaul: "Tome Synthesis" & Hidden Cadence Clues
 - **Concept**: Rework *Study Ancient Texts* so Ancient Library yields **Ancient Fragments** refined into **Cipher Tomes**—unlocking cross-Cadence *Mixology / Refine Scrap* redundancies and revealing cryptic in-game riddles that hint at Hidden Cadence stat unlock thresholds.

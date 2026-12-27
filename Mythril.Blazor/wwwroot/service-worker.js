@@ -1,5 +1,5 @@
 // Mythril PWA Service Worker
-const CACHE_NAME = 'mythril-cache-v1';
+const CACHE_NAME = 'mythril-cache-v2';
 const ASSETS_TO_CACHE = [
     './',
     'index.html',
@@ -11,8 +11,7 @@ const ASSETS_TO_CACHE = [
     'css/dark-theme.css',
     'css/light-theme.css',
     'css/completion-effects.css',
-    'data/content_graph.json',
-    'data/stat_augments.json'
+    'data/content_graph.json'
 ];
 
 self.addEventListener('install', (event) => {

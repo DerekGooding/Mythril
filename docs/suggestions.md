@@ -6,7 +6,7 @@ The project has achieved architectural maturity with Phase 3 completion (Unified
 1.  **Simulation-Runtime "Shadow Validation"**: Automatically run a headless simulation in the background during actual gameplay and compare the resulting `GameState` every 30 seconds. Discrepancies should be logged as critical bugs to ensure 100% parity.
 2.  **Virtualization for Inventory and Journal**: As the game scales, the `Inventory` and `Journal` UI will become bottlenecks. Implement Blazor virtualization to maintain 60fps even with thousands of items or entries.
 3.  **Dynamic Content Hot-Reloading**: Move content loading out of `Program.cs` and into a service that can fetch and re-parse `content_graph.json` without a full page refresh. This speeds up content development significantly.
-4.  **Lattice-Driven Content Balancing**: Use the `LatticeSimulator` to identify "orphaned" nodes or nodes with extremely high "Effort-to-Reward" ratios. Automatically flag these in `check_health.py` to ensure a smooth difficulty curve.
+4.  **Lattice-Driven Content Balancing**: Use the `LatticeSimulator` to identify "orphaned" nodes or nodes with extremely high "Effort-to-Reward" ratios. Automatically flag these in the tests to ensure a smooth difficulty curve.
 5.  **Reactive UI Event Bus**: While the `GameStore` is central, implementing a dedicated event bus for "juice" (particles, sounds, haptic feedback) would decouple the UI polish from the core state reducer.
 
 ## 2. Additional Content (Biomes & Expansion)

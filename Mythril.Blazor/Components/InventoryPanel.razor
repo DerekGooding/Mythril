@@ -7,7 +7,7 @@
         <div class="inventory-tabs d-flex gap-1">
             @foreach (var category in _categories)
             {
-                <button class="btn btn-xs @(_activeCategory == category ? "btn-primary" : "btn-outline-secondary")"
+                <button @key="category" class="btn btn-xs @(_activeCategory == category ? "btn-primary" : "btn-outline-secondary")"
                         data-testid="inventory-tab-@category.Replace(" ", "-").ToLower()"
                         @onclick="() => _activeCategory = category">
                     @category

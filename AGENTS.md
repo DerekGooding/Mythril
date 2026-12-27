@@ -1,31 +1,42 @@
-# Specialized Agents for Mythril
+# Mythril
 
-This project uses agentic workflows to maintain its health and quality.
+An incremental RPG in .NET 10 and Blazor WebAssembly, played at https://DerekGooding.github.io/Mythril. The project is built by AI agents; its owner sets the direction.
 
-## Available Sub-Agents
-- **codebase_investigator**: Architectural mapping and root-cause analysis.
-- **cli_help**: Support for Gemini CLI features.
+## Projects
 
-## Health Mandates
-- **Monolith Prevention**: Files must be under 250 lines.
-- **Test Coverage**: Minimum 70%. Currently maintained >89%.
-- **Documentation**: Staleness is tracked locally. Must be updated every 8 file changes.
-- **Feedback Integrity**: Every cleared item in `docs/feedback/` or `docs/errors/` must have a corresponding technical resolution file in `docs/resolution/`.
+- `Mythril.Data`: all game rules. `GameStore` holds an immutable `GameState` and changes it only through actions in its reducer. `ResourceManager`, `JunctionManager` and `InventoryManager` sit on top of it.
+- `Mythril.Blazor`: the UI. Logic belongs in `ViewModels/`, `Services/` or `Mythril.Data`, not in components.
+- `Mythril.Headless`: the balance simulation.
+- `Mythril.Tests`: MSTest and bUnit tests, including the rules for game content and source.
+- `Mythril.E2E`: Playwright tests that play the published game in a browser.
 
-## Architecture & State
-- **ResourceManager**: Core game engine managing quests, locations, and global state.
-- **JunctionManager**: Handles character-cadence assignments and stat calculations.
-- **InventoryManager**: Manages items, spells, and capacity enforcement.
-- **Persistence**: Automated via `PersistenceService`.
-- **Theming**: UI styles are standardized using CSS variables. Components should always use variables (e.g., `var(--card-bg)`).
+## Commands
 
-## Testing Infrastructure
-- **Headless Testing**: `Mythril.Headless` verifies game logic and data integrity.
-- **Live Diagnostics**: `TestRunner.razor` provides runtime state snapshots and automated visual theme audits.
+```
+dotnet test Mythril.Tests                  # fast; run after every change
+dotnet test Mythril.E2E                    # publishes the game and tests it in Chromium, which it installs itself
+dotnet run --project Mythril.Blazor        # play locally
+dotnet run --project Mythril.Headless      # full balance report in output/
+cd Mythril.Tests; dotnet stryker           # mutation tests, 10+ minutes; run `dotnet tool restore` first
+```
 
-## Recent Improvements (December 2026)
-- **Pure DI & Zero-Dependency Domain**: Replaced `ContentHost` (`SimpleInjection`) and `Newtonsoft.Json` with injected `GameContent`, pure `GameStore` reducers, typed `IGameTask`, and `HiddenCadenceRules`.
-- **ViewModel & Component Limits**: Added `DashboardViewModel` (`PeriodicTimer` loop, no JS `eval`), `AppInitializerService`, and decomposed `Home.razor` & `CharacterDisplay.razor` below 150 markup / 100 code-behind / 5 inject limits.
-- **FF8 Exclusive Spells & Reset Polish**: Enforced 1-to-1 global spell-to-stat junctioning with Spend-to-Weaken warnings and immediate snackbar queue clearing on reset.
-- **Spatial Travel & Location-Wide Cadence Auras**: Added `TravelService` shortest-path biome travel (`TravelTask`, mobility abilities `Deep Dive`, `Wayfinder`, `Riftstep`) and `LocationAuraService` co-location synergies (`Essence Harvest` `+25%` drops, `Bastion` `-10%` stat gates, `Lethal Cadence` `-15%` quest time).
-- **Zero-Exemption DevOps**: Removed `IGNORED_FILES`, enforced `TreatWarningsAsErrors`, branch coverage (`>=60%`), 100% quest reachability + 0 infinite loops, and hard-gated GitHub Pages CI/CD.
+## Workflow
+
+- Features and content are committed to `main`. Pushing `main` deploys the game when CI passes, so run both test projects first.
+- Tooling, refactoring and cleanup go on a branch.
+- A bug fix comes with a test that fails without the fix.
+- When a check fails, fix the cause. Lowering a threshold or loosening a check needs the owner's agreement.
+
+## Game content
+
+- `Mythril.Blazor/wwwroot/data/content_graph.json` is the only content file. Its format is in `docs/content-format.md`.
+- A test fails when total completion time moves more than 15% from `Mythril.Tests/pacing_baseline.json`. Update the baseline only when the change in pacing is intended, and say so in the commit.
+- `docs/design-decisions.md` records the owner's rulings on game design. Read it before changing mechanics or balance. If it doesn't answer a design question, ask the owner, then record the answer there.
+- `docs/game_design_roadmap.md` lists planned work and `docs/Playtest_Feedback.md` holds the owner's own notes.
+
+## Code
+
+- Warnings are errors. Tests find elements by `data-testid`, so give new interactive elements one.
+- `Home.razor` renders `PartyPanel` twice, for mobile and desktop. Anything in it runs twice, so its callbacks must be safe to repeat.
+- Changing the save format means updating both `SaveAsync` and `LoadAsync` in `PersistenceService`, and existing saves must still load.
+- Prefer small, focused files, but don't split a class only to make a file shorter.

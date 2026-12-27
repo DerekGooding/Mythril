@@ -13,8 +13,7 @@ public class ContentLoaderTests
     public async Task ContentLoader_LoadAllAsync_Works()
     {
         var handlerMock = new Mock<HttpMessageHandler>(MockBehavior.Strict);
-        var dataDir = GetTestDataDir();
-        var graphJson = File.ReadAllText(Path.Combine(dataDir, "content_graph.json"));
+        var graphJson = File.ReadAllText(RepoPaths.ContentGraph);
 
         handlerMock
             .Protected()
@@ -52,16 +51,5 @@ public class ContentLoaderTests
         Assert.HasCount(2, apprenticeJStr.Requirements);
         Assert.AreEqual(10, apprenticeJStr.Requirements.First(r => r.Item.Name == "Iron Ore").Quantity);
         Assert.AreEqual(5, apprenticeJStr.Requirements.First(r => r.Item.Name == "Herb").Quantity);
-    }
-
-    private static string GetTestDataDir()
-    {
-        var rootDir = AppDomain.CurrentDomain.BaseDirectory;
-        while (rootDir != null && !File.Exists(Path.Combine(rootDir, "Mythril.sln")))
-        {
-            rootDir = Path.GetDirectoryName(rootDir);
-        }
-        if (rootDir == null) throw new Exception("Could not find solution root.");
-        return Path.Combine(rootDir, "Mythril.Blazor", "wwwroot", "data");
     }
 }

@@ -5,6 +5,8 @@ using Mythril.Data;
 
 namespace Mythril.Headless.Simulation;
 
+public sealed record ReachabilityResult(bool Passed, int ReachableQuests, double RoutedCompletionMinutes);
+
 public partial class ReachabilitySimulator(
     Items items,
     Quests quests,
@@ -19,7 +21,7 @@ public partial class ReachabilitySimulator(
 {
     private static readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
-    public bool Run()
+    public ReachabilityResult Run()
     {
         var lattice = new LatticeSimulator(items, quests, questDetails, questUnlocks, questToCadenceUnlocks, cadences, locations, refinements, statAugments, stats);
         var flowSim = new FlowSimulator(items, quests, questDetails, refinements);
@@ -46,7 +48,7 @@ public partial class ReachabilitySimulator(
         return GenerateIntegratedReport(finalState, flowState, infiniteLoops, routed);
     }
 
-    private bool GenerateIntegratedReport(GameState state, QuantitativeFlowState flow, List<string> infiniteLoops, RoutedSimulator routed)
+    private ReachabilityResult GenerateIntegratedReport(GameState state, QuantitativeFlowState flow, List<string> infiniteLoops, RoutedSimulator routed)
     {
         var sb = new StringBuilder();
         sb.AppendLine("# Game Content Health Report");
@@ -137,6 +139,6 @@ public partial class ReachabilitySimulator(
         Console.WriteLine(passed
             ? "SIMULATION PASSED: All content reachable with zero infinite loops."
             : $"[FAIL] reachability: unreachable={unreachableQuests.Count}, loops={infiniteLoops.Count}, endGame={routed.EndGameReached}");
-        return passed;
+        return new ReachabilityResult(passed, reachableCount, routed.LastRunTime / 60.0);
     }
 }

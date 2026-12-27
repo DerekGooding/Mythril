@@ -1,0 +1,7 @@
+{
+  "stryker-config": {
+    "project": "Mythril.Data.csproj",
+    "reporters": ["html", "cleartext"],
+    "thresholds": { "high": 80, "low": 60, "break": 55 }
+  }
+}

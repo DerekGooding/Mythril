@@ -1,5 +1,4 @@
 # How to Play Mythril 
-🛡️ **Last Reviewed:** December 11, 2026
 
 Mythril is a job-based incremental RPG where you manage a party of characters, unlock powerful abilities (Cadences), and tactically manage stats through Junctioning.
 
