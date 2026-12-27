@@ -19,7 +19,7 @@ public abstract class GameTestBase
     /// <param name="save">The saved game to start from, as JSON, or null for a new game.</param>
     protected async Task<IPage> OpenAsync(string query, string readyTestId, int width, int height, bool mobile, string? save = null)
     {
-        _context = await GameHost.Browser.NewContextAsync(new()
+        var page = await NewPageAsync(new()
         {
             ViewportSize = new() { Width = width, Height = height },
             IsMobile = mobile,
@@ -27,10 +27,19 @@ public abstract class GameTestBase
         });
         if (save != null)
         {
-            await _context.AddInitScriptAsync(
+            await page.AddInitScriptAsync(
                 $"localStorage.getItem('mythril_save_v3') ?? localStorage.setItem('mythril_save_v3', JSON.stringify({save}));");
         }
 
+        await page.GotoAsync(GameHost.Url + query);
+        await WaitUntilVisibleAsync(page, readyTestId);
+        return page;
+    }
+
+    /// <summary>Opens an empty page whose errors are collected.</summary>
+    protected async Task<IPage> NewPageAsync(BrowserNewContextOptions options)
+    {
+        _context = await GameHost.Browser.NewContextAsync(options);
         var page = await _context.NewPageAsync();
         page.PageError += (_, error) => _errors.Add(error);
         page.Console += (_, message) =>
@@ -41,8 +50,6 @@ public abstract class GameTestBase
                 _errors.Add(message.Text);
             }
         };
-        await page.GotoAsync(GameHost.Url + query);
-        await WaitUntilVisibleAsync(page, readyTestId);
         return page;
     }
 
