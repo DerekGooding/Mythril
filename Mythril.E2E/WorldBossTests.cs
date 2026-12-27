@@ -16,7 +16,7 @@ public class WorldBossTests : WorldTestBase
               "StartTime": "2026-12-26T12:00:0{{i}}", "Description": "" }
             """);
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Rekindling the Spark", "Power the Forge", "Defeat the Crystal Warden"], "HasSeenPaceNote": true,
+            { "CompletedQuests": ["Prologue", "Tutorial Section", "Rekindling the Spark", "Power the Forge", "Defeat the Crystal Warden", "Set the Four Notes"], "HasSeenPaceNote": true,
               "CharacterLocations": { "Protagonist": "Mythril Sanctum", "Wifu": "Mythril Sanctum", "Himbo": "Mythril Sanctum" }, "LastSaveTime": "{{DateTime.Now:O}}",
               "ActiveQuests": [{{string.Join(", ", tasks)}}] }
             """);
