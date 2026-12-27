@@ -35,6 +35,19 @@ public class WorldScreenTests : BunitTestBase
     }
 
     [TestMethod]
+    public void Snapshot_HasTheCadencesThatDecideAnOutfit()
+    {
+        var before = WorldSnapshot.Create(ResourceManager, null);
+        Assert.IsEmpty(before.Heroes[0].Cadences);
+
+        JunctionManager.AssignCadence(Cadences.All.First(c => c.Name == SandboxContent.Weaver), Hero, ResourceManager.UnlockedAbilities);
+
+        var after = WorldSnapshot.Create(ResourceManager, null);
+        CollectionAssert.AreEqual(new[] { SandboxContent.Weaver }, after.Heroes[0].Cadences);
+        Assert.AreNotEqual(before.Key, after.Key, "The hero changes clothes at once.");
+    }
+
+    [TestMethod]
     public void Snapshot_ShowsTheJourneyBeforeOtherTasks()
     {
         ResourceManager.UnlockAbility(SandboxContent.Weaver, SandboxContent.LogisticsI);

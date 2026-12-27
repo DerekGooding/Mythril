@@ -1,0 +1,228 @@
+{
+  "sheets": {
+    "protagonist_map": {
+      "image": "protagonist_map.png",
+      "frame": [44, 48],
+      "columns": 12,
+      "anchor": [17, 43],
+      "heights": { "base": 34, "recruit": 38, "arcanist": 43 },
+      "clips": {
+        "base/walk_down": { "start": 0, "frames": 6, "fps": 10 },
+        "base/walk_right": { "start": 6, "frames": 6, "fps": 10 },
+        "base/walk_up": { "start": 12, "frames": 6, "fps": 10 },
+        "base/walk_left": { "start": 18, "frames": 6, "fps": 10 },
+        "base/idle": { "start": 24, "frames": 6, "fps": 5 },
+        "base/chop": { "start": 30, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "base/gather": { "start": 36, "frames": 6, "fps": 5 },
+        "recruit/walk_down": { "start": 42, "frames": 6, "fps": 10 },
+        "recruit/walk_right": { "start": 48, "frames": 6, "fps": 10 },
+        "recruit/walk_up": { "start": 54, "frames": 6, "fps": 10 },
+        "recruit/walk_left": { "start": 60, "frames": 6, "fps": 10 },
+        "recruit/idle": { "start": 66, "frames": 6, "fps": 5 },
+        "recruit/chop": { "start": 72, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "recruit/gather": { "start": 78, "frames": 6, "fps": 5 },
+        "arcanist/walk_down": { "start": 84, "frames": 6, "fps": 10 },
+        "arcanist/walk_right": { "start": 90, "frames": 6, "fps": 10 },
+        "arcanist/walk_up": { "start": 96, "frames": 6, "fps": 10 },
+        "arcanist/walk_left": { "start": 102, "frames": 6, "fps": 10 },
+        "arcanist/idle": { "start": 108, "frames": 6, "fps": 5 },
+        "arcanist/chop": { "start": 114, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "arcanist/gather": { "start": 120, "frames": 6, "fps": 5 }
+      }
+    },
+    "protagonist_scene": {
+      "image": "protagonist_scene.png",
+      "frame": [66, 66],
+      "columns": 12,
+      "anchor": [25, 61],
+      "heights": { "base": 49, "recruit": 53, "arcanist": 61 },
+      "clips": {
+        "base/idle": { "start": 0, "frames": 6, "fps": 5 },
+        "base/chop": { "start": 6, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "base/gather": { "start": 12, "frames": 6, "fps": 5 },
+        "recruit/idle": { "start": 18, "frames": 6, "fps": 5 },
+        "recruit/chop": { "start": 24, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "recruit/gather": { "start": 30, "frames": 6, "fps": 5 },
+        "arcanist/idle": { "start": 36, "frames": 6, "fps": 5 },
+        "arcanist/chop": { "start": 42, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "arcanist/gather": { "start": 48, "frames": 6, "fps": 5 }
+      }
+    },
+    "wifu_map": {
+      "image": "wifu_map.png",
+      "frame": [41, 47],
+      "columns": 12,
+      "anchor": [16, 41],
+      "heights": { "base": 32, "recruit": 36, "arcanist": 41 },
+      "clips": {
+        "base/walk_down": { "start": 0, "frames": 6, "fps": 10 },
+        "base/walk_right": { "start": 6, "frames": 6, "fps": 10 },
+        "base/walk_up": { "start": 12, "frames": 6, "fps": 10 },
+        "base/walk_left": { "start": 18, "frames": 6, "fps": 10 },
+        "base/idle": { "start": 24, "frames": 6, "fps": 5 },
+        "base/chop": { "start": 30, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "base/gather": { "start": 36, "frames": 6, "fps": 5 },
+        "recruit/walk_down": { "start": 42, "frames": 6, "fps": 10 },
+        "recruit/walk_right": { "start": 48, "frames": 6, "fps": 10 },
+        "recruit/walk_up": { "start": 54, "frames": 6, "fps": 10 },
+        "recruit/walk_left": { "start": 60, "frames": 6, "fps": 10 },
+        "recruit/idle": { "start": 66, "frames": 6, "fps": 5 },
+        "recruit/chop": { "start": 72, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "recruit/gather": { "start": 78, "frames": 6, "fps": 5 },
+        "arcanist/walk_down": { "start": 84, "frames": 6, "fps": 10 },
+        "arcanist/walk_right": { "start": 90, "frames": 6, "fps": 10 },
+        "arcanist/walk_up": { "start": 96, "frames": 6, "fps": 10 },
+        "arcanist/walk_left": { "start": 102, "frames": 6, "fps": 10 },
+        "arcanist/idle": { "start": 108, "frames": 6, "fps": 5 },
+        "arcanist/chop": { "start": 114, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "arcanist/gather": { "start": 120, "frames": 6, "fps": 5 }
+      }
+    },
+    "wifu_scene": {
+      "image": "wifu_scene.png",
+      "frame": [59, 65],
+      "columns": 12,
+      "anchor": [22, 58],
+      "heights": { "base": 45, "recruit": 50, "arcanist": 58 },
+      "clips": {
+        "base/idle": { "start": 0, "frames": 6, "fps": 5 },
+        "base/chop": { "start": 6, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "base/gather": { "start": 12, "frames": 6, "fps": 5 },
+        "recruit/idle": { "start": 18, "frames": 6, "fps": 5 },
+        "recruit/chop": { "start": 24, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "recruit/gather": { "start": 30, "frames": 6, "fps": 5 },
+        "arcanist/idle": { "start": 36, "frames": 6, "fps": 5 },
+        "arcanist/chop": { "start": 42, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "arcanist/gather": { "start": 48, "frames": 6, "fps": 5 }
+      }
+    },
+    "himbo_map": {
+      "image": "himbo_map.png",
+      "frame": [48, 52],
+      "columns": 12,
+      "anchor": [17, 47],
+      "heights": { "base": 39, "recruit": 43, "arcanist": 47 },
+      "clips": {
+        "base/walk_down": { "start": 0, "frames": 6, "fps": 10 },
+        "base/walk_right": { "start": 6, "frames": 6, "fps": 10 },
+        "base/walk_up": { "start": 12, "frames": 6, "fps": 10 },
+        "base/walk_left": { "start": 18, "frames": 6, "fps": 10 },
+        "base/idle": { "start": 24, "frames": 6, "fps": 5 },
+        "base/chop": { "start": 30, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "base/gather": { "start": 36, "frames": 6, "fps": 5 },
+        "recruit/walk_down": { "start": 42, "frames": 6, "fps": 10 },
+        "recruit/walk_right": { "start": 48, "frames": 6, "fps": 10 },
+        "recruit/walk_up": { "start": 54, "frames": 6, "fps": 10 },
+        "recruit/walk_left": { "start": 60, "frames": 6, "fps": 10 },
+        "recruit/idle": { "start": 66, "frames": 6, "fps": 5 },
+        "recruit/chop": { "start": 72, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "recruit/gather": { "start": 78, "frames": 6, "fps": 5 },
+        "arcanist/walk_down": { "start": 84, "frames": 6, "fps": 10 },
+        "arcanist/walk_right": { "start": 90, "frames": 6, "fps": 10 },
+        "arcanist/walk_up": { "start": 96, "frames": 6, "fps": 10 },
+        "arcanist/walk_left": { "start": 102, "frames": 6, "fps": 10 },
+        "arcanist/idle": { "start": 108, "frames": 6, "fps": 5 },
+        "arcanist/chop": { "start": 114, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "arcanist/gather": { "start": 120, "frames": 6, "fps": 5 }
+      }
+    },
+    "himbo_scene": {
+      "image": "himbo_scene.png",
+      "frame": [71, 74],
+      "columns": 12,
+      "anchor": [25, 68],
+      "heights": { "base": 56, "recruit": 60, "arcanist": 68 },
+      "clips": {
+        "base/idle": { "start": 0, "frames": 6, "fps": 5 },
+        "base/chop": { "start": 6, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "base/gather": { "start": 12, "frames": 6, "fps": 5 },
+        "recruit/idle": { "start": 18, "frames": 6, "fps": 5 },
+        "recruit/chop": { "start": 24, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "recruit/gather": { "start": 30, "frames": 6, "fps": 5 },
+        "arcanist/idle": { "start": 36, "frames": 6, "fps": 5 },
+        "arcanist/chop": { "start": 42, "frames": 6, "fps": 7, "order": [0, 0, 1, 2, 2, 3, 4, 5, 5, 5] },
+        "arcanist/gather": { "start": 48, "frames": 6, "fps": 5 }
+      }
+    },
+    "goblin": {
+      "image": "goblin.png",
+      "frame": [57, 41],
+      "columns": 8,
+      "anchor": [25, 35],
+      "heights": { "idle": 33, "hit": 34, "defeated": 35 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 6 },
+        "hit": { "start": 6, "frames": 4, "fps": 8 },
+        "defeated": { "start": 10, "frames": 6, "fps": 7 }
+      }
+    }
+  },
+  "heroes": {
+    "Protagonist": { "map": "protagonist_map", "scene": "protagonist_scene" },
+    "Wifu": { "map": "wifu_map", "scene": "wifu_scene" },
+    "Himbo": { "map": "himbo_map", "scene": "himbo_scene" }
+  },
+  "outfits": ["Recruit", "Arcanist"],
+  "sprites": {
+    "house_red": [0, 0, 54, 54],
+    "house_blue": [0, 55, 46, 44],
+    "well": [162, 55, 28, 33],
+    "sign": [191, 55, 27, 25],
+    "tree_a": [47, 55, 40, 38],
+    "tree_b": [129, 55, 32, 34],
+    "grove": [55, 0, 86, 53],
+    "rock": [83, 100, 22, 12],
+    "stump": [0, 100, 23, 19],
+    "logs": [24, 100, 31, 18],
+    "berry_bush": [219, 55, 37, 20],
+    "herbs": [56, 100, 26, 16],
+    "tree_a_locked": [88, 55, 40, 38],
+    "grove_locked": [142, 0, 86, 53]
+  },
+  "scenes": {
+    "Village": {
+      "image": "village.png",
+      "anchor": [240, 236],
+      "top": "#6384a5",
+      "bottom": "#0c0b12"
+    },
+    "Greenwood Forest": {
+      "image": "greenwood_forest.png",
+      "anchor": [240, 232],
+      "top": "#41697e",
+      "bottom": "#0c0b12"
+    }
+  },
+  "tasks": {
+    "Chop Wood": {
+      "clip": "chop",
+      "prop": "stump",
+      "at": [31, 1]
+    },
+    "Hunt Goblins": {
+      "clip": "chop",
+      "monster": "goblin",
+      "at": [34, 0]
+    },
+    "Gather Moonberries": {
+      "clip": "gather",
+      "prop": "berry_bush",
+      "at": [27, 2]
+    },
+    "Forage for Reagents": {
+      "clip": "gather",
+      "prop": "herbs",
+      "at": [25, 2]
+    }
+  },
+  "props": "props.png",
+  "tiles": {
+    "image": "tiles.png",
+    "size": 16,
+    "names": ["grass_a", "grass_b", "flowers", "tuft", "path", "water", "bridge"],
+    "edges": {
+      "path": ["#2c4a33", "#754634"],
+      "water": ["#2c4a33", "#1a273b"]
+    }
+  }
+}

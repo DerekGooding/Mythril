@@ -53,6 +53,13 @@ canvas {
     text-shadow: 0 1px 3px #000, 0 0 2px #000;
 }
 
+.world-place > span {
+    padding: 0 0.4rem;
+    border-radius: 4px;
+    background: rgb(16 18 24 / 65%);
+    white-space: nowrap;
+}
+
 .world-name {
     position: absolute;
     bottom: calc(50% + var(--name-height, 24px) + var(--name-lift, 0px));
@@ -60,7 +67,7 @@ canvas {
     transform: translateX(calc(-50% + var(--name-shift, 0px)));
     font-size: 0.68rem;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.2;
     white-space: nowrap;
     pointer-events: none;
     text-shadow: 0 1px 2px #000, 0 0 3px #000;

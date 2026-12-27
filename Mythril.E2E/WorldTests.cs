@@ -203,6 +203,47 @@ public class WorldTests : WorldTestBase
     }
 
     [TestMethod]
+    [DataRow(false, DisplayName = "With its art")]
+    [DataRow(true, DisplayName = "With placeholders for missing art")]
+    public async Task Heroes_AreDrawn(bool artIsMissing)
+    {
+        var page = await OpenWorldAsync(phone: false);
+        // Counts the animation frames of sprites: only those are drawn from a part of a larger image.
+        await page.AddInitScriptAsync(
+            """
+            window.sprites = 0;
+            const original = CanvasRenderingContext2D.prototype.drawImage;
+            CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+                if (args.length === 9 && this.canvas.isConnected) window.sprites++;
+                return original.apply(this, args);
+            };
+            """);
+        var warnings = new List<string>();
+        page.Console += (_, message) => { if (message.Text.Contains("art")) warnings.Add(message.Text); };
+        if (artIsMissing)
+        {
+            // Playwright can't intercept what the game's service worker fetches.
+            await page.AddInitScriptAsync(
+                """
+                const load = window.fetch;
+                window.fetch = (url, ...rest) => String(url).endsWith('assets/world/manifest.json')
+                    ? Promise.resolve(new Response('{}')) : load(url, ...rest);
+                """);
+        }
+        await page.ReloadAsync();
+        await WaitUntilVisibleAsync(page, "world-hero-himbo");
+
+        if (artIsMissing) await page.WaitForTimeoutAsync(1500);
+        else await page.WaitForFunctionAsync("() => window.sprites > 30");
+
+        Assert.AreEqual(artIsMissing, await page.EvaluateAsync<bool>("() => window.sprites === 0"));
+        Assert.HasCount(artIsMissing ? 1 : 0, warnings, string.Join("; ", warnings));
+        await page.GetByTestId("world-location-village").ClickAsync();
+        await Assertions.Expect(page.GetByTestId("world-hero-himbo")).ToBeVisibleAsync();
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
     public async Task Drawing_StopsWhileThePageIsHidden_AndSlowsForReducedMotion()
     {
         var page = await OpenWorldAsync(phone: false);
@@ -211,7 +252,10 @@ public class WorldTests : WorldTestBase
             () => {
                 window.draws = 0;
                 const original = CanvasRenderingContext2D.prototype.drawImage;
-                CanvasRenderingContext2D.prototype.drawImage = function (...args) { window.draws++; return original.apply(this, args); };
+                CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+                    if (args.length === 3) window.draws++; // The background, once for every frame. Sprites pass more arguments.
+                    return original.apply(this, args);
+                };
                 window.setHidden = hidden => {
                     Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
                     document.dispatchEvent(new Event('visibilitychange'));
