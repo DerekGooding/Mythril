@@ -3,6 +3,20 @@
 The owner's rulings on game design. Newer entries win over older ones.
 
 ---
+## [2026-12-26] Progression redesign and hero proportions
+
+The owner approved all seven recommendations in `docs/progression-design.md`. Where they differ from the older pacing and formula rulings below, these win.
+
+- **Stat formula**: Steady growth. Time = base time × 35 ÷ (stat + 25), so a hero works twice as fast at 45 and eight times as fast at 255.
+- **Research and workshop**: Their time drops in steps instead: 20% at 30, 40% at 75, 60% at 140 and 75% at 210.
+- **Requirements and order**: Stat requirements and the order of quests may change. A task never uses a stat before the player can raise it, except in the opening minutes, which use only Strength.
+- **Measuring length**: "6 to 8 hours" means the simulator with 10-second pauses, confirmed by the owner's own playthrough.
+- **Existing players**: They keep everything. No reset.
+- **Equipped spells**: When a quest spends spells a hero has equipped, its time is set before they are spent.
+- **Auto-quest repeats**: They cost no time. This enforces the 2026-03-03 ruling that the delay is only visual.
+- **Hero proportions**: Heroes get larger heads than in the first style test, so their faces read at map size.
+
+---
 ## [2026-12-26] Face-lift
 
 - **Art style**: 16-bit pixel art in the style of an SNES JRPG.
