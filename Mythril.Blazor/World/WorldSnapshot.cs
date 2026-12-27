@@ -7,14 +7,16 @@ public sealed record WorldSnapshot(string? Scene, WorldHero[] Heroes, string[] U
 {
     /// <summary>The same for two snapshots that differ only in how far the running tasks are.</summary>
     public string Key => string.Join('|',
-        [Scene ?? "", string.Join(',', Unlocked), .. Heroes.Select(h => $"{h.Name}@{h.Location}:{h.Task?.Id}")]);
+        [Scene ?? "", string.Join(',', Unlocked), .. Heroes.Select(h => $"{h.Name}@{h.Location}:{string.Join('+', h.Cadences)}:{h.Task?.Id}")]);
 
     public static WorldSnapshot Create(ResourceManager resources, string? scene)
     {
         var tasks = resources.ActiveQuests;
         return new WorldSnapshot(
             scene,
-            [.. resources.Characters.Select(c => new WorldHero(c.Name, c.Color, resources.GetCharacterLocation(c), CurrentTask(tasks, c)))],
+            [.. resources.Characters.Select(c => new WorldHero(
+                c.Name, c.Color, resources.GetCharacterLocation(c),
+                [.. resources.JunctionManager.CurrentlyAssigned(c).Select(cadence => cadence.Name)], CurrentTask(tasks, c)))],
             [.. resources.UsableLocations.Select(l => l.Name)]);
     }
 
@@ -33,7 +35,8 @@ public sealed record WorldSnapshot(string? Scene, WorldHero[] Heroes, string[] U
         .FirstOrDefault();
 }
 
-public sealed record WorldHero(string Name, string Color, string Location, WorldTask? Task)
+/// <param name="Cadences">What the hero has equipped, which decides their outfit.</param>
+public sealed record WorldHero(string Name, string Color, string Location, string[] Cadences, WorldTask? Task)
 {
     public string Status => Task switch
     {
