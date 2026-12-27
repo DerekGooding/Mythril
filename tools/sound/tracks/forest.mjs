@@ -25,7 +25,7 @@ const bells = melody(`
 
 const bass = eachBar(chords, beats, (chord, bar, at) => [
     { at, length: 2, note: chord.bass },
-    { at: at + 2, length: 1, note: chord.bass > 43 ? chord.bass : chord.bass + 7 }]);
+    { at: at + 2, length: 1, note: chord.fifth }]);
 const harp = broken(chords, beats, 0.5, bar => isCalm(bar) ? [0, null, 3, null, 6, null] : [0, 2, 3, 6, 3, 2], n => [0.8, 0.45, 0.55, 0.5, 0.5, 0.4][n]);
 
 /** The second part wakes with the forest's own note. */

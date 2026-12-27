@@ -32,7 +32,7 @@ const harp = broken(chords, beats, 0.5, bar => isCalm(bar) ? [0, null, 2, null, 
     n => [0.8, 0.45, 0.55, 0.5, 0.6, 0.45, 0.5, 0.4][n]);
 const bass = eachBar(chords, beats, (chord, bar, at) => isCalm(bar)
     ? [{ at, length: 4, note: chord.bass }]
-    : [{ at, length: 1.5, note: chord.bass }, { at: at + 2.5, length: 0.5, note: chord.bass }, { at: at + 3, length: 1, note: chord.bass > 43 ? chord.bass : chord.bass + 7 }]);
+    : [{ at, length: 1.5, note: chord.bass }, { at: at + 2.5, length: 0.5, note: chord.bass }, { at: at + 3, length: 1, note: chord.fifth }]);
 const beat = eachBar(chords, beats, (chord, bar, at) => bar < 8 || isCalm(bar) ? [] : [0.5, 1.5, 2.5, 3.5].map(b => ({ at: at + b, length: 0.1, note: 0 })));
 const pulse = eachBar(chords, beats, (chord, bar, at) => bar < 8 || isCalm(bar) ? [] : [{ at, length: 0.3, note: 0 }]);
 

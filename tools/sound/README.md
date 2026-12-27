@@ -7,6 +7,7 @@ npm ci                                                                  # once, 
 node effects.mjs ../../Mythril.Blazor/wwwroot/assets/sound              # all effects, a few seconds
 node music.mjs ../../Mythril.Blazor/wwwroot/assets/sound/music world    # one track, or all without a name, about a minute each
 node music.mjs --measure world                                          # only measures
+node clashes.mjs world                                                  # looks for wrong notes
 ```
 
 - `tracks/`: the music, one file for each track. Its `parts` are added one by one, and each step is a version of the track.

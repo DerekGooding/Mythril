@@ -34,11 +34,13 @@ const CHORDS = {
     'E5': 'E2 E3 B3 E4 F#4', 'B5': 'B2 B2 F#3 B3 C#4', 'D5': 'D2 D3 A3 D4 A4',
 };
 
-/** One chord for each bar: its bass note, and four notes from low to high. */
+const FIFTHS = { 'D/F#': 'A2', 'A/C#': 'E2' }; // Of the chord and not of its bass note.
+
+/** One chord for each bar: its bass note, a second one that fits it, and four notes from low to high. */
 export const harmony = text => text.trim().split(/[\s|]+/).map(name => {
     if (!CHORDS[name]) throw new Error(`Unknown chord ${name}`);
     const [bass, ...notes] = CHORDS[name].split(' ').map(pitch);
-    return { name, bass, notes };
+    return { name, bass, fifth: FIFTHS[name] ? pitch(FIFTHS[name]) : bass > 43 ? bass - 5 : bass + 7, notes };
 });
 
 /** Calls `write` for every bar with its chord, its number and the beat at which it starts, and collects the notes it returns. */
