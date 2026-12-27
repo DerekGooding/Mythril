@@ -25,7 +25,10 @@ public sealed class WorldPick(Action onChanged)
         return key;
     }
 
-    public void PickUp(string? key) => Set(key is null ? null : _offered.GetValueOrDefault(key), isDragged: true);
+    public void Drag(string? key) => Set(key is null ? null : _offered.GetValueOrDefault(key), isDragged: true);
+
+    /// <summary>Ends a drag, and leaves the thing picked.</summary>
+    public void Drop(string key) => Set(_offered.GetValueOrDefault(key));
 
     /// <summary>Picks a thing up, or puts it back when it was picked already.</summary>
     public void Toggle(object thing) => Set(IsPicked(thing) ? null : thing);
