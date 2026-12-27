@@ -1,0 +1,21 @@
+@using Mythril.Data
+@inject ResourceManager ResourceManager
+
+@foreach (var aura in Auras)
+{
+    <span @key="@($"{aura.SourceCharacterName}:{aura.AbilityName}")" class="badge bg-info-subtle text-body border small ms-1" data-testid="location-aura-badge">
+        @Label(aura) (@ResourceManager.GetHeroName(aura.SourceCharacterName))
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ActiveLocationAura> Auras { get; set; } = [];
+
+    private static string Label(ActiveLocationAura aura) => aura.Target switch
+    {
+        LocationAuraService.DropBonusTarget => $"✨ {aura.AbilityName} +{aura.Value}% Drops",
+        LocationAuraService.StatGateReductionTarget => $"🛡️ {aura.AbilityName} -{aura.Value}% Gates",
+        LocationAuraService.QuestSpeedTarget => $"⚔️ {aura.AbilityName} -{aura.Value}% Time",
+        _ => $"✨ {aura.AbilityName}"
+    };
+}

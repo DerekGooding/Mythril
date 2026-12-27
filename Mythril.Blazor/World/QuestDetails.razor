@@ -1,0 +1,66 @@
+@using Mythril.Data
+@inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
+
+@* What a quest is, takes and gives. Anything the party doesn't have enough of is red. *@
+@{ var isDone = Resources.IsCompleted(Quest.Name); }
+<span class="quest">
+    <strong>
+        @Quest.Name
+        @if (isDone)
+        {
+            <span class="done" title="Done before">✓</span>
+        }
+        <em>@(Quest.Kind is { } kind ? $"{kind.ToLowerInvariant()}, " : "")@(Quest.Type == QuestType.Recurring ? "repeats" : "once")</em>
+    </strong>
+    <small>@Quest.Description</small>
+    <small><span data-testid="quest-duration">@Seconds</span> for your fastest hero · uses @Quest.PrimaryStat</small>
+    @foreach (var bonus in Resources.DescribeBonuses(Quest))
+    {
+        <small @key="bonus" class="done" data-testid="hero-bonus">@bonus</small>
+    }
+    @if (Quest.Requirements.Length > 0 || Quest.RequiredStats is { Count: > 0 })
+    {
+        <small data-testid="quest-needs">
+            Needs
+            @foreach (var need in Quest.Requirements)
+            {
+                var have = Resources.Inventory.GetQuantity(need.Item);
+                <span @key="need.Item.Name" class="@(have < need.Quantity ? "missing" : "")">@need.Quantity @need.Item.Name@(have < need.Quantity ? $" (you have {have})" : "")</span>
+            }
+            @foreach (var (stat, value) in Quest.RequiredStats ?? [])
+            {
+                var best = Resources.Characters.Max(c => ViewModel.Junctions.GetStatValue(c, stat));
+                <span @key="stat" class="@(best < value ? "missing" : "")">@value @stat@(best < value ? $" (your best is {best})" : "")</span>
+            }
+        </small>
+    }
+    @if (Quest.Rewards.Length > 0)
+    {
+        <small>Gives @string.Join(", ", Quest.Rewards.Select(r => $"{r.Quantity} {r.Item.Name}"))</small>
+    }
+    @if (!isDone && Unlocks.Length > 0)
+    {
+        <small class="unlocks" data-testid="quest-unlocks">✨ Opens a new @Unlocks</small>
+    }
+    @foreach (var junction in ViewModel.Junctions.GetAffectedJunctions(Quest.Requirements))
+    {
+        <small @key="(junction.Character.Name, junction.Stat.Name)" class="missing">Spends @junction.Magic.Name, which raises @(junction.Character.Name)'s @junction.Stat.Name</small>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public QuestData Quest { get; set; }
+
+    private ResourceManager Resources => ViewModel.Resources;
+
+    private string Unlocks => string.Join(" and a new ", Resources.GetForwardUnlocks(Quest.Quest).Select(u => u.Replace("unlock new ", "")));
+
+    private string Seconds
+    {
+        get
+        {
+            var seconds = Resources.Characters.Min(c => Resources.GetTaskDurationSeconds(Quest, c));
+            return seconds < 120 ? $"{seconds} s" : $"{seconds / 60} min {seconds % 60:00} s";
+        }
+    }
+}

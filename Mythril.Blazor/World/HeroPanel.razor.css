@@ -4,6 +4,23 @@
     gap: 0.3rem;
 }
 
+    .hero-stats p {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 0.8rem;
+    }
+
+/* The whole panel scrolls on a phone held sideways, so the stats stay in sight as targets for the magic below them. */
+@media (max-height: 500px) {
+    .hero-stats {
+        position: sticky;
+        top: var(--head-height);
+        z-index: 1;
+        padding-bottom: 0.3rem;
+        background: var(--card-bg);
+    }
+}
+
 button {
     min-height: 44px;
     padding: 0.25rem 0.5rem;

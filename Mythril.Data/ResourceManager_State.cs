@@ -155,7 +155,8 @@ public partial class ResourceManager
         return cadence.Abilities.Any(a => UnlockedAbilities.Contains($"{cadence.Name}:{a.Ability.Name}") && !SeenContent.Contains($"ability:{cadence.Name}:{a.Ability.Name}"));
     }
 
-    public bool HasAnyUnseenLocation => UsableLocations.Any(l => HasUnseenContent(l));
+    /// <summary>A location without quests isn't shown, so it can't be seen either.</summary>
+    public bool HasAnyUnseenLocation => UsableLocations.Any(l => l.Quests.Any() && HasUnseenContent(l));
     public bool HasAnyUnseenCadence => UnlockedCadences.Any(c => HasUnseenContent(c));
 
     public void MarkLocationAsSeen(LocationData location)

@@ -31,7 +31,7 @@ public class OldSaveTests
         _snackbar = new SnackbarService();
         _dashboard = new DashboardViewModel(_game.Resources, _game.Junction,
             new ThemeService(js.Object, new Mock<Microsoft.Extensions.Logging.ILogger<ThemeService>>().Object), _snackbar, new AuthService(js.Object),
-            new PersistenceService(js.Object, _game.Resources, _game.Store, content), new VersionService(http), new InventoryService());
+            new PersistenceService(js.Object, _game.Resources, _game.Store, content), new VersionService(http), new InventoryService(), _game.Store);
         await _dashboard.InitializeAsync();
         if (stopLoop) await _dashboard.DisposeAsync(); // Only the ticks in the test count.
         _game.Resources.OnQuestStopped += s => _stopped.Add(s);

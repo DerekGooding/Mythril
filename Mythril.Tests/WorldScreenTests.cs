@@ -80,6 +80,29 @@ public class WorldScreenTests : BunitTestBase
         Assert.IsTrue(canvas.Invocations.Any(i => i.Arguments[0] is "stop"));
     }
 
+    [TestMethod]
+    public async Task FinishedQuest_SaysWhatItBroughtAndOpened()
+    {
+        ResourceManager.StartQuest(QuestTask(SandboxContent.Prologue), Hero);
+        for (var i = 0; i < 20 && ResourceManager.ActiveQuests.Count > 0; i++) await DashboardViewModel.TickOnceAsync(1);
+
+        var opened = ResourceManager.UsableLocations.Where(l => l.Quests.Any()).Select(l => l.Name).ToList();
+        var message = Answer!;
+        Assert.StartsWith("Completed: Prologue", message);
+        foreach (var name in opened.Where(n => n != "Starting Area")) Assert.Contains($"new location {name}", message);
+        foreach (var (item, amount) in GameStore.State.Inventory.Where(i => i.Value > 0)) Assert.Contains($"+{amount} {item}", message);
+    }
+
+    [TestMethod]
+    public void Location_WithoutAnyQuestYet_StaysClosed_AndIsNotAnnounced()
+    {
+        var location = ResourceManager.UsableLocations.First(l => l.Quests.Any());
+        Assert.Contains(location.Name, WorldSnapshot.Create(ResourceManager, null).Unlocked);
+        Assert.IsTrue(ResourceManager.HasAnyUnseenLocation);
+        foreach (var usable in ResourceManager.UsableLocations.Where(l => l.Quests.Any())) ResourceManager.MarkLocationAsSeen(usable);
+        Assert.IsFalse(ResourceManager.HasAnyUnseenLocation);
+    }
+
     private string? Answer => SnackbarService.TryDequeue(out var message) ? message.Message : null;
 
     [TestMethod]
@@ -154,9 +177,12 @@ public class WorldScreenTests : BunitTestBase
     }
 
     [TestMethod]
-    public void Home_ShowsTheWorldOnlyWhenAsked()
+    public void Home_ShowsTheWorld_UnlessTheOldScreenIsAskedFor()
     {
         var home = RenderComponent<Mythril.Blazor.Pages.Home>();
+        Assert.IsNotEmpty(home.FindAll("[data-testid='world-screen']"));
+
+        home = RenderOldScreen();
         Assert.IsEmpty(home.FindAll("[data-testid='world-screen']"));
         Assert.IsNotEmpty(home.FindAll("[data-testid='locations-tab']"));
     }

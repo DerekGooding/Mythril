@@ -11,6 +11,7 @@ public sealed partial class WorldScreen
         (WorldPanel.Inventory, "Inventory", false),
         (WorldPanel.Cadences, "Cadences", ViewModel.Resources.HasUnseenCadence || ViewModel.Resources.HasAnyUnseenCadence),
         (WorldPanel.Workshop, "Workshop", ViewModel.Resources.HasUnseenWorkshop),
+        (WorldPanel.Menu, "Menu", false),
     ];
 
     private string Title => _panel switch
@@ -32,13 +33,17 @@ public sealed partial class WorldScreen
         null => _panel switch
         {
             WorldPanel.Location => "Pick a quest, or drag one onto a hero.",
-            WorldPanel.Cadences => "Equip or research by tapping, or by dragging onto a hero.",
-            WorldPanel.Workshop => "Pick a recipe, or drag one onto a hero.",
+            WorldPanel.Cadences => "Tap a cadence to see what it teaches. Equip it, or research its abilities with the hero who has it.",
+            WorldPanel.Workshop => "Pick a recipe, or drag one onto a hero. Refine abilities, which you research in Cadences, teach new ones.",
             WorldPanel.Inventory => "Tap an item to see what it is.",
             WorldPanel.Hero => "Pick magic and then a stat, or drag it there.",
             _ => "Where to?",
         },
     };
+
+    /// <summary>What a new player should do first, while the map itself doesn't say it.</summary>
+    private string? Tip => _panel == WorldPanel.None && Store.State.CompletedQuests.Count == 0 && Store.State.ActiveQuests.Count == 0
+        ? "Tap the Village to find your first quest." : null;
 
     private IEnumerable<QuestData> Quests => ViewModel.Resources.UsableLocations
         .Where(l => l.Name == _location)
@@ -63,16 +68,5 @@ public sealed partial class WorldScreen
         var quests = location.Quests.Count() switch { 1 => "1 quest", var n => $"{n} quests" };
         var here = _snapshot.Heroes.Where(h => h.Location == location.Name).Select(h => h.Name).ToList();
         return here.Count == 0 ? quests : $"{quests} · {string.Join(", ", here)} here";
-    }
-
-    private static string Describe(QuestData quest)
-    {
-        var needs = quest.Requirements.Select(r => $"{r.Quantity} {r.Item.Name}")
-            .Concat((quest.RequiredStats ?? []).Select(s => $"{s.Value} {s.Key}")).ToList();
-        var parts = new List<string> { $"{quest.DurationSeconds} s", $"uses {quest.PrimaryStat}" };
-        if (quest.Kind is { } kind) parts.Insert(0, kind);
-        if (needs.Count > 0) parts.Add("needs " + string.Join(", ", needs));
-        if (quest.Rewards.Length > 0) parts.Add("gives " + string.Join(", ", quest.Rewards.Select(r => $"{r.Quantity} {r.Item.Name}")));
-        return string.Join(" · ", parts);
     }
 }

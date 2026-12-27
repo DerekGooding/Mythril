@@ -2,13 +2,14 @@ using Microsoft.Playwright;
 
 namespace Mythril.E2E;
 
+/// <summary>The screen from before the face-lift, which stays at ?world=0 for one release.</summary>
 [TestClass]
 public class GameTests : GameTestBase
 {
     private const string Playable = "expander-header-village";
 
     private Task<IPage> OpenGameAsync(int width, int height, bool mobile = false) =>
-        OpenAsync("", Playable, width, height, mobile);
+        OpenAsync("?world=0", Playable, width, height, mobile);
 
     [TestMethod]
     [DataRow(375, 667, true, DisplayName = "iPhone SE")]
@@ -78,7 +79,7 @@ public class GameTests : GameTestBase
 
         await page.GotoAsync(GameHost.Url);
 
-        await WaitUntilVisibleAsync(page, Playable);
+        await WaitUntilVisibleAsync(page, "world-screen");
     }
 
     [TestMethod]

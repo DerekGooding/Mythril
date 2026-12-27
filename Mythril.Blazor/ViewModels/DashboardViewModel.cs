@@ -12,7 +12,8 @@ public sealed class DashboardViewModel(
     AuthService authService,
     PersistenceService persistenceService,
     VersionService versionService,
-    InventoryService inventoryService) : IAsyncDisposable
+    InventoryService inventoryService,
+    GameStore gameStore) : IAsyncDisposable
 {
     private CancellationTokenSource? _loopCts;
     private Task? _loopTask;
@@ -83,6 +84,8 @@ public sealed class DashboardViewModel(
         await persistenceService.SaveAsync();
         return true;
     }
+
+    public Task SaveAsync() => persistenceService.SaveAsync();
 
     public void SelectTab(string tab)
     {
@@ -250,12 +253,18 @@ public sealed class DashboardViewModel(
     {
         resourceManager.Tick(deltaSeconds);
         Story.Tick(deltaSeconds);
-        var told = resourceManager.ActiveQuests.Any(q => q.IsCompleted) ? resourceManager.Journal.Select(e => e.Id).ToHashSet() : null;
-        foreach (var progress in await resourceManager.CompleteFinishedTasksAsync())
+        var before = gameStore.State;
+        var isAnyFinished = resourceManager.ActiveQuests.Any(q => q.IsCompleted);
+        var openBefore = isAnyFinished ? OpenLocations() : [];
+        var told = isAnyFinished ? resourceManager.Journal.Select(e => e.Id).ToHashSet() : [];
+        var finished = await resourceManager.CompleteFinishedTasksAsync();
+        foreach (var progress in finished)
         {
-            snackbarService.Show($"Completed: {progress.Name}", "success");
+            // When several tasks finish at once, nothing tells which of them brought what.
+            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, OpenLocations().Except(openBefore)) : "";
+            snackbarService.Show($"Completed: {progress.Name}{gains}", "success");
         }
-        if (told is not null) Story.Tell(resourceManager.Journal.Where(e => !told.Contains(e.Id)));
+        if (finished.Count > 0) Story.Tell(resourceManager.Journal.Where(e => !told.Contains(e.Id)));
 
         _saveCounter++;
         if (_saveCounter >= 300)
@@ -264,6 +273,20 @@ public sealed class DashboardViewModel(
             await persistenceService.SaveAsync();
         }
         NotifyChanged();
+    }
+
+    private List<string> OpenLocations() => [.. resourceManager.UsableLocations.Where(l => l.Quests.Any()).Select(l => l.Name)];
+
+    /// <summary>What there is now that there wasn't before, as the end of a message.</summary>
+    private static string DescribeGains(GameState before, GameState after, IEnumerable<string> newLocations)
+    {
+        var gains = after.Inventory
+            .Select(i => (Name: i.Key, Gain: i.Value - before.Inventory.GetValueOrDefault(i.Key)))
+            .Where(i => i.Gain > 0).OrderBy(i => i.Name).Select(i => $"+{i.Gain} {i.Name}")
+            .Concat(after.UnlockedCadenceNames.Except(before.UnlockedCadenceNames).Order().Select(n => $"new cadence {n}"))
+            .Concat(newLocations.Select(n => $"new location {n}"))
+            .ToList();
+        return gains.Count == 0 ? "" : $" ({string.Join(", ", gains)})";
     }
 
     private async Task RunGameLoopAsync(CancellationToken ct)

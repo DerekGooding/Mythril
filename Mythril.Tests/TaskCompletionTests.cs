@@ -52,7 +52,7 @@ public class TaskCompletionTests : BunitTestBase
 
         await PassAsync(5);
         Assert.AreEqual(1, Quantity(SandboxContent.Potion));
-        Assert.AreSequenceEqual(new[] { $"Completed: {SandboxContent.BuyPotion}" }, SnackbarMessages());
+        Assert.AreSequenceEqual(new[] { $"Completed: {SandboxContent.BuyPotion} (+1 {SandboxContent.Potion})" }, SnackbarMessages());
     }
 
     [TestMethod]

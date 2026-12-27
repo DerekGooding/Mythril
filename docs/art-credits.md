@@ -18,9 +18,10 @@ In `Mythril.Blazor/wwwroot/assets/world`:
 
 | File | Made from |
 | --- | --- |
-| `protagonist_*.png`, `wifu_*.png`, `himbo_*.png` | MPFB2 bodies and base clothes, with outfits, hair and tools of our own, posed and rendered in Blender. The walk is CMU 16_15; idle, chopping and gathering are our own. |
-| `goblin.png` | An MPFB2 body reshaped and animated by us |
-| `village.png`, `greenwood_forest.png` | SDXL, reduced to the game's palette |
+| `protagonist_*.png`, `wifu_*.png`, `himbo_*.png` | MPFB2 bodies and base clothes, with outfits, hair and tools of our own, posed and rendered in Blender. The walk is CMU 16_15; every other action is our own. |
+| `goblin.png`, `elder.png`, `foreman.png`, `villager.png` | MPFB2 bodies, reshaped or dressed and animated by us |
+| `bat.png`, `spider.png`, `slime.png`, `hearth.png`, `forge.png` | Own work, modelled and animated by script |
+| `village.png`, `greenwood_forest.png`, `forgotten_mines.png`, `ancient_ruins.png`, `ancient_library.png` | SDXL, reduced to the game's palette |
 | `props.png`, `tiles.png` | Own work |
 
 In `Mythril.Blazor/wwwroot/assets/sprites`:
@@ -28,7 +29,7 @@ In `Mythril.Blazor/wwwroot/assets/sprites`:
 | File | Made from |
 | --- | --- |
 | `basic_gem.png`, `fire_shard.png`, `log.png` | Z-Image Turbo, reduced to the game's palette |
-| `gold.png`, `mana_leaf.png`, `ancient_bark.png`, `moonberry.png`, `potion.png`, `herb.png`, `fire_i.png`, `ice_i.png`, `lightning_i.png` | Own work |
+| `gold.png`, `mana_leaf.png`, `ancient_bark.png`, `moonberry.png`, `potion.png`, `herb.png`, `fire_i.png`, `ice_i.png`, `lightning_i.png`, `web.png`, `ice_shard.png`, `crystal_shards.png`, `slime.png`, `iron_ore.png`, `lost_parchment.png`, `mythril_spark.png` | Own work |
 | Every other icon | Older than this list, and its origin isn't recorded. To be replaced. |
 
 ## Fonts
@@ -42,7 +43,7 @@ None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Ope
 - `sheets`: an image with frames of `frame` pixels in `columns` columns. `anchor` is the point of a frame that stands on the ground, and `heights` is how far each outfit reaches above it. A clip has its first frame `start`, its number of `frames`, its `fps`, and optionally the `order` in which they play.
 - `heroes`: the sheets of a hero for the map and for scenes. Clips are named `outfit/action`, and `base` is the outfit without a cadence.
 - `outfits`: the cadences that have an outfit, in the order in which they are acquired. The last one that a hero has equipped decides their look.
-- `tasks`: what a hero does during a quest, and the prop or monster that stands `at` that many pixels from them.
+- `tasks`: what a hero does during a quest, and what stands `at` that many pixels from them: a `prop`, a `monster` with the clips `idle`, `hit` and `defeated`, or the sheet of a person or thing `beside` them with the clip `idle`.
 - `sprites`: the props, as x, y, width and height in the `props` image.
 - `tiles`: the ground of the map.
 - `scenes`: the background of a location. Heroes stand at its `anchor`, and `top` and `bottom` fill what a tall or wide screen leaves over.

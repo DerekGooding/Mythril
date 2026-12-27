@@ -11,6 +11,105 @@ public class WorldPanelTests : WorldTestBase
         "AssignedCadences": [{ "CadenceName": "Student", "CharacterName": "{{student}}" }],
         """, """, "Basic Gem": 5, "Fire I": 20, "Ice I": 10""");
 
+    /// <summary>Checks that every hero's name is inside the screen, and apart from the others.</summary>
+    private static async Task ExpectNamesToFitAsync(IPage page)
+    {
+        var boxes = new List<LocatorBoundingBoxResult>();
+        foreach (var hero in new[] { "protagonist", "wifu", "himbo" })
+        {
+            var name = page.GetByTestId("world-hero-" + hero).Locator(".world-name");
+            Assert.IsFalse(await name.EvaluateAsync<bool>("e => e.scrollWidth > e.offsetWidth + 1"), $"The name {hero} is cut.");
+            boxes.Add((await name.BoundingBoxAsync())!);
+        }
+        foreach (var (i, box) in boxes.Index())
+        {
+            Assert.IsGreaterThanOrEqualTo(0, box.X);
+            Assert.IsFalse(boxes.Skip(i + 1).Any(o => box.X < o.X + o.Width && o.X < box.X + box.Width && box.Y < o.Y + o.Height - 0.5 && o.Y < box.Y + box.Height - 0.5),
+                "Two names cover each other.");
+        }
+    }
+
+    [TestMethod]
+    public async Task OnAPhone_AllOfTheMapStaysInSightBesideAPanel()
+    {
+        var page = await OpenWorldAsync(phone: true);
+        await PressAsync(page.GetByTestId("world-open-inventory"), phone: true);
+        var panel = (await page.GetByTestId("world-panel").BoundingBoxAsync())!;
+        foreach (var id in new[] { "world-hero-protagonist", "world-hero-himbo", "world-location-village", "world-location-greenwood-forest" })
+        {
+            var box = (await page.GetByTestId(id).BoundingBoxAsync())!;
+            Assert.IsLessThanOrEqualTo(panel.Y, box.Y + box.Height, id + " is behind the panel.");
+        }
+        await ExpectNamesToFitAsync(page);
+        await PressAsync(page.GetByTestId("world-location-village"), phone: true);
+        await Assertions.Expect(page.GetByTestId("world-quest-visit-starting-town")).ToBeVisibleAsync();
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow("workshop", ".recipe-card, [data-testid^='pick-']", DisplayName = "Workshop")]
+    [DataRow("cadences", "[data-testid^='pick-']", DisplayName = "Cadences")]
+    public async Task OnAPhoneHeldSideways_TheHeadStays_AndRowsScrollClearOfIt(string panel, string rows)
+    {
+        var page = await OpenWorldAsync(667, 375, phone: true, """
+            "UnlockedCadences": ["Recruit", "Student"], "UnlockedAbilities": ["Student:Refine Fire"],
+            "AssignedCadences": [{ "CadenceName": "Student", "CharacterName": "Wifu" }],
+            """, """, "Basic Gem": 5""");
+        await PressAsync(page.GetByTestId("world-open-" + panel), phone: true);
+        var row = page.GetByTestId("world-panel").Locator(rows).First;
+        await page.GetByTestId("world-panel").EvaluateAsync("e => e.scrollTo(0, e.scrollHeight)");
+        await row.EvaluateAsync("e => e.scrollIntoView({ block: 'start' })");
+
+        await Assertions.Expect(page.GetByTestId("world-back")).ToBeInViewportAsync(new() { Ratio = 1 });
+        var party = (await page.GetByTestId("world-party-himbo").BoundingBoxAsync())!;
+        var box = (await row.BoundingBoxAsync())!;
+        Assert.IsGreaterThanOrEqualTo(party.Y + party.Height, box.Y, "The row is behind the party.");
+        await PressAsync(row, phone: true);
+        await ExpectTextAsync(page, "world-hint", "Who ");
+        await Assertions.Expect(page.GetByTestId("world-hint")).ToBeInViewportAsync(new() { Ratio = 1 });
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task OnAPhoneHeldSideways_NamesFit_AndMagicIsDraggedOntoAStat()
+    {
+        var page = await OpenWorldAsync(667, 375, phone: true, """
+            "UnlockedCadences": ["Recruit"], "UnlockedAbilities": ["Recruit:J-Str"],
+            "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Himbo" }],
+            """, """, "Fire I": 20""");
+        await ExpectNamesToFitAsync(page);
+        await PressAsync(page.GetByTestId("world-hero-himbo"), phone: true);
+        await ExpectNamesToFitAsync(page);
+
+        var spell = page.GetByTestId("inventory-item-fire-i");
+        await spell.ScrollIntoViewIfNeededAsync();
+        var strength = page.GetByTestId("world-stat-strength");
+        await DragAsync(page, spell, strength, phone: true);
+        await Assertions.Expect(strength).ToContainTextAsync("Fire I");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task PickedMagic_ShowsWhatItsStatWouldLose(bool phone)
+    {
+        var page = await OpenWorldAsync(phone, """
+            "UnlockedCadences": ["Recruit", "The Sentinel"], "UnlockedAbilities": ["Recruit:J-Str", "The Sentinel:J-Vit"],
+            "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Himbo" }, { "CadenceName": "The Sentinel", "CharacterName": "Wifu" }],
+            "Junctions": [{ "CharacterName": "Himbo", "StatName": "Strength", "MagicName": "Fire I" }],
+            """, """, "Fire I": 20""");
+        await PressAsync(page.GetByTestId("world-hero-wifu"), phone);
+        var loss = page.GetByTestId("world-stat-loss");
+        await Assertions.Expect(loss).ToHaveCountAsync(0);
+        await PressAsync(page.GetByTestId("inventory-item-fire-i"), phone);
+        await Assertions.Expect(loss).ToContainTextAsync("Himbo's Strength has it now and would change by −");
+
+        await PressAsync(page.GetByTestId("world-party-himbo"), phone);
+        await Assertions.Expect(page.GetByTestId("world-stat-strength").GetByTestId("world-stat-delta")).ToHaveClassAsync("loss");
+        await AssertHealthyAsync(page);
+    }
+
     private static async Task ExpectTextAsync(IPage page, string testId, string text) =>
         await Assertions.Expect(page.GetByTestId(testId)).ToContainTextAsync(text);
 
@@ -54,7 +153,9 @@ public class WorldPanelTests : WorldTestBase
         await ExpectTextAsync(page, "world-party-protagonist", "Student");
         await ExpectTextAsync(page, "world-party-wifu", "No cadence");
 
-        await PressAsync(page.GetByText("Recruit", new() { Exact = true }).Last, phone);
+        var recruit = page.Locator(".cadence-panel .expander").Filter(new() { HasText = "Foundational adventuring" });
+        await PressAsync(recruit.Locator(".expander-icon"), phone);
+        await Assertions.Expect(recruit.Locator(".expander-content")).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("open"));
         await PressAsync(page.GetByTestId("pick-recruit-autoquest-i"), phone);
         await PressAsync(page.GetByTestId("world-party-himbo"), phone);
         await Assertions.Expect(page.GetByTestId("pick-recruit-autoquest-i")).ToHaveCountAsync(0);
@@ -203,7 +304,7 @@ public class WorldPanelTests : WorldTestBase
     [DataRow(true, DisplayName = "Phone")]
     public async Task LocationList_ReachesPlacesThatAreNotDrawn(bool phone)
     {
-        var page = await OpenAsync("?world=1", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
+        var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
             { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{DateTime.Now:O}}" }
             """);
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
