@@ -153,7 +153,7 @@ public class WorldPanelTests : WorldTestBase
         await ExpectTextAsync(page, "world-party-protagonist", "Student");
         await ExpectTextAsync(page, "world-party-wifu", "No cadence");
 
-        var recruit = page.Locator(".cadence-panel .expander").Filter(new() { HasText = "Foundational" });
+        var recruit = page.Locator(".cadence-panel .expander").Filter(new() { HasText = "Foundational adventuring" });
         await PressAsync(recruit.Locator(".expander-icon"), phone);
         await Assertions.Expect(recruit.Locator(".expander-content")).ToHaveClassAsync(new System.Text.RegularExpressions.Regex("open"));
         await PressAsync(page.GetByTestId("pick-recruit-autoquest-i"), phone);

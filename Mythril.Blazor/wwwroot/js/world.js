@@ -53,6 +53,8 @@ const PLACE_TOP = 38; // From the middle of a place on the map to the top of wha
 const PLACE_BOTTOM = 18;
 const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the others.
 
+const GRASS = '#45713f'; // The colour of the map until its art is there.
+
 let root, stage, canvas, ctx, dotnet, resizer, listeners;
 let snapshot = null;
 let receivedAt = 0;
@@ -63,7 +65,7 @@ let map = LANDSCAPE;
 let trips = new Map(); // How far along their way the walking heroes are shown, by name.
 let nameWidths = new Map();
 let steppedAt = 0;
-let lastDrawn = '';
+let lastDrawn = null;
 let timer = 0;
 let frame = 0;
 let drag = null;
@@ -98,7 +100,7 @@ export function start(element, callback, places) {
     const show = () => {
         isReady = true;
         background = null;
-        lastDrawn = '';
+        lastDrawn = null;
         wake();
     };
     art.load().then(show);
@@ -110,7 +112,7 @@ export function update(next) {
     snapshot = next;
     receivedAt = performance.now();
     if (sceneChanged) background = null;
-    lastDrawn = ''; // Blazor may have added buttons that have no position yet.
+    lastDrawn = null; // Blazor may have added buttons that have no position yet.
     wake();
 }
 
@@ -139,6 +141,10 @@ function resize() {
     // Work in whole device pixels, so that every art pixel covers the same number of them.
     canvas.width = Math.max(1, Math.round(stage.clientWidth * devicePixelRatio));
     canvas.height = Math.max(1, Math.round(stage.clientHeight * devicePixelRatio));
+    if (!isReady) {
+        ctx.fillStyle = GRASS;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     map = stage.clientHeight > stage.clientWidth ? PORTRAIT : LANDSCAPE;
     trips.clear();
     nameWidths.clear();
@@ -366,7 +372,7 @@ function buildBackground() {
     const g = background.getContext('2d', { alpha: false });
     if (snapshot.scene) paintScene(g);
     else paintMap(g);
-    lastDrawn = '';
+    lastDrawn = null;
 }
 
 function applyView(g) {

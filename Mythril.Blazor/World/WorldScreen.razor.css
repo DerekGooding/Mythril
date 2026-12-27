@@ -28,6 +28,7 @@ canvas {
 
 /* world.js shows these and places them over the canvas by their centre. */
 .world-hotspot {
+    visibility: hidden; /* Until world.js puts it in its place. */
     position: absolute;
     left: 0;
     top: 0;

@@ -142,6 +142,8 @@ public class WorldTests : WorldTestBase
             "ActiveQuests": [{{Journey("Protagonist", "Village", Forest, "Chop Wood")}}, {{Journey("Wifu", Forest, "Village", "Visit Starting Town")}}],
             """);
 
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
+
         // The larger of the distances sideways and up or down, in art pixels, whenever the two are nearest.
         var nearest = await page.EvaluateAsync<double>(
             """
@@ -206,7 +208,7 @@ public class WorldTests : WorldTestBase
     {
         var slug = location.ToLowerInvariant().Replace(' ', '-');
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$$"""
-            { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 20 }, "MagicCapacity": 100,
+            { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 20, "Potion": 20 }, "MagicCapacity": 100,
               "CharacterLocations": { "Wifu": "{{{location}}}", "Protagonist": "{{{location}}}" }, "LastSaveTime": "{{{DateTime.Now:O}}}",
               "CharacterStatBoosts": { "Wifu": { "Strength": 245, "Magic": 245, "Speed": 245, "Spirit": 245, "Vitality": 245 } },
               "ActiveQuests": [{ "ItemName": "{{{quest}}}", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 3,
@@ -218,21 +220,27 @@ public class WorldTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-list-" + slug), phone);
         await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("world-hero-himbo")).ToBeHiddenAsync();
-        var colours = await page.EvaluateAsync<int>(
-            """
-            () => {
-                const canvas = document.querySelector('.world-stage canvas');
-                const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-                const colours = new Set();
-                for (let i = 0; i < data.length; i += 4) colours.add(data[i] << 16 | data[i + 1] << 8 | data[i + 2]);
-                return colours.size;
-            }
-            """);
-        Assert.IsGreaterThan(15, colours, "The scene is empty.");
+        Assert.IsGreaterThan(15, await CountColoursAsync(page), "The scene is empty.");
 
         await PressAsync(page.Locator("[data-testid^='world-quest-']:not([disabled])").First, phone);
         await PressAsync(page.GetByTestId("world-party-wifu"), phone);
         await Assertions.Expect(page.GetByTestId("world-party-wifu")).Not.ToContainTextAsync("Idle");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task LocationWithoutHeroes_StillShowsItsScene(bool phone)
+    {
+        var page = await OpenWorldAsync(phone);
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone);
+
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeHiddenAsync();
+        await page.WaitForTimeoutAsync(500);
+        Assert.IsGreaterThan(15, await CountColoursAsync(page), "The scene is empty.");
         await AssertHealthyAsync(page);
     }
 
@@ -358,4 +366,16 @@ public class WorldTests : WorldTestBase
         Assert.IsGreaterThan(5, await DrawsInTwoSecondsAsync(), "Drawing resumes.");
         await AssertHealthyAsync(page);
     }
+
+    private static Task<int> CountColoursAsync(IPage page) =>
+        page.EvaluateAsync<int>(
+            """
+            () => {
+                const canvas = document.querySelector('.world-stage canvas');
+                const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+                const colours = new Set();
+                for (let i = 0; i < data.length; i += 4) colours.add(data[i] << 16 | data[i + 1] << 8 | data[i + 2]);
+                return colours.size;
+            }
+            """);
 }
