@@ -157,7 +157,7 @@ function draw() {
     const seconds = reducedMotion.matches ? 0 : (performance.now() - receivedAt) / 1000;
     const heroes = snapshot.scene ? sceneHeroes(seconds) : mapHeroes(seconds);
     for (const hero of heroes) dress(hero, seconds);
-    const key = heroes.map(h => `${h.x},${h.y},${h.bar},${h.clip?.name},${h.step},${h.monster?.clip.name},${h.monster?.step}`).join('|');
+    const key = heroes.map(h => `${h.x},${h.y},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|');
     if (key !== lastDrawn) {
         lastDrawn = key;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -175,7 +175,7 @@ function elapsed(task, seconds) {
     return Math.min(task.elapsed + seconds, task.duration);
 }
 
-/** Chooses the clip and step of a hero, and those of the monster they fight. */
+/** Chooses the clip and step of a hero, and those of the monster, person or thing beside them. */
 function dress(hero, seconds) {
     const working = hero.task && !hero.task.to; // Also when the time is up, until the snapshot without the task arrives.
     const job = working ? art.taskOf(hero.task.name) : null;
@@ -193,13 +193,17 @@ function dress(hero, seconds) {
 
     if (!snapshot.scene || !job) return;
     hero.prop = job;
+    if (job.beside) {
+        const clip = art.clip(job.beside, 'idle');
+        if (clip) hero.other = { clip, step: art.stepAt(clip, time) };
+    }
     const monster = job.monster;
     if (!monster) return;
     const isHit = hero.clip.order && hero.step >= hero.clip.order.length - 4;
     const clip = art.clip(monster, beaten ? 'defeated' : isHit ? 'hit' : 'idle');
     if (!clip) return;
     const since = beaten ? DEFEAT_SECONDS - lastStand : isHit ? (hero.step - hero.clip.order.length + 4) / hero.clip.fps : time;
-    hero.monster = { clip, step: reducedMotion.matches ? 0 : art.stepAt(clip, since, beaten || isHit) };
+    hero.other = { clip, step: reducedMotion.matches ? 0 : art.stepAt(clip, since, beaten || isHit) };
 }
 
 const heroSize = () => snapshot.scene ? HERO_IN_SCENE : HERO_ON_MAP;
@@ -445,11 +449,11 @@ function paintScene(g) {
 }
 
 function drawHero(hero) {
-    const { clip, step, prop, monster } = hero;
+    const { clip, step, prop, other } = hero;
     const ground = hero.y + feet();
     const [propX, propY] = prop?.at ?? [0, 0];
     if (prop?.prop && art.hasProp(prop.prop)) art.drawProp(ctx, prop.prop, hero.x + propX, ground + propY);
-    if (monster) art.drawStep(ctx, monster.clip, monster.step, hero.x + propX, ground + propY);
+    if (other) art.drawStep(ctx, other.clip, other.step, hero.x + propX, ground + propY);
     if (clip) art.drawStep(ctx, clip, step, hero.x, ground);
     else drawPlaceholder(hero);
 
