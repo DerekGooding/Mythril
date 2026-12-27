@@ -6,6 +6,8 @@ The plan for Phase 5: the world story in three acts, and the content that takes 
 
 ## Questions for the owner
 
+The owner approved all five recommendations on 2026-12-27.
+
 | # | Question | Recommendation |
 |---|---|---|
 | 1 | Is this the story you want? The Great Forge was put out on purpose, because every spark in it was taken from the Void. The Sovereign wants them back, and the ending gives them back. | Yes. It explains the wardens, the rift and the empty ruins that are already in the game |
