@@ -1,16 +1,72 @@
-@inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
+@using Mythril.Data
+@using Mythril.Blazor.Components
 
-@* Everything the player has been told, newest first. *@
+@* What there is to do, and everything the player has been told. *@
+<div class="tabs">
+    <FilterButton Label="Goals" TestId="journal-goals" IsOn="!ShowsStory" OnPress="() => OnTab.InvokeAsync(Goals)" />
+    <FilterButton Label="Story" TestId="journal-story" IsOn="ShowsStory" OnPress="() => OnTab.InvokeAsync(Story)" />
+</div>
 <div class="journal" data-testid="journal">
-    @foreach (var entry in ViewModel.Resources.Journal.Reverse())
+    @if (ShowsStory)
     {
-        <article @key="entry.Id">
-            <h3>@entry.Title</h3>
-            <StoryPicture Entry="entry" />
-            @foreach (var line in entry.Lines)
-            {
-                <p @key="line">@line</p>
-            }
-        </article>
+        @foreach (var entry in Resources.Journal.Reverse())
+        {
+            <article @key="entry.Id">
+                <h3>@entry.Title</h3>
+                <StoryPicture Entry="entry" />
+                @foreach (var line in entry.Lines)
+                {
+                    <p @key="line">@line</p>
+                }
+            </article>
+        }
+    }
+    else
+    {
+        var pinned = Resources.GetPinnedGoals();
+        var open = Resources.GetOpenGoals();
+        var rest = open.Where(g => pinned.All(p => p.Id != g.Goal.Id)).ToList();
+        @if (pinned.Count > 0)
+        {
+            <h3>Pinned</h3>
+            <ul data-testid="goals-pinned">
+                @foreach (var goal in pinned)
+                {
+                    <GoalCard @key="goal.Id" Goal="goal" Place="@PlaceOf(goal.Task)" OnOpen="OnOpen" OnItem="OnItem" />
+                }
+            </ul>
+        }
+        @if (rest.Count > 0)
+        {
+            <h3>Quests to finish</h3>
+            <ul data-testid="goals-open">
+                @foreach (var (goal, place) in rest)
+                {
+                    <GoalCard @key="goal.Id" Goal="goal" Place="@place" OnOpen="OnOpen" OnItem="OnItem" />
+                }
+            </ul>
+        }
+        @if (open.Count == 0)
+        {
+            <p data-testid="goals-none">There is no quest to finish right now. Quests that repeat and new abilities can open more.</p>
+        }
     }
 </div>
+
+@code {
+    /// <summary>A parameter, because Blazor renders the panel again only if something is passed to it that may have changed.</summary>
+    [Parameter, EditorRequired] public ResourceManager Resources { get; set; } = null!;
+    public const string Goals = "Goals", Story = "Story";
+
+    /// <summary>What to show: Goals or Story.</summary>
+    [Parameter, EditorRequired] public string? Tab { get; set; }
+    [Parameter, EditorRequired] public EventCallback<string> OnTab { get; set; }
+    [Parameter, EditorRequired] public EventCallback<IGameTask> OnOpen { get; set; }
+    [Parameter, EditorRequired] public EventCallback<string> OnItem { get; set; }
+
+    private bool ShowsStory => Tab != Goals;
+
+    private string PlaceOf(IGameTask task) => task is CadenceUnlock unlock
+        ? $"Ability of {unlock.CadenceName}"
+        : Resources.UsableLocations.FirstOrDefault(l => l.Quests.Any(q => q.Name == task.Name))?.Name ?? "";
+}

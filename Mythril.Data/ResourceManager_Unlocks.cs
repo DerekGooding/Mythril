@@ -31,6 +31,12 @@ public partial class ResourceManager
         return [.. unlocks.Distinct()];
     }
 
+    /// <summary>
+    /// Whether there is or was something to do there. A location can become usable before any of its quests do, and it stays
+    /// open when all of them are done.
+    /// </summary>
+    public bool IsOpen(LocationData location) => location.Quests.Any() || location.AllQuests.Any(q => IsCompleted(q.Name));
+
     private bool HasQuestAfter(Location location, ImmutableHashSet<string> completed) =>
         (string.IsNullOrEmpty(location.RequiredQuest) || completed.Contains(location.RequiredQuest))
         && location.Quests.Any(q => _questUnlocks[q].All(required => completed.Contains(required.Name)));

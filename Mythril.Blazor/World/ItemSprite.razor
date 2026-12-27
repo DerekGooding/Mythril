@@ -1,0 +1,6 @@
+@* The picture of an item, beside its name. An item without one shows only its name. *@
+<img src="@($"assets/sprites/{Name.ToLowerInvariant().Replace(' ', '_')}.png")" alt="" width="32" height="32" onerror="this.hidden = true" />
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+}
