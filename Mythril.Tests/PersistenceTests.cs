@@ -75,6 +75,69 @@ public class PersistenceTests : BunitTestBase
     }
 
     [TestMethod]
+    [DataRow(SandboxContent.Prologue, true, DisplayName = "One-time quest")]
+    [DataRow(SandboxContent.HuntGoblins, false, DisplayName = "Repeating quest")]
+    public async Task FinishedQuest_IsSavedAtOnce_WhenItCantBeDoneAgain(string name, bool isSaved)
+    {
+        var quest = Content.Quests.All.First(q => q.Name == name);
+        ResourceManager.StartQuest(new QuestData(quest, Content.QuestDetails[quest]), ResourceManager.Characters[0]);
+        while (!ResourceManager.IsCompleted(name))
+        {
+            Assert.IsNull(_storedJson, "Nothing is finished yet.");
+            await DashboardViewModel.TickOnceAsync(20);
+        }
+
+        Assert.AreEqual(isSaved, _storedJson?.Contains($"\"CompletedQuests\":[\"{name}\"") ?? false);
+    }
+
+    [TestMethod]
+    public async Task FinishedResearch_IsSavedAtOnce()
+    {
+        var research = Content.Cadences.All.First(c => c.Name == SandboxContent.Recruit).Abilities[0];
+        foreach (var cost in research.Requirements) InventoryManager.Add(cost.Item, cost.Quantity);
+        ResourceManager.StartQuest(research, ResourceManager.Characters[0]);
+        for (var i = 0; i < 10; i++) await DashboardViewModel.TickOnceAsync(20);
+
+        Assert.Contains($"{SandboxContent.Recruit}:{research.Ability.Name}", _storedJson ?? "Nothing was saved.");
+    }
+
+    [TestMethod]
+    public async Task Save_IsSkipped_WhenNothingChanged_OrThePageHoldsAnOldGame()
+    {
+        var persistence = CreatePersistence();
+        await persistence.SaveAsync();
+        Assert.IsNotNull(_storedJson);
+
+        _storedJson = null;
+        await persistence.SaveAsync();
+        Assert.IsNull(_storedJson, "The same game was saved twice.");
+
+        ResourceManager.Tick(1);
+        await persistence.SaveAsync();
+        Assert.IsNotNull(_storedJson);
+
+        _storedJson = null;
+        persistence.StopSaving();
+        ResourceManager.Tick(1);
+        persistence.SaveNow();
+        Assert.IsNull(_storedJson, "An old game replaced the saved one.");
+    }
+
+    [TestMethod]
+    public async Task Reset_ForgetsTheOldGame_BeforeItsSaveIsGone()
+    {
+        InventoryManager.Add(Content.Items.All.First(i => i.Name == SandboxContent.Gold), 100);
+        var gold = -1;
+        JSRuntimeMock.Setup(j => j.InvokeAsync<Microsoft.JSInterop.Infrastructure.IJSVoidResult>("localStorage.removeItem", It.IsAny<object?[]>()))
+            .Callback(() => gold = GameStore.State.Inventory.GetValueOrDefault(SandboxContent.Gold))
+            .ReturnsAsync(Mock.Of<Microsoft.JSInterop.Infrastructure.IJSVoidResult>());
+
+        await DashboardViewModel.ResetGameAsync();
+
+        Assert.AreEqual(0, gold, "A save in this moment would bring the old game back.");
+    }
+
+    [TestMethod]
     public async Task ClosedPaceNote_StaysClosedAfterReload()
     {
         // The field defaults to false in a save, so the test above would pass if it were never written.
