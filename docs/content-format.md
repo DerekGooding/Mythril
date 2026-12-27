@@ -11,19 +11,32 @@ Every node has this shape:
 - `id` is unique, and is the type followed by the name in snake case: `quest_hunt_goblins`, `cadence_slayer`, `ability_recruit_j_str`.
 - An edge is `{ "targetId": "item_gold", "quantity": 100 }`. `requires_quest` and `requires_ability` are lists of plain ids instead.
 
+## Renaming
+
+Saves refer to content by name. To rename something, change its `name` and add the old one to its `former_names`:
+
+```json
+{ "id": "quest_hunt_goblins", "type": "Quest", "name": "Chase Goblins", "former_names": ["Hunt Goblins"], ... }
+```
+
+- Keep every name it ever had, and never give an old name to something else.
+- The `id` isn't saved, so it can change as well.
+- Stats and the `J-` abilities can't be renamed, because the code refers to them. Heroes aren't content; their names are in `ResourceManager`.
+- Search the code and `wwwroot` for the old name. The world screen's art refers to content by name too.
+
 ## Node types
 
 | Type | `data` | Edges |
 |---|---|---|
 | Item | `description`, `item_type`: Currency, Consumable, Material, Spell or KeyItem; `augments` for spells | none |
 | Stat | `description` | none |
-| Quest | `description`, `duration` in seconds, `quest_type`: Single, Recurring or Unlock; `primary_stat`, `required_stats`, `stat_rewards` | in: `requires_quest`; out: `consumes`, `rewards`, `unlocks_cadence` |
-| Location | `region_type` | in: `requires_quest`; out: `contains` (its quests) |
-| Cadence | `description` | in: `requires_stat` for hidden cadences; out: `provides_ability` |
+| Quest | `description`, `duration` in seconds, `quest_type`: Single, Recurring or Unlock; `kind`, such as Hunt or Mining, if an ability helps with it; `primary_stat`, `required_stats`, `stat_rewards` | in: `requires_quest`; out: `consumes`, `rewards`, `unlocks_cadence` |
+| Location | `region_type`; `map`, its position in the map's `landscape` and `portrait` layouts, if the map draws it | in: `requires_quest`; out: `contains` (its quests), `leads_to` (roads, with the seconds they take as the quantity) |
+| Cadence | `description` | in: `requires_stat` for hidden cadences, with the value a hero needs as the quantity; out: `provides_ability` |
 | Ability | `description`, `primary_stat`, `metadata` | out: `consumes` (its research cost) |
 | Refinement | `primary_stat` | in: `requires_ability`; out: `consumes`, `produces` |
 
-Quests and abilities can also have a top-level `effects` list, such as `[{ "Type": "MagicCapacity", "Value": 60 }]`. The types are in the `EffectType` enum.
+Quests and abilities can also have a top-level `effects` list, such as `[{ "Type": "MagicCapacity", "Value": 60 }]`. The types are in the `EffectType` enum. `QuestSpeed` and `MaterialBonus` name the `kind` of quest they help with in `Target`, and `WorkshopSpeed` has none. All three help only the hero who has the cadence equipped.
 
 ## Rules
 
@@ -31,5 +44,6 @@ Quests and abilities can also have a top-level `effects` list, such as `[{ "Type
 - Every quest is in exactly one location, and every location except Village has a `requires_quest`.
 - Every spell has `augments`, such as `[{ "Stat": "Strength", "ModifierAtFull": 200 }]`. Without them, junctioning it does nothing.
 - Two recipes for the same ability can't have the same first input; the second would replace the first.
-- Hidden cadence thresholds are applied from `Mythril.Data/HiddenCadenceRules.cs`. The `requires_stat` edges must match it.
+- A road works both ways and is listed once. Every location must be connected.
+- Every cadence has a quest that unlocks it or a `requires_stat`.
 - Every quest must be reachable, no loop may create unlimited resources, and the end game must be reachable.

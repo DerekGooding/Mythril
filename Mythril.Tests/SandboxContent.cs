@@ -156,6 +156,14 @@ public static class SandboxContent
             new("Forest", [qMap[ChopWood]], Tutorial)
         ]);
 
+        content.HiddenCadences.Load([
+            new(Geologist, [new(Strength, 60)]),
+            new(TideCaller, [new(Speed, 60)]),
+            new(Sentinel, [new(Vitality, 60)]),
+            new(Scholar, [new(Magic, 100)]),
+            new(Slayer, [new(Strength, 100), new(Speed, 100)])
+        ]);
+
         content.QuestToCadenceUnlocks.Load(new Dictionary<Quest, Cadence[]>
         {
             [qMap[Prologue]] = [cadences.First(c => c.Name == Recruit)]

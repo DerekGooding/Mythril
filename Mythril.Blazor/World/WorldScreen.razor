@@ -11,7 +11,7 @@
 
         @if (_scene is null)
         {
-            @foreach (var location in WorldMap.Locations)
+            @foreach (var location in OnMap.Keys)
             {
                 var unlocked = _snapshot.Unlocked.Contains(location);
                 <button @key="location" type="button" class="world-hotspot world-place" data-world-place="@location"

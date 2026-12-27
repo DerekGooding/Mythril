@@ -75,7 +75,9 @@ public sealed partial class PartySimulator
 
         var candidates = _heroes.Where(h => HasFreeSlot(h) && !(IsGated(task) && _wantsChange.Contains(h.Name)) && Game.CanAfford(task, h)).ToList();
         if (candidates.Count == 0) return null;
-        var best = candidates.MinBy(SecondsFor);
+        // Repeated work goes to whoever gets the most out of their time, which isn't always the fastest.
+        double YieldOf(Character h) => task is QuestData { Type: QuestType.Recurring } q ? Ask(q, h).Rewards!.Sum(r => r.Quantity) : 1;
+        var best = candidates.MinBy(h => SecondsFor(h) / Math.Max(1, YieldOf(h)));
 
         // Leave one-time work to a stronger hero who will be free soon enough to finish it first.
         if (!IsRepeatable(task))
@@ -104,8 +106,7 @@ public sealed partial class PartySimulator
         var prices = _content.Items.All.ToDictionary(i => i.Name, _ => (Seconds: double.PositiveInfinity, Source: (Activity?)null));
         var timed = Repeatable
             .Select(a => (Activity: a, Able: _heroes.Where(h => IsAllowed(a.Task, h)).ToList()))
-            .Where(a => a.Able.Count > 0)
-            .Select(a => (a.Activity, Seconds: a.Able.Min(h => GetSecondsPerRun(a.Activity.Task, h))))
+            .SelectMany(a => a.Able.Select(h => (Activity: a.Activity with { Outputs = GetOutputs(a.Activity, h) }, Seconds: GetSecondsPerRun(a.Activity.Task, h))))
             .ToList();
 
         double PriceOf(ItemQuantity input, bool isLeftover)
@@ -229,7 +230,7 @@ public sealed partial class PartySimulator
             foreach (var active in party._store.State.ActiveQuests)
             {
                 var task = active.Item is TravelTask travel ? travel.PendingQuest : active.Item;
-                if (task is QuestData quest) foreach (var r in quest.Rewards) AddComing(r.Item.Name, r.Quantity);
+                if (task is QuestData quest) foreach (var r in party.Game.GetRewards(quest, active.Character)) AddComing(r.Item.Name, r.Quantity);
                 else if (task is RefinementData refinement) AddComing(refinement.Recipe.OutputItem.Name, refinement.Recipe.OutputQuantity);
             }
         }

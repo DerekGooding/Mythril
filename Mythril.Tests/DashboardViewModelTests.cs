@@ -97,9 +97,9 @@ public class DashboardViewModelTests : BunitTestBase
     }
 
     [TestMethod]
-    public void HiddenCadenceRules_MatchesThresholds()
+    public void HiddenCadences_MatchThresholds()
     {
-        var eligible = HiddenCadenceRules.GetEligibleCadences(stat => stat is "Strength" or "Speed" ? 100 : 10).ToList();
+        var eligible = Content.HiddenCadences.GetEligible(stat => stat is "Strength" or "Speed" ? 100 : 10).ToList();
         Assert.Contains("Geologist", eligible);
         Assert.Contains("Tide-Caller", eligible);
         Assert.Contains("Slayer", eligible);

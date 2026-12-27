@@ -12,6 +12,7 @@ const IDLE_FRAME_MS = 100; // Heroes who only breathe need fewer frames.
 const SCENE = { width: 320, height: 180 };
 const PANEL_MIN_WIDTH = 300; // CSS pixels, when the panel is beside the scene.
 
+// The places come from content_graph.json when the screen starts.
 // Each layout's size is the part of the map that must always be visible. The ground continues past it to fill the
 // screen. 'elsewhere' stands in for every location that the prototype doesn't draw. Every location has a stretch of
 // road at height 'road', which meets the others at x = 'trunk', and heroes stand beside it at 'spots'. Heroes who leave
@@ -22,10 +23,7 @@ const LANDSCAPE = {
     trunk: 152,
     river: { x: 116, width: 18 },
     well: [-8, 152],
-    places: {
-        'Village': { x: 56, y: 92, road: 166, spots: [[24, 136], [56, 136], [88, 136]] },
-        'Greenwood Forest': { x: 248, y: 34, road: 100, spots: [[216, 70], [248, 70], [280, 70]] },
-    },
+    places: {},
     elsewhere: { x: 188, y: 136, road: 166, spots: [[216, 136], [248, 136], [280, 136]] },
 };
 const PORTRAIT = {
@@ -33,10 +31,7 @@ const PORTRAIT = {
     height: 320,
     trunk: 160,
     well: [126, 202],
-    places: {
-        'Village': { x: 60, y: 154, road: 214, spots: [[28, 184], [60, 184], [92, 184]] },
-        'Greenwood Forest': { x: 72, y: 44, road: 112, spots: [[104, 82], [72, 82], [40, 82]] },
-    },
+    places: {},
     elsewhere: { x: 122, y: 262, road: 292, spots: [[92, 262], [60, 262], [28, 262]] },
 };
 
@@ -71,7 +66,11 @@ let drag = null;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function start(element, callback) {
+export function start(element, callback, places) {
+    for (const [name, place] of Object.entries(places)) {
+        LANDSCAPE.places[name] = place.landscape;
+        PORTRAIT.places[name] = place.portrait;
+    }
     root = element;
     stage = root.querySelector('.world-stage');
     canvas = stage.querySelector('canvas');

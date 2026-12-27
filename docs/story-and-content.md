@@ -1,0 +1,352 @@
+# Story and late-game content
+
+The plan for Phase 5: the world story in three acts, and the content that takes the game from about 3.5 hours to 7. Rules it follows are in [design-decisions.md](design-decisions.md) and [progression-design.md](progression-design.md).
+
+**In short:** 48 new one-time quests, 8 new repeatable hunts and gathering jobs, 4 surge quests, 5 new places, 14 new abilities, 6 new spells and 8 new monsters. There are no new cadences. A prototype with these numbers takes 7 hours in the simulator, with 10-second pauses.
+
+## Questions for the owner
+
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | Is this the story you want? The Great Forge was put out on purpose, because every spark in it was taken from the Void. The Sovereign wants them back, and the ending gives them back. | Yes. It explains the wardens, the rift and the empty ruins that are already in the game |
+| 2 | What are the three heroes called? "Protagonist", "Wifu" and "Himbo" clash with this story's tone. | Let players name them, starting from neutral names such as Ash, Rowan and Wren. They stay blank slates |
+| 3 | Five new places and eight new animated monsters is a lot of art. Keep them all? | Yes, one act at a time. If it has to shrink, cut the Page Moths and Storm Kites first |
+| 4 | Should the big fights need all three heroes at once ("party quests"), and should surge quests with limited charges come in too? Both are on the roadmap. | Yes to both. Party quests come with Act 2, and surge quests with each act |
+| 5 | Heavy Training and Ascetic Meditation promise "permanent growth" but give nothing. Should they? | No permanent stats. Let them give a stack of spells, and reword them |
+
+## The world
+
+Mythril is metal that can hold a note. Long ago the **Founders** built the Great Forge, and its five notes kept the world in tune: root, stone, tide, storm and heart. People learned to work to that music. Those ways of working are the **cadences**.
+
+Then the Forge went out. Without its notes the world began to fray. Forests went grey, beasts turned wild, and in the far north a **silence** started to spread.
+
+The truth comes out slowly. The Founders put the Forge out themselves. Every mythril spark had been pulled out of the Void, and the Void had noticed. They locked the five notes behind five **wardens**, drowned the bells, tore the page out of the book, and left.
+
+The **Void Sovereign** isn't evil. It is the shape of everything that was taken.
+
+The heroes are three people from the village and nothing more. The story never says what they think or feel, and nobody on screen gives them a past.
+
+### How the story is told
+
+- **When a quest finishes**, one or two sentences appear and are kept in a journal. Nothing interrupts play, and every line can be skipped.
+- **Each act** opens and closes with one still picture and up to four short lines.
+- **The world shows it.** Colour returns to a place's scene when its last story quest is done.
+
+This needs a `story` text on quests in the content file, and a journal panel.
+
+## Act 1: The quiet forge (minutes 0 to 158)
+
+The miners are missing, the forest is sick, and an old book teaches the first cadences. The Treant attacks anyone near the grove, but the murals show it was put there to guard something. The act ends when the party relights the small forge in the ruins. Its light can be seen from everywhere, including from the other side.
+
+**Closing lines:** *"The forge is lit. In the mountains, a door opens. Far to the north, something turns to look."*
+
+| Quest | Place | Time | Stats | Costs | Gives | After | Opens |
+|---|---|---|---|---|---|---|---|
+| Map the Whispering Paths | Greenwood Forest | 4 min | **Speed 20** | – | 1,500 Gold, 20 Mana Leaf | Gather Moonberries | Surge: Moon Harvest |
+| Burn Back the Blight | Sacred Grove | 5 min | **Magic 25** | 30 Fire I | 60 Herb | Gather Moonberries | Hunt Thornlings |
+| The Miners' Last Shift | Forgotten Mines | 5 min | **Strength 25** | – | 2,000 Gold, 20 Iron Ore | Mine Iron Ore | Surge: Slime Outbreak; later the Foundry Gates |
+| Read the Cracked Murals | Ancient Ruins | 5 min | **Magic 30** | – | 2,000 Gold | Finding the Hearth | Needed for the Founders' Oath |
+| Listen to the Root | Sacred Grove | 6 min | **Magic 35** | – | 1 Root Note | Defeat Treant Guardian | Root Note |
+| Dig Out the Caravan | Sun-drenched Plains | 7 min | **Strength 45** | – | 15 Leather, 3,000 Gold | Hunt Sand-Sharks | Surge: Sandstorm Salvage |
+| Follow the Dry Riverbed | Sun-drenched Plains | 7 min | **Speed 45** | – | 20 Blue Coral, 3,000 Gold | Locate the Hidden Oasis | Chart the Drowned Stair |
+| Chart the Drowned Stair | Tidal Caverns | 8 min | **Vitality 45**, Speed 50 | – | 30 Blue Coral, 3,000 Gold | Deep Sea Scavenge, Follow the Dry Riverbed | The way to the Drowned Belfry |
+| Restore the Reading Room | Ancient Library | 6 min | **Magic 40** | 40 Log, 3,000 Gold | 15 Lost Parchment | Study Ancient Texts | Archive Fragments; hints for the five hidden cadences |
+
+## Act 2: Four notes (minutes 158 to 270)
+
+The forge has woken the Founders' machines. The party reopens the Foundry, raises a line of conduits to the summit, and pulls bells out of the sea. In the library they learn that the Forge was put out on purpose, but not why. Three more wardens fall and each leaves a note. With root, stone, tide and storm in the door, the Mythril Construct wakes. Behind it, the rift is already open.
+
+**Closing lines:** *"The wardens weren't keeping us out. They were keeping it in."*
+
+| Quest | Place | Time | Stats | Costs | Gives | After | Opens |
+|---|---|---|---|---|---|---|---|
+| Open the Foundry Gates | Forgotten Mines | 8 min | **Strength 70** | 60 Iron Ore | 5,000 Gold, 10 Slag | Rekindling the Spark, The Miners' Last Shift | Old Foundry; Smelting |
+| Clear the Flues | Old Foundry | 8 min | **Vitality 70** | – | 20 Slag, 5,000 Gold | Hunt Slag Hounds | Light the First Crucible |
+| Light the First Crucible | Old Foundry | 9 min | **Magic 75** | 60 Fire I, 20 Slag | 5 Iron Ingot, 5,000 Gold | Clear the Flues | Repair the Ore Rail |
+| Repair the Ore Rail | Old Foundry | 9 min | **Strength 80** | 20 Iron Ingot | 2 Mythril Component, 30 Crystal Shards | Light the First Crucible | Raise the Conduit Line |
+| Raise the Conduit Line | Crystal Peaks | 9 min | **Strength 85**, Speed 70 | 4 Conduit | 8,000 Gold | Repair the Ore Rail, High Altitude Survey | Stormspire |
+| Climb the Spire | Stormspire | 8 min | **Speed 85** | – | 10 Storm Feather, 5,000 Gold | Hunt Storm Kites | Catch the Lightning |
+| Catch the Lightning | Stormspire | 10 min | **Magic 90** | 80 Lightning I, 4 Conduit | 1 Mythril Spark | Climb the Spire | Defeat the Storm Warden |
+| Defeat the Storm Warden (boss, party) | Stormspire | 14 min | **Speed 100**, Magic 90 | 30 Potion | 20 Storm Feather, 10,000 Gold | Catch the Lightning | Listen to the Storm |
+| Listen to the Storm | Stormspire | 7 min | **Magic 95** | – | 1 Storm Note | Defeat the Storm Warden | Storm Note |
+| Listen to the Stone | Crystal Peaks | 7 min | **Strength 90** | – | 1 Stone Note | Defeat the Crystal Warden | Stone Note |
+| Rebuild the Index | Ancient Library | 8 min | **Magic 80** | 40 Archive Fragment | 1 Cipher Tome, 5,000 Gold | Hunt Page Moths | The Oath; the way to the Belfry |
+| Decipher the Founders' Oath | Ancient Library | 10 min | **Magic 95** | 5 Cipher Tome | 8,000 Gold | Rebuild the Index, Read the Cracked Murals | Open the Locked Wing |
+| Open the Locked Wing | Ancient Library | 9 min | **Vitality 80** | 5 Cipher Tome, 10 Iron Ingot | 40 Lost Parchment, 1 Mythril Spark | Decipher the Founders' Oath | Set the Four Notes |
+| Swim to the Belfry | Tidal Caverns | 8 min | **Vitality 85**, Speed 80 | 60 Water I | 30 Blue Coral | Chart the Drowned Stair, Rebuild the Index | Drowned Belfry |
+| Raise the Lesser Bells | Drowned Belfry | 9 min | **Strength 95** | 15 Bell Bronze, 2 Conduit | 8,000 Gold | Hunt Bell Crabs | Defeat the Tide Warden |
+| Defeat the Tide Warden (boss, party) | Drowned Belfry | 14 min | **Vitality 100**, Strength 90 | 30 Potion | 15 Bell Bronze, 10,000 Gold | Raise the Lesser Bells | Listen to the Tide |
+| Listen to the Tide | Drowned Belfry | 7 min | **Speed 95** | – | 1 Tide Note | Defeat the Tide Warden | Tide Note |
+| Ring the Evening Bell | Village | 7 min | **Vitality 85** | 10 Bell Bronze | 10,000 Gold | Hunt Bell Crabs | Find the Lost Miners |
+| Set the Four Notes | Mythril Sanctum | 10 min | **Magic 110** | 6 Conduit | 2 Mythril Spark | Listen to the Root, Listen to the Storm, Listen to the Stone, Listen to the Tide, Open the Locked Wing | The Mythril Construct |
+
+## Act 3: What was taken (minutes 270 to 420)
+
+Past the rift, the land has lost its colour and sound. The miners are here, alive and silent. The party sings them home and holds the breach, then learns from the Fallen what the sparks really are. The four old places are woken again, and the party walks to the Far Shore to give back the first spark. The Sovereign still comes for the rest. The Aegis withstands it, and the core it leaves behind lets the Great Forge burn without taking anything.
+
+**Ending:** *"Five notes, and then a sixth that nobody had heard before. In the village, someone starts to hum."* The game then goes on, with everything still open.
+
+| Quest | Place | Time | Stats | Costs | Gives | After | Opens |
+|---|---|---|---|---|---|---|---|
+| Listen to the Heart | Mythril Sanctum | 10 min | **Magic 120** | – | 1 Heart Note | Defeat the Mythril Construct | Heart Note |
+| Cross the Fading Line | Void Rift | 10 min | **Vitality 120** | 80 Cure I | 5 Void Shard | Breach the Rift | Quiet Fields |
+| Find the Lost Miners | Quiet Fields | 11 min | **Speed 140** | – | 20 Iron Ingot, 15,000 Gold | Hunt Hollows, Ring the Evening Bell | Sing Them Home |
+| Sing Them Home | Quiet Fields | 12 min | **Spirit 80** | 100 Cure I, 20 Hollow Ash | 30,000 Gold | Find the Lost Miners | The Fields can be restored |
+| Plant the First Colour | Quiet Fields | 11 min | **Vitality 160** | 200 Moonberry, 60 Water II | 100 Mana Leaf, 5 Solar Essence | Sing Them Home | Needed to Step Through |
+| Anchor the Field Bells | Quiet Fields | 12 min | **Strength 130** | 20 Bell Bronze, 6 Conduit | 20,000 Gold | Sing Them Home | Hold the Breach |
+| Relight the Beacons | Quiet Fields | 12 min | **Magic 170** | 60 Fire II | 2 Mythril Spark | Sing Them Home | Hold the Breach |
+| Hold the Breach (boss, party) | Void Rift | 15 min | **Vitality 160**, Spirit 80 | 30 Potion | 20 Void Shard, 20 Shadow I | Seal Lesser Rift Nodes, Relight the Beacons, Anchor the Field Bells | Surge: Rift Anomaly; needed to Step Through |
+| Trace the Stolen Sparks | Void Rift | 12 min | **Magic 175** | 2 Mythril Spark, 10 Void Shard | 3 Void Essence | Harvest Void Essence, Cross the Fading Line | Bargain with the Fallen |
+| Bargain with the Fallen | Void Rift | 12 min | **Spirit 120** | 8 Void Essence | 30 Shadow I | Commune with the Fallen, Trace the Stolen Sparks | The four old places can be woken |
+| Rebuild the Great Anvil | Old Foundry | 13 min | **Strength 190** | 20 Mythril Component, 30 Iron Ingot | 2 Mythril Spark | Bargain with the Fallen | Forge the Mythril Aegis |
+| Wake the Root | Sacred Grove | 12 min | **Spirit 130** | 60 Cure II | 100 Ancient Bark | Bargain with the Fallen | Needed to Step Through |
+| Ring the Drowned Bells | Drowned Belfry | 12 min | **Vitality 190** | 60 Water II, 30 Bell Bronze | 100 Blue Coral | Bargain with the Fallen | Needed to Step Through |
+| Chain the Storm | Stormspire | 12 min | **Speed 190** | 60 Lightning II, 30 Storm Feather | 10 Storm Feather | Bargain with the Fallen | Needed to Step Through |
+| Carve the Stone Road | Crystal Peaks | 12 min | **Strength 195** | 60 Earth II, 20 Iron Ingot | 100 Crystal Shards | Bargain with the Fallen | Needed to Step Through |
+| Step Through | Void Rift | 12 min | **Speed 200**, Spirit 130 | 60 Haste II | 10 Void Shard | Wake the Root, Ring the Drowned Bells, Chain the Storm, Carve the Stone Road, Listen to the Heart, Hold the Breach, Plant the First Colour | The Far Shore |
+| Walk the Far Shore | The Far Shore | 12 min | **Spirit 160** | – | 10 Echo Glass | Hunt Echo Stags | Return the First Spark |
+| Return the First Spark | The Far Shore | 13 min | **Magic 210** | 8 Mythril Spark | 5 Void Essence | Walk the Far Shore | Speak the Founders' Names |
+| Speak the Founders' Names | The Far Shore | 13 min | **Spirit 190** | 8 Cipher Tome, 15 Echo Glass | 30 Radiance | Return the First Spark | Forge the Mythril Aegis |
+| Tune the Great Forge | Ancient Ruins | 10 min | **Magic 220** | 1 Sovereign Core, 1 Root Note, 1 Stone Note, 1 Tide Note, 1 Storm Note, 1 Heart Note | 1 First Song | Defeat the Void Sovereign | The ending |
+
+"Time" is how long a quest takes at the stat in bold. Stronger heroes finish sooner.
+
+## Repeatable quests
+
+| Quest | Place | Time | Stats | Gives |
+|---|---|---|---|---|
+| Hunt Thornlings | Sacred Grove | 60 s | **Strength 25** | 3 Ancient Bark, 10 Herb |
+| Gather Archive Fragments | Ancient Library | 75 s | **Magic 45** | 5 Archive Fragment |
+| Hunt Slag Hounds | Old Foundry | 75 s | **Strength 60** | 4 Slag, 300 Gold |
+| Hunt Storm Kites | Stormspire | 75 s | **Speed 80** | 2 Storm Feather, 3 Ice Shard |
+| Hunt Page Moths | Ancient Library | 75 s | **Speed 65** | 3 Archive Fragment, 3 Lost Parchment |
+| Hunt Bell Crabs | Drowned Belfry | 80 s | **Vitality 80** | 2 Bell Bronze, 5 Blue Coral |
+| Hunt Hollows | Quiet Fields | 80 s | **Spirit 40** | 3 Hollow Ash, 600 Gold |
+| Hunt Echo Stags | The Far Shore | 90 s | **Speed 150** | 2 Echo Glass, 2 Void Shard |
+
+### Surge quests
+
+Each holds three charges. One comes back every 10 minutes. They are always a bonus: nothing needs them, and the simulated times leave them out.
+
+| Quest | Place | Opened by | Gives per charge |
+|---|---|---|---|
+| Moon Harvest | Greenwood Forest | Map the Whispering Paths | 60 Moonberry, 15 Mana Leaf |
+| Slime Outbreak | Forgotten Mines | The Miners' Last Shift | 25 Slime |
+| Sandstorm Salvage | Sun-drenched Plains | Dig Out the Caravan | 3 Sun-baked Scale, 10 Leather |
+| Rift Anomaly | Void Rift | Hold the Breach | 8 Void Shard, 10 Shadow I |
+
+### Party quests
+
+The Storm Warden, the Tide Warden, the Mythril Construct, Hold the Breach and the Void Sovereign take all three heroes at once, one slot each. Each hero covers a different required stat, so three balanced heroes beat one strong one. Players who already won these fights keep the win.
+
+## Abilities and recipes
+
+Every existing cadence gets at least one new ability. Every stat can now be raised through at least three cadences, so three heroes can each raise all five.
+
+| Cadence | New ability | Act | Researched with | Cost |
+|---|---|---|---|---|
+| Recruit | Refine Scrap | 1 | Strength | 30 Web, 1,000 Gold |
+| Student | Refine Mixology | 1 | Strength | 60 Herb, 40 Log |
+| Tide-Caller | Refine Life | 1 | Vitality | 20 Luminous Algae, 3,000 Gold |
+| Geologist | Smelting | 2 | Strength | 10 Slag, 4,000 Gold |
+| Recruit | Smelting | 2 | Strength | 30 Slag, 6,000 Gold |
+| Mythril Weaver | Mythril Work | 2 | Magic | 10 Iron Ingot, 30 Crystal Shards |
+| Scholar | Cipher Reading | 2 | Magic | 30 Archive Fragment |
+| Scholar | J-Magic | 2 | Magic | 4 Cipher Tome, 8,000 Gold |
+| Slayer | J-Speed | 2 | Speed | 20 Storm Feather, 8,000 Gold |
+| Apprentice | Alchemy III | 2 | Speed | 10 Storm Feather, 10 Bell Bronze |
+| The Sentinel | J-Spirit | 3 | Vitality | 15 Hollow Ash, 15,000 Gold |
+| Student | Shardcraft | 3 | Magic | 6 Cipher Tome, 60 Fire Shard, 60 Ice Shard, 10 Hollow Ash |
+| Mythril Weaver | Synthesis II | 3 | Magic | 2 Mythril Spark, 40,000 Gold, 10 Hollow Ash |
+| Arcanist | Compound Magic | 3 | Magic | 10 Cipher Tome, 3 Void Essence |
+
+**Synthesis I** now costs 1 Mythril Spark, 10,000 Gold, 3 Cipher Tome, 10 Storm Feather, which moves the Tier II spells into the middle of Act 2. Before this, they made most of the act trivial.
+
+| Ability | Uses | Makes |
+|---|---|---|
+| Refine Life | 1 Luminous Algae | 5 Cure I |
+| Smelting | 5 Iron Ore | 1 Iron Ingot |
+| Mythril Work | 2 Iron Ingot, 5 Crystal Shards | 1 Mythril Component |
+| Mythril Work | 1 Mythril Component, 3 Slag | 1 Conduit |
+| Cipher Reading | 5 Archive Fragment | 1 Cipher Tome |
+| Alchemy III | 1 Storm Feather | 1,500 Gold |
+| Alchemy III | 1 Bell Bronze | 1,500 Gold |
+| Shardcraft | 2 Fire Shard | 3 Fire II |
+| Shardcraft | 2 Ice Shard | 3 Ice II |
+| Synthesis II | 5 Cure I, 1 Hollow Ash | 4 Cure II |
+| Synthesis II | 5 Haste I, 1 Storm Feather | 4 Haste II |
+| Synthesis II | 5 Shadow I, 1 Void Shard | 4 Shadow II |
+| Compound Magic | 5 Earth II, 5 Fire II | 5 Magma |
+| Compound Magic | 5 Lightning II, 5 Water II | 5 Tempest |
+| Compound Magic | 5 Cure II, 5 Shadow II | 5 Radiance |
+
+This gives four chains:
+
+- **Industry:** Iron Ore → Iron Ingot → Mythril Component → Conduit.
+- **Library:** Archive Fragment → Cipher Tome. This gives the Ancient Library a purpose.
+- **Shards:** Fire Shard and Ice Shard → Fire II and Ice II, as in the owner's playtest notes.
+- **Compound magic:** two Tier II spells → one compound spell.
+
+### New spells
+
+Each spell can only be on one stat of one hero, and three heroes have 15 stats to fill. The game has 13 spells today. These six give the last heroes something to equip, without raising the 255 limit.
+
+| Spell | At 100 | Made with |
+|---|---|---|
+| Cure II | Vitality 220, Spirit 120 | Synthesis II |
+| Haste II | Speed 255 | Synthesis II |
+| Shadow II | Spirit 220, Speed 100 | Synthesis II |
+| Magma | Strength 255, Vitality 150 | Compound Magic |
+| Tempest | Speed 220, Magic 230 | Compound Magic |
+| Radiance | Spirit 255, Magic 200 | Compound Magic |
+
+### Abilities that did nothing before
+
+Built on 2026-12-27.
+
+| Ability | Effect |
+|---|---|
+| Mountain Crush (Geologist) | This hero's repeatable mining quests give 50% more materials, but not more gold |
+| Master Slayer (Slayer) | This hero finishes hunts in 25% less time |
+| Mass Refine (Mythril Weaver) | This hero makes three workshop batches in the time of two, each at its full cost |
+
+## Where each stage's new thing opens
+
+Minutes are from the prototype, with 10-second pauses.
+
+| Stage | Minutes | New stat | New places | New idea |
+|---|---|---|---|---|
+| 1. Village | 0–21 | Strength (10) | Mines, Greenwood Forest | Cadences, spells, auto-quest |
+| 2. Forest and mines | 21–62 | Magic (32), Speed (60) | Ancient Ruins, Ancient Library | Recipes that feed each other, surge quests |
+| 3. Grove | 62–92 | – | Sacred Grove, Plains | Bosses and wardens |
+| 4. Water | 92–158 | Vitality (about 105) | Hidden Oasis, Tidal Caverns | Location bonuses, faster travel |
+| 5. Peaks and foundry | 158–270 | Spirit (about 190) | Crystal Peaks, **Old Foundry**, **Drowned Belfry**, **Stormspire**, Mythril Sanctum | More task slots, industry, party quests, Tier II spells |
+| 6. The rift | 270–420 | – | Void Rift, **Quiet Fields**, **The Far Shore** | Spells as fuel, compound spells |
+
+## For the art director
+
+### New places
+
+| Place | Reached from | Look |
+|---|---|---|
+| Old Foundry | Forgotten Mines | A vaulted hall cut into black rock, with rows of cold furnaces, hanging chains and one crucible glowing orange |
+| Drowned Belfry | Tidal Caverns | A leaning stone tower inside a flooded cave, with green bronze bells hanging half in the water and shafts of pale light |
+| Stormspire | Crystal Peaks | A thin copper-capped tower above a purple cloud sea, ringed by floating steps, with lightning always in the background |
+| Quiet Fields | Void Rift | Rolling farmland drawn only in greys, with stopped windmills and one hill where green is coming back |
+| The Far Shore | Void Rift | A black beach under a torn violet sky, with dim blue sparks washing in like shells |
+
+### New monsters
+
+All are ordinary, animated monsters for hunting quests.
+
+| Monster | Place | Look |
+|---|---|---|
+| Thornling | Sacred Grove | A knee-high bundle of grey briars that walks on its roots and has one red bud for an eye |
+| Slag Hound | Old Foundry | A low, heavy dog of cooled black slag with orange light in its cracks |
+| Page Moth | Ancient Library | A pale moth the size of a cat, its wings made of written pages |
+| Bell Crab | Drowned Belfry | A broad blue crab that wears a cracked bronze bell as its shell |
+| Storm Kite | Stormspire | A flat, ray-shaped flyer with a long ribbon tail and sparks along its edges |
+| Hollow | Quiet Fields | A person-shaped chalk outline with nothing inside, swaying as it walks |
+| Shade | Void Rift | A dripping ink-black shape with long arms and two violet eyes, for the existing quest Seal Lesser Rift Nodes |
+| Echo Stag | The Far Shore | A slender glass stag followed by two faint copies of itself |
+
+Slag Hound and Echo Stag can share a four-legged skeleton, and Page Moth and Storm Kite a flying one. The Storm Warden and Tide Warden are bosses, so they are still pictures: a winged copper statue wrapped in lightning, and a stone giant with a waterfall for a beard.
+
+## What the prototype shows
+
+| | Today | Prototype |
+|---|---|---|
+| Whole game, 10-second pauses | 213 min | 420 min (7.0 hours) |
+| No pauses / 5 / 15 seconds | – | 374 / 413 / 462 min |
+| Longest wait, 10-second pauses | 14 min | 14 min |
+| Time on one-time tasks | 14% | 22% |
+| Unlimited loops | none | none |
+
+Three things are still open:
+
+- **Slower players still hit long waits.** With 15-second pauses there is one of 33 minutes, around minute 240. Fixing that is part of building Act 2.
+- **One-time tasks are at 22%, below the 25% to 40% target.** The rest is mostly spare heroes hunting bats for gold. Party quests take three heroes instead of one and should close most of the gap, but the prototype doesn't include them.
+- **Pacing in Act 1 changes.** Nine new quests bring the end of the current early game from about minute 112 to about 158. Tune this against the owner's own playthrough.
+
+## Building it
+
+1. **Rules first:** party quests, surge quests, and story text with a journal. Each needs changes to the game rules and the simulator.
+2. **One act per release,** each with its quests, places, art and music, and a new pacing baseline.
+3. **Existing saves:** nothing new may depend on the reward of an old one-time quest, because players who finished it won't get that reward. This is why the notes come from new "Listen to" quests and not from the wardens.
+
+## Quest texts
+
+| Quest | Text |
+|---|---|
+| Map the Whispering Paths | The paths move when nobody hums. Draw them anyway. |
+| Burn Back the Blight | Grey thorns are choking the grove. Fire still works on them. |
+| Hunt Thornlings | Cut down what the blight sends out at night. |
+| The Miners' Last Shift | Their lamps are still lit. The tunnel ends at a wall nobody in the village built. |
+| Read the Cracked Murals | Five giants stand in a ring around a fire. All of them face inward. |
+| Listen to the Root | The Treant is quiet now. Under its bark, one low note is still sounding. |
+| Dig Out the Caravan | A whole caravan of bronze bells, buried on its way out of the ruins. |
+| Follow the Dry Riverbed | The river didn't dry up. It was led away, on purpose, to the caverns. |
+| Chart the Drowned Stair | Steps cut for feet, a long way below the waterline. |
+| Restore the Reading Room | Mend the shelves and the books begin to make sense again. |
+| Gather Archive Fragments | Collect the torn pages before the moths do. |
+| Open the Foundry Gates | The strange wall in the mine is a door. It opens from this side only. |
+| Hunt Slag Hounds | They sleep in the cold furnaces and wake up hungry. |
+| Clear the Flues | A hundred years of soot, and something nesting in it. |
+| Light the First Crucible | One furnace, one fire, and the first new metal in a century. |
+| Repair the Ore Rail | Lay the track again and the mountain can be worked from both sides. |
+| Raise the Conduit Line | Carry the forge's power up to the summit, one pylon at a time. |
+| Hunt Storm Kites | They ride the wind above the tower and steal anything that shines. |
+| Climb the Spire | The stairs were built for something with longer legs. |
+| Catch the Lightning | Hold a conduit up high, and don't let go. |
+| Defeat the Storm Warden | It has kept the sky shut since the forge went out. |
+| Listen to the Storm | When the wind drops, the tower sings. |
+| Listen to the Stone | Put an ear to the broken crystal. The mountain is humming. |
+| Hunt Page Moths | They eat the words first, then the paper. |
+| Rebuild the Index | Without an index, a library is only a pile. |
+| Decipher the Founders' Oath | "We put out the fire, and we will not say why." Then a page is missing. |
+| Open the Locked Wing | The missing page is in here. So are the names of everyone who signed it. |
+| Swim to the Belfry | The river was led here to drown a tower full of bells. |
+| Hunt Bell Crabs | Each one wears a broken bell and rings when it's angry. |
+| Raise the Lesser Bells | Haul the small bells up into the air and hear them again. |
+| Defeat the Tide Warden | It holds the water over the bells so that nobody can ring them. |
+| Listen to the Tide | The caverns breathe in and out, always on the same note. |
+| Ring the Evening Bell | Goblins come to the village gate at dusk. They aren't raiding. They're hiding. |
+| Set the Four Notes | Root, stone, tide and storm. Set them in the door, and the last warden wakes. |
+| Listen to the Heart | The Construct guarded one thing: the last note the Great Forge ever played. |
+| Cross the Fading Line | Beyond this line, nothing has a colour or makes a sound. |
+| Hunt Hollows | Outlines of things that used to live here. |
+| Find the Lost Miners | They're all here, standing in rows, as grey as the grass. |
+| Sing Them Home | Every miner knows the old shift song. Start it, and wait for them to join in. |
+| Plant the First Colour | One green stem in a grey field. Guard it. |
+| Anchor the Field Bells | As long as the bells ring, the grey stops here. |
+| Relight the Beacons | Three fires on three hills, so that people can find the way back. |
+| Hold the Breach | Everything on the other side comes at once. Stand together. |
+| Trace the Stolen Sparks | Every mythril spark was taken from somewhere. Follow one home. |
+| Bargain with the Fallen | The Founders will help, if you finish what they were afraid to. |
+| Rebuild the Great Anvil | Big enough for a shield that can turn the silence aside. |
+| Wake the Root | Give the grove its note back, and it will hold the forest. |
+| Ring the Drowned Bells | All of them, at once, under the sea. |
+| Chain the Storm | Tie the storm to the tower, so that it guards the sky and doesn't shut it. |
+| Carve the Stone Road | A road from the summit to the edge of the world. |
+| Step Through | The rift is a door. It always was. |
+| Hunt Echo Stags | Their footsteps arrive before they do. |
+| Walk the Far Shore | A beach of cold sparks, under a sky with holes in it. |
+| Return the First Spark | The Founders took this one first. Put it back. |
+| Speak the Founders' Names | Read the list aloud, so that they can stop standing guard. |
+| Tune the Great Forge | Five notes and one core. Light it again, and this time it takes nothing. |
+
+Texts to replace in today's content:
+
+| Quest | New text |
+|---|---|
+| Prologue | Nobody alive has ever heard the hum. This morning, three people in the village did. |
+| Tutorial Section | Help around the village and learn how work gets done. |
+| Learn About Cadences | Everyone works to a rhythm. Find out where yours comes from. |
+| Learn about the Mines | The miners went down for one last shift. Ask who saw them. |
+| Recover the Ancient Tome | A book of old working songs, somewhere under the ruins. |
+| Defeat Treant Guardian | It guards the grove from everyone, even from help. |
+| Scavenge Scrap | Pick through what the miners left behind. |
+| Rekindling the Spark | One spark, one hearth. Light it and see who notices. |
+| Defeat the Mythril Construct | The last warden stands in front of the last note. |
+| Commune with the Fallen | The Founders are still here. They have been waiting to be asked. |
+| Defeat the Void Sovereign | It has come for what was taken. Stand behind the shield, and stand your ground. |

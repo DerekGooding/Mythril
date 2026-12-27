@@ -43,6 +43,12 @@ public enum EffectType
     StatBoost,
     TravelReduction,
     LocationAura,
+    /// <summary>The hero takes Value percent less time for quests of the kind in Target.</summary>
+    QuestSpeed,
+    /// <summary>The hero brings back Value percent more materials from repeatable quests of the kind in Target.</summary>
+    MaterialBonus,
+    /// <summary>The hero makes Value percent more workshop batches in the same time.</summary>
+    WorkshopSpeed,
 }
 
 public record EffectDefinition(EffectType Type, int Value, string? Target = null);
@@ -109,7 +115,16 @@ public readonly record struct CadenceUnlock(string CadenceName, CadenceAbility A
 
 public partial record struct Cadence(string Name, string Description, CadenceUnlock[] Abilities) : INamed, IDroppable;
 
-public partial record struct Location(string Name, IEnumerable<Quest> Quests, string? RequiredQuest = null, string? Type = null) : INamed;
+public partial record struct Location(string Name, IEnumerable<Quest> Quests, string? RequiredQuest = null, string? Type = null) : INamed
+{
+    /// <summary>Where the world screen draws it in each of its layouts, or null while the map doesn't show it.</summary>
+    public IReadOnlyDictionary<string, MapPlace>? Map { get; init; }
+}
+
+/// <summary>A location on the map, in art pixels.</summary>
+/// <param name="Road">The height of the road that leads there.</param>
+/// <param name="Spots">Where each of the three heroes stands.</param>
+public sealed record MapPlace(int X, int Y, int Road, int[][] Spots);
 
 public partial record struct Character(string Name)
 {
@@ -142,7 +157,8 @@ public readonly record struct QuestDetail(
     string PrimaryStat = "Vitality",
     Dictionary<string, int>? RequiredStats = null,
     Dictionary<string, int>? StatRewards = null,
-    EffectDefinition[]? Effects = null);
+    EffectDefinition[]? Effects = null,
+    string? Kind = null);
 
 public readonly record struct Recipe(int InputQuantity, Item OutputItem, int OutputQuantity, ItemQuantity[]? AdditionalInputs = null);
 

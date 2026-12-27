@@ -10,10 +10,14 @@
         {
             <span class="done" title="Done before">✓</span>
         }
-        <em>@(Quest.Type == QuestType.Recurring ? "repeats" : "once")</em>
+        <em>@(Quest.Kind is { } kind ? $"{kind.ToLowerInvariant()}, " : "")@(Quest.Type == QuestType.Recurring ? "repeats" : "once")</em>
     </strong>
     <small>@Quest.Description</small>
     <small><span data-testid="quest-duration">@Seconds</span> for your fastest hero · uses @Quest.PrimaryStat</small>
+    @foreach (var bonus in Resources.DescribeBonuses(Quest))
+    {
+        <small @key="bonus" class="done" data-testid="hero-bonus">@bonus</small>
+    }
     @if (Quest.Requirements.Length > 0 || Quest.RequiredStats is { Count: > 0 })
     {
         <small data-testid="quest-needs">
