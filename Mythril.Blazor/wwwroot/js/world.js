@@ -4,26 +4,44 @@
 const TILE = 16;
 const FRAME_MS = 1000 / 30;
 
-// The part of the map that must always be visible. The ground continues past it to fill the screen.
-const MAP = { width: 240, height: 240 };
 const SCENE = { width: 320, height: 180 };
+const PANEL_MIN_WIDTH = 300; // CSS pixels, when the panel is beside the scene.
 
-const PLACES = {
-    'Village': { x: 64, y: 140, road: [90, 150] },
-    'Greenwood Forest': { x: 176, y: 56, road: [150, 90] },
+// Each layout's size is the part of the map that must always be visible. The ground continues past it to fill the
+// screen. 'elsewhere' stands in for every location that the prototype doesn't draw. The road has a lane for each
+// hero, side by side across its main direction, so that nobody hides anybody else's face, name or progress.
+const LANDSCAPE = {
+    width: 320,
+    height: 200,
+    places: {
+        'Village': { x: 80, y: 104, road: [128, 122] },
+        'Greenwood Forest': { x: 232, y: 36, road: [182, 100] },
+    },
+    elsewhere: { x: 240, y: 126, road: [186, 150] },
+    lanes: [[0, -36], [0, 0], [0, 36]],
 };
-// Stands in for every location that the prototype doesn't draw.
-const ELSEWHERE = { x: 188, y: 166, road: [150, 170] };
+const PORTRAIT = {
+    width: 192,
+    height: 320,
+    places: {
+        'Village': { x: 60, y: 152, road: [116, 178] },
+        'Greenwood Forest': { x: 112, y: 40, road: [128, 114] },
+    },
+    elsewhere: { x: 104, y: 230, road: [158, 234] },
+    lanes: [[-28, 0], [0, 0], [28, 0]],
+};
+
 const HERO_ON_MAP = 32;
 const HERO_IN_SCENE = 48;
-const HERO_SPACING = 32;
 const HERO_BELOW_PLACE = 40;
+const STANDING_LANES = [[-32, 0], [0, 14], [32, 0]];
 
 let root, stage, canvas, ctx, dotnet, resizer, listeners;
 let snapshot = null;
 let receivedAt = 0;
 let view = null;
 let background = null;
+let map = LANDSCAPE;
 let lastDrawn = '';
 let timer = 0;
 let frame = 0;
@@ -48,6 +66,7 @@ export function start(element, callback) {
     document.addEventListener('pointercancel', cancelDrag, options);
 
     resizer = new ResizeObserver(resize);
+    resizer.observe(root);
     resizer.observe(stage);
 }
 
@@ -73,9 +92,18 @@ export function stop() {
 // --- Frames ---
 
 function resize() {
+    // The style sheet gives the scene exactly this much room, and the panel gets the rest.
+    const scaleBelow = Math.max(1, Math.floor(root.clientWidth * devicePixelRatio / SCENE.width));
+    const scaleBeside = Math.max(1, Math.floor(Math.min(
+        (root.clientWidth - PANEL_MIN_WIDTH) * devicePixelRatio / SCENE.width,
+        root.clientHeight * devicePixelRatio / SCENE.height)));
+    root.style.setProperty('--scene-height', `${SCENE.height * scaleBelow / devicePixelRatio}px`);
+    root.style.setProperty('--scene-width', `${SCENE.width * scaleBeside / devicePixelRatio}px`);
+
     // Work in whole device pixels, so that every art pixel covers the same number of them.
     canvas.width = Math.max(1, Math.round(stage.clientWidth * devicePixelRatio));
     canvas.height = Math.max(1, Math.round(stage.clientHeight * devicePixelRatio));
+    map = stage.clientHeight > stage.clientWidth ? PORTRAIT : LANDSCAPE;
     background = null;
     wake();
 }
@@ -151,16 +179,19 @@ function sceneHeroes(seconds) {
     });
 }
 
-const placeOf = name => PLACES[name] ?? ELSEWHERE;
+const placeOf = name => map.places[name] ?? map.elsewhere;
+
+const shifted = ([x, y], [dx, dy]) => [x + dx, y + dy];
 
 function standingAt(name, index) {
     const place = placeOf(name);
-    return [place.x + (index - 1) * HERO_SPACING, place.y + HERO_BELOW_PLACE];
+    return shifted([place.x, place.y + HERO_BELOW_PLACE], STANDING_LANES[index]);
 }
 
 function route(from, to, index) {
     if (placeOf(from) === placeOf(to)) return [standingAt(from, index), standingAt(to, index)];
-    return [standingAt(from, index), placeOf(from).road, placeOf(to).road, standingAt(to, index)];
+    const road = name => shifted(placeOf(name).road, map.lanes[index]);
+    return [standingAt(from, index), road(from), road(to), standingAt(to, index)];
 }
 
 function along(points, progress) {
@@ -179,7 +210,7 @@ function along(points, progress) {
 // --- Drawing ---
 
 function buildBackground() {
-    const size = snapshot.scene ? SCENE : MAP;
+    const size = snapshot.scene ? SCENE : map;
     const scale = Math.max(1, Math.floor(Math.min(canvas.width / size.width, canvas.height / size.height)));
     view = {
         scale,
@@ -217,14 +248,16 @@ function paintMap(g) {
     }
 
     for (const [from, to] of [['Village', 'Greenwood Forest'], ['Village', '']]) {
-        const points = route(from, to, 1);
-        for (let t = 0; t <= 1; t += 0.01) {
-            const [x, y] = along(points, t);
-            rect(g, '#b99b6b', Math.round(x) - 5, Math.round(y) + 8, 10, 8);
+        for (const lane of map.lanes.keys()) {
+            const points = route(from, to, lane);
+            for (let t = 0; t <= 1; t += 0.01) {
+                const [x, y] = along(points, t);
+                rect(g, '#b99b6b', Math.round(x) - 7, Math.round(y) + 9, 14, 8);
+            }
         }
     }
 
-    const village = PLACES['Village'], forest = PLACES['Greenwood Forest'];
+    const village = map.places['Village'], forest = map.places['Greenwood Forest'], sign = map.elsewhere;
     for (const [dx, dy] of [[-30, 0], [-8, -10], [14, 0]]) {
         rect(g, '#c98f5a', village.x + dx, village.y + dy, 18, 14);
         rect(g, '#9c3f35', village.x + dx - 2, village.y + dy - 8, 22, 8);
@@ -234,16 +267,17 @@ function paintMap(g) {
         rect(g, '#6b4a2f', forest.x + dx + 5, forest.y + dy + 10, 4, 8);
         rect(g, unlocked ? '#1f5c36' : '#4a5650', forest.x + dx, forest.y + dy - 8, 14, 18);
     }
-    rect(g, '#6b4a2f', ELSEWHERE.x - 2, ELSEWHERE.y, 4, 18);
-    rect(g, '#d8c08c', ELSEWHERE.x - 12, ELSEWHERE.y - 6, 24, 10);
+    rect(g, '#6b4a2f', sign.x - 2, sign.y, 4, 18);
+    rect(g, '#d8c08c', sign.x - 12, sign.y - 6, 24, 10);
 }
 
 function paintScene(g) {
-    rect(g, '#16202b', 0, 0, canvas.width, canvas.height);
-    applyView(g);
     const forest = snapshot.scene === 'Greenwood Forest';
-    rect(g, forest ? '#5f8f8a' : '#8fc3dd', 0, 0, SCENE.width, 100);
-    rect(g, forest ? '#35603a' : '#6fa55b', 0, 100, SCENE.width, 80);
+    // Sky and ground continue past the scene to fill whatever whole-number scaling leaves over.
+    const horizon = view.y + 100 * view.scale;
+    rect(g, forest ? '#5f8f8a' : '#8fc3dd', 0, 0, canvas.width, horizon);
+    rect(g, forest ? '#35603a' : '#6fa55b', 0, horizon, canvas.width, canvas.height - horizon);
+    applyView(g);
     for (let i = 0; i < 6; i++) {
         if (forest) {
             rect(g, '#4a3524', 22 + i * 54, 60, 10, 52);
@@ -281,7 +315,7 @@ function placeButtons(heroes) {
         button.style.width = button.style.height = `${size}px`;
         place(button, shown.get(button.dataset.worldHero));
     }
-    for (const button of stage.querySelectorAll('[data-world-place]')) place(button, PLACES[button.dataset.worldPlace]);
+    for (const button of stage.querySelectorAll('[data-world-place]')) place(button, map.places[button.dataset.worldPlace]);
 }
 
 function place(button, point) {

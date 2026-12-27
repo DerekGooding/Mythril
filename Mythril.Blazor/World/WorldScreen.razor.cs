@@ -93,6 +93,11 @@ public sealed partial class WorldScreen : IAsyncDisposable
         await _canvas.InvokeVoidAsync("update", _snapshot);
     }
 
+    /// <summary>The heroes who are on this quest or on their way to it.</summary>
+    private List<string> WorkersOn(QuestData quest) => [.. ViewModel.Resources.ActiveQuests
+        .Where(t => (t.Item is TravelTask travel ? travel.PendingQuest : t.Item as QuestData)?.Name == quest.Name)
+        .Select(t => t.Character.Name)];
+
     private static string Slug(string name) => name.ToLowerInvariant().Replace(' ', '-');
 
     private static string Describe(QuestData quest)

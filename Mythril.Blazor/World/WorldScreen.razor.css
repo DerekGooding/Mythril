@@ -8,7 +8,7 @@
 }
 
 .world-with-panel {
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns: var(--scene-width, 1fr) minmax(300px, 1fr);
 }
 
 .world-stage {
@@ -50,6 +50,35 @@ canvas {
     font-size: 0.85rem;
     font-weight: 600;
     text-shadow: 0 1px 3px #000, 0 0 2px #000;
+}
+
+.world-name {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+
+/* Bootstrap's buttons keep their hover colours after a tap, which looks like a selection. */
+.world-button {
+    min-height: 44px;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #0dcaf0;
+    border-radius: 6px;
+    background: transparent;
+    color: #6edff6;
+}
+
+@media (hover: hover) {
+    .world-button:hover {
+        background: rgba(13, 202, 240, 0.2);
+    }
 }
 
 .world-hotspot:focus-visible,
@@ -126,6 +155,14 @@ canvas {
         user-select: none;
     }
 
+    .world-quests li.taken {
+        opacity: 0.75;
+    }
+
+    .world-quests .world-workers {
+        color: #ffd166;
+    }
+
     .world-quests button {
         flex: 1;
         min-width: 0;
@@ -153,12 +190,6 @@ canvas {
 
 @media (max-width: 820px) and (orientation: portrait) {
     .world-with-panel {
-        grid-template: minmax(0, 1fr) minmax(0, 1.2fr) / minmax(0, 1fr);
-    }
-}
-
-@media (max-width: 1000px) and (orientation: landscape) {
-    .world-with-panel {
-        grid-template-columns: minmax(0, 1fr) 300px;
+        grid-template: var(--scene-height, 1fr) minmax(0, 1fr) / minmax(0, 1fr);
     }
 }

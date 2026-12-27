@@ -113,6 +113,78 @@ public class WorldTests : GameTestBase
     }
 
     [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task HeroesOnTheSameRoad_DontHideEachOther_AndShowTheirNames(bool phone)
+    {
+        static string Journey(string hero, int seconds) => $$"""
+            { "ItemName": "Travel to {{Forest}}", "ItemType": "Travel", "CharacterName": "{{hero}}", "SecondsElapsed": {{seconds}},
+              "DurationSeconds": 60, "StartTime": "2026-12-26T12:00:00", "Description": "", "OriginLocation": "Village",
+              "DestinationLocation": "{{Forest}}", "PendingQuestName": "Chop Wood" }
+            """;
+        var page = await OpenWorldAsync(phone, $"""
+            "ActiveQuests": [{Journey("Protagonist", 22)}, {Journey("Wifu", 26)}, {Journey("Himbo", 30)}],
+            """);
+
+        List<(float X, float Y)> centres = [];
+        foreach (var hero in new[] { "Protagonist", "Wifu", "Himbo" })
+        {
+            var button = page.GetByTestId("world-hero-" + hero.ToLowerInvariant());
+            await Assertions.Expect(button.GetByText(hero)).ToBeVisibleAsync();
+            centres.Add(await CentreAsync(button));
+        }
+
+        // An art pixel covers 3 CSS pixels on this desktop and 2 on this phone. A progress bar is 26 art pixels wide,
+        // and a hero with their bar is 37 high.
+        var scale = phone ? 2 : 3;
+        foreach (var (a, b) in new[] { (0, 1), (1, 2), (0, 2) })
+        {
+            var apart = Math.Abs(centres[a].X - centres[b].X) >= 26 * scale || Math.Abs(centres[a].Y - centres[b].Y) >= 34 * scale;
+            Assert.IsTrue(apart, $"Heroes {a} and {b} overlap: {centres[a]} and {centres[b]}.");
+        }
+
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task RunningOneTimeQuest_ShowsWhoIsOnIt_AndCantBePicked(bool phone)
+    {
+        var page = await OpenWorldAsync(phone);
+        await PressAsync(page.GetByTestId("world-location-village"), phone);
+        var idle = page.GetByTestId("world-party-himbo");
+        var hero = page.GetByTestId("world-party-wifu");
+        await PressAsync(page.GetByTestId("world-quest-visit-starting-town"), phone);
+        await PressAsync(hero, phone);
+
+        var quest = page.GetByTestId("world-quest-visit-starting-town");
+        await Assertions.Expect(quest).ToContainTextAsync("In progress: Wifu");
+        await Assertions.Expect(quest).ToBeDisabledAsync();
+        await Assertions.Expect(page.GetByTestId("world-grip-visit-starting-town")).ToHaveCountAsync(0);
+        if (phone)
+        {
+            const string background = "element => getComputedStyle(element).backgroundColor";
+            Assert.AreEqual(await idle.EvaluateAsync<string>(background), await hero.EvaluateAsync<string>(background),
+                "A tapped button shouldn't stay filled.");
+        }
+
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task OnAPhone_TheSceneTakesOnlyTheRoomItNeeds()
+    {
+        var page = await OpenWorldAsync(phone: true);
+        await PressAsync(page.GetByTestId("world-location-village"), phone: true);
+        var panel = (await page.GetByTestId("world-panel").BoundingBoxAsync())!;
+        // The scene is 180 art pixels high and an art pixel is one CSS pixel here (three device pixels in real life).
+        Assert.AreEqual(180, panel.Y, 1);
+        Assert.AreEqual(844 - 180, panel.Height, 1);
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
     public async Task Drawing_StopsWhileThePageIsHidden_AndSlowsForReducedMotion()
     {
         var page = await OpenWorldAsync(phone: false);
