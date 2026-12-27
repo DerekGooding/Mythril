@@ -17,7 +17,13 @@
                 <button @key="location" type="button" class="world-hotspot world-place" data-world-place="@location"
                         data-testid="@($"world-location-{Slug(location)}")" disabled="@(!unlocked)"
                         @onclick="() => OpenLocation(location)">
-                    <span>@location@(unlocked ? "" : " 🔒")</span>
+                    <span>
+                        @location
+                        @if (!unlocked)
+                        {
+                            <svg viewBox="0 0 7 8" shape-rendering="crispEdges" role="img" aria-label="Locked"><path d="M2 0h3v1H2zM1 1h1v2H1zM5 1h1v2H5zM0 3h7v5H0z" /></svg>
+                        }
+                    </span>
                 </button>
             }
             <button type="button" class="world-hotspot world-place world-elsewhere" data-world-place="" data-testid="world-elsewhere"

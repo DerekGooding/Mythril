@@ -48,8 +48,29 @@ button {
 }
 
 .story-card ::deep img {
-    max-height: 22vh;
-    margin-bottom: 0.4rem;
+    border-radius: 0;
+    max-height: 16vh; /* The start of an act must leave the first place to go to in sight. */
+}
+
+/* Beside the text, where there is room for that, because the card would hide the heroes otherwise. */
+@media (min-width: 821px) {
+    .story-card {
+        width: min(calc(var(--text-pixel) * 425), 100% - var(--art-pixel) * 4);
+    }
+
+    .with-picture {
+        display: flex;
+        gap: calc(var(--text-pixel) * 8);
+    }
+
+        .with-picture ::deep img {
+            align-self: center;
+            max-height: 22vh;
+        }
+
+        .with-picture > div {
+            flex: 1;
+        }
 }
 
 @media (max-height: 500px) {

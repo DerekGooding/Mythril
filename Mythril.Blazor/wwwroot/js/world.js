@@ -434,7 +434,7 @@ function buildBackground() {
 
     stage.style.setProperty('--art-pixel', `${scale / devicePixelRatio}px`);
     // Long texts are smaller where an art pixel is large, but never smaller than one CSS pixel for each pixel of a letter.
-    stage.style.setProperty('--text-pixel', `${Math.min(scale, Math.max(Math.ceil(devicePixelRatio), Math.round(scale * 2 / 3))) / devicePixelRatio}px`);
+    stage.style.setProperty('--text-pixel', `${Math.min(scale, Math.max(Math.ceil(devicePixelRatio), Math.round(scale / 2))) / devicePixelRatio}px`);
 
     nameWidths.clear();
 

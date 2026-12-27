@@ -75,6 +75,14 @@ canvas {
     color: #9b9bb5;
 }
 
+.world-place svg {
+    width: calc(var(--text-pixel, 1px) * 7);
+    height: calc(var(--text-pixel, 1px) * 8);
+    margin-left: calc(var(--text-pixel, 1px) * 2);
+    fill: #d49b38;
+    vertical-align: baseline;
+}
+
 /* Heroes stand beside the sign, so its name goes below it. */
 .world-elsewhere {
     align-items: flex-end;
@@ -91,10 +99,22 @@ canvas {
     pointer-events: none;
 }
 
+/* A new player's heroes and the village are on the left of the map. */
+@media (min-width: 821px) {
+    .world:not(.world-with-panel) .world-notices {
+        align-items: flex-end;
+    }
+}
+
 /* A scene on a phone is so low that only its sky is free. */
 @media (max-width: 820px) and (orientation: portrait) {
     .world-with-scene .world-notices {
         inset: 3px 3px auto;
+    }
+
+    /* The start of an act would hide the heroes. The map and the journal have all of it. */
+    .world-with-scene ::deep .story-card p:nth-of-type(n+3) {
+        display: none;
     }
 }
 
