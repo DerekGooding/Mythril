@@ -35,8 +35,10 @@ public partial class ResourceManager
             {
                 if (!MeetsRequirements(progress.Item, character))
                 {
+                    var quest = progress.Item as QuestData ?? (progress.Item as TravelTask)?.PendingQuest;
                     CancelQuest(progress);
                     active.Remove(progress);
+                    if (quest != null) ReportMissingStat(quest, character);
                 }
             }
 
@@ -103,6 +105,20 @@ public partial class ResourceManager
         return maxAuto;
     }
 
+    /// <summary>A quest stopped because the hero no longer has the stat it needs. Nothing it cost is lost.</summary>
+    public event Action<QuestStopped>? OnQuestStopped;
+
+    private void ReportMissingStat(QuestData quest, Character character)
+    {
+        foreach (var (stat, value) in quest.RequiredStats ?? [])
+        {
+            var required = GetEffectiveRequiredStat(quest, character, value);
+            if (JunctionManager.GetStatValue(character, stat) >= required) continue;
+            OnQuestStopped?.Invoke(new QuestStopped(character.Name, quest.Name, stat, required));
+            return;
+        }
+    }
+
     /// <summary>Whether auto-quest can restart what this slot was doing.</summary>
     public bool IsAutoQuestSlot(Character character, int slot) => slot < Math.Min(GetAutoQuestLimit(character), GetTaskLimit(character));
 
@@ -143,7 +159,12 @@ public partial class ResourceManager
                                 if (detail.Type == QuestType.Recurring)
                                 {
                                     var questData = new QuestData(quest, detail);
-                                    if (CanAfford(questData, character))
+                                    if (!MeetsRequirements(questData, character))
+                                    {
+                                        _gameStore.Dispatch(new ForgetLastActivityAction(character.Name, slot));
+                                        ReportMissingStat(questData, character);
+                                    }
+                                    else if (CanAfford(questData, character))
                                     {
                                         StartQuest(questData, character, GetTimeLeftOver(finished, character, slot), slot, isRepeat: true);
                                     }

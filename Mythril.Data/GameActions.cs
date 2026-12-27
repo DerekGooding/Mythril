@@ -11,6 +11,7 @@ public record CompleteQuestAction(Quest Quest) : IGameAction;
 public record LockQuestAction(Quest Quest) : IGameAction;
 public record StartQuestAction(QuestProgress Progress) : IGameAction;
 public record CancelQuestAction(QuestProgress Progress) : IGameAction;
+public record ForgetLastActivityAction(string CharacterName, int SlotIndex) : IGameAction;
 public record AssignCadenceAction(string CadenceName, string CharacterName) : IGameAction;
 public record UnassignCadenceAction(string CadenceName) : IGameAction;
 public record JunctionMagicAction(Character Character, Stat Stat, Item Magic) : IGameAction;

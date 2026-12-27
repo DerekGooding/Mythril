@@ -21,6 +21,7 @@ public partial class GameStore
                 ActiveQuests = state.ActiveQuests.RemoveAll(a.Progress.IsSameTask),
                 LastFinishedActivity = state.LastFinishedActivity.Remove($"{a.Progress.Character.Name}_{a.Progress.SlotIndex}")
             },
+            ForgetLastActivityAction a => state with { LastFinishedActivity = state.LastFinishedActivity.Remove($"{a.CharacterName}_{a.SlotIndex}") },
             AssignCadenceAction a => AssignCadence(state, a, content),
             UnassignCadenceAction a => UnassignCadence(state, a, content),
             JunctionMagicAction a => state with
