@@ -57,7 +57,7 @@ public partial class ResourceManager
     {
         if (item is TravelTask travel) return Math.Max(1, travel.BaseDurationSeconds);
 
-        var duration = TaskScaling.GetDurationSeconds(item.BaseDurationSeconds, JunctionManager.GetStatValue(character, item.PrimaryStat));
+        var duration = TaskScaling.GetDurationSeconds(item, JunctionManager.GetStatValue(character, item.PrimaryStat));
         if (item is not QuestData quest) return duration;
 
         var location = GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character);

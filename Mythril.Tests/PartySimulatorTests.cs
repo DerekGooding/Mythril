@@ -119,7 +119,7 @@ public class PartySimulatorTests
         var run = Play(content, "End", smithIsLearned: true);
 
         Assert.AreEqual(20, run.Stats[^1].BestStats["Strength"]);
-        Assert.AreEqual(6 + TaskScaling.GetDurationSeconds(1000, 20) + 1, run.EndSeconds!.Value, 0.01);
+        Assert.AreEqual(6 + TaskScaling.GetQuestSeconds(1000, 20) + 1, run.EndSeconds!.Value, 0.01);
     }
 
     [TestMethod]

@@ -106,7 +106,7 @@ public class QuestExecutionTests
     }
 
     [TestMethod]
-    public void ResourceManager_StartQuest_Recurring_Stat20ReducesDurationBy25Percent()
+    public void ResourceManager_StartQuest_Recurring_Stat45HalvesDuration()
     {
         var quest = _quests!.All.First(x => x.Name == SandboxContent.ChopWood);
         var detail = _questDetails![quest];
@@ -114,13 +114,12 @@ public class QuestExecutionTests
 
         var himbo = _resourceManager!.Characters.First(c => c.Name == "Himbo");
         _resourceManager.SetCharacterLocation(himbo, "Forest");
-        _resourceManager.JunctionManager.AddStatBoost(himbo, SandboxContent.Strength, 10); // 10 + 10 = 20
+        _resourceManager.JunctionManager.AddStatBoost(himbo, SandboxContent.Strength, 35); // 10 + 35 = 45
 
         _resourceManager.StartQuest(questData, himbo);
 
         var progress = _resourceManager.ActiveQuests[0];
-        // 20 * 0.75 = 15
-        Assert.AreEqual(15, progress.DurationSeconds);
+        Assert.AreEqual(10, progress.DurationSeconds);
     }
 
     [TestMethod]

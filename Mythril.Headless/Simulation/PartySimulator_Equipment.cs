@@ -2,8 +2,8 @@ using Mythril.Data;
 
 namespace Mythril.Headless.Simulation;
 
-// Deciding who carries which cadence and spell. The first hero gets the best of everything, because concentrated stats
-// are worth most under the game's formula; the others share what is left.
+// Deciding who carries which cadence and spell. The first hero gets the best of everything, because one strong hero
+// passes the stat requirements soonest; the others share what is left.
 public sealed partial class PartySimulator
 {
     private readonly HashSet<string> _wantsChange = [];
