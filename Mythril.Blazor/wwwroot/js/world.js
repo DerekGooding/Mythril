@@ -3,6 +3,7 @@
 // a placeholder shape here.
 
 import * as art from './world-art.js';
+import { paintPlainScene } from './world-plain.js';
 
 const TILE = 16;
 const FRAME_MS = 1000 / 30;
@@ -437,6 +438,10 @@ function paintMap(g) {
 
 function paintScene(g) {
     if (art.paintScene(g, snapshot.scene, view, SCENE.width / 2, SCENE_HERO_Y + FEET_IN_SCENE)) return;
+    if (!map.places[snapshot.scene]) {
+        paintPlainScene(g, snapshot.scene, snapshot.region, view);
+        return;
+    }
 
     const forest = snapshot.scene === 'Greenwood Forest';
     // Sky and ground continue past the scene to fill whatever whole-number scaling leaves over.
@@ -498,7 +503,7 @@ function placeButtons(heroes) {
         place(button, hero);
         if (hero) placeName(button, hero, names);
     }
-    for (const button of stage.querySelectorAll('[data-world-place]')) place(button, map.places[button.dataset.worldPlace]);
+    for (const button of stage.querySelectorAll('[data-world-place]')) place(button, map.places[button.dataset.worldPlace] ?? map.elsewhere);
 }
 
 function place(button, point) {

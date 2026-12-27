@@ -3,7 +3,8 @@ using Mythril.Data;
 namespace Mythril.Blazor.World;
 
 /// <summary>What the world canvas needs in order to draw, and to animate by itself until the next snapshot.</summary>
-public sealed record WorldSnapshot(string? Scene, WorldHero[] Heroes, string[] Unlocked)
+/// <param name="Region">The kind of place that the scene is, for locations without art.</param>
+public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] Heroes, string[] Unlocked)
 {
     /// <summary>The same for two snapshots that differ only in how far the running tasks are.</summary>
     public string Key => string.Join('|',
@@ -14,6 +15,7 @@ public sealed record WorldSnapshot(string? Scene, WorldHero[] Heroes, string[] U
         var tasks = resources.ActiveQuests;
         return new WorldSnapshot(
             scene,
+            scene is null ? null : resources.GetLocation(scene).Type,
             [.. resources.Characters.Select(c => new WorldHero(
                 c.Name, c.Color, resources.GetCharacterLocation(c),
                 [.. resources.JunctionManager.CurrentlyAssigned(c).Select(cadence => cadence.Name)], CurrentTask(tasks, c)))],

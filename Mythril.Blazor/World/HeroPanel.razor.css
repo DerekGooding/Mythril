@@ -14,7 +14,7 @@
 @media (max-height: 500px) {
     .hero-stats {
         position: sticky;
-        top: var(--party-height);
+        top: var(--head-height);
         z-index: 1;
         padding-bottom: 0.3rem;
         background: var(--card-bg);

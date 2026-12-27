@@ -47,6 +47,30 @@ public class WorldPanelTests : WorldTestBase
     }
 
     [TestMethod]
+    [DataRow("workshop", ".recipe-card, [data-testid^='pick-']", DisplayName = "Workshop")]
+    [DataRow("cadences", "[data-testid^='pick-']", DisplayName = "Cadences")]
+    public async Task OnAPhoneHeldSideways_TheHeadStays_AndRowsScrollClearOfIt(string panel, string rows)
+    {
+        var page = await OpenWorldAsync(667, 375, phone: true, """
+            "UnlockedCadences": ["Recruit", "Student"], "UnlockedAbilities": ["Student:Refine Fire"],
+            "AssignedCadences": [{ "CadenceName": "Student", "CharacterName": "Wifu" }],
+            """, """, "Basic Gem": 5""");
+        await PressAsync(page.GetByTestId("world-open-" + panel), phone: true);
+        var row = page.GetByTestId("world-panel").Locator(rows).First;
+        await page.GetByTestId("world-panel").EvaluateAsync("e => e.scrollTo(0, e.scrollHeight)");
+        await row.EvaluateAsync("e => e.scrollIntoView({ block: 'start' })");
+
+        await Assertions.Expect(page.GetByTestId("world-back")).ToBeInViewportAsync(new() { Ratio = 1 });
+        var party = (await page.GetByTestId("world-party-himbo").BoundingBoxAsync())!;
+        var box = (await row.BoundingBoxAsync())!;
+        Assert.IsGreaterThanOrEqualTo(party.Y + party.Height, box.Y, "The row is behind the party.");
+        await PressAsync(row, phone: true);
+        await ExpectTextAsync(page, "world-hint", "Who ");
+        await Assertions.Expect(page.GetByTestId("world-hint")).ToBeInViewportAsync(new() { Ratio = 1 });
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
     public async Task OnAPhoneHeldSideways_NamesFit_AndMagicIsDraggedOntoAStat()
     {
         var page = await OpenWorldAsync(667, 375, phone: true, """
@@ -278,7 +302,7 @@ public class WorldPanelTests : WorldTestBase
     [DataRow(true, DisplayName = "Phone")]
     public async Task LocationList_ReachesPlacesThatAreNotDrawn(bool phone)
     {
-        var page = await OpenAsync("?world=1", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
+        var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
             { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{DateTime.Now:O}}" }
             """);
         await PressAsync(page.GetByTestId("world-open-locations"), phone);

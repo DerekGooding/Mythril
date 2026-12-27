@@ -162,7 +162,7 @@ public class AdditionalUIComponentTests : BunitTestBase
     [TestMethod]
     public void Home_RendersCorrectly()
     {
-        var cut = RenderComponent<Home>();
+        var cut = RenderOldScreen();
         Assert.Contains("theme-toggle", cut.Markup);
     }
 

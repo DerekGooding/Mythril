@@ -3,7 +3,7 @@ using Microsoft.Playwright;
 
 namespace Mythril.E2E;
 
-/// <summary>The prototype of the new main screen, opened with ?world=1.</summary>
+/// <summary>The map and the scenes of the main screen.</summary>
 [TestClass]
 public class WorldTests : WorldTestBase
 {
@@ -159,6 +159,80 @@ public class WorldTests : WorldTestBase
         Assert.IsGreaterThan(12.9, nearest, "They walked through each other.");
         Assert.IsLessThan(24, nearest, "They should have met.");
         await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToHaveAttributeAsync("data-location", "Village");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(375, 667, true, DisplayName = "iPhone SE")]
+    [DataRow(667, 375, true, DisplayName = "iPhone SE landscape")]
+    [DataRow(412, 915, true, DisplayName = "Pixel 7")]
+    [DataRow(915, 412, true, DisplayName = "Pixel 7 landscape")]
+    [DataRow(820, 1180, false, DisplayName = "iPad Air")]
+    [DataRow(1920, 1080, false, DisplayName = "Desktop")]
+    public async Task Layout_FitsTheScreen(int width, int height, bool phone)
+    {
+        var page = await OpenAsync("", "world-screen", width, height, phone);
+        await Assertions.Expect(page.GetByTestId("world-tip")).ToBeInViewportAsync(new() { Ratio = 1 });
+        foreach (var panel in new[] { "locations", "inventory", "cadences", "workshop", "menu" })
+        {
+            await PressAsync(page.GetByTestId("world-open-" + panel), phone);
+            await Assertions.Expect(page.GetByTestId("world-back")).ToBeInViewportAsync(new() { Ratio = 1 });
+            var problems = await page.EvaluateAsync<string[]>(
+                """
+                () => [...document.querySelectorAll('.world *')]
+                    .map(e => [e, e.getBoundingClientRect()])
+                    .filter(([e, r]) => r.width > 0 && getComputedStyle(e).visibility !== 'hidden')
+                    .filter(([e, r]) => r.right > innerWidth + 1 && !e.closest('.world-stage')
+                        || e.matches('.world-button, .world-menu button, .world-list button') && r.height < 40)
+                    .map(([e, r]) => `${e.dataset.testid || e.className} ${Math.round(r.x)}, ${Math.round(r.width)}x${Math.round(r.height)}`)
+                """);
+            Assert.IsEmpty(problems, $"{panel}: {string.Join("; ", problems)}");
+        }
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow("Sacred Grove", "Purify the Grove", "Gather Moonberries, Defeat Treant Guardian", false)]
+    [DataRow("Sun-drenched Plains", "Hunt Sand-Sharks", "Defeat Treant Guardian", true)]
+    [DataRow("Forgotten Mines", "Hunt Bats", "Learn about the Mines", false)]
+    [DataRow("Crystal Peaks", "Shatter the Crystals", "Power the Forge, Finding the Hearth", true)]
+    [DataRow("Tidal Caverns", "Harvest Sea-Life", "Hunt Sand-Sharks, Locate the Hidden Oasis", false)]
+    [DataRow("Hidden Oasis", "Gather Luminous Algae", "Locate the Hidden Oasis", true)]
+    [DataRow("Ancient Library", "Archive Sifting", "Ancient Inscriptions", false)]
+    [DataRow("Ancient Ruins", "Ancient Inscriptions", "Recover the Ancient Tome", true)]
+    [DataRow("Mythril Sanctum", "Spirit Walk", "Rekindling the Spark, Defeat the Mythril Construct", false)]
+    [DataRow("Void Rift", "Breach the Rift", "Defeat the Mythril Construct", true)]
+    public async Task OtherLocations_ShowAScene_AndTheirQuestsCanBeFinished(string location, string quest, string completed, bool phone)
+    {
+        var slug = location.ToLowerInvariant().Replace(' ', '-');
+        var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$$"""
+            { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 20 }, "MagicCapacity": 100,
+              "CharacterLocations": { "Wifu": "{{{location}}}", "Protagonist": "{{{location}}}" }, "LastSaveTime": "{{{DateTime.Now:O}}}",
+              "CharacterStatBoosts": { "Wifu": { "Strength": 245, "Magic": 245, "Speed": 245, "Spirit": 245, "Vitality": 245 } },
+              "ActiveQuests": [{ "ItemName": "{{{quest}}}", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 3,
+                "StartTime": "2026-12-26T12:00:00", "Description": "" }] }
+            """);
+        // The quest in the save finishes by itself, and a repeated or new one can be given to somebody else.
+        await Assertions.Expect(page.GetByText($"Completed: {quest}")).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await PressAsync(page.GetByTestId("world-list-" + slug), phone);
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("world-hero-himbo")).ToBeHiddenAsync();
+        var colours = await page.EvaluateAsync<int>(
+            """
+            () => {
+                const canvas = document.querySelector('.world-stage canvas');
+                const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+                const colours = new Set();
+                for (let i = 0; i < data.length; i += 4) colours.add(data[i] << 16 | data[i + 1] << 8 | data[i + 2]);
+                return colours.size;
+            }
+            """);
+        Assert.IsGreaterThan(15, colours, "The scene is empty.");
+
+        await PressAsync(page.Locator("[data-testid^='world-quest-']:not([disabled])").First, phone);
+        await PressAsync(page.GetByTestId("world-party-wifu"), phone);
+        await Assertions.Expect(page.GetByTestId("world-party-wifu")).Not.ToContainTextAsync("Idle");
         await AssertHealthyAsync(page);
     }
 

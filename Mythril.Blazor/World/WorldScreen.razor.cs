@@ -9,7 +9,7 @@ namespace Mythril.Blazor.World;
 public enum WorldPanel { None, Location, Locations, Inventory, Cadences, Workshop, Hero, Menu, Feedback }
 
 /// <summary>
-/// Prototype of the new main screen, opened with ?world=1. It renders only when something other than the progress of a
+/// The main screen: a map of the world, scenes of its locations, and panels for everything else. It renders only when something other than the progress of a
 /// task changes, and the canvas animates on its own between snapshots.
 /// </summary>
 public sealed partial class WorldScreen : IAsyncDisposable
@@ -122,7 +122,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     {
         Open(WorldPanel.Location);
         _location = location;
-        _scene = WorldMap.Locations.Contains(location) ? location : null;
+        _scene = location;
         ViewModel.Resources.MarkLocationAsSeen(ViewModel.Resources.UsableLocations.First(l => l.Name == location));
         Update();
     }
@@ -134,6 +134,13 @@ public sealed partial class WorldScreen : IAsyncDisposable
         _location = _scene = null;
         ViewModel.SelectTab(panel switch { WorldPanel.Cadences => "cadence", WorldPanel.Workshop => "workshop", _ => "hand" });
         Update();
+    }
+
+    /// <summary>Loads the page again without losing anything since the last time the game was saved.</summary>
+    private async Task ReloadAsync(string address)
+    {
+        await ViewModel.SaveAsync();
+        Navigation.NavigateTo(address, forceLoad: true);
     }
 
     private async Task ResetAsync()

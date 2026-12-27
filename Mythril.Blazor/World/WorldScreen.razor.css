@@ -60,6 +60,25 @@ canvas {
     white-space: nowrap;
 }
 
+/* Heroes stand beside the sign, so its name goes below it. */
+.world-elsewhere {
+    align-items: flex-end;
+}
+
+.world-tip {
+    position: absolute;
+    left: 50%;
+    bottom: 0.75rem;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    background: rgb(16 18 24 / 85%);
+    color: #ffd166;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
 .world-name {
     position: absolute;
     bottom: calc(50% + var(--name-height, 24px) + var(--name-lift, 0px));
@@ -207,6 +226,11 @@ canvas {
     background: var(--card-bg);
 }
 
+/* Its parts are laid out as if they were in the panel itself, except on a phone held sideways. */
+.world-head {
+    display: contents;
+}
+
     .world-panel header {
         display: flex;
         align-items: center;
@@ -318,9 +342,10 @@ canvas {
 /* On a phone held sideways the whole panel scrolls, and the heroes stay in sight as targets. */
 @media (max-height: 500px) {
     .world-panel {
-        --party-height: calc(52px + 0.6rem);
+        --head-height: 104px;
         overflow-y: auto;
         padding-top: 0;
+        scroll-padding-top: var(--head-height);
     }
 
         .world-panel > ::deep *,
@@ -330,12 +355,43 @@ canvas {
             overflow: visible !important;
         }
 
-    .world-party {
+    .world-head {
+        display: grid;
+        grid-template: 44px 52px / auto minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 0 0.5rem;
         position: sticky;
         top: 0;
         z-index: 2;
-        padding: 0.3rem 0;
+        padding: 4px 0;
         background: var(--card-bg);
+    }
+
+        /* The title, the hint and the buttons share the first row. */
+        .world-head header {
+            display: contents;
+        }
+
+        .world-head h2 {
+            grid-area: 1 / 1;
+            font-size: 1rem;
+        }
+
+    .world-hint {
+        grid-area: 1 / 2;
+        font-size: 0.7rem;
+        line-height: 1.15;
+    }
+
+        .world-hint span {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+
+    .world-party {
+        grid-area: 2 / 1 / auto / -1;
     }
 }
 

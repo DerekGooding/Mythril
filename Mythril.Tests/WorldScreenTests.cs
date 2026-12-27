@@ -154,9 +154,12 @@ public class WorldScreenTests : BunitTestBase
     }
 
     [TestMethod]
-    public void Home_ShowsTheWorldOnlyWhenAsked()
+    public void Home_ShowsTheWorld_UnlessTheOldScreenIsAskedFor()
     {
         var home = RenderComponent<Mythril.Blazor.Pages.Home>();
+        Assert.IsNotEmpty(home.FindAll("[data-testid='world-screen']"));
+
+        home = RenderOldScreen();
         Assert.IsEmpty(home.FindAll("[data-testid='world-screen']"));
         Assert.IsNotEmpty(home.FindAll("[data-testid='locations-tab']"));
     }

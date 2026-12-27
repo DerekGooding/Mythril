@@ -12,7 +12,8 @@ public sealed class DashboardViewModel(
     AuthService authService,
     PersistenceService persistenceService,
     VersionService versionService,
-    InventoryService inventoryService) : IAsyncDisposable
+    InventoryService inventoryService,
+    GameStore gameStore) : IAsyncDisposable
 {
     private CancellationTokenSource? _loopCts;
     private Task? _loopTask;
@@ -67,6 +68,8 @@ public sealed class DashboardViewModel(
         NotifyChanged();
         await persistenceService.SaveAsync();
     }
+
+    public Task SaveAsync() => persistenceService.SaveAsync();
 
     public void SelectTab(string tab)
     {
@@ -224,9 +227,13 @@ public sealed class DashboardViewModel(
     public async Task TickOnceAsync(double deltaSeconds)
     {
         resourceManager.Tick(deltaSeconds);
-        foreach (var progress in await resourceManager.CompleteFinishedTasksAsync())
+        var before = gameStore.State;
+        var finished = await resourceManager.CompleteFinishedTasksAsync();
+        foreach (var progress in finished)
         {
-            snackbarService.Show($"Completed: {progress.Name}", "success");
+            // When several tasks finish at once, nothing tells which of them brought what.
+            var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State) : "";
+            snackbarService.Show($"Completed: {progress.Name}{gains}", "success");
         }
 
         _saveCounter++;
@@ -236,6 +243,18 @@ public sealed class DashboardViewModel(
             await persistenceService.SaveAsync();
         }
         NotifyChanged();
+    }
+
+    /// <summary>What there is now that there wasn't before, as the end of a message.</summary>
+    private static string DescribeGains(GameState before, GameState after)
+    {
+        var gains = after.Inventory
+            .Select(i => (Name: i.Key, Gain: i.Value - before.Inventory.GetValueOrDefault(i.Key)))
+            .Where(i => i.Gain > 0).OrderBy(i => i.Name).Select(i => $"+{i.Gain} {i.Name}")
+            .Concat(after.UnlockedCadenceNames.Except(before.UnlockedCadenceNames).Order().Select(n => $"new cadence {n}"))
+            .Concat(after.UnlockedLocationNames.Except(before.UnlockedLocationNames).Order().Select(n => $"new location {n}"))
+            .ToList();
+        return gains.Count == 0 ? "" : $" ({string.Join(", ", gains)})";
     }
 
     private async Task RunGameLoopAsync(CancellationToken ct)

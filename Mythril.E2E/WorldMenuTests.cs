@@ -86,7 +86,7 @@ public class WorldMenuTests : WorldTestBase
         var version = "one";
         await page.RouteAsync("**/version.json*", route => route.FulfillAsync(new() { Json = new { version, timestamp = DateTime.UtcNow } }));
         await page.Clock.InstallAsync();
-        await page.GotoAsync(GameHost.Url + "?world=1");
+        await page.GotoAsync(GameHost.Url);
         await WaitUntilVisibleAsync(page, "world-screen");
         await PressAsync(page.GetByTestId("world-open-menu"), phone);
         await Assertions.Expect(page.GetByTestId("world-version")).ToHaveTextAsync("Version one");
@@ -100,6 +100,41 @@ public class WorldMenuTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-open-menu"), phone);
         await Assertions.Expect(page.GetByTestId("world-version")).ToHaveTextAsync("Version two");
         await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task OldScreen_CanBeOpenedAndLeft_WithTheSameGame(bool phone)
+    {
+        // This address is from when the new screen was a prototype.
+        var page = await OpenAsync("?world=1", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone);
+        await PressAsync(page.GetByTestId("world-elsewhere"), phone);
+        await PressAsync(page.GetByTestId("world-list-village"), phone);
+        await PressAsync(page.GetByTestId("world-quest-prologue"), phone);
+        await PressAsync(page.GetByTestId("world-party-wifu"), phone);
+        await Assertions.Expect(page.GetByText("Completed: Prologue")).ToBeVisibleAsync(new() { Timeout = 20_000 });
+
+        await PressAsync(page.GetByTestId("world-open-menu"), phone);
+        await PressAsync(page.GetByTestId("world-old-screen"), phone);
+        await Assertions.Expect(page.GetByTestId("expander-header-village")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("inventory-item-gold").First).ToContainTextAsync("300");
+        await PressAsync(page.GetByTestId("open-world"), phone);
+        await Assertions.Expect(page.GetByTestId("world-screen")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await PressAsync(page.GetByTestId("world-location-village"), phone);
+        await Assertions.Expect(page.GetByTestId("world-quest-tutorial-section")).ToBeVisibleAsync();
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task LightTheme_StaysOnTheOldScreen()
+    {
+        var page = await NewPageAsync(new());
+        await page.AddInitScriptAsync("localStorage.setItem('theme', 'light-theme')");
+        await page.GotoAsync(GameHost.Url + "?world=0");
+        await Assertions.Expect(page.Locator("#theme")).ToHaveAttributeAsync("href", "css/light-theme.css");
+        await page.GotoAsync(GameHost.Url);
+        await Assertions.Expect(page.Locator("#theme")).ToHaveAttributeAsync("href", "css/dark-theme.css");
     }
 
     [TestMethod]

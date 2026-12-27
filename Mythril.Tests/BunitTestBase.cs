@@ -43,6 +43,7 @@ public abstract class BunitTestBase : TestContextWrapper
 
         DragDropService = new DragDropService();
         JSRuntimeMock = new Mock<IJSRuntime>();
+        JSRuntimeMock.Setup(j => j.InvokeAsync<IJSObjectReference>("import", It.IsAny<object?[]>())).ReturnsAsync(Mock.Of<IJSObjectReference>());
         SnackbarService = new SnackbarService();
         AuthService = new AuthService(JSRuntimeMock.Object);
         var httpClient = new HttpClient();
@@ -54,7 +55,7 @@ public abstract class BunitTestBase : TestContextWrapper
         var versionService = new VersionService(httpClient);
 
         AppInitializer = new AppInitializerService(ContentLoader, ResourceManager, versionService, feedbackService, AuthService, SnackbarService);
-        DashboardViewModel = new DashboardViewModel(ResourceManager, JunctionManager, themeService, SnackbarService, AuthService, persistenceService, versionService, inventoryService);
+        DashboardViewModel = new DashboardViewModel(ResourceManager, JunctionManager, themeService, SnackbarService, AuthService, persistenceService, versionService, inventoryService, GameStore);
 
         TestEngineFactory.RegisterContent(TestContext.Services, Content);
         TestContext.Services.AddSingleton(GameStore);
@@ -73,6 +74,13 @@ public abstract class BunitTestBase : TestContextWrapper
         TestContext.Services.AddSingleton(versionService);
         TestContext.Services.AddSingleton(AppInitializer);
         TestContext.Services.AddSingleton(DashboardViewModel);
+    }
+
+    /// <summary>Renders the page as ?world=0 shows it.</summary>
+    protected IRenderedComponent<Mythril.Blazor.Pages.Home> RenderOldScreen()
+    {
+        TestContext!.Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("?world=0");
+        return RenderComponent<Mythril.Blazor.Pages.Home>();
     }
 
     [TestCleanup]

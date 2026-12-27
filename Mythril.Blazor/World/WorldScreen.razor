@@ -20,6 +20,10 @@
                     <span>@location@(unlocked ? "" : " 🔒")</span>
                 </button>
             }
+            <button type="button" class="world-hotspot world-place world-elsewhere" data-world-place="" data-testid="world-elsewhere"
+                    @onclick="() => Open(WorldPanel.Locations)">
+                <span>Other places</span>
+            </button>
         }
 
         @foreach (var hero in _snapshot.Heroes)
@@ -31,42 +35,49 @@
                 <span class="world-name">@hero.Name</span>
             </button>
         }
+
+        @if (Tip is not null)
+        {
+            <p class="world-tip" data-testid="world-tip">@Tip</p>
+        }
     </div>
 
     @if (_panel != WorldPanel.None)
     {
         <section class="world-panel" data-testid="world-panel" aria-label="@Title">
-            <header>
-                <h2>@Title</h2>
-                @if (_panel == WorldPanel.Hero && _location is not null)
-                {
-                    <button type="button" class="world-button" data-testid="world-return" @onclick="() => OpenLocation(_location)">@_location</button>
-                }
-                <button type="button" class="world-button" data-testid="world-back" @onclick="() => Open(WorldPanel.None)">Map</button>
-            </header>
+            <div class="world-head">
+                <header>
+                    <h2>@Title</h2>
+                    @if (_panel == WorldPanel.Hero && _location is not null)
+                    {
+                        <button type="button" class="world-button" data-testid="world-return" @onclick="() => OpenLocation(_location)">@_location</button>
+                    }
+                    <button type="button" class="world-button" data-testid="world-back" @onclick="() => Open(WorldPanel.None)">Map</button>
+                </header>
 
-            @if (_panel is not (WorldPanel.Menu or WorldPanel.Feedback))
-            {
-                <div class="world-hint" data-testid="world-hint">
-                    <span>@Hint</span>
-                    @if (_pick.Current is ItemQuantity stack)
-                    {
-                        <button type="button" class="world-button" data-testid="world-pin" @onclick="() => ViewModel.Resources.Inventory.TogglePin(stack.Item.Name)">
-                            @(ViewModel.Resources.Inventory.IsPinned(stack.Item.Name) ? "Unpin" : "Pin")
-                        </button>
-                    }
-                </div>
-                <div class="world-party">
-                    @foreach (var hero in _snapshot.Heroes)
-                    {
-                        <button @key="hero.Name" type="button" class="world-button @(_panel == WorldPanel.Hero && _hero == hero.Name ? "selected" : "")" data-world-hero="@hero.Name"
-                                data-testid="@($"world-party-{Slug(hero.Name)}")" @onclick="() => TapHero(hero.Name)">
-                            <strong>@hero.Name</strong>
-                            <small>@(_panel == WorldPanel.Cadences ? CadencesOf(hero.Name) : hero.Status)</small>
-                        </button>
-                    }
-                </div>
-            }
+                @if (_panel is not (WorldPanel.Menu or WorldPanel.Feedback))
+                {
+                    <div class="world-hint" data-testid="world-hint">
+                        <span>@Hint</span>
+                        @if (_pick.Current is ItemQuantity stack)
+                        {
+                            <button type="button" class="world-button" data-testid="world-pin" @onclick="() => ViewModel.Resources.Inventory.TogglePin(stack.Item.Name)">
+                                @(ViewModel.Resources.Inventory.IsPinned(stack.Item.Name) ? "Unpin" : "Pin")
+                            </button>
+                        }
+                    </div>
+                    <div class="world-party">
+                        @foreach (var hero in _snapshot.Heroes)
+                        {
+                            <button @key="hero.Name" type="button" class="world-button @(_panel == WorldPanel.Hero && _hero == hero.Name ? "selected" : "")" data-world-hero="@hero.Name"
+                                    data-testid="@($"world-party-{Slug(hero.Name)}")" @onclick="() => TapHero(hero.Name)">
+                                <strong>@hero.Name</strong>
+                                <small>@(_panel == WorldPanel.Cadences ? CadencesOf(hero.Name) : hero.Status)</small>
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
 
             @switch (_panel)
             {
@@ -87,8 +98,7 @@
                             <li @key="quest.Name" class="@(taken ? "taken" : "")" data-world-pick="@(taken ? null : _pick.Offer(quest))">
                                 <button type="button" disabled="@taken" class="@(picked ? "selected" : "")" aria-pressed="@(picked ? "true" : "false")"
                                         data-testid="@($"world-quest-{Slug(quest.Name)}")" @onclick="() => _pick.Toggle(quest)">
-                                    <strong>@quest.Name</strong>
-                                    <small>@Describe(quest)</small>
+                                    <QuestDetails Quest="quest" />
                                     @if (workers.Count > 0)
                                     {
                                         <small class="world-workers">In progress: @string.Join(", ", workers)</small>
@@ -142,7 +152,7 @@
                     break;
 
                 case WorldPanel.Menu:
-                    <MenuPanel OnHelp='() => ViewModel.HandleKeyDown("?")' OnFeedback="() => Open(WorldPanel.Feedback)" OnReset="ResetAsync" />
+                    <MenuPanel OnHelp='() => ViewModel.HandleKeyDown("?")' OnFeedback="() => Open(WorldPanel.Feedback)" OnReset="ResetAsync" OnOldScreen='() => ReloadAsync("?world=0")' />
                     break;
 
                 case WorldPanel.Feedback:
@@ -158,7 +168,7 @@
         @if (ViewModel.Version.IsUpdateAvailable)
         {
             <button type="button" class="world-button world-update" data-testid="world-update"
-                    @onclick="() => Navigation.NavigateTo(Navigation.Uri, forceLoad: true)">
+                    @onclick="() => ReloadAsync(Navigation.Uri)">
                 A new version is ready. Tap to load it.
             </button>
         }

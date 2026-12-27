@@ -12,6 +12,7 @@
             Test mode: @(ViewModel.Resources.IsTestMode ? "on" : "off")
         </button>
     }
+    <button type="button" data-testid="world-old-screen" @onclick="OnOldScreen">Old screen</button>
     <button type="button" class="danger" data-testid="reset-game" @onclick="OnReset">Reset game</button>
 
     <p>Play time: <span data-testid="world-play-time">@ViewModel.Resources.CurrentTimeFormatted</span></p>
@@ -24,4 +25,6 @@
     [Parameter, EditorRequired] public EventCallback OnHelp { get; set; }
     [Parameter, EditorRequired] public EventCallback OnFeedback { get; set; }
     [Parameter, EditorRequired] public EventCallback OnReset { get; set; }
+    /// <summary>The screen from before the face-lift stays for one release.</summary>
+    [Parameter, EditorRequired] public EventCallback OnOldScreen { get; set; }
 }
