@@ -19,7 +19,14 @@ public class PersistenceService(
     };
 
     private GameState? _saved;
+    private string? _savedJson;
     private bool _isStopped;
+
+    /// <summary>Whether the game is open in another page, which has it from then on.</summary>
+    public bool IsOpenElsewhere { get; private set; }
+
+    /// <summary>Raised when <see cref="IsOpenElsewhere"/> becomes true.</summary>
+    public event Action? OnOpenedElsewhere;
 
     /// <summary>From now on, saves the game whenever the page is hidden or closed.</summary>
     public async Task SaveOnLeavingAsync()
@@ -31,6 +38,33 @@ public class PersistenceService(
     /// <summary>Called by save.js when the page is hidden or closed.</summary>
     [JSInvokable]
     public void SaveNow() => _ = SaveAsync();
+
+    /// <summary>Called by save.js when the game was opened in another page. That page is still loading, so it gets this last save.</summary>
+    [JSInvokable]
+    public void GiveWay()
+    {
+        SaveNow();
+        Stop();
+    }
+
+    private void Stop()
+    {
+        if (IsOpenElsewhere) return;
+        _isStopped = IsOpenElsewhere = true;
+        OnOpenedElsewhere?.Invoke();
+    }
+
+    /// <summary>
+    /// Whether the saved game isn't the one that this page loaded or saved last. The browser can hold a page back for
+    /// hours, and only tell it afterwards that another one has the game.
+    /// </summary>
+    private bool IsSavedElsewhere(IJSInProcessRuntime browser)
+    {
+        var stored = browser.Invoke<string?>("localStorage.getItem", STORAGE_KEY);
+        if (stored == _savedJson) return false;
+        // The player may have cleared the browser's data, and goes on playing.
+        return stored is not null || browser.Invoke<string?>("localStorage.getItem", "mythril_page") is not null;
+    }
 
     /// <summary>Called by save.js when this page holds an old game, which must not replace the saved one.</summary>
     [JSInvokable]
@@ -100,14 +134,23 @@ public class PersistenceService(
         };
 
         var json = JsonSerializer.Serialize(saveData, _options);
-        if (js is IJSInProcessRuntime browser) browser.InvokeVoid("localStorage.setItem", STORAGE_KEY, json);
+        if (js is IJSInProcessRuntime browser)
+        {
+            if (IsSavedElsewhere(browser))
+            {
+                Stop();
+                return;
+            }
+            browser.InvokeVoid("localStorage.setItem", STORAGE_KEY, json);
+        }
         else await js.InvokeVoidAsync("localStorage.setItem", STORAGE_KEY, json);
-        _saved = state;
+        (_saved, _savedJson) = (state, json);
     }
 
     public async Task LoadAsync()
     {
         var json = await js.InvokeAsync<string>("localStorage.getItem", STORAGE_KEY);
+        _savedJson = json;
         if (string.IsNullOrEmpty(json)) return;
 
         SaveData? saveData = null;
@@ -230,7 +273,8 @@ public class PersistenceService(
 
     public async Task ClearSaveAsync()
     {
-        _saved = null;
+        if (_isStopped) return;
+        (_saved, _savedJson) = (null, null);
         await js.InvokeVoidAsync("localStorage.removeItem", STORAGE_KEY);
     }
 }

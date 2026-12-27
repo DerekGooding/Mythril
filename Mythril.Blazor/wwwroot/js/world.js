@@ -3,6 +3,7 @@
 // a placeholder shape here.
 
 import * as art from './world-art.js';
+import * as sound from './sound.js';
 import { paintPlainScene } from './world-plain.js';
 
 const TILE = 16;
@@ -56,6 +57,8 @@ const DEFEAT_SECONDS = 2; // How long before the end of a hunt the monster falls
 const ART_TIMEOUT_MS = 3000; // How long the screen stays empty before the shapes stand in for art that is still loading.
 const PLACE_TOP = 38; // From the middle of a place on the map to the top of what is drawn there, and to the bottom of it.
 const PLACE_BOTTOM = 18;
+const MUTED = 0.4; // How much colour a place lacks until its story is done, from 0 to 1, unless the manifest says otherwise.
+const FADE_MS = 2500; // How long its colour takes to come back.
 const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the others.
 
 const GRASS = '#45713f'; // The colour of the map until its art is there.
@@ -64,7 +67,10 @@ let root, stage, canvas, ctx, dotnet, resizer, listeners;
 let snapshot = null;
 let receivedAt = 0;
 let view = null;
-let background = null;
+const backgroundCanvas = document.createElement('canvas'); // Reused, because phones limit the memory of all canvases together.
+let background = null; // That canvas, or null when it has to be painted again.
+const mutedCanvas = document.createElement('canvas'); // A copy of the muted background while its colour comes back, and empty otherwise.
+let fadingSince = 0;
 let standing = []; // The landmarks of the map, which a hero can walk behind.
 let isReady = false;
 let map = LANDSCAPE;
@@ -79,6 +85,7 @@ let drag = null;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function start(element, callback, places) {
+    sound.start();
     for (const [name, place] of Object.entries(places)) {
         LANDSCAPE.places[name] = place.landscape;
         PORTRAIT.places[name] = place.portrait;
@@ -114,19 +121,26 @@ export function start(element, callback, places) {
 }
 
 export function update(next) {
-    const sceneChanged = snapshot?.scene !== next.scene || snapshot?.unlocked.length !== next.unlocked.length;
+    const isSamePlace = snapshot?.scene === next.scene;
+    const isOutdated = !isSamePlace || snapshot.unlocked.length !== next.unlocked.length || snapshot.isRestored !== next.isRestored;
+    const colourReturns = isSamePlace && !snapshot.isRestored && next.isRestored;
     snapshot = next;
     receivedAt = performance.now();
-    if (sceneChanged) background = null;
+    sound.setRegion(next.region);
+    if (!isSamePlace) endFade();
+    if (colourReturns && background && !reducedMotion.matches) startFade();
+    if (isOutdated) background = null;
     lastDrawn = null; // Blazor may have added buttons that have no position yet.
     wake();
 }
 
 export function stop() {
+    sound.stop();
     listeners?.abort();
     resizer?.disconnect();
     stopDrawing();
     finishDrag();
+    endFade();
     snapshot = background = null;
 }
 
@@ -152,6 +166,7 @@ function resize() {
     map = stage.clientHeight > stage.clientWidth ? PORTRAIT : LANDSCAPE;
     trips.clear();
     nameWidths.clear();
+    endFade();
     background = null;
     // The new size emptied the canvas, and the browser is about to show it.
     stopDrawing();
@@ -188,12 +203,22 @@ function draw() {
 
     const seconds = reducedMotion.matches ? 0 : (performance.now() - receivedAt) / 1000;
     const heroes = snapshot.scene ? sceneHeroes(seconds) : mapHeroes(seconds);
-    for (const hero of heroes) dress(hero, seconds);
-    const key = heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|');
+    for (const hero of heroes) {
+        dress(hero, seconds);
+        if (snapshot.scene && hero.prop && hero.clip) sound.work(hero.name, hero.clip.name, art.frameOf(hero.clip, hero.step), hero.prop.monster && hero.other?.clip.name);
+    }
+    const colour = fadingSince ? (performance.now() - fadingSince) / FADE_MS : 1;
+    if (colour >= 1 || reducedMotion.matches) endFade();
+    const key = heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|') + (fadingSince ? colour : '');
     if (key !== lastDrawn) {
         lastDrawn = key;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(background, 0, 0);
+        if (fadingSince) {
+            ctx.globalAlpha = 1 - colour;
+            ctx.drawImage(mutedCanvas, 0, 0);
+            ctx.globalAlpha = 1;
+        }
         applyView(ctx);
         ctx.imageSmoothingEnabled = false;
         // What stands nearest to the viewer goes on top.
@@ -206,7 +231,7 @@ function draw() {
         for (const hero of heroes) drawBar(hero);
         placeButtons(heroes);
     }
-    return heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
+    return fadingSince || heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
 }
 
 function elapsed(task, seconds) {
@@ -399,14 +424,40 @@ function buildBackground() {
         y: Math.floor((canvas.height - size.height * scale) * (snapshot.scene ? 0.7 : 0.5)),
     };
 
-    background = document.createElement('canvas');
+    background = backgroundCanvas;
     background.width = canvas.width;
     background.height = canvas.height;
     const g = background.getContext('2d', { alpha: false });
     standing = [];
-    if (snapshot.scene) paintScene(g);
-    else paintMap(g);
+    if (snapshot.scene) {
+        paintScene(g);
+        if (!snapshot.isRestored) mute(g, art.mutedOf(snapshot.scene) ?? MUTED);
+    } else {
+        paintMap(g);
+    }
     lastDrawn = null;
+}
+
+/** Keeps the muted background, over which the one that replaces it appears. */
+function startFade() {
+    mutedCanvas.width = background.width;
+    mutedCanvas.height = background.height;
+    mutedCanvas.getContext('2d', { alpha: false }).drawImage(background, 0, 0);
+    fadingSince = performance.now();
+}
+
+function endFade() {
+    if (!fadingSince) return;
+    fadingSince = 0;
+    mutedCanvas.width = mutedCanvas.height = 0; // Frees its memory.
+}
+
+/** Takes this much of the colour out of everything that is painted so far, and leaves it as light as it was. */
+function mute(g, amount) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'saturation'; // Safari has no canvas filters.
+    g.globalAlpha = amount;
+    rect(g, '#808080', 0, 0, canvas.width, canvas.height);
 }
 
 function applyView(g) {

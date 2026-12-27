@@ -1,0 +1,59 @@
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<fieldset class="sound-settings">
+    <legend>Sound</legend>
+    <label>
+        <span>Effects</span>
+        <input type="range" min="0" max="100" step="5" value="@_volumes.Effects" data-testid="volume-effects"
+               @oninput='e => SetAsync("effects", e)' @onchange="SampleAsync" />
+        <output data-testid="volume-effects-value">@Describe(_volumes.Effects)</output>
+    </label>
+    <label>
+        <span>Music</span>
+        <input type="range" min="0" max="100" step="5" value="@_volumes.Music" data-testid="volume-music"
+               @oninput='e => SetAsync("music", e)' />
+        <output data-testid="volume-music-value">@Describe(_volumes.Music)</output>
+    </label>
+    @if (!_volumes.HasMusic)
+    {
+        <small data-testid="no-music">There is no music yet. It comes with a later update.</small>
+    }
+</fieldset>
+
+@code {
+    /// <param name="Effects">In percent.</param>
+    /// <param name="Music">In percent.</param>
+    public sealed record Volumes(int Effects, int Music, bool HasMusic);
+
+    private IJSObjectReference? _sound;
+    private Volumes _volumes = new(0, 0, true);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sound = await JS.InvokeAsync<IJSObjectReference>("import", "./js/sound.js");
+        _volumes = await _sound.InvokeAsync<Volumes>("settings") ?? _volumes;
+    }
+
+    private static string Describe(int percent) => percent == 0 ? "Off" : $"{percent}%";
+
+    private async Task SetAsync(string name, ChangeEventArgs e)
+    {
+        if (_sound is null || !int.TryParse(e.Value?.ToString(), out var percent)) return;
+        _volumes = name == "music" ? _volumes with { Music = percent } : _volumes with { Effects = percent };
+        await _sound.InvokeVoidAsync("setVolume", name, percent);
+    }
+
+    /// <summary>Lets the player hear how loud the effects are now.</summary>
+    private async Task SampleAsync()
+    {
+        if (_sound is not null) await _sound.InvokeVoidAsync("play", "equip");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_sound is null) return;
+        try { await _sound.DisposeAsync(); } catch (JSDisconnectedException) { }
+    }
+}

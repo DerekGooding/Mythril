@@ -26,6 +26,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private ElementReference _root;
     private DotNetObjectReference<WorldScreen>? _self;
     private IJSObjectReference? _canvas;
+    private IJSObjectReference? _sound;
     private WorldPick _pick = null!;
     private WorldSnapshot _snapshot = null!;
     private GameState? _rendered;
@@ -47,6 +48,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
         _pick = new WorldPick(StateHasChanged);
         Refresh();
         ViewModel.OnChanged += HandleChanged;
+        ViewModel.OnSound += HandleSound;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -56,6 +58,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
             _self = DotNetObjectReference.Create(this);
             _canvas = await JS.InvokeAsync<IJSObjectReference>("import", "./js/world.js");
             await _canvas.InvokeVoidAsync("start", _root, _self, OnMap);
+            _sound = await JS.InvokeAsync<IJSObjectReference>("import", "./js/sound.js");
         }
         await SendAsync();
     }
@@ -172,6 +175,11 @@ public sealed partial class WorldScreen : IAsyncDisposable
         else if (isDue) await SendAsync();
     });
 
+    private void HandleSound(GameSound sound) => _ = InvokeAsync(async () =>
+    {
+        if (_sound is not null) await _sound.InvokeVoidAsync("play", sound.ToString().ToLowerInvariant());
+    });
+
     private void Update()
     {
         Refresh();
@@ -202,12 +210,14 @@ public sealed partial class WorldScreen : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         ViewModel.OnChanged -= HandleChanged;
+        ViewModel.OnSound -= HandleSound;
         if (_canvas is not null)
         {
             try
             {
                 await _canvas.InvokeVoidAsync("stop");
                 await _canvas.DisposeAsync();
+                if (_sound is not null) await _sound.DisposeAsync();
             }
             catch (JSDisconnectedException)
             {
