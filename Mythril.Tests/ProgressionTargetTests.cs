@@ -5,8 +5,8 @@ namespace Mythril.Tests;
 
 /// <summary>
 /// The targets from docs/progression-design.md, checked on a simulated party that takes ten seconds for each new choice.
-/// Stages 1 to 4 have to meet them, stage 5 has to meet its times, and no wait anywhere may be too long. The other targets for
-/// stages 5 and 6 need the rest of the Phase 5 content, so until then those may only not get worse than pacing_baseline.json says.
+/// Stages 1 to 4 have to meet them, stages 5 and 6 have to meet their times, no wait anywhere may be too long, and the whole game
+/// has to take 6 to 8 hours. The costs and rewards of stages 5 and 6 are still below their targets, so nothing checks those yet.
 /// </summary>
 [TestClass]
 public class ProgressionTargetTests
@@ -39,7 +39,15 @@ public class ProgressionTargetTests
          "Gather Archive Fragments", "Hunt Page Moths", "Rebuild the Index", "Decipher the Founders' Oath", "Open the Locked Wing", "Swim to the Belfry",
          "Hunt Bell Crabs", "Raise the Lesser Bells", "Defeat the Tide Warden", "Listen to the Tide", "Ring the Evening Bell", "Set the Four Notes"]);
 
-    private static readonly string[] _bosses = ["Defeat Treant Guardian", "Channel Oasis Waters", "Defeat the Storm Warden", "Defeat the Tide Warden"];
+    // The same goes for the new quests of stage 6.
+    private static readonly Stage _rift = new(200, 8, "Tune the Great Forge", (600, 900), (900, 900), (60, 90), 60, (10, 25),
+        ["Listen to the Heart", "Cross the Fading Line", "Hunt Hollows", "Find the Lost Miners", "Sing Them Home", "Plant the First Colour",
+         "Anchor the Field Bells", "Relight the Beacons", "Hold the Breach", "Trace the Stolen Sparks", "Bargain with the Fallen",
+         "Rebuild the Great Anvil", "Wake the Root", "Ring the Drowned Bells", "Chain the Storm", "Carve the Stone Road", "Step Through",
+         "Hunt Echo Stags", "Walk the Far Shore", "Return the First Spark", "Speak the Founders' Names", "Defeat the Void Sovereign", "Tune the Great Forge"]);
+
+    private static readonly string[] _bosses = ["Defeat Treant Guardian", "Channel Oasis Waters", "Defeat the Storm Warden", "Defeat the Tide Warden",
+        "Hold the Breach", "Defeat the Void Sovereign"];
 
     private static GameContent _content = null!;
     private static PartyRun _run = null!;
@@ -85,7 +93,7 @@ public class ProgressionTargetTests
 
     [TestMethod]
     public void QuestTimes_FitTheirStage() => AssertNone(
-        from q in StagedQuests(_peaks)
+        from q in StagedQuests(_peaks, _rift)
         let range = q.Detail.Type == QuestType.Recurring ? q.Stage.Repeat : _bosses.Contains(q.Quest.Name) ? q.Stage.Boss : q.Stage.Quest
         // The slowest of the three sets the time of a party quest.
         let stat = q.Detail.IsParty ? q.Detail.RequiredStats!.Values.Min() : q.Detail.RequiredStats?.GetValueOrDefault(q.Detail.PrimaryStat) is > 0 and var required ? required : q.Stage.UsualStat
@@ -125,8 +133,14 @@ public class ProgressionTargetTests
         AssertNone(_run.Gaps().Where(g => (g.To - g.From) / 60 > LongestWaitMinutes)
             .Select(g => $"Nothing new from minute {g.From / 60:F1} to {g.To / 60:F1}"));
 
-    // The two below can't meet their targets before the Phase 5 content: a third of the time on one-time tasks, and
-    // 6 to 8 hours in all. Tighten the baseline whenever a change improves them.
+    [TestMethod]
+    public void WholeGame_TakesSixToEightHours()
+    {
+        Assert.IsGreaterThanOrEqualTo(360, _run.EndSeconds!.Value / 60);
+        Assert.IsLessThanOrEqualTo(480, _run.EndSeconds!.Value / 60);
+    }
+
+    // The target is 25% to 40%.
     [TestMethod]
     public void OneTimeWork_GetsNoSmallerShare() =>
         Assert.IsGreaterThanOrEqualTo(Math.Min(25, _baseline.OneTimePercent), Math.Round(_run.OneTimeShare * 100, 1));
@@ -134,5 +148,5 @@ public class ProgressionTargetTests
     [TestMethod]
     public void Length_WithPauses_MatchesTheBaseline() =>
         Assert.AreEqual(_baseline.EndQuestMinutesWithPauses, _run.EndSeconds!.Value / 60, _baseline.EndQuestMinutesWithPauses * PacingBaseline.Tolerance,
-            $"{PacingBaseline.HowToUpdate} The goal is 360 to 480 minutes.");
+            PacingBaseline.HowToUpdate);
 }

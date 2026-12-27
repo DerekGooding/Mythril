@@ -103,6 +103,16 @@ Past the rift, the land has lost its colour and sound. The miners are here, aliv
 
 **Ending:** *"Five notes, and then a sixth that nobody had heard before. In the village, someone starts to hum."* The game then goes on, with everything still open.
 
+**Opening lines:** *"Past the rift, the land has lost its colour, and then its sound. The village miners came this way. Every spark that ever burned was taken from somebody."*
+
+Built on 2026-12-27, except the return of colour. The tables show the game as it is. It differs from the first plan in these points:
+
+- **Hold the Breach needs Strength 130 as its third stat,** and costs 10 Potions instead of 30.
+- **The Void Sovereign needs Vitality 180, Magic 180 and Spirit 150,** one for each hero, and takes 15 minutes.
+- **The Sentinel's J-Spirit and Compound Magic also cost 5 Echo Glass each,** so there is something to work toward on the Far Shore.
+- **Speak the Founders' Names comes after Walk the Far Shore,** beside Return the First Spark instead of behind it. The Aegis needs both, and the Great Anvil.
+- **Tune the Great Forge also needs Speak the Founders' Names.** Someone who beat the Sovereign before Act 3 existed has to play the act to reach the ending.
+
 | Quest | Place | Time | Stats | Costs | Gives | After | Opens |
 |---|---|---|---|---|---|---|---|
 | Listen to the Heart | Mythril Sanctum | 10 min | **Magic 120** | – | 1 Heart Note | Defeat the Mythril Construct | Heart Note |
@@ -112,7 +122,7 @@ Past the rift, the land has lost its colour and sound. The miners are here, aliv
 | Plant the First Colour | Quiet Fields | 11 min | **Vitality 160** | 200 Moonberry, 60 Water II | 100 Mana Leaf, 5 Solar Essence | Sing Them Home | Needed to Step Through |
 | Anchor the Field Bells | Quiet Fields | 12 min | **Strength 130** | 20 Bell Bronze, 6 Conduit | 20,000 Gold | Sing Them Home | Hold the Breach |
 | Relight the Beacons | Quiet Fields | 12 min | **Magic 170** | 60 Fire II | 2 Mythril Spark | Sing Them Home | Hold the Breach |
-| Hold the Breach (boss, party) | Void Rift | 15 min | **Vitality 160**, Spirit 80 | 30 Potion | 20 Void Shard, 20 Shadow I | Seal Lesser Rift Nodes, Relight the Beacons, Anchor the Field Bells | Surge: Rift Anomaly; needed to Step Through |
+| Hold the Breach (boss, party) | Void Rift | 15 min | **Vitality 160**, Strength 130, Spirit 80 | 10 Potion | 20 Void Shard, 20 Shadow I | Seal Lesser Rift Nodes, Relight the Beacons, Anchor the Field Bells | Surge: Rift Anomaly; needed to Step Through |
 | Trace the Stolen Sparks | Void Rift | 12 min | **Magic 175** | 2 Mythril Spark, 10 Void Shard | 3 Void Essence | Harvest Void Essence, Cross the Fading Line | Bargain with the Fallen |
 | Bargain with the Fallen | Void Rift | 12 min | **Spirit 120** | 8 Void Essence | 30 Shadow I | Commune with the Fallen, Trace the Stolen Sparks | The four old places can be woken |
 | Rebuild the Great Anvil | Old Foundry | 13 min | **Strength 190** | 20 Mythril Component, 30 Iron Ingot | 2 Mythril Spark | Bargain with the Fallen | Forge the Mythril Aegis |
@@ -121,10 +131,10 @@ Past the rift, the land has lost its colour and sound. The miners are here, aliv
 | Chain the Storm | Stormspire | 12 min | **Speed 190** | 60 Lightning II, 30 Storm Feather | 10 Storm Feather | Bargain with the Fallen | Needed to Step Through |
 | Carve the Stone Road | Crystal Peaks | 12 min | **Strength 195** | 60 Earth II, 20 Iron Ingot | 100 Crystal Shards | Bargain with the Fallen | Needed to Step Through |
 | Step Through | Void Rift | 12 min | **Speed 200**, Spirit 130 | 60 Haste II | 10 Void Shard | Wake the Root, Ring the Drowned Bells, Chain the Storm, Carve the Stone Road, Listen to the Heart, Hold the Breach, Plant the First Colour | The Far Shore |
-| Walk the Far Shore | The Far Shore | 12 min | **Spirit 160** | – | 10 Echo Glass | Hunt Echo Stags | Return the First Spark |
-| Return the First Spark | The Far Shore | 13 min | **Magic 210** | 8 Mythril Spark | 5 Void Essence | Walk the Far Shore | Speak the Founders' Names |
-| Speak the Founders' Names | The Far Shore | 13 min | **Spirit 190** | 8 Cipher Tome, 15 Echo Glass | 30 Radiance | Return the First Spark | Forge the Mythril Aegis |
-| Tune the Great Forge | Ancient Ruins | 10 min | **Magic 220** | 1 Sovereign Core, 1 Root Note, 1 Stone Note, 1 Tide Note, 1 Storm Note, 1 Heart Note | 1 First Song | Defeat the Void Sovereign | The ending |
+| Walk the Far Shore | The Far Shore | 12 min | **Spirit 160** | – | 10 Echo Glass | Hunt Echo Stags | Return the First Spark, Speak the Founders' Names |
+| Return the First Spark | The Far Shore | 13 min | **Magic 210** | 8 Mythril Spark | 5 Void Essence | Walk the Far Shore | Forge the Mythril Aegis |
+| Speak the Founders' Names | The Far Shore | 13 min | **Spirit 190** | 8 Cipher Tome, 15 Echo Glass | 30 Radiance | Walk the Far Shore | Forge the Mythril Aegis |
+| Tune the Great Forge | Ancient Ruins | 10 min | **Magic 220** | 1 Sovereign Core, 1 Root Note, 1 Stone Note, 1 Tide Note, 1 Storm Note, 1 Heart Note | 1 First Song | Defeat the Void Sovereign, Speak the Founders' Names | The ending |
 
 "Time" is how long a quest takes at the stat in bold. Stronger heroes finish sooner.
 
@@ -150,7 +160,7 @@ Each holds three charges. One comes back every 10 minutes. They are always a bon
 | Moon Harvest | Greenwood Forest | Map the Whispering Paths | 60 s | **Speed 20** | 60 Moonberry, 15 Mana Leaf |
 | Slime Outbreak | Forgotten Mines | The Miners' Last Shift | 60 s | **Strength 25** | 25 Slime |
 | Sandstorm Salvage | Sun-drenched Plains | Dig Out the Caravan | 60 s | **Strength 45** | 3 Sun-baked Scale, 10 Leather |
-| Rift Anomaly | Void Rift | Hold the Breach | | | 8 Void Shard, 10 Shadow I |
+| Rift Anomaly | Void Rift | Hold the Breach | 60 s | **Speed 150** | 8 Void Shard, 10 Shadow I |
 
 Auto-quest doesn't repeat them, so the player decides where the charges go.
 
@@ -180,10 +190,10 @@ Every existing cadence gets at least one new ability. Every stat can now be rais
 | Scholar | J-Magic | 2 | Magic | 4 Cipher Tome, 4,000 Gold |
 | Slayer | J-Speed | 2 | Speed | 12 Storm Feather, 4,000 Gold |
 | Apprentice | Alchemy III | 2 | Speed | 10 Storm Feather, 10 Bell Bronze |
-| The Sentinel | J-Spirit | 3 | Vitality | 15 Hollow Ash, 15,000 Gold |
+| The Sentinel | J-Spirit | 3 | Vitality | 15 Hollow Ash, 15,000 Gold, 5 Echo Glass |
 | Student | Shardcraft | 3 | Magic | 6 Cipher Tome, 60 Fire Shard, 60 Ice Shard, 10 Hollow Ash |
 | Mythril Weaver | Synthesis II | 3 | Magic | 2 Mythril Spark, 40,000 Gold, 10 Hollow Ash |
-| Arcanist | Compound Magic | 3 | Magic | 10 Cipher Tome, 3 Void Essence |
+| Arcanist | Compound Magic | 3 | Magic | 10 Cipher Tome, 3 Void Essence, 5 Echo Glass |
 
 **Synthesis I** now costs 1 Mythril Spark, 5,000 Gold, 3 Cipher Tome, 5 Storm Feather, which moves the Tier II spells into the middle of Act 2. Before this, they made most of the act trivial.
 
@@ -287,19 +297,20 @@ Slag Hound and Echo Stag can share a four-legged skeleton, and Page Moth and Sto
 | Time on one-time tasks | 14% | 22% |
 | Unlimited loops | none | none |
 
-With Acts 1 and 2 built, before Act 3, the simulator shows:
+With all three acts built, the simulator shows, in minutes:
 
 | | No pauses | 5 s | 10 s | 15 s |
 |---|---|---|---|---|
 | Act 1 ends | 141 | 146 | 154 | 157 |
 | Act 2 ends | 238 | 247 | 260 | 274 |
-| Whole game | 255 | 265 | 279 | 295 |
-| Longest wait | 12 | 10 | 10 | 12 |
-| Time on one-time tasks | 26% | 26% | 24% | 24% |
+| Hold the Breach is won | 300 | 316 | 330 | 359 |
+| Whole game | 362 | 377 | 394 | 422 |
+| Longest wait | 12 | 12 | 12 | 13 |
+| Time on one-time tasks | 28% | 28% | 27% | 25% |
 
 Two things are still open:
 
-- **One-time tasks are at 22%, below the 25% to 40% target.** The rest is mostly spare heroes hunting bats for gold. With Act 2 and its party quests built, the share is 24%.
+- **Costs and rewards of Acts 2 and 3 are below the design's targets.** Act 2 costs are 4 hero-minutes on average, not 15 to 40. Four times the costs brings them to 14, but Act 2 then lasts 52 minutes longer, there are waits of 19 minutes, and one-time tasks fall to 23%.
 - **Pacing in Act 1 changes.** Nine new quests bring the end of the current early game from about minute 112 to about 158. Tune this against the owner's own playthrough.
 
 ## Building it
