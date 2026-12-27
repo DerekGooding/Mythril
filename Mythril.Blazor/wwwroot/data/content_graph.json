@@ -731,7 +731,8 @@
     "name": "Heart Note",
     "data": {
       "description": "The last of the five notes, and the one that the others follow.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Library"
     },
     "in_edges": {},
     "out_edges": {}
