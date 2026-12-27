@@ -3739,6 +3739,7 @@
       "story": "The last wave stopped by itself. The shades weren't attacking the fields. They were looking for something.",
       "duration": 2700,
       "quest_type": "Single",
+      "boss": true,
       "party": true,
       "primary_stat": "Vitality",
       "required_stats": {
