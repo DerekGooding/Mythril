@@ -5,6 +5,10 @@
     <button type="button" data-testid="world-journal" @onclick="OnJournal">
         Journal@(ViewModel.Resources.HasUnseenStory ? " (new)" : "")
     </button>
+    @if (ViewModel.KnownEnding is not null)
+    {
+        <button type="button" data-testid="world-ending" @onclick="ViewModel.OpenEnding">The end of the story</button>
+    }
     <button type="button" data-testid="world-help" @onclick="OnHelp">Help</button>
     <button type="button" data-testid="world-feedback" @onclick="OnFeedback">Send feedback</button>
     <PwaInstallButton />
