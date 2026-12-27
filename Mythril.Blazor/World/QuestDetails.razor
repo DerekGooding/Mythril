@@ -18,6 +18,10 @@
     </strong>
     <small>@Quest.Description</small>
     <small><span data-testid="quest-duration">@Seconds</span> @(Quest.IsParty ? "for your party · the slowest hero decides" : $"for your fastest hero · uses {Quest.PrimaryStat}")</small>
+    @if (Quest.IsAdventure && !isDone && !Resources.IsInProgress(Quest) && Resources.Characters.All(c => !Resources.IsFreeFor(Quest, c)))
+    {
+        <small class="missing" data-testid="quest-heroes-away">Every hero is on another quest that can only be done once.</small>
+    }
     <SurgeStatus Quest="Quest" />
     <PartyStatus Quest="Quest" />
     @foreach (var bonus in Resources.DescribeBonuses(Quest))

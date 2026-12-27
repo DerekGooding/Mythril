@@ -97,7 +97,11 @@ public sealed partial class PartySimulator
             TrackNewTasks(isRepeat: false);
             RecordProgress();
 
-            if (_run.EndSeconds == null) _run.FinalGold = GetGold();
+            if (_run.EndSeconds == null)
+            {
+                _run.FinalGold = GetGold();
+                _run.FinalSpells = Game.JunctionManager.Junctions.Select(j => j.Magic.Name).Distinct().Count();
+            }
             if (_run.EndSeconds == null && Game.IsCompleted(EndQuest)) _run.EndSeconds = Now;
             if (GetUnfinished().Count == 0)
             {

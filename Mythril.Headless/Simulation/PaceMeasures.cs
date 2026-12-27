@@ -24,10 +24,10 @@ public sealed class PaceMeasures
     [
         new("1 Village", "Recruit:J-Str", 5, 4, 2, 30, null, 10),
         new("2 Forest and mines", "Arcanist:J-Magic", 4, 5, 2, 25, null, 10),
-        new("3 Library and grove", "Defeat Treant Guardian", 10, 8, 3, 25, 60, 25),
-        new("4 Plains to the Sanctum", "Rekindling the Spark", 12, 10, 3, 30, 50, 45),
-        new("5 Act 2", "Defeat the Mythril Construct", 23, 10, 3, 40, 50, 100),
-        new("6 Act 3", PartySimulator.DefaultEndQuest, 25, 10, 3, 40, 50, 150),
+        new("3 Library and grove", "Defeat Treant Guardian", 10, 8, 3, 25, 50, 25),
+        new("4 Plains to the Sanctum", "Rekindling the Spark", 12, 10, 3, 30, 45, 45),
+        new("5 Act 2", "Defeat the Mythril Construct", 23, 10, 3, 40, 45, 100),
+        new("6 Act 3", PartySimulator.DefaultEndQuest, 25, 10, 3, 40, 45, 150),
     ];
 
     private readonly GameContent _content;
@@ -99,6 +99,8 @@ public sealed class PaceMeasures
                 new("One-time quests open, typical", open.Count > 0 ? open[open.Count / 2] : 0, target.Open, false),
                 new("Starts by hand per 10 min", Math.Round(starts / ((to - from) / 600), 1), target.Starts, true),
             };
+            // The first stage has few quests on purpose.
+            if (stages.Count > 0) measures.Add(new("Minutes with three or more one-time quests open (%)", Percent(minutes.Count(m => m.OpenQuests >= 3), minutes.Count), 60, false));
             if (target.BusiestHero is { } share) measures.Add(new("Busiest hero's share of quest time (%)", GetBusiestShare(from, to), share, true));
             measures.Add(new("Weakest hero's best stat at the end", minutes.Count > 0 ? minutes[^1].HeroStats.Min(h => h.Max()) : 0, target.WeakestHero, false));
             stages.Add(new Stage(target.Name, from, to, measures));
@@ -117,8 +119,8 @@ public sealed class PaceMeasures
         var laterThan = Stages.Count > 0 ? Stages[0].To : 0;
         return
         [
-            new("Busiest hero's share of one-time quest time (%)", GetBusiestShare(0, double.PositiveInfinity), 50, true),
-            new("Minute by which every hero has a stat of 25", GetMinuteWithStat(25), 80, true),
+            new("Busiest hero's share of one-time quest time (%)", GetBusiestShare(0, double.PositiveInfinity), 45, true),
+            new("Minute by which every hero has a stat of 25", GetMinuteWithStat(25), 30, true),
             new("Minutes with fewer than two one-time quests open (%)", GetNarrowShare(_minutes), 15, true),
             new("The same in the last hour (%)", GetNarrowShare([.. _minutes.TakeLast(60)]), 20, true),
             new("Longest stretch in which no hero's stat rises (min)", GetLongestStandstill(), 20, true),
@@ -126,6 +128,7 @@ public sealed class PaceMeasures
             new("Largest share of hero time on one repeatable quest (%)", Percent(largest, workSeconds), 8, true),
             new("Repeatable quests run fewer than ten times", repeated.Count(q => runs.GetValueOrDefault(q) < 10), 0, true),
             new("Recipes never used", PartySimulator.GetRecipeNames(_content).Count(r => !runs.ContainsKey(r)), 3, true),
+            new("Different spells equipped at the end", _run.FinalSpells, 8, false),
             new("Restarts by hand of the same task", CountRestarts(), 50, true),
             new("Most new things in one minute, after stage 1",
                 _run.Milestones.Where(m => m.Seconds > laterThan && m.Seconds <= _end).GroupBy(m => (int)(m.Seconds / 60)).Select(g => g.Count()).DefaultIfEmpty(0).Max(), 4, true),

@@ -10,6 +10,8 @@ public partial class ResourceManager
         lock (_questLock)
         {
             if (ActiveQuests.Count(p => p.Character.Name == character.Name) >= GetTaskLimit(character)) return;
+            // Who arrives somewhere has set out on that adventure already.
+            if (!skipCostPayment && !IsFreeFor(item, character)) return;
 
             if (item is QuestData { IsParty: true } party)
             {
@@ -65,6 +67,13 @@ public partial class ResourceManager
             _gameStore.Dispatch(new StartQuestAction(progress));
         }
     }
+
+    /// <summary>The one-time quest that the hero is on or on the way to, or null.</summary>
+    public QuestData? GetAdventure(Character hero) => ActiveQuests.Where(p => p.Character.Name == hero.Name)
+        .Select(p => p.Item is TravelTask travel ? travel.PendingQuest : p.Item as QuestData).FirstOrDefault(q => q is { IsAdventure: true });
+
+    /// <summary>Whether the hero may take this on beside what they do now. They can be on one adventure at a time.</summary>
+    public bool IsFreeFor(IGameTask task, Character hero) => task is not QuestData { IsAdventure: true } || GetAdventure(hero) is null;
 
     private int GetFreeSlot(Character character)
     {

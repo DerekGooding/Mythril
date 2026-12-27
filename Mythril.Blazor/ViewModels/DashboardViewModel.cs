@@ -216,6 +216,8 @@ public sealed class DashboardViewModel(
             return ($"{name} needs a cadence with {recipe.Ability.Name}.", $"I need a cadence with {recipe.Ability.Name}.");
         if (resourceManager.ActiveQuests.Count(q => q.Character.Name == character.Name) >= resourceManager.GetTaskLimit(character))
             return ($"{name} is busy.", "I'm busy.");
+        if (!resourceManager.IsFreeFor(task, character) && resourceManager.GetAdventure(character) is { } adventure)
+            return ($"{name} has to finish {adventure.Name} first. A hero can be on one quest of this kind at a time.", $"I have to finish {adventure.Name} first.");
         if (task is QuestData quest && resourceManager.GetSurge(quest) is { Charges: 0 } surge)
         {
             var wait = $"{TimeSpan.FromSeconds(Math.Ceiling(surge.SecondsToNext)):m\\:ss}";

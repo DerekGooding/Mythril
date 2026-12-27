@@ -60,6 +60,9 @@ public sealed class PartyRun
     public double GoldEarned { get; set; }
     public double FinalGold { get; set; }
 
+    /// <summary>How many different spells the heroes had equipped at the end quest.</summary>
+    public int FinalSpells { get; set; }
+
     public Dictionary<string, TaskTotal> Totals { get; } = [];
     public Dictionary<string, int> FinalInventory { get; set; } = [];
 

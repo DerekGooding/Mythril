@@ -16,6 +16,9 @@ public class QuestData(Quest quest, QuestDetail detail) : IGameTask
 
     public QuestType Type { get; init; } = detail.Type;
 
+    /// <summary>It can be done once only. A hero can be on one of these at a time.</summary>
+    public bool IsAdventure => Type is QuestType.Single or QuestType.Unlock;
+
     /// <summary>What sort of work it is, such as Hunt or Mining. Some abilities help with one kind only.</summary>
     public string? Kind { get; init; } = detail.Kind;
 
