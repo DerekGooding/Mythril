@@ -52,6 +52,14 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
             where node.Type == "Cadence" && node.InEdges.ContainsKey("requires_stat")
             select new HiddenCadenceRule(node.Name, [.. node.InEdges["requires_stat"].Select(e => new StatRequirement(nodeMap[e.TargetId].Name, e.Quantity))]));
 
+        content.Notes.Load(
+            from node in nodes
+            where node.Type == "Quest" && node.OutEdges.ContainsKey("rewards")
+            from reward in node.OutEdges["rewards"]
+            let region = nodeMap[reward.TargetId].Data.GetValueOrDefault("wakes")?.ToString()
+            where region is not null
+            select new Note(node.Name, region));
+
         content.Story.Load(nodes.Where(n => n.Type == "Act").Select(n => Story.Read(n, nodeMap)));
 
         LoadQuestCadenceUnlocks(nodes, nodeMap);

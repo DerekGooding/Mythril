@@ -3,6 +3,16 @@
 The owner's rulings on game design. Newer entries win over older ones.
 
 ---
+## [2026-12-27] Sound
+
+The owner approved the plan in `docs/sound-plan.md`.
+
+- **Music**: 16-bit style, calculated by our own script. The version with recorded instruments was not chosen.
+- **Notes**: The map's music gains a part with each note the player recovers.
+- **Work sounds**: The new axe, weapon hit and gathering replace the first ones.
+- **Sizes**: Up to 700 KB of effects and 22 MB of music. Each track is loaded only when it is needed.
+
+---
 ## [2026-12-27] Story and late-game content
 
 The owner approved all five recommendations in `docs/story-and-content.md`.

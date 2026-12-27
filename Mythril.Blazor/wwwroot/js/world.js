@@ -120,7 +120,7 @@ export function update(next) {
     const sceneChanged = snapshot?.scene !== next.scene || snapshot?.unlocked.length !== next.unlocked.length;
     snapshot = next;
     receivedAt = performance.now();
-    sound.setRegion(next.region);
+    sound.setPlace(next.region, next.notes, next.isAwake);
     if (sceneChanged) background = null;
     lastDrawn = null; // Blazor may have added buttons that have no position yet.
     wake();

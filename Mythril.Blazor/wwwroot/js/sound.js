@@ -10,17 +10,21 @@ const SAME_GAP = 0.09; // Seconds before the same effect can be heard again.
 const VOICES = 4; // How many effects can sound at once.
 const CROWDED = 0.5; // How much each of them turns down the next one, so that they never add up to something loud.
 const WORN = 0.8, WORN_LEAST = 0.35, REST = 20; // An effect that keeps coming back gets quieter, until it has been silent for so many seconds.
-const FADE = 1.5; // Seconds in which music comes and goes.
+const FADE = 0.4; // Music gets this many seconds closer to its new volume, and is there after four times as long.
 
 let listeners;
 let context = null, effectsGain, musicGain;
 let manifest = null; // A promise.
 let volumes = readVolumes();
-const buffers = new Map(); // Promises of loaded effects, by name.
+const buffers = new Map(); // Promises of the loaded takes of each effect, by name.
 const heard = new Map(); // When each effect was last played, and how often lately.
 const voices = new Set();
 const workers = new Map(); // The clip and frame in which each hero was last seen.
-let region = null, track = null;
+const turns = new Map(); // How many times each effect was played, which decides its next take.
+let place = { region: null, notes: 0, isAwake: false };
+let wanted = null; // The track that belongs to the place. It may still be loading.
+let playing = null;
+const resumeAt = new Map(); // Where in its track the music of each region was left.
 
 export function start() {
     if (listeners) return;
@@ -37,7 +41,9 @@ export function start() {
 export function stop() {
     listeners?.abort();
     context?.close();
-    listeners = context = track = null;
+    listeners = context = wanted = playing = null;
+    resumeAt.clear();
+    turns.clear();
     buffers.clear();
     heard.clear();
     voices.clear();
@@ -56,9 +62,7 @@ function readVolumes() {
     }
 }
 
-export async function settings() {
-    return { ...volumes, hasMusic: Object.values((await readManifest()).music).some(Boolean) };
-}
+export const settings = () => ({ ...volumes });
 
 export function setVolume(name, percent) {
     volumes[name] = percent;
@@ -134,8 +138,10 @@ async function load(file) {
 export async function play(name) {
     if (!context || !volumes.effects || document.hidden) return;
     const asked = performance.now();
-    if (!buffers.has(name)) buffers.set(name, readManifest().then(({ effects }) => effects[name] ? load(effects[name]) : null));
-    const buffer = await buffers.get(name);
+    if (!buffers.has(name)) buffers.set(name, readManifest().then(async ({ effects }) => (await Promise.all([effects[name] ?? []].flat().map(load))).filter(Boolean)));
+    const takes = await buffers.get(name);
+    const turn = turns.get(name) ?? 0;
+    const buffer = takes[turn % takes.length];
     // An effect that took long to load would no longer belong to what the player sees.
     const isLate = performance.now() - asked > (CHIMES.includes(name) ? 1000 : 250);
     if (!buffer || isLate || context?.state !== 'running' || document.hidden || voices.size >= VOICES) return;
@@ -146,6 +152,7 @@ export async function play(name) {
     if (CHIMES.some(c => c === name) && (name === 'unlock' ? since('unlock') : Math.min(...CHIMES.map(since))) < CHIME_GAP) return;
     const times = since(name) < REST ? heard.get(name).times + 1 : 0;
     heard.set(name, { at: now, times });
+    turns.set(name, turn + 1);
 
     const isTuned = CHIMES.includes(name) || name === 'equip' || name === 'defeat';
     const source = new AudioBufferSourceNode(context, { buffer, playbackRate: isTuned ? 1 : 0.94 + Math.random() * 0.12 });
@@ -175,31 +182,57 @@ export async function work(hero, clip, frame, monster) {
 
 // --- Music ---
 
-/** Says which kind of place is on screen, or null for the map. */
-export function setRegion(next) {
-    next ??= 'World';
-    if (next === region) return;
-    region = next;
-    workers.clear();
+/**
+ * Says what is on screen.
+ * @param region The kind of place, or null for the map.
+ * @param notes How many notes the player has recovered. The map has a version of its music for each number.
+ * @param isAwake Whether the note of the region is one of them. Regions have a version of their music for before and after.
+ */
+export function setPlace(region, notes = 0, isAwake = false) {
+    if (region !== place.region) workers.clear();
+    else if (notes === place.notes && isAwake === place.isAwake) return;
+    place = { region, notes, isAwake };
     playMusic();
 }
 
+/** A region without a track of its own has that of the map. */
+function trackOf({ region, notes, isAwake }, music) {
+    const name = music[region] ? region : 'World';
+    if (!music[name]) return null;
+    const { versions, start, end } = music[name];
+    return { name, start, end, file: versions[Math.min(name === 'World' ? notes : Number(isAwake), versions.length - 1)] };
+}
+
+const positionOf = track => (context.currentTime - track.began) % (track.end - track.start);
+
+function fadeOut() {
+    if (!playing) return;
+    resumeAt.set(playing.name, positionOf(playing));
+    playing.gain.gain.setTargetAtTime(0, context.currentTime, FADE);
+    playing.source.stop(context.currentTime + 6 * FADE);
+    playing = null;
+}
+
+/** Changes to the track that belongs to the place. The one before goes on until the next is loaded. */
 async function playMusic() {
     if (!context) return;
-    const file = volumes.music ? (await readManifest()).music[region] ?? null : null;
-    if (!context || file === (track?.file ?? null)) return;
-    if (track?.source) {
-        track.gain.gain.setTargetAtTime(0, context.currentTime, FADE / 4);
-        track.source.stop(context.currentTime + FADE);
-    }
-    const mine = track = file ? { file } : null;
-    if (!mine) return;
-    const buffer = await load(file); // Not kept, because a minute of music takes 20 MB of memory.
-    if (!buffer || track !== mine) return;
-    mine.source = new AudioBufferSourceNode(context, { buffer, loop: true });
-    mine.gain = new GainNode(context, { gain: 0 });
-    mine.source.onended = () => mine.gain.disconnect();
-    mine.source.connect(mine.gain).connect(musicGain);
-    mine.gain.gain.setTargetAtTime(1, context.currentTime, FADE / 4);
-    mine.source.start();
+    const next = volumes.music ? trackOf(place, (await readManifest()).music) : null;
+    if (!context || next?.file === wanted?.file) return;
+    wanted = next;
+    if (next?.file === playing?.file) return;
+    if (!next) return fadeOut();
+    const buffer = await load(next.file); // Not kept, because a minute of music takes 20 MB of memory.
+    if (!context || wanted !== next) return;
+    // Another version of the same track goes on where this one is, and a region where it was left.
+    const position = playing?.name === next.name ? positionOf(playing) : resumeAt.get(next.name) ?? 0;
+    fadeOut();
+    if (!buffer) return;
+    next.began = context.currentTime - position;
+    next.source = new AudioBufferSourceNode(context, { buffer, loop: true, loopStart: next.start, loopEnd: next.end });
+    next.gain = new GainNode(context, { gain: 0 });
+    next.source.onended = () => next.gain.disconnect();
+    next.source.connect(next.gain).connect(musicGain);
+    next.gain.gain.setTargetAtTime(1, context.currentTime, FADE);
+    next.source.start(0, next.start + position);
+    playing = next;
 }

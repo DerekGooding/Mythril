@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text.Json;
 using Mythril.Blazor.ViewModels;
+using Mythril.Blazor.World;
 using Mythril.Data;
 
 namespace Mythril.Tests;
@@ -10,13 +11,30 @@ namespace Mythril.Tests;
 public class SoundTests : BunitTestBase
 {
     private const int HeaderBytes = 44;
-    private const int MaximumBytes = 300 * 1024;
+    private const int MaximumBytes = 700 * 1024;
+    private const int MaximumTrackBytes = 1300 * 1024;
+    private const long MaximumMusicBytes = 22 * 1024 * 1024;
+    private const int MusicBytesPerSecond = 96_000 / 8;
 
     private static readonly string _folder = Path.Combine(RepoPaths.WwwRoot, "assets", "sound");
     private static readonly JsonElement _manifest = Read(Path.Combine(_folder, "manifest.json"));
 
     private static JsonElement Read(string file) => JsonDocument.Parse(File.ReadAllText(file)).RootElement;
-    private static Dictionary<string, string> Effects => _manifest.GetProperty("effects").EnumerateObject().ToDictionary(e => e.Name, e => e.Value.GetString()!);
+
+    /// <summary>The files of each effect. Most have one, and those that repeat have several takes.</summary>
+    private static Dictionary<string, string[]> Effects => _manifest.GetProperty("effects").EnumerateObject().ToDictionary(e => e.Name,
+        e => e.Value.ValueKind == JsonValueKind.Array ? [.. e.Value.EnumerateArray().Select(f => f.GetString()!)] : new[] { e.Value.GetString()! });
+
+    private static List<(string Name, string[] Versions, double Start, double End)> Tracks => [.. _manifest.GetProperty("music").EnumerateObject()
+        .Where(t => t.Value.ValueKind == JsonValueKind.Object)
+        .Select(t => (t.Name, t.Value.GetProperty("versions").EnumerateArray().Select(v => v.GetString()!).ToArray(),
+            t.Value.GetProperty("start").GetDouble(), t.Value.GetProperty("end").GetDouble()))];
+
+    private static void AssertCredited(IEnumerable<string> files)
+    {
+        var credits = File.ReadAllText(Path.Combine(RepoPaths.Root, "docs", "art-credits.md"));
+        foreach (var file in files) Assert.Contains($"`{Path.GetFileName(file)}`", credits);
+    }
 
     [TestMethod]
     public void Effects_CoverEverythingThatAsksForOne()
@@ -39,18 +57,71 @@ public class SoundTests : BunitTestBase
     public void Files_AreAllUsedAndCredited_AndSmallEnoughToDownload()
     {
         var files = new DirectoryInfo(_folder).GetFiles("*.wav");
-        CollectionAssert.AreEquivalent(Effects.Values.ToList(), files.Select(f => f.Name).ToList());
+        CollectionAssert.AreEquivalent(Effects.Values.SelectMany(f => f).ToList(), files.Select(f => f.Name).ToList());
         Assert.IsLessThan(MaximumBytes, files.Sum(f => f.Length));
+        AssertCredited(files.Select(f => f.Name));
+    }
 
-        var credits = File.ReadAllText(Path.Combine(RepoPaths.Root, "docs", "art-credits.md"));
-        foreach (var file in files) Assert.Contains($"`{file.Name}`", credits);
+    [TestMethod]
+    public void Music_IsAllUsedAndCredited_AndSmallEnoughToDownload()
+    {
+        var files = new DirectoryInfo(Path.Combine(_folder, "music")).GetFiles();
+        CollectionAssert.AreEquivalent(Tracks.SelectMany(t => t.Versions).ToList(), files.Select(f => $"music/{f.Name}").ToList());
+        foreach (var file in files) Assert.IsLessThan(MaximumTrackBytes, file.Length, file.Name);
+        Assert.IsLessThan(MaximumMusicBytes, files.Sum(f => f.Length));
+        AssertCredited(files.Select(f => f.Name));
+    }
+
+    /// <summary>An encoder blurs both ends of a file, so the loop has to lie inside, and one version goes on where another was.</summary>
+    [TestMethod]
+    public void Music_LoopsInsideTheFile()
+    {
+        foreach (var (name, versions, start, end) in Tracks)
+        {
+            Assert.IsGreaterThanOrEqualTo(0.1, start, name);
+            Assert.IsGreaterThan(75, end - start, $"{name} would soon tire.");
+            foreach (var version in versions)
+            {
+                var seconds = new FileInfo(Path.Combine(_folder, version)).Length / (double)MusicBytesPerSecond;
+                Assert.IsInRange(end + 0.1, end + 0.5, seconds, version);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Notes_WakeARegionEach_AndEachGivesTheMapAPart()
+    {
+        var content = new GameContent();
+        new ContentLoader(content).LoadFromGraphJson(File.ReadAllText(RepoPaths.ContentGraph));
+        var woken = content.Notes.All.Select(n => n.Region).ToList();
+
+        Assert.IsNotEmpty(woken);
+        CollectionAssert.AllItemsAreUnique(woken);
+        CollectionAssert.IsSubsetOf(woken, content.Locations.All.Select(l => l.Type).ToList());
+        Assert.IsGreaterThan(woken.Count, Tracks.Single(t => t.Name == "World").Versions.Length);
+        foreach (var (name, versions, _, _) in Tracks.Where(t => woken.Contains(t.Name))) Assert.HasCount(2, versions, name);
+    }
+
+    [TestMethod]
+    public void RecoveredNotes_ReachTheMusic_AndStayWhenTheyAreSpent()
+    {
+        Content.Notes.Load([new Note(SandboxContent.ChopWood, "Forest"), new Note(SandboxContent.HuntBats, "Mine")]);
+        var forest = Content.Locations.All.First(l => l.Type == "Forest").Name;
+        Assert.AreEqual((0, false), Heard(forest));
+
+        GameStore.Dispatch(new CompleteQuestAction(Content.Quests.All.First(q => q.Name == SandboxContent.ChopWood)));
+
+        Assert.AreEqual((1, true), Heard(forest));
+        Assert.AreEqual((1, false), Heard(null), "The map only counts.");
+
+        (int, bool) Heard(string? scene) => WorldSnapshot.Create(ResourceManager, scene) is var s ? (s.Notes, s.IsAwake) : default;
     }
 
     /// <summary>Clipping crackles, and a file that ends anywhere but in silence ends with a click.</summary>
     [TestMethod]
     public void Files_NeitherClipNorClick()
     {
-        foreach (var file in Effects.Values)
+        foreach (var file in Effects.Values.SelectMany(f => f))
         {
             var bytes = File.ReadAllBytes(Path.Combine(_folder, file)).AsSpan(HeaderBytes);
             var samples = new double[bytes.Length / 2];

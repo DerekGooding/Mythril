@@ -6,6 +6,12 @@ namespace Mythril.Blazor.World;
 /// <param name="Region">The kind of place that the scene is, for locations without art.</param>
 public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] Heroes, string[] Unlocked)
 {
+    /// <summary>How many notes the player has recovered. The music of the map gains a part with each.</summary>
+    public int Notes { get; init; }
+
+    /// <summary>Whether the note of the scene's region is among them, which adds to the music there.</summary>
+    public bool IsAwake { get; init; }
+
     /// <summary>The same for two snapshots that differ only in how far the running tasks are.</summary>
     public string Key => string.Join('|',
         [Scene ?? "", string.Join(',', Unlocked), .. Heroes.Select(h => $"{h.Name}@{h.Location}:{string.Join('+', h.Cadences)}:{h.Task?.Id}:{h.IsWaiting}")]);
@@ -13,14 +19,20 @@ public sealed record WorldSnapshot(string? Scene, string? Region, WorldHero[] He
     public static WorldSnapshot Create(ResourceManager resources, string? scene)
     {
         var tasks = resources.ActiveQuests;
+        var region = scene is null ? null : resources.GetLocation(scene).Type;
+        var notes = resources.RecoveredNotes.ToList();
         return new WorldSnapshot(
             scene,
-            scene is null ? null : resources.GetLocation(scene).Type,
+            region,
             [.. resources.Characters.Select(c => new WorldHero(
                 c.Name, resources.GetHeroName(c), c.Color, resources.GetCharacterLocation(c),
                 [.. resources.JunctionManager.CurrentlyAssigned(c).Select(cadence => cadence.Name)], CurrentTask(tasks, c),
                 tasks.Any(t => t.Character.Name == c.Name && t.IsWaiting)))],
-            [.. resources.UsableLocations.Where(l => IsOpen(resources, l)).Select(l => l.Name)]);
+            [.. resources.UsableLocations.Where(l => IsOpen(resources, l)).Select(l => l.Name)])
+        {
+            Notes = notes.Count,
+            IsAwake = notes.Any(n => n.Region == region),
+        };
     }
 
     /// <summary>

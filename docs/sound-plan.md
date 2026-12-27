@@ -2,7 +2,7 @@
 
 What Mythril should sound like, which files that takes and how they are made. The rules for the files themselves are in [art-credits.md](art-credits.md).
 
-**Status:** Ten effects and the player for music are built. The music waits for the owner to choose a direction from the samples. Nothing here has been approved yet.
+**Status:** Approved by the owner on 2026-12-27. The World and Forest tracks, the versions by notes recovered and the new work sounds are built.
 
 ## The idea
 
@@ -17,25 +17,17 @@ The story is about five notes that come back to a silent world: Root, Stone, Tid
 | 1 | Bass |
 | 2 | The melody, on a flute |
 | 3 | A high second voice on strings |
-| 4 | Bells (and light percussion in the 16-bit direction) |
+| 4 | Bells and light percussion |
 | 5 | Horn |
 
 - **Each kind of region has two versions,** before and after a note is recovered. Forest wakes with Root, Mine with Stone, Water with Tide, Plains with Storm and Library with Heart.
 - **The silent north has almost no music,** and gets its first melody back when the miners are sung home.
 
-## Two directions
+## Style
 
-| | A: Sixteen-bit | B: Chamber |
-|---|---|---|
-| Sound | Calculated tones with a short echo, like a 16-bit console | Recorded harp, flute, clarinet, strings, horn and bells in a hall |
-| Pace | 76 beats a minute on the map, with steady light percussion | 66 beats a minute, no percussion |
-| Size of the map track | 1.2 MB | 1.6 MB, or 1.4 MB at the bit rate of A |
-| Made by | Our script alone | Our script, playing single recorded notes from VSCO 2 Community Edition |
-| Licence | Our own work | Our own composition. The recordings are CC0 1.0, so they may ship. Their makers ask for credit: Versilian Studios and Ivy Audio |
+Sixteen-bit: calculated tones with a short echo, like a 16-bit console. The owner chose it on 2026-12-27 over a version with recorded instruments.
 
-**Recommendation: A.** It matches the pixel art, has no outside source and makes smaller files.
-
-Music from an AI model isn't planned. ACE-Step 1.5 states an MIT licence for its weights, but it can't be relied on to keep one theme across all tracks or to add single parts in time with the others. MusicGen may not ship.
+Everything is made by the scripts in `tools/sound`, so all of it is our own work. AI models aren't used, because they can't be relied on to keep one theme across all tracks or to add single parts in time with the others.
 
 ## Music
 
@@ -54,13 +46,13 @@ All tracks loop, except the ending.
 | Far Shore | The Far Shore | 1:20 | 1 | 3 |
 | The First Song | The ending, once, then back to the map | 1:00 | 1 | 3 |
 
-Lengths follow direction A, and only World and Forest exist. The game already picks a track by region. Boss, Silence, Far Shore and the ending need a small addition: a track chosen by place or by running quest.
+Only World and Forest exist. Until a region has its own track, it keeps that of the map. The game already picks a track by region. Boss, Silence, Far Shore and the ending need a small addition: a track chosen by place or by running quest.
 
 ## Effects
 
 | Effect | When | Length | State |
 |---|---|---|---|
-| Axe, strike, gather | A tool or hand arrives | 0.2 to 0.4 s | Built. New versions with three takes each are among the samples |
+| Axe, strike, gather | A tool or hand arrives | 0.2 to 0.4 s | Built, with three takes each |
 | Pickaxe, defeat, complete, unlock, craft, equip, tap | As today | 0.1 to 1.2 s | Built, kept |
 | Boss begins | A boss fight starts | 1.2 s | Missing |
 | Boss falls | A boss is defeated, instead of `defeat` | 1.5 s | Missing |
@@ -93,8 +85,8 @@ All of these are calculated by script. Ambience plays only inside a place, under
 
 | Budget | Limit |
 |---|---|
-| One music track | 1.3 MB. Direction B needs 1.6 MB |
-| All effects | 700 KB. The test allows 300 KB today, and 288 KB are used |
+| One music track | 1.3 MB |
+| All effects | 700 KB |
 | All ambience | 1.2 MB |
 | All music on the server | 22 MB in 21 files |
 | Music for one player's first hour | About 6 MB, only with music on |
@@ -103,10 +95,11 @@ Only one track is kept in memory, because a minute of music takes 20 MB there.
 
 ## Order of work
 
-1. The owner listens to the samples and chooses a direction.
-2. Loop points, versions by notes recovered, World and the five regions, and the new work sounds.
-3. Act 2: boss music, and the effects for bosses, parties, notes, stories and surges.
-4. Ambience.
-5. Act 3: Silence, Far Shore and the ending.
+1. Done: the owner chose a direction.
+2. Done: loop points, versions by notes recovered, World, Forest and the new work sounds.
+3. The other four regions.
+4. Act 2: boss music, and the effects for bosses, parties, notes, stories and surges.
+5. Ambience.
+6. Act 3: Silence, Far Shore and the ending.
 
 Every step is measured for loudness, clipping and clean loops, and tested in the browser. Only a person can say whether it sounds good.

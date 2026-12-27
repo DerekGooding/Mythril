@@ -16,19 +16,15 @@
                @oninput='e => SetAsync("music", e)' />
         <output data-testid="volume-music-value">@Describe(_volumes.Music)</output>
     </label>
-    @if (!_volumes.HasMusic)
-    {
-        <small data-testid="no-music">There is no music yet. It comes with a later update.</small>
-    }
 </fieldset>
 
 @code {
     /// <param name="Effects">In percent.</param>
     /// <param name="Music">In percent.</param>
-    public sealed record Volumes(int Effects, int Music, bool HasMusic);
+    public sealed record Volumes(int Effects, int Music);
 
     private IJSObjectReference? _sound;
-    private Volumes _volumes = new(0, 0, true);
+    private Volumes _volumes = new(0, 0);
 
     protected override async Task OnInitializedAsync()
     {

@@ -46,7 +46,8 @@ In `Mythril.Blazor/wwwroot/assets/sound`:
 
 | File | Made from |
 | --- | --- |
-| `axe.wav`, `pickaxe.wav`, `strike.wav`, `gather.wav`, `defeat.wav`, `complete.wav`, `unlock.wav`, `craft.wav`, `equip.wav`, `tap.wav` | Own work: calculated from sine waves and filtered noise by a script of ours, without samples or AI models |
+| `axe-1.wav`, `axe-2.wav`, `axe-3.wav`, `strike-1.wav`, `strike-2.wav`, `strike-3.wav`, `gather-1.wav`, `gather-2.wav`, `gather-3.wav`, `pickaxe.wav`, `defeat.wav`, `complete.wav`, `unlock.wav`, `craft.wav`, `equip.wav`, `tap.wav` | Own work: calculated from sine waves and filtered noise by `tools/sound/effects.mjs`, without samples or AI models |
+| `world-0.mp3`, `world-1.mp3`, `world-2.mp3`, `world-3.mp3`, `world-4.mp3`, `world-5.mp3`, `forest-0.mp3`, `forest-1.mp3` | Own work: composed by us and calculated by `tools/sound/music.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
 
 ## Fonts
 
@@ -68,6 +69,6 @@ None of our own ship yet. Pixelify Sans and Jersey 15 are both under the SIL Ope
 
 `assets/sound/manifest.json` tells `js/sound.js` what there is to hear. Whatever is missing is silent.
 
-- `effects`: a file for each effect. Those named in `GameSound` follow what happens in the game, `tap` is for buttons and `defeat` for a monster that falls.
+- `effects`: a file for each effect, or a list of takes that are played in turn. Those named in `GameSound` follow what happens in the game, `tap` is for buttons and `defeat` for a monster that falls.
 - `work`: the effect of a clip, and the frame of it in which the tool or hand arrives. `onMonster` replaces the effect in a hunt.
-- `music`: a looping track for each kind of region, and `World` for the map. `null` means that there is none yet.
+- `music`: a looping track for each kind of region, and `World` for the map. A region with `null` has that of the map. `versions` are files of the same length: the map has one for each number of notes recovered, from none, and a region has one for before and one for after its own note. The loop runs from `start` to `end`, in seconds. What `tools/sound/music.mjs` prints belongs here.

@@ -577,7 +577,8 @@
     "name": "Root Note",
     "data": {
       "description": "The lowest of the five notes. It hums quietly when it is held.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Forest"
     },
     "in_edges": {},
     "out_edges": {}
@@ -676,7 +677,8 @@
     "name": "Stone Note",
     "data": {
       "description": "The second of the five notes. It is as steady as a heartbeat.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Mine"
     },
     "in_edges": {},
     "out_edges": {}
@@ -687,7 +689,8 @@
     "name": "Tide Note",
     "data": {
       "description": "The third of the five notes. It swells and fades, and never stops.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Water"
     },
     "in_edges": {},
     "out_edges": {}
@@ -698,7 +701,8 @@
     "name": "Storm Note",
     "data": {
       "description": "The fourth of the five notes. It is high and thin, like wind in a wire.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Plains"
     },
     "in_edges": {},
     "out_edges": {}
