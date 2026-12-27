@@ -56,4 +56,5 @@ public class QuestProgressDTO
     public string OriginLocation { get; set; } = string.Empty;
     public string DestinationLocation { get; set; } = string.Empty;
     public string PendingQuestName { get; set; } = string.Empty;
+    public int? PendingQuestSeconds { get; set; }
 }

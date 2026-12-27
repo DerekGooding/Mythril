@@ -25,7 +25,7 @@ public partial class ResourceManager
 
         if (progress.Item is TravelTask { PendingQuest: not null } travel)
         {
-            StartQuest(travel.PendingQuest, progress.Character, 0, progress.SlotIndex, skipCostPayment: true);
+            StartQuest(travel.PendingQuest, progress.Character, 0, progress.SlotIndex, skipCostPayment: true, travel.PendingQuestSeconds);
             return Task.CompletedTask;
         }
 

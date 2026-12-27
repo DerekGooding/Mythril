@@ -41,7 +41,8 @@ public class PersistenceService(
                 DurationSeconds = q.DurationSeconds,
                 OriginLocation = q.Item is TravelTask tt ? tt.OriginLocation : string.Empty,
                 DestinationLocation = q.Item is TravelTask tt2 ? tt2.DestinationLocation : string.Empty,
-                PendingQuestName = q.Item is TravelTask { PendingQuest: not null } tt3 ? tt3.PendingQuest.Quest.Name : string.Empty
+                PendingQuestName = q.Item is TravelTask { PendingQuest: not null } tt3 ? tt3.PendingQuest.Quest.Name : string.Empty,
+                PendingQuestSeconds = (q.Item as TravelTask)?.PendingQuestSeconds
             })],
             Junctions = [.. state.Junctions.Select(j => new JunctionDTO {
                 CharacterName = j.Character.Name,
@@ -126,7 +127,8 @@ public class PersistenceService(
                         dto.DestinationLocation,
                         dto.DurationSeconds,
                         !string.IsNullOrEmpty(dto.PendingQuestName) && quests.All.FirstOrDefault(q => q.Name == dto.PendingQuestName) is var tq && tq.Name != null
-                            ? new QuestData(tq, details[tq]) : null)
+                            ? new QuestData(tq, details[tq]) : null,
+                        dto.PendingQuestSeconds)
                     : null,
                 _ => null
             };

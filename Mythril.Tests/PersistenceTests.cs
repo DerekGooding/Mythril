@@ -162,7 +162,7 @@ public class PersistenceTests : BunitTestBase
             chopWoodTask,
             recruit.Abilities.First(a => a.Ability.Name == SandboxContent.JStr),
             new RefinementData(ability, input, recipe, recipes.PrimaryStat),
-            new TravelTask("Starting Area", "Forest", 10, chopWoodTask),
+            new TravelTask("Starting Area", "Forest", 10, chopWoodTask, 15),
             new TravelTask("Forest", "Starting Area", 12)
         ];
 

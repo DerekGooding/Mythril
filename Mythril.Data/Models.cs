@@ -156,11 +156,13 @@ public readonly record struct RefinementData(CadenceAbility Ability, Item InputI
     public string TaskTypeKey => "Refinement";
 }
 
+/// <param name="PendingQuestSeconds">How long the quest will take, when that was settled at departure.</param>
 public record TravelTask(
     string OriginLocation,
     string DestinationLocation,
     int TravelDurationSeconds,
-    QuestData? PendingQuest = null) : IGameTask
+    QuestData? PendingQuest = null,
+    int? PendingQuestSeconds = null) : IGameTask
 {
     public string Name => $"Travel to {DestinationLocation}";
     public string Description => PendingQuest != null
