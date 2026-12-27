@@ -93,7 +93,7 @@
                             @ability.Name
                             @if (!anyoneHasAbility)
                             {
-                                <small data-testid="refinement-needs-cadence">Equip @string.Join(" or ", CadencesTeaching(ability)) to craft</small>
+                                <small class="ms-2" data-testid="refinement-needs-cadence">Equip @string.Join(" or ", CadencesTeaching(ability)) to craft</small>
                             }
                         </span>
                         <span class="badge bg-secondary x-small">@group.Recipes.Count @(group.Recipes.Count == 1 ? "Recipe" : "Recipes")</span>

@@ -40,7 +40,7 @@
                 <span class="small text-muted x-small-desc">@Cadence.Description</span>
             </div>
         </div>
-        <span class="ms-2"><PickHandle Thing="Cadence" Verb="Equip" /></span>
+        <span class="ms-2 flex-shrink-0 text-nowrap"><PickHandle Thing="Cadence" Verb="Equip" /></span>
 
         <button type="button" class="expander-toggle" aria-expanded="@(isExpanded ? "true" : "false")" aria-label="@($"What {Cadence.Name} teaches")"
                 data-testid="@($"cadence-toggle-{Cadence.Name.ToLowerInvariant().Replace(' ', '-')}")" @onclick="Toggle" @onclick:stopPropagation="true">
