@@ -122,9 +122,7 @@ export function update(next) {
 export function stop() {
     listeners?.abort();
     resizer?.disconnect();
-    clearTimeout(timer);
-    cancelAnimationFrame(frame);
-    timer = frame = 0;
+    stopDrawing();
     finishDrag();
     snapshot = background = null;
 }
@@ -152,18 +150,25 @@ function resize() {
     trips.clear();
     nameWidths.clear();
     background = null;
-    wake();
+    // The new size emptied the canvas, and the browser is about to show it.
+    stopDrawing();
+    if (canDraw()) tick();
+}
+
+/** The map waits for its art, but a location that the player has opened already doesn't. */
+const canDraw = () => snapshot && (isReady || snapshot.scene) && !document.hidden;
+
+function stopDrawing() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+    timer = frame = 0;
 }
 
 function wake() {
     clearTimeout(timer);
     timer = 0;
-    if (!snapshot || !isReady || document.hidden) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        return;
-    }
-    frame ||= requestAnimationFrame(tick);
+    if (canDraw()) frame ||= requestAnimationFrame(tick);
+    else stopDrawing();
 }
 
 function tick() {

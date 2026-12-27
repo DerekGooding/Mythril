@@ -12,6 +12,9 @@ public sealed class WorldPick(Action onChanged)
 
     public object? Current { get; private set; }
 
+    /// <summary>Whether it is being dragged, and not picked by a tap.</summary>
+    public bool IsDragged { get; private set; }
+
     public bool IsPicked(object thing) => Current is not null && KeyOf(Current) == KeyOf(thing);
 
     /// <summary>Makes a thing available for dragging, and returns the key by which world.js names it.</summary>
@@ -22,16 +25,17 @@ public sealed class WorldPick(Action onChanged)
         return key;
     }
 
-    public void PickUp(string? key) => Set(key is null ? null : _offered.GetValueOrDefault(key));
+    public void PickUp(string? key) => Set(key is null ? null : _offered.GetValueOrDefault(key), isDragged: true);
 
     /// <summary>Picks a thing up, or puts it back when it was picked already.</summary>
     public void Toggle(object thing) => Set(IsPicked(thing) ? null : thing);
 
     public void Clear() => Set(null);
 
-    private void Set(object? thing)
+    private void Set(object? thing, bool isDragged = false)
     {
         Current = thing;
+        IsDragged = isDragged && thing is not null;
         onChanged();
     }
 
