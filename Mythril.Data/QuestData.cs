@@ -19,6 +19,9 @@ public class QuestData(Quest quest, QuestDetail detail) : IGameTask
     /// <summary>What sort of work it is, such as Hunt or Mining. Some abilities help with one kind only.</summary>
     public string? Kind { get; init; } = detail.Kind;
 
+    /// <summary>It takes all three heroes at once. See <see cref="PartyQuests"/>.</summary>
+    public bool IsParty { get; init; } = detail.IsParty;
+
     public string PrimaryStat { get; init; } = detail.PrimaryStat;
 
     public Dictionary<string, int>? RequiredStats { get; init; } = detail.RequiredStats;

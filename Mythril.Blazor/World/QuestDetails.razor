@@ -2,7 +2,10 @@
 @inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
 
 @* What a quest is, takes and gives. Anything the party doesn't have enough of is red. *@
-@{ var isDone = Resources.IsCompleted(Quest.Name); }
+@{
+    var isDone = Resources.IsCompleted(Quest.Name);
+    var isPaid = Quest.Type is QuestType.Single or QuestType.Unlock && Resources.IsInProgress(Quest) && !Resources.IsGathering(Quest);
+}
 <span class="quest">
     <strong>
         @Quest.Name
@@ -13,22 +16,24 @@
         <em>@(Quest.Kind is { } kind ? $"{kind.ToLowerInvariant()}, " : "")@(Quest.Type switch { QuestType.Recurring => "repeats", QuestType.Surge => "surge", _ => "once" })</em>
     </strong>
     <small>@Quest.Description</small>
-    <small><span data-testid="quest-duration">@Seconds</span> for your fastest hero · uses @Quest.PrimaryStat</small>
+    <small><span data-testid="quest-duration">@Seconds</span> @(Quest.IsParty ? "for your party · the slowest hero decides" : $"for your fastest hero · uses {Quest.PrimaryStat}")</small>
     <SurgeStatus Quest="Quest" />
+    <PartyStatus Quest="Quest" />
     @foreach (var bonus in Resources.DescribeBonuses(Quest))
     {
         <small @key="bonus" class="done" data-testid="hero-bonus">@bonus</small>
     }
-    @if (Quest.Requirements.Length > 0 || Quest.RequiredStats is { Count: > 0 })
+    @if (Quest.Requirements.Length > 0 || SoloStats.Count > 0)
     {
         <small data-testid="quest-needs">
             Needs
             @foreach (var need in Quest.Requirements)
             {
                 var have = Resources.Inventory.GetQuantity(need.Item);
-                <span @key="need.Item.Name" class="@(have < need.Quantity ? "missing" : "")">@need.Quantity @need.Item.Name@(have < need.Quantity ? $" (you have {have})" : "")</span>
+                var isMissing = have < need.Quantity && !isPaid;
+                <span @key="need.Item.Name" class="@(isMissing ? "missing" : "")">@need.Quantity @need.Item.Name@(isMissing ? $" (you have {have})" : "")</span>
             }
-            @foreach (var (stat, value) in Quest.RequiredStats ?? [])
+            @foreach (var (stat, value) in SoloStats)
             {
                 var best = Resources.Characters.Max(c => ViewModel.Junctions.GetStatValue(c, stat));
                 <span @key="stat" class="@(best < value ? "missing" : "")">@value @stat@(best < value ? $" (your best is {best})" : "")</span>
@@ -51,6 +56,9 @@
 
 @code {
     [Parameter, EditorRequired] public QuestData Quest { get; set; }
+
+    // PartyStatus shows those of a party quest.
+    private Dictionary<string, int> SoloStats => Quest.IsParty ? [] : Quest.RequiredStats ?? [];
 
     private ResourceManager Resources => ViewModel.Resources;
 

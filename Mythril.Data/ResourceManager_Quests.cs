@@ -11,6 +11,12 @@ public partial class ResourceManager
         {
             if (ActiveQuests.Count(p => p.Character.Name == character.Name) >= GetTaskLimit(character)) return;
 
+            if (item is QuestData { IsParty: true } party)
+            {
+                JoinParty(party, character, initialSecondsElapsed, targetSlot);
+                return;
+            }
+
             if (item is QuestData questData && questData.Type is QuestType.Single or QuestType.Unlock)
             {
                 if (IsInProgress(questData) || _gameStore.State.CompletedQuests.Contains(questData.Name)) return;
@@ -28,12 +34,7 @@ public partial class ResourceManager
 
             if (!skipCostPayment) PayCosts(item);
 
-            var slot = targetSlot ?? 0;
-            if (targetSlot == null)
-            {
-                var usedSlots = ActiveQuests.Where(p => p.Character.Name == character.Name).Select(p => p.SlotIndex).ToHashSet();
-                while (usedSlots.Contains(slot)) slot++;
-            }
+            var slot = targetSlot ?? GetFreeSlot(character);
 
             if (item is QuestData targetQuest)
             {
@@ -65,6 +66,14 @@ public partial class ResourceManager
         }
     }
 
+    private int GetFreeSlot(Character character)
+    {
+        var usedSlots = ActiveQuests.Where(p => p.Character.Name == character.Name).Select(p => p.SlotIndex).ToHashSet();
+        var slot = 0;
+        while (usedSlots.Contains(slot)) slot++;
+        return slot;
+    }
+
     private bool SpendsSpellsOf(QuestData quest, Character character) =>
         JunctionManager.GetAffectedJunctions(quest.Requirements).Any(j => j.Character.Name == character.Name);
 
@@ -72,8 +81,13 @@ public partial class ResourceManager
     public int GetTaskDurationSeconds(IGameTask item, Character character)
     {
         if (item is TravelTask travel) return Math.Max(1, travel.BaseDurationSeconds);
+        if (item is QuestData { IsParty: true } party) return GetPartyRoles(party).Max(r => r.Seconds);
+        return GetQuestSeconds(item, character, item.PrimaryStat);
+    }
 
-        var duration = TaskScaling.GetDurationSeconds(item, JunctionManager.GetStatValue(character, item.PrimaryStat));
+    private int GetQuestSeconds(IGameTask item, Character character, string stat)
+    {
+        var duration = TaskScaling.GetDurationSeconds(item, JunctionManager.GetStatValue(character, stat));
         duration = TaskBonusService.Shorten(item, duration, TaskBonusService.GetTimeBonus(_gameStore.State, _content, character.Name, item).Percent);
         if (item is not QuestData quest) return duration;
 
@@ -104,8 +118,10 @@ public partial class ResourceManager
     {
         lock (_questLock)
         {
-            _gameStore.Dispatch(new CancelQuestAction(progress));
-            RefundCosts(progress.Item);
+            // Without one of its heroes a party quest stops for everyone. While it gathers, only this one leaves, and nothing was paid.
+            var ended = progress is { PartyQuest: { } party, IsGathering: false } ? GetPartyTasks(party).ToList() : [progress];
+            foreach (var task in ended) _gameStore.Dispatch(new CancelQuestAction(task));
+            if (!progress.IsGathering) RefundCosts(progress.Item);
         }
     }
 
@@ -122,15 +138,7 @@ public partial class ResourceManager
                     if (Inventory.GetQuantity(req.Item) < req.Quantity) return false;
                 }
             }
-            if (character != null && quest.RequiredStats != null)
-            {
-                foreach (var stat in quest.RequiredStats)
-                {
-                    var required = GetEffectiveRequiredStat(quest, character.Value, stat.Value);
-                    if (JunctionManager.GetStatValue(character.Value, stat.Key) < required) return false;
-                }
-            }
-            return true;
+            return character == null || MeetsRequirements(quest, character.Value);
         }
         if (item is CadenceUnlock unlock)
         {
@@ -225,6 +233,7 @@ public partial class ResourceManager
     {
         if (item is Cadence) return true;
         if (item is TravelTask travel) return travel.PendingQuest == null || MeetsRequirements(travel.PendingQuest, character);
+        if (item is QuestData { IsParty: true } party) return CoversPartyRole(party, character);
         if (item is QuestData quest)
         {
             if (quest.RequiredStats != null)

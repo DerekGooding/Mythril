@@ -63,6 +63,7 @@ public class PersistenceService(
                 SlotIndex = q.SlotIndex,
                 IsRepeat = q.IsRepeat,
                 KeepsRequirement = q.KeepsRequirement,
+                IsGathering = q.IsGathering,
                 Description = q.Description,
                 DurationSeconds = q.DurationSeconds,
                 OriginLocation = q.Item is TravelTask tt ? tt.OriginLocation : string.Empty,
@@ -171,13 +172,14 @@ public class PersistenceService(
                 StartTime = dto.StartTime,
                 SecondsElapsed = dto.SecondsElapsed,
                 IsRepeat = dto.IsRepeat,
-                KeepsRequirement = dto.KeepsRequirement
+                KeepsRequirement = dto.KeepsRequirement,
+                IsGathering = dto.IsGathering
             };
         }).Where(q => q != null).Select(q => q!).ToImmutableList();
 
         // Calculate bonus time since last save
         var bonusSeconds = (DateTime.Now - saveData.LastSaveTime).TotalSeconds;
-        var activeQuestsWithBonus = activeQuests.Select(q => q with { SecondsElapsed = q.SecondsElapsed + Math.Max(0, bonusSeconds) }).ToImmutableList();
+        var activeQuestsWithBonus = activeQuests.Select(q => q.IsWaiting ? q : q with { SecondsElapsed = q.SecondsElapsed + Math.Max(0, bonusSeconds) }).ToImmutableList();
 
         var state = new GameState(
             Inventory: inventory,
@@ -209,6 +211,13 @@ public class PersistenceService(
         );
 
         gameStore.Dispatch(new SetStateAction(SurgeQuests.Recharge(state, Math.Max(0, bonusSeconds))));
+        // Before there were party quests, a hero paid for one on departure. Now the party pays when it starts.
+        foreach (var travel in state.ActiveQuests.Where(q => q is { Item: TravelTask, PartyQuest: not null, IsGathering: false }))
+        {
+            foreach (var cost in travel.PartyQuest!.Requirements) resourceManager.Inventory.Add(cost.Item, cost.Quantity);
+            gameStore.Dispatch(new CancelQuestAction(travel));
+            gameStore.Dispatch(new StartQuestAction(travel with { IsGathering = true }));
+        }
         resourceManager.UpdateUsableLocations();
     }
 

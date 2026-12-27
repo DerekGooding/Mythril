@@ -1,0 +1,27 @@
+@using Mythril.Data
+@inject ResourceManager Resources
+
+@* Which hero covers which stat of a party quest, and who is there already. Shows nothing for other quests. *@
+@if (Quest.IsParty)
+{
+    <small class="party" data-testid="party-status">
+        <span>⚔ Takes all three heroes. Each covers one stat:</span>
+        @foreach (var role in Resources.GetPartyRoles(Quest))
+        {
+            var presence = Resources.GetPartyPresence(Quest, role.Hero);
+            <span @key="role.Stat" class="@(role.IsCovered ? "" : "missing")" data-testid="@($"party-{WorldScreen.Slug(role.Stat)}")">
+                @role.Required @role.Stat: @Resources.GetHeroName(role.Hero)@(role.IsCovered ? "" : $" has only {role.Value}")@(presence switch
+                {
+                    PartyPresence.Travelling => ", on the way",
+                    PartyPresence.Waiting => ", waiting there",
+                    PartyPresence.Working => ", at work",
+                    _ => "",
+                })
+            </span>
+        }
+    </small>
+}
+
+@code {
+    [Parameter, EditorRequired] public QuestData Quest { get; set; } = null!;
+}

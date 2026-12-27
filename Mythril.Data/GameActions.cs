@@ -10,6 +10,8 @@ public record SpendResourceAction(string ItemName, int Quantity) : IGameAction;
 public record CompleteQuestAction(Quest Quest) : IGameAction;
 public record LockQuestAction(Quest Quest) : IGameAction;
 public record StartQuestAction(QuestProgress Progress) : IGameAction;
+/// <summary>Starts a party quest for the heroes who wait there.</summary>
+public record StartPartyAction(string QuestName, int DurationSeconds, bool KeepsRequirement) : IGameAction;
 public record CancelQuestAction(QuestProgress Progress) : IGameAction;
 public record ForgetLastActivityAction(string CharacterName, int SlotIndex) : IGameAction;
 public record AssignCadenceAction(string CadenceName, string CharacterName) : IGameAction;

@@ -15,6 +15,9 @@ const PLACES = {
     'Sun-drenched Plains': { backdrop: hills, far: ['#d9a566', '#ecc98a'], shapes: ['#b98350', '#a06f45'], ground: ['#c29a5b', '#b38b50'] },
     'Crystal Peaks': { backdrop: cave, far: ['#33405e', '#3d4d6e'], shapes: ['#26304a', '#8fd0dd'], ground: ['#5b6a86', '#4f5d78'] },
     'Tidal Caverns': { backdrop: shore, far: ['#1f3142', '#284053'], shapes: ['#1d5570', '#3a86a0'], ground: ['#5a6470', '#4e5763'] },
+    'Old Foundry': { backdrop: hall, far: ['#2b2423', '#332a28'], shapes: ['#4a3a34', '#d9772e'], ground: ['#4b4340', '#403936'] },
+    'Drowned Belfry': { backdrop: shore, far: ['#1c3038', '#24404a'], shapes: ['#1f5f63', '#4f8f7c'], ground: ['#56676a', '#4a595c'] },
+    'Stormspire': { backdrop: hills, far: ['#3a3358', '#4b4270'], shapes: ['#5d5287', '#48406c'], ground: ['#6b6a80', '#5d5c72'] },
     'Mythril Sanctum': { backdrop: hall, far: ['#34505c', '#2f4853'], shapes: ['#6f96a0', '#9cc4c8'], ground: ['#4c6872', '#435d67'] },
     'Void Rift': { backdrop: cave, far: ['#2a1b3d', '#36224d'], shapes: ['#1a1029', '#b06be0'], ground: ['#3f2f55', '#362849'] },
 };

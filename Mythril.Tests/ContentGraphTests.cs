@@ -101,6 +101,16 @@ public class ContentGraphTests
             where story.Length is < 20 or > 200 || !story.EndsWith('.')
             select $"{Id(quest)} needs a story of 20 to 200 characters, and has {story.Length}");
 
+    [TestMethod]
+    public void PartyQuests_AreDoneOnce_AndHaveOneStatForEachHero()
+    {
+        var parties = OfType("Quest").Where(q => q.GetProperty("data").TryGetProperty("party", out _)).ToList();
+        Assert.IsNotEmpty(parties);
+        AssertNone(parties.Where(q => q.GetProperty("data").GetProperty("quest_type").GetString() != nameof(QuestType.Single)).Select(q => $"{Id(q)} can be repeated"));
+        AssertNone(parties.Where(q => q.GetProperty("data").GetProperty("required_stats").EnumerateObject().Count() != PartyQuests.Size)
+            .Select(q => $"{Id(q)} doesn't require {PartyQuests.Size} stats"));
+    }
+
     // The simulator doesn't do them, so the pacing would no longer hold.
     [TestMethod]
     public void SurgeQuests_AreABonus_ThatNothingNeeds()

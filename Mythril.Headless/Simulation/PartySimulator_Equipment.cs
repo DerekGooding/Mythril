@@ -15,8 +15,9 @@ public sealed partial class PartySimulator
     private static bool IsGated(IGameTask task) =>
         task is QuestData { RequiredStats.Count: > 0 } || task is TravelTask { PendingQuest.RequiredStats.Count: > 0 };
 
-    // The game cancels a gated quest when its hero's stats drop, so equipment has to wait for it.
-    private bool IsLocked(Character hero) => _store.State.ActiveQuests.Any(q => q.Character.Name == hero.Name && !q.KeepsRequirement && IsGated(q.Item));
+    // The game cancels a gated quest when its hero's stats drop, so equipment has to wait for it. Heroes who gather for a
+    // party quest may still change theirs.
+    private bool IsLocked(Character hero) => _store.State.ActiveQuests.Any(q => q.Character.Name == hero.Name && !q.KeepsRequirement && !q.IsGathering && IsGated(q.Item));
 
     private void EquipParty()
     {
@@ -38,9 +39,17 @@ public sealed partial class PartySimulator
                 _wantedSpells.Add(spell);
             }
 
-            var gate = _focus != null && hero.Name == _heroes[0].Name ? GetGate(_focus, hero) : null;
+            var role = _party?.Roles.FirstOrDefault(r => r.Hero.Name == hero.Name);
+            var gate = role is not null ? new Dictionary<string, int> { [role.Stat] = role.Required }
+                : _focus != null && hero.Name == _heroes[0].Name ? GetGate(_focus, hero) : null;
             var held = _junctions.Junctions.Where(j => j.Character.Name == hero.Name).ToDictionary(j => j.Stat.Name, j => j.Magic);
-            var options = IsLocked(hero) ? [.. free, .. held.Values] : free;
+            List<Item> options = IsLocked(hero) ? [.. free, .. held.Values] : [.. free];
+
+            // What another hero needs for a party quest is given up, as soon as the work it is used for ends.
+            bool IsPromised(Item spell) => _party?.Roles.Any(r => r.Hero.Name != hero.Name && r.Spell == spell) == true;
+            options.RemoveAll(IsPromised);
+            if (IsLocked(hero) && held.Values.Any(IsPromised)) _wantsChange.Add(hero.Name);
+            foreach (var stat in held.Keys.Where(k => IsPromised(held[k])).ToList()) held.Remove(stat);
             var chosen = ChooseSpells(stats, options, Game.Inventory.GetQuantity, gate);
             if (Worth(chosen, gate) > Worth(held, gate) + 5)
             {
@@ -151,8 +160,9 @@ public sealed partial class PartySimulator
             _cadencePlan = PlanCadences();
         }
 
-        foreach (var (name, hero) in _cadencePlan)
+        foreach (var (name, planned) in _cadencePlan)
         {
+            var hero = _party?.Roles.FirstOrDefault(r => r.Cadence == name)?.Hero ?? planned;
             var cadence = _content.Cadences.All.First(c => c.Name == name);
             var owner = _junctions.GetAssignedCharacter(cadence);
             if (owner?.Name == hero.Name) continue;
