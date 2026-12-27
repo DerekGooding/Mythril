@@ -43,7 +43,7 @@ public class PartyQuestTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-party-protagonist"), phone);
         await Assertions.Expect(page.GetByTestId("world-wait")).ToHaveTextAsync("waiting for Wren");
         await ShootAsync("hero");
-        await PressAsync(page.GetByTestId("world-return"), phone);
+        await PressAsync(page.GetByTestId("world-back"), phone);
 
         await PressAsync(quest, phone);
         await PressAsync(page.GetByTestId("world-party-himbo"), phone);

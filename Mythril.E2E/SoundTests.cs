@@ -17,9 +17,9 @@ public class SoundTests : WorldTestBase
 
     private readonly List<string> _requests = [];
 
-    private async Task<IPage> OpenAndListenAsync(bool phone, string extra = "")
+    private async Task<IPage> OpenAndListenAsync(bool phone, string extra = "", string items = "")
     {
-        var page = await OpenWorldAsync(phone, extra);
+        var page = await OpenWorldAsync(phone, extra, items);
         page.Request += (_, request) =>
         {
             if (request.Url.EndsWith(".wav")) _requests.Add(request.Url.Split('/')[^1]);
@@ -45,6 +45,24 @@ public class SoundTests : WorldTestBase
         return page;
     }
 
+    /// <summary>
+    /// Loads these effects, and forgets that they were heard. The game drops a sound that is ready long after what the player
+    /// saw, so on a busy computer the first one of its kind can be missing.
+    /// </summary>
+    private static async Task LoadAsync(IPage page, params string[] effects)
+    {
+        await page.Keyboard.PressAsync("Shift"); // Allows sound, and does nothing else.
+        await page.EvaluateAsync(
+            """
+            async names => {
+                const { play } = await import('./js/sound.js');
+                for (const name of names) await play(name);
+                await new Promise(resolve => setTimeout(resolve, 1300)); // Until they are over.
+                sounds.length = 0;
+            }
+            """, effects);
+    }
+
     private static Task<int[]> HeardAsync(IPage page) => page.EvaluateAsync<int[]>("() => sounds.map(s => s.length)");
 
     private static Task WaitForSoundAsync(IPage page, int length, int times = 1) => page.WaitForFunctionAsync(
@@ -61,6 +79,8 @@ public class SoundTests : WorldTestBase
         Assert.AreEqual(0, await page.EvaluateAsync<int>("() => contexts"), "The browser would block it.");
 
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await LoadAsync(page, "tap");
+        await PressAsync(page.GetByTestId("world-open-cadences"), phone);
         await WaitForSoundAsync(page, Tap);
         Assert.AreSequenceEqual(new[] { "tap.wav" }, _requests);
         await AssertHealthyAsync(page);
@@ -72,6 +92,7 @@ public class SoundTests : WorldTestBase
     public async Task Work_IsHeardInItsScene_AndNothingWhileHidden(bool phone)
     {
         var page = await OpenAndListenAsync(phone, _forester);
+        await LoadAsync(page, "tap", "complete");
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await WaitForSoundAsync(page, Tap);
         await page.WaitForTimeoutAsync(1600);
@@ -92,6 +113,7 @@ public class SoundTests : WorldTestBase
     public async Task Monster_IsStruckAndDefeated()
     {
         var page = await OpenAndListenAsync(phone: false, _forester.Replace("Chop Wood", "Hunt Goblins"));
+        await LoadAsync(page, "defeat");
         await PressAsync(page.GetByTestId("world-open-locations"), phone: false);
         await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone: false);
 
@@ -103,6 +125,7 @@ public class SoundTests : WorldTestBase
 
     private const string Construct = "Defeat the Mythril Construct";
 
+    /// <summary>Opens a game that is ready for this fight, with the magic that the Construct costs.</summary>
     private Task<IPage> OpenFightAsync(string place, params (string Quest, double Elapsed, bool IsWaiting)[] tasks)
     {
         string[] done = ["Prologue", "Tutorial Section", "Gather Moonberries", "Defeat Treant Guardian", "Finding the Hearth", "Rekindling the Spark",
@@ -119,7 +142,7 @@ public class SoundTests : WorldTestBase
                 { "ItemName": "{{t.First.Quest}}", "ItemType": "Quest", "CharacterName": "{{t.Second}}", "SecondsElapsed": {{t.First.Elapsed}}, "DurationSeconds": 30,
                   "StartTime": "2026-12-26T12:00:00", "Description": "", "IsGathering": {{(t.First.IsWaiting ? "true" : "false")}} }
                 """)))}}],
-            """);
+            """, """, "Fire I": 60, "Ice I": 60, "Earth I": 60, "Water I": 60""");
     }
 
     private static async Task EnterAsync(IPage page, string place)
@@ -138,6 +161,7 @@ public class SoundTests : WorldTestBase
     public async Task BossFight_IsHeardFromEveryHero(string place, string boss, string beside, int soundBeside)
     {
         var page = await OpenFightAsync(place, (boss, 1, false), (beside, 1.5, false), (beside, 2, false));
+        await LoadAsync(page, "defeat");
         await EnterAsync(page, place);
 
         // One hero strikes every 1.4 seconds, so blows closer together come from different heroes.
@@ -158,8 +182,9 @@ public class SoundTests : WorldTestBase
     public async Task HeroesWhoWaitForTheParty_AreQuiet_UntilItStarts()
     {
         var page = await OpenFightAsync("Mythril Sanctum", (Construct, 0, true), (Construct, 0, true));
+        await LoadAsync(page, "tap");
         await EnterAsync(page, "Mythril Sanctum");
-        await WaitForSoundAsync(page, Tap, 2);
+        await WaitForSoundAsync(page, Tap); // So sound works, but two presses in quick succession can be one tap.
         await page.WaitForTimeoutAsync(3000);
         Assert.IsTrue((await HeardAsync(page)).All(s => s == Tap), "Heroes who wait don't fight.");
 
@@ -172,7 +197,8 @@ public class SoundTests : WorldTestBase
     [TestMethod]
     public async Task PartyQuest_FinishesWithOneChime()
     {
-        var page = await OpenFightAsync("Mythril Sanctum", (Construct, 20, false), (Construct, 20, false), (Construct, 20, false));
+        var page = await OpenFightAsync("Mythril Sanctum", (Construct, 15, false), (Construct, 15, false), (Construct, 15, false));
+        await LoadAsync(page, "complete", "unlock", "defeat");
         await EnterAsync(page, "Mythril Sanctum");
         await page.WaitForFunctionAsync("([a, b]) => sounds.some(s => s.length === a || s.length === b)", new[] { Complete, Unlock }, new() { Timeout = 40_000 });
         await page.WaitForTimeoutAsync(1500);
@@ -185,8 +211,7 @@ public class SoundTests : WorldTestBase
     public async Task ManySoundsAtOnce_AreOneSound_AndRepeatedOnesGetQuieter()
     {
         var page = await OpenAndListenAsync(phone: false);
-        await PressAsync(page.GetByTestId("world-open-locations"), phone: false);
-        await WaitForSoundAsync(page, Tap);
+        await LoadAsync(page, "complete", "craft", "unlock");
 
         await page.EvaluateAsync(
             """
@@ -195,9 +220,6 @@ public class SoundTests : WorldTestBase
                 const Original = window.GainNode;
                 window.GainNode = class extends Original { constructor(context, options) { super(context, options); gains.push(options.gain); } };
                 const { play } = await import('./js/sound.js');
-                await play('complete'); // Loads it.
-                await new Promise(resolve => setTimeout(resolve, 1300)); // Until it is over.
-                sounds.length = gains.length = 0;
                 await Promise.all(Array.from({ length: 20 }, () => play('complete')));
                 await play('craft');
                 await play('unlock');

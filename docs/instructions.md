@@ -15,7 +15,8 @@ You can rename the heroes when the game starts, or later in each hero's panel.
 
 - **Tap a place** to see its quests and watch the heroes who are there. **Other places** and **Locations** list every place you have found, including those that aren't on the map.
 - **Tap a hero** to see their stats, tasks, cadences and magic.
-- **Map** in a panel, or Esc on a keyboard, takes you back.
+- **Back** in a panel, or Esc on a keyboard, goes one step back. The line at the top of the panel shows how you got there: tap any earlier panel in it, or the map, to go straight there.
+- **What happens is shown in the picture.** Rewards rise from the hero who earned them, a hero who can't do something says why, and news comes at its top. A small portrait stands for a hero who is somewhere else.
 - On a keyboard, 1, 2 and 3 open Locations, Cadences and the Workshop, and ? opens the help.
 
 ## Quests
@@ -31,6 +32,14 @@ The five stats are Strength, Vitality, Magic, Speed and Spirit. Every hero start
 - **Surge**: pays more than other work, but each run takes one of its three charges. A charge comes back every 10 minutes, also while the game is closed. You never need these quests to get further.
 
 Cancel a task in the hero's panel and you get back everything it cost.
+
+### Pins
+
+Tap the pin on a quest, or on an ability in Cadences, to keep what it needs in sight. The list stays at the bottom of the screen and ticks off each item and stat as you get it. When nothing is missing, the game tells you.
+
+- Tap a name in the list to go to where you can start it.
+- You can pin three things. A pin goes away when its quest or ability is done, or when you tap its ×.
+- The arrow folds the list down to names and counts. In a panel on a phone, and on a phone held sideways, it always looks like that.
 
 ### Party quests
 

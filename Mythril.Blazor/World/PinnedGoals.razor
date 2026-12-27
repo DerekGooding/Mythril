@@ -1,0 +1,64 @@
+@using Mythril.Data
+@using Mythril.Blazor.Services
+@inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
+@inject PanelFilters Filters
+
+@* What the pinned quests and abilities need, and what of it is there. Only its buttons take taps, because it can lie over the map. *@
+@if (Goals.Count > 0)
+{
+    var isFolded = Filters.Current.FoldsPins;
+    <section class="pins @(isFolded ? "folded" : "")" aria-label="Pinned" data-testid="pins">
+        <ul>
+            @foreach (var goal in Goals)
+            {
+                var id = WorldPick.IdOf(goal.Task);
+                <li @key="goal.Id" class="@(goal.IsReady ? "ready" : "")" data-testid="@($"pinned-{id}")">
+                    <div>
+                        <button type="button" class="name" data-testid="@($"pinned-open-{id}")" @onclick="() => OnOpen.InvokeAsync(goal.Task)">
+                            <span>@goal.Task.Name</span>
+                            <em data-testid="@($"pinned-state-{id}")">@(goal.IsUnderWay ? "Under way" : goal.IsReady ? "Ready!" : $"{goal.Needs.Count(n => n.IsMet)}/{goal.Needs.Count}")</em>
+                        </button>
+                        <button type="button" class="unpin" data-testid="@($"unpin-{id}")" aria-label="@($"Unpin {goal.Task.Name}")" @onclick="() => ViewModel.TogglePin(goal.Task)">
+                            <svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1H0zM5 0h2v1H5zM1 1h2v1H1zM4 1h2v1H4zM2 2h3v1H2zM3 3h1v1H3zM2 4h3v1H2zM1 5h2v1H1zM4 5h2v1H4zM0 6h2v1H0zM5 6h2v1H5z" /></svg>
+                        </button>
+                    </div>
+                    @if (!goal.IsUnderWay)
+                    {
+                        <ul class="needs">
+                            @foreach (var need in goal.Needs)
+                            {
+                                <li @key="need.Name" class="@(need.IsMet ? "met" : "")" data-testid="pinned-need">
+                                    <svg viewBox="0 0 8 8" shape-rendering="crispEdges" role="img" aria-label="@(need.IsMet ? "Done" : "Missing")">
+                                        <path class="box" d="M1 0h6v1H1zM1 7h6v1H1zM0 1h1v6H0zM7 1h1v6H7z" />
+                                        @if (need.IsMet)
+                                        {
+                                            <path class="tick" d="M5 2h1v2H5zM4 3h1v2H4zM3 4h1v2H3zM2 3h1v2H2z" />
+                                        }
+                                    </svg>
+                                    @need.Have/@need.Required @need.Name@(need.Hero is { } hero ? $" ({ViewModel.Resources.GetHeroName(hero)})" : "")
+                                </li>
+                            }
+                        </ul>
+                    }
+                </li>
+            }
+        </ul>
+        <button type="button" class="fold" aria-expanded="@(isFolded ? "false" : "true")" data-testid="pins-fold"
+                aria-label="@(isFolded ? "Show what the pins need" : "Show only the names of the pins")" @onclick="FoldAsync">
+            <svg viewBox="0 0 7 4" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1H0zM5 0h2v1H5zM1 1h2v1H1zM4 1h2v1H4zM2 2h3v1H2zM3 3h1v1H3z" /></svg>
+        </button>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PinnedGoal> Goals { get; set; } = [];
+    [Parameter, EditorRequired] public EventCallback<IGameTask> OnOpen { get; set; }
+    /// <summary>The list has another height now, and the map makes room for it.</summary>
+    [Parameter] public EventCallback OnFold { get; set; }
+
+    private Task FoldAsync()
+    {
+        Filters.Current = Filters.Current with { FoldsPins = !Filters.Current.FoldsPins };
+        return OnFold.InvokeAsync();
+    }
+}

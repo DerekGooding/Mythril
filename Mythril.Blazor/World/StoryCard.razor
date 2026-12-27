@@ -1,7 +1,7 @@
 @using Mythril.Data
 
-@* A new piece of the story, over the map. Everything but its button lets taps through, so it is never in the way. *@
-<article class="story-card" data-testid="story-card" aria-live="polite">
+@* A new piece of the story, over the map; the notices tell it to screen readers. Everything but its button lets taps through, so it is never in the way. *@
+<article class="story-card @(HasRoom && Entry.Picture is not null ? "with-picture" : "")" data-testid="story-card">
     @if (HasRoom)
     {
         <StoryPicture Entry="Entry" />

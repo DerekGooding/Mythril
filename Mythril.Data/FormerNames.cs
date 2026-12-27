@@ -71,6 +71,7 @@ public class FormerNames
         save.UnlockedLocations = save.UnlockedLocations.ConvertAll(Location);
         save.StarredRecipes = save.StarredRecipes.ConvertAll(r => GetCurrent("Refinement", r));
         save.SeenContent = save.SeenContent.ConvertAll(UpdateSeen);
+        save.PinnedGoals = save.PinnedGoals.ConvertAll(UpdateSeen);
         save.CharacterLocations = save.CharacterLocations.ToDictionary(l => l.Key, l => Location(l.Value));
         // This is a quest or a recipe. Auto-quest never repeats anything else.
         save.LastFinishedActivities = save.LastFinishedActivities.ToDictionary(a => a.Key, a => a.Value is { } name ? GetCurrent("Refinement", Quest(name)) : null);

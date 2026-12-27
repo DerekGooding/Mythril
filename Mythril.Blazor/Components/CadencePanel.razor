@@ -2,6 +2,7 @@
 @using Mythril.Blazor.Services
 @inject DragDropService DragDropService
 @inject ResourceManager resourceManager
+@inject PanelFilters Filters
 
 <div class="cadence-panel d-flex flex-column h-100">
     <div class="cadence-controls p-2 border-bottom d-flex align-items-center gap-3">
@@ -10,14 +11,10 @@
                data-testid="cadence-ability-search"
                @bind="_abilitySearchTerm" @bind:event="oninput" />
         
-        <div class="form-check form-switch text-nowrap">
-            <input class="form-check-input" type="checkbox" id="hideDoneAbilities" @bind="_hideLearnedAbilities" />
-            <label class="form-check-label small ms-1" for="hideDoneAbilities">Hide Done Abilities</label>
-        </div>
-        <div class="form-check form-switch text-nowrap">
-            <input class="form-check-input" type="checkbox" id="hideDoneCadences" @bind="_hideLearnedCadences" />
-            <label class="form-check-label small ms-1" for="hideDoneCadences">Hide Done Cadences</label>
-        </div>
+        <FilterButton Label="Hide done abilities" TestId="hide-done-abilities" HasBox="true" IsOn="Filters.Current.HidesDoneAbilities"
+                      OnPress="() => Filters.Current = Filters.Current with { HidesDoneAbilities = !Filters.Current.HidesDoneAbilities }" />
+        <FilterButton Label="Hide done cadences" TestId="hide-done-cadences" HasBox="true" IsOn="Filters.Current.HidesDoneCadences"
+                      OnPress="() => Filters.Current = Filters.Current with { HidesDoneCadences = !Filters.Current.HidesDoneCadences }" />
     </div>
 
     <div class="flex-grow-1 overflow-auto mt-2">
@@ -38,7 +35,7 @@
                                      CompletedCount="@stats.Completed"
                                      TotalCount="@stats.Total"
                                      OnToggle="@(() => resourceManager.MarkCadenceAsSeen(cadence))">
-                    <CadenceTree CadenceData="cadence" HideLearned="@_hideLearnedAbilities" />
+                    <CadenceTree CadenceData="cadence" HideLearned="@Filters.Current.HidesDoneAbilities" />
                 </CadenceDragExpander>
             }
         }
@@ -62,8 +59,6 @@
     public EventCallback<Cadence> OnUnequip { get; set; }
 
     private string _abilitySearchTerm = "";
-    private bool _hideLearnedAbilities;
-    private bool _hideLearnedCadences;
 
     private IEnumerable<Cadence>? FilteredCadences
     {
@@ -78,7 +73,7 @@
                                        c.Abilities.Any(a => a.Ability.Name.Contains(_abilitySearchTerm, StringComparison.OrdinalIgnoreCase)));
             }
 
-            if (_hideLearnedCadences)
+            if (Filters.Current.HidesDoneCadences)
             {
                 list = list.Where(c => {
                     var stats = GetCompletionStats(c);
