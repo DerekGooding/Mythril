@@ -5,8 +5,8 @@ namespace Mythril.Tests;
 
 /// <summary>
 /// The targets from docs/progression-design.md, checked on a simulated party that takes ten seconds for each new choice.
-/// Stages 1 to 4 have to meet them, and no wait anywhere may be too long. The other targets for stages 5 and 6 need the
-/// Phase 5 content, so until then those may only not get worse than pacing_baseline.json says.
+/// Stages 1 to 4 have to meet them, stage 5 has to meet its times, and no wait anywhere may be too long. The other targets for
+/// stages 5 and 6 need the rest of the Phase 5 content, so until then those may only not get worse than pacing_baseline.json says.
 /// </summary>
 [TestClass]
 public class ProgressionTargetTests
@@ -32,7 +32,14 @@ public class ProgressionTargetTests
              "Dig Out the Caravan", "Follow the Dry Riverbed", "Chart the Drowned Stair", "Restore the Reading Room"]),
     ];
 
-    private static readonly string[] _bosses = ["Defeat Treant Guardian", "Channel Oasis Waters"];
+    // Stage 5 has to meet its target times, but not yet those for costs, rewards and power.
+    private static readonly Stage _peaks = new(90, 6, "Defeat the Mythril Construct", (420, 720), (720, 900), (60, 90), 40, (8, 16),
+        ["Open the Foundry Gates", "Hunt Slag Hounds", "Clear the Flues", "Light the First Crucible", "Repair the Ore Rail", "Raise the Conduit Line",
+         "Hunt Storm Kites", "Climb the Spire", "Catch the Lightning", "Defeat the Storm Warden", "Listen to the Storm", "Listen to the Stone",
+         "Gather Archive Fragments", "Hunt Page Moths", "Rebuild the Index", "Decipher the Founders' Oath", "Open the Locked Wing", "Swim to the Belfry",
+         "Hunt Bell Crabs", "Raise the Lesser Bells", "Defeat the Tide Warden", "Listen to the Tide", "Ring the Evening Bell", "Set the Four Notes"]);
+
+    private static readonly string[] _bosses = ["Defeat Treant Guardian", "Channel Oasis Waters", "Defeat the Storm Warden", "Defeat the Tide Warden"];
 
     private static GameContent _content = null!;
     private static PartyRun _run = null!;
@@ -47,8 +54,8 @@ public class ProgressionTargetTests
         _baseline = PacingBaseline.Read();
     }
 
-    private static IEnumerable<(Stage Stage, Quest Quest, QuestDetail Detail)> StagedQuests() =>
-        from stage in _stages
+    private static IEnumerable<(Stage Stage, Quest Quest, QuestDetail Detail)> StagedQuests(params Stage[] others) =>
+        from stage in _stages.Concat(others)
         from name in stage.Quests
         let quest = _content.Quests.All.First(q => q.Name == name)
         select (stage, quest, _content.QuestDetails[quest]);
@@ -78,9 +85,10 @@ public class ProgressionTargetTests
 
     [TestMethod]
     public void QuestTimes_FitTheirStage() => AssertNone(
-        from q in StagedQuests()
+        from q in StagedQuests(_peaks)
         let range = q.Detail.Type == QuestType.Recurring ? q.Stage.Repeat : _bosses.Contains(q.Quest.Name) ? q.Stage.Boss : q.Stage.Quest
-        let stat = q.Detail.RequiredStats?.GetValueOrDefault(q.Detail.PrimaryStat) is > 0 and var required ? required : q.Stage.UsualStat
+        // The slowest of the three sets the time of a party quest.
+        let stat = q.Detail.IsParty ? q.Detail.RequiredStats!.Values.Min() : q.Detail.RequiredStats?.GetValueOrDefault(q.Detail.PrimaryStat) is > 0 and var required ? required : q.Stage.UsualStat
         let seconds = TaskScaling.GetQuestSeconds(q.Detail.DurationSeconds, stat)
         where seconds < range.Min || seconds > range.Max
         select $"{q.Quest.Name} takes {seconds} s at {stat} {q.Detail.PrimaryStat}; the target is {range.Min} to {range.Max} s");

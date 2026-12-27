@@ -10,8 +10,8 @@ public class WorldBossTests : WorldTestBase
 
     /// <param name="quests">What each hero does, in the order of the party. Null is nothing.</param>
     [TestMethod]
-    [DataRow(false, "Mythril Sanctum", "", new[] { Construct, Construct, Construct }, DisplayName = "Desktop, everyone fights")]
-    [DataRow(true, "Mythril Sanctum", "", new[] { Construct, Construct, Construct }, DisplayName = "Phone, everyone fights")]
+    [DataRow(false, "Mythril Sanctum", "Set the Four Notes", new[] { Construct, Construct, Construct }, DisplayName = "Desktop, everyone fights")]
+    [DataRow(true, "Mythril Sanctum", "Set the Four Notes", new[] { Construct, Construct, Construct }, DisplayName = "Phone, everyone fights")]
     [DataRow(false, "Crystal Peaks", "", new[] { "High Altitude Survey", Warden, null }, DisplayName = "Desktop, one fights, one works, one waits")]
     [DataRow(true, "Crystal Peaks", "", new[] { "High Altitude Survey", Warden, null }, DisplayName = "Phone, one fights, one works, one waits")]
     [DataRow(false, "Void Rift", Construct, new[] { Sovereign, null, null }, DisplayName = "Desktop, one fights, two wait")]

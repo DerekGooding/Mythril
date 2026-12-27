@@ -17,6 +17,15 @@ public record QuestProgress(IGameTask Item, string Description, int DurationSeco
     /// </summary>
     public bool KeepsRequirement { get; init; }
 
+    /// <summary>The hero is on the way to a party quest or waits there for the others. Nothing has been paid yet.</summary>
+    public bool IsGathering { get; init; }
+
+    /// <summary>The hero is at a party quest that hasn't started, so no time passes.</summary>
+    public bool IsWaiting => IsGathering && Item is QuestData;
+
+    /// <summary>The party quest the hero is at or on the way to.</summary>
+    public QuestData? PartyQuest => (Item is TravelTask travel ? travel.PendingQuest : Item as QuestData) is { IsParty: true } quest ? quest : null;
+
     /// <summary>True while the card shows that the next run is being prepared. The task is already under way.</summary>
     public bool IsPreparing => SecondsElapsed < 0 || (IsRepeat && SecondsElapsed < Math.Min(1.5, DurationSeconds / 2.0));
 

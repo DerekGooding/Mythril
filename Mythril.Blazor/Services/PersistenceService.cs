@@ -18,9 +18,33 @@ public class PersistenceService(
         PropertyNameCaseInsensitive = true
     };
 
+    private GameState? _saved;
+    private bool _isStopped;
+
+    /// <summary>From now on, saves the game whenever the page is hidden or closed.</summary>
+    public async Task SaveOnLeavingAsync()
+    {
+        var page = await js.InvokeAsync<IJSObjectReference>("import", "./js/save.js");
+        await page.InvokeVoidAsync("start", DotNetObjectReference.Create(this));
+    }
+
+    /// <summary>Called by save.js when the page is hidden or closed.</summary>
+    [JSInvokable]
+    public void SaveNow() => _ = SaveAsync();
+
+    /// <summary>Called by save.js when this page holds an old game, which must not replace the saved one.</summary>
+    [JSInvokable]
+    public void StopSaving() => _isStopped = true;
+
+    /// <summary>
+    /// Saves the game, unless nothing changed since the last time. In the browser this is done when the method returns, so
+    /// two saves never overlap and a page that is being closed can still finish one.
+    /// </summary>
     public async Task SaveAsync()
     {
         var state = gameStore.State;
+        if (_isStopped || ReferenceEquals(state, _saved)) return;
+
         var saveData = new SaveData
         {
             Inventory = state.Inventory.ToDictionary(k => k.Key, v => v.Value),
@@ -39,6 +63,7 @@ public class PersistenceService(
                 SlotIndex = q.SlotIndex,
                 IsRepeat = q.IsRepeat,
                 KeepsRequirement = q.KeepsRequirement,
+                IsGathering = q.IsGathering,
                 Description = q.Description,
                 DurationSeconds = q.DurationSeconds,
                 OriginLocation = q.Item is TravelTask tt ? tt.OriginLocation : string.Empty,
@@ -75,7 +100,9 @@ public class PersistenceService(
         };
 
         var json = JsonSerializer.Serialize(saveData, _options);
-        await js.InvokeVoidAsync("localStorage.setItem", STORAGE_KEY, json);
+        if (js is IJSInProcessRuntime browser) browser.InvokeVoid("localStorage.setItem", STORAGE_KEY, json);
+        else await js.InvokeVoidAsync("localStorage.setItem", STORAGE_KEY, json);
+        _saved = state;
     }
 
     public async Task LoadAsync()
@@ -145,13 +172,14 @@ public class PersistenceService(
                 StartTime = dto.StartTime,
                 SecondsElapsed = dto.SecondsElapsed,
                 IsRepeat = dto.IsRepeat,
-                KeepsRequirement = dto.KeepsRequirement
+                KeepsRequirement = dto.KeepsRequirement,
+                IsGathering = dto.IsGathering
             };
         }).Where(q => q != null).Select(q => q!).ToImmutableList();
 
         // Calculate bonus time since last save
         var bonusSeconds = (DateTime.Now - saveData.LastSaveTime).TotalSeconds;
-        var activeQuestsWithBonus = activeQuests.Select(q => q with { SecondsElapsed = q.SecondsElapsed + Math.Max(0, bonusSeconds) }).ToImmutableList();
+        var activeQuestsWithBonus = activeQuests.Select(q => q.IsWaiting ? q : q with { SecondsElapsed = q.SecondsElapsed + Math.Max(0, bonusSeconds) }).ToImmutableList();
 
         var state = new GameState(
             Inventory: inventory,
@@ -183,6 +211,13 @@ public class PersistenceService(
         );
 
         gameStore.Dispatch(new SetStateAction(SurgeQuests.Recharge(state, Math.Max(0, bonusSeconds))));
+        // Before there were party quests, a hero paid for one on departure. Now the party pays when it starts.
+        foreach (var travel in state.ActiveQuests.Where(q => q is { Item: TravelTask, PartyQuest: not null, IsGathering: false }))
+        {
+            foreach (var cost in travel.PartyQuest!.Requirements) resourceManager.Inventory.Add(cost.Item, cost.Quantity);
+            gameStore.Dispatch(new CancelQuestAction(travel));
+            gameStore.Dispatch(new StartQuestAction(travel with { IsGathering = true }));
+        }
         resourceManager.UpdateUsableLocations();
     }
 
@@ -192,5 +227,9 @@ public class PersistenceService(
         return !string.IsNullOrEmpty(json);
     }
 
-    public async Task ClearSaveAsync() => await js.InvokeVoidAsync("localStorage.removeItem", STORAGE_KEY);
+    public async Task ClearSaveAsync()
+    {
+        _saved = null;
+        await js.InvokeVoidAsync("localStorage.removeItem", STORAGE_KEY);
+    }
 }

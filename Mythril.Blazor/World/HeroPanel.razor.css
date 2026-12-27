@@ -121,3 +121,7 @@ button {
         height: 6px;
         accent-color: #ffd166;
     }
+
+.hero-wait {
+    display: block;
+}

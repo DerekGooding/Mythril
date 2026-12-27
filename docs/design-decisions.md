@@ -10,7 +10,7 @@ The owner approved all five recommendations in `docs/story-and-content.md`.
 - **Story**: The Founders put out the Great Forge because every spark in it was taken from the Void. The party returns the first spark and relights the forge without taking anything. The Void Sovereign isn't evil.
 - **Hero names**: Players can name the three heroes, who start as Ash, Rowan and Wren. The names replace Protagonist, Wifu and Himbo. Heroes stay blank slates.
 - **New places and monsters**: All five places and eight monsters are kept, one act at a time.
-- **Party quests**: Some big fights need all three heroes at once. They come with Act 2.
+- **Party quests**: Some big fights need all three heroes at once. They come with Act 2. Each hero covers a different stat.
 - **Surge quests**: Bonus jobs with limited charges that refill. Each act brings some, and nothing depends on them.
 - **Permanent growth**: None. Heavy Training and Ascetic Meditation give spells, and their texts say so.
 

@@ -31,6 +31,30 @@ public class WorldMenuTests : WorldTestBase
     [TestMethod]
     [DataRow(false, DisplayName = "Desktop")]
     [DataRow(true, DisplayName = "Phone")]
+    public async Task PlacesOfActTwo_AreInTheListAndCanBeWorkedIn(bool phone)
+    {
+        var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
+            { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines", "Rekindling the Spark", "Open the Foundry Gates", "Raise the Conduit Line", "Swim to the Belfry"],
+              "HasSeenPaceNote": true, "CharacterStatBoosts": { "Protagonist": { "Strength": 100 } }, "CharacterLocations": { "Protagonist": "Forgotten Mines" }, "LastSaveTime": "{{DateTime.Now:O}}" }
+            """);
+        foreach (var (place, quest) in new[] { ("stormspire", "hunt-storm-kites"), ("drowned-belfry", "hunt-bell-crabs"), ("old-foundry", "hunt-slag-hounds") })
+        {
+            await PressAsync(page.GetByTestId("world-open-locations"), phone);
+            await PressAsync(page.GetByTestId($"world-list-{place}"), phone);
+            await Assertions.Expect(page.GetByTestId($"world-quest-{quest}")).ToBeVisibleAsync();
+            await page.ScreenshotAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, $"act2-{place}-{(phone ? "phone" : "desktop")}.png") });
+        }
+
+        await PressAsync(page.GetByTestId("world-quest-hunt-slag-hounds"), phone);
+        await PressAsync(page.GetByTestId("world-party-protagonist"), phone);
+        await Assertions.Expect(page.GetByTestId("world-party-protagonist")).ToContainTextAsync("Walking to Old Foundry");
+        await Assertions.Expect(page.GetByTestId("world-party-protagonist")).ToContainTextAsync("Hunt Slag Hounds", new() { Timeout = 30_000 });
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
     public async Task ResetGame_AsksFirst(bool phone)
     {
         var page = await OpenWorldAsync(phone);

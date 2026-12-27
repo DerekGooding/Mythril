@@ -38,6 +38,12 @@ public sealed partial class PartySimulator
 
             foreach (var job in jobs)
             {
+                if (job.Task is QuestData { IsParty: true } party)
+                {
+                    if (!CanGather(party)) continue;
+                    foreach (var hero in _heroes.Where(HasFreeSlot)) Start(party, hero);
+                    continue;
+                }
                 for (var i = 0; i < job.Runs; i++)
                 {
                     if (PickHero(job.Task) is not { } hero || !Start(job.Task, hero)) break;
@@ -179,9 +185,15 @@ public sealed partial class PartySimulator
     {
         var goals = new List<Goal>();
         _focus = null;
+        _party = null;
 
         foreach (var task in OpenQuests)
         {
+            if (task.IsParty)
+            {
+                if (GetPartyGoal(task) is { } party) goals.Add(party);
+                continue;
+            }
             if (Game.IsCompleted(task.Name) || Game.IsInProgress(task)) continue;
 
             var needs = task.Requirements.ToList();

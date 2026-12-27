@@ -105,10 +105,14 @@ public partial class GameStore
             };
         }
 
+        // A party quest ends for everyone at once.
+        var ended = progress.PartyQuest is { } party
+            ? nextState.ActiveQuests.Where(q => q.PartyQuest?.Name == party.Name).Append(progress).ToList()
+            : [progress];
         return nextState with
         {
-            ActiveQuests = nextState.ActiveQuests.RemoveAll(progress.IsSameTask),
-            LastFinishedActivity = nextState.LastFinishedActivity.SetItem($"{characterName}_{progress.SlotIndex}", taskName)
+            ActiveQuests = nextState.ActiveQuests.RemoveAll(q => ended.Any(q.IsSameTask)),
+            LastFinishedActivity = nextState.LastFinishedActivity.SetItems(ended.Select(q => KeyValuePair.Create($"{q.Character.Name}_{q.SlotIndex}", (string?)taskName)))
         };
     }
 }

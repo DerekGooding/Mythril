@@ -18,8 +18,10 @@ public partial class ResourceManager
         var finished = ActiveQuests.Where(q => q.SecondsElapsed >= q.DurationSeconds + GetCompletionPauseSeconds(q)).ToList();
         foreach (var progress in finished)
         {
-            await ReceiveRewards(progress);
+            // The first hero of a party receives the reward for all of them.
+            if (progress.PartyQuest is null || ActiveQuests.Any(progress.IsSameTask)) await ReceiveRewards(progress);
         }
+        StartReadyParties();
         return finished;
     }
 
@@ -29,6 +31,12 @@ public partial class ResourceManager
             UnlockedAbilities.Contains($"{unlock.CadenceName}:{unlock.Ability.Name}");
 
         _gameStore.Dispatch(new FinishQuestAction(progress));
+
+        if (progress is { IsGathering: true, PartyQuest: { } party })
+        {
+            WaitForParty(party, progress.Character, progress.SlotIndex);
+            return Task.CompletedTask;
+        }
 
         if (progress.Item is TravelTask { PendingQuest: not null } travel)
         {
