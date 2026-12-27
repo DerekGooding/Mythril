@@ -94,6 +94,32 @@ public class GameTests
         await AssertHealthyAsync(page);
     }
 
+    // "dotnet run" starts the game in the Development environment, which checks the service registrations. A published game doesn't.
+    [TestMethod]
+    public async Task Game_StartsInTheDevelopmentEnvironment()
+    {
+        const string Script = """<script src="_framework/blazor.webassembly.js"></script>""";
+        _context = await GameHost.Browser.NewContextAsync(new() { ServiceWorkers = ServiceWorkerPolicy.Block });
+        var page = await _context.NewPageAsync();
+        await page.RouteAsync(GameHost.Url, async route =>
+        {
+            var html = await (await route.FetchAsync()).TextAsync();
+            Assert.Contains(Script, html);
+            await route.FulfillAsync(new()
+            {
+                ContentType = "text/html",
+                Body = html.Replace(Script, """
+                    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+                    <script>Blazor.start({ environment: 'Development' });</script>
+                    """),
+            });
+        });
+
+        await page.GotoAsync(GameHost.Url);
+
+        await WaitUntilPlayableAsync(page);
+    }
+
     [TestMethod]
     public async Task Quest_CanBeCompleted_AndSurvivesAReload()
     {
