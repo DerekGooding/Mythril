@@ -241,6 +241,69 @@ public class WorldTests : WorldTestBase
         await AssertHealthyAsync(page);
     }
 
+    /// <summary>
+    /// A new size empties the canvas. The observer here runs after the one of the game and before the browser shows the
+    /// frame, so it sees what the player sees.
+    /// </summary>
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task OpeningAndClosingPanels_NeverShowsAnEmptyCanvas(bool phone)
+    {
+        var page = await OpenWorldAsync(phone);
+        await page.EvaluateAsync(
+            """
+            () => {
+                window.frames = [];
+                const canvas = document.querySelector('.world-stage canvas');
+                new ResizeObserver(() => {
+                    const data = canvas.getContext('2d').getImageData(0, canvas.height >> 1, canvas.width, 1).data;
+                    const colours = new Set();
+                    for (let i = 0; i < data.length; i += 4) colours.add(data[i] << 16 | data[i + 1] << 8 | data[i + 2]);
+                    window.frames.push(colours.size);
+                }).observe(canvas.parentElement);
+            }
+            """);
+
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await PressAsync(page.GetByTestId("world-list-village"), phone);
+        await Assertions.Expect(page.GetByTestId("world-quest-tutorial-section")).ToBeVisibleAsync();
+        await PressAsync(page.GetByTestId("world-back"), phone);
+        await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
+
+        // The first look, and one for each time that the panel changed the size.
+        await page.WaitForFunctionAsync("() => frames.length > 2");
+        var frames = await page.EvaluateAsync<int[]>("() => frames");
+        Assert.IsGreaterThan(1, frames.Min(), $"Colours in each frame: {string.Join(", ", frames)}");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Scene_IsShown_WhileTheArtIsStillLoading(bool phone)
+    {
+        var page = await NewPageAsync(phone
+            ? new() { ViewportSize = new() { Width = 390, Height = 844 }, IsMobile = true, HasTouch = true }
+            : new() { ViewportSize = new() { Width = 1366, Height = 768 } });
+        // The art never comes, and neither does the moment in which the game stops waiting for it.
+        await page.AddInitScriptAsync(
+            """
+            const load = window.fetch, wait = window.setTimeout;
+            window.fetch = (url, ...args) => String(url).includes('assets/world/') ? new Promise(() => { }) : load(url, ...args);
+            window.setTimeout = (action, delay, ...args) => delay === 3000 && String(action).includes('isReady') ? 0 : wait(action, delay, ...args);
+            localStorage.setItem('mythril_save_v3', JSON.stringify({ HasSeenPaceNote: true, CompletedQuests: ['Prologue'] }));
+            """);
+        await page.GotoAsync(GameHost.Url);
+        await WaitUntilVisibleAsync(page, "world-screen");
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await PressAsync(page.GetByTestId("world-list-village"), phone);
+
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
+        Assert.IsGreaterThan(5, await CountColoursAsync(page), "The scene is empty.");
+        await AssertHealthyAsync(page);
+    }
+
     [TestMethod]
     [DataRow(false, DisplayName = "Desktop")]
     [DataRow(true, DisplayName = "Phone")]

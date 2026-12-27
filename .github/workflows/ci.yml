@@ -48,9 +48,23 @@ jobs:
           echo "{\"version\": \"$GITHUB_SHA\", \"timestamp\": \"$(date -u +'%Y-%m-%dT%H:%M:%SZ')\"}" > output/publish/wwwroot/version.json
 
       - name: Browser tests on the published game
-        run: dotnet test Mythril.E2E
+        run: dotnet test Mythril.E2E --logger trx --results-directory output/e2e-results
         env:
           MYTHRIL_WWWROOT: ${{ github.workspace }}/output/publish/wwwroot
+
+      # Without this, only someone who is signed in to GitHub can see which test failed.
+      - name: Name the failed browser tests
+        if: failure()
+        run: |
+          python3 - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
+          for path in glob.glob("output/e2e-results/**/*.trx", recursive=True):
+              for result in ET.parse(path).iterfind(".//t:UnitTestResult[@outcome='Failed']", ns):
+                  message = (result.findtext(".//t:ErrorInfo/t:Message", "", ns) or "")[:1500]
+                  message = message.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+                  print(f"::error title={result.get('testName').replace(',', ' ').replace('::', ' ')}::{message}")
+          EOF
 
       - name: Upload the site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

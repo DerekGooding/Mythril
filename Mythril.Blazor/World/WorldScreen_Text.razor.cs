@@ -21,7 +21,8 @@ public sealed partial class WorldScreen
         _ => _panel.ToString(),
     };
 
-    private string Hint => _pick.Current switch
+    /// <summary>What to do with the thing that was picked. It doesn't change during a drag, so that nothing moves under the finger.</summary>
+    private string Hint => _pick.IsDragged ? Invitation : _pick.Current switch
     {
         ItemQuantity { Item: { ItemType: ItemType.Spell } spell } =>
             $"{spell.Name}: {spell.Description} {(_panel == WorldPanel.Hero ? "Junction it to which stat?" : "Who junctions it?")}",
@@ -30,15 +31,18 @@ public sealed partial class WorldScreen
         CadenceUnlock unlock => $"Who researches {unlock.Name}?",
         RefinementData recipe => $"Who crafts {recipe.Recipe.OutputItem.Name}?",
         { } quest => $"Who takes on {WorldPick.NameOf(quest)}?",
-        null => _panel switch
-        {
-            WorldPanel.Location => "Pick a quest, or drag one onto a hero.",
-            WorldPanel.Cadences => "Tap a cadence to see what it teaches. Equip it, or research its abilities with the hero who has it.",
-            WorldPanel.Workshop => "Pick a recipe, or drag one onto a hero. Refine abilities, which you research in Cadences, teach new ones.",
-            WorldPanel.Inventory => "Tap an item to see what it is.",
-            WorldPanel.Hero => "Pick magic and then a stat, or drag it there.",
-            _ => "Where to?",
-        },
+        null => Invitation,
+    };
+
+    /// <summary>What to do in the open panel while nothing is picked.</summary>
+    private string Invitation => _panel switch
+    {
+        WorldPanel.Location => "Pick a quest, or drag one onto a hero.",
+        WorldPanel.Cadences => "Tap a cadence to see what it teaches. Equip it, or research its abilities with the hero who has it.",
+        WorldPanel.Workshop => "Pick a recipe, or drag one onto a hero. Refine abilities, which you research in Cadences, teach new ones.",
+        WorldPanel.Inventory => "Tap an item to see what it is.",
+        WorldPanel.Hero => "Pick magic and then a stat, or drag it there.",
+        _ => "Where to?",
     };
 
     /// <summary>What a new player should do first, while the map itself doesn't say it.</summary>

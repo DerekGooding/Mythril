@@ -63,13 +63,13 @@ public sealed partial class WorldScreen : IAsyncDisposable
 
     /// <summary>Called by world.js when a drag starts, and with null when it ends nowhere.</summary>
     [JSInvokable]
-    public void PickUp(string? key) => _pick.PickUp(key);
+    public void PickUp(string? key) => _pick.Drag(key);
 
     /// <summary>Called by world.js when a drag ends on a hero, or on a stat of the hero whose panel is open.</summary>
     [JSInvokable]
     public void Drop(string key, string? hero, string? stat)
     {
-        _pick.PickUp(key);
+        _pick.Drop(key);
         if (stat is not null) Junction(stat);
         else if (hero is not null) TapHero(hero);
         Update();
