@@ -16,7 +16,6 @@
                                     Character="character"
                                     QuestProgresses="QuestProgresses.Where(p => p.Character.Name == character.Name)"
                                     OnQuestDrop="(task) => OnQuestDrop.InvokeAsync((task, character))"
-                                    OnCompletionAnimationEnd="(progress) => OnCompletionAnimationEnd.InvokeAsync(progress)"
                                     Accepts="Accepts"
                                     OnUnequip="OnUnequip" />
             }
@@ -33,9 +32,6 @@
 
     [Parameter]
     public EventCallback<(IDroppable, Character)> OnQuestDrop { get; set; }
-
-    [Parameter]
-    public EventCallback<QuestProgress> OnCompletionAnimationEnd { get; set; }
 
     [Parameter]
     public EventCallback<Cadence> OnUnequip { get; set; }

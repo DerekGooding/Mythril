@@ -37,6 +37,6 @@ cd Mythril.Tests; dotnet stryker           # mutation tests, 10+ minutes; run `d
 ## Code
 
 - Warnings are errors. Tests find elements by `data-testid`, so give new interactive elements one.
-- `Home.razor` renders `PartyPanel` twice, for mobile and desktop. Anything in it runs twice, so its callbacks must be safe to repeat.
+- The game loop, `DashboardViewModel.TickOnceAsync`, finishes tasks. Components only show state and pass on what the player does, because they may not be on screen. `Home.razor` renders `PartyPanel` twice, for mobile and desktop.
 - Changing the save format means updating both `SaveAsync` and `LoadAsync` in `PersistenceService`, and existing saves must still load.
 - Prefer small, focused files, but don't split a class only to make a file shorter.

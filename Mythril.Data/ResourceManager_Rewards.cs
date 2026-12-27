@@ -2,6 +2,20 @@ namespace Mythril.Data;
 
 public partial class ResourceManager
 {
+    /// <summary>How long a finished task stays on screen before it pays out.</summary>
+    public const double CompletionPauseSeconds = 1;
+
+    /// <summary>Pays out every task whose completion pause is over, and returns them.</summary>
+    public async Task<IReadOnlyList<QuestProgress>> CompleteFinishedTasksAsync()
+    {
+        var finished = ActiveQuests.Where(q => q.SecondsElapsed >= q.DurationSeconds + CompletionPauseSeconds).ToList();
+        foreach (var progress in finished)
+        {
+            await ReceiveRewards(progress);
+        }
+        return finished;
+    }
+
     public Task ReceiveRewards(QuestProgress progress)
     {
         var alreadyDiscovered = progress.Item is CadenceUnlock unlock &&

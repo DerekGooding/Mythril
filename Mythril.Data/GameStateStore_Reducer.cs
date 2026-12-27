@@ -38,7 +38,7 @@ public partial class GameStore
             TickAction a => state with
             {
                 CurrentTime = state.CurrentTime + a.DeltaSeconds,
-                ActiveQuests = [.. state.ActiveQuests.Select(q => q.IsCompleted ? q : q with { SecondsElapsed = q.SecondsElapsed + a.DeltaSeconds })]
+                ActiveQuests = [.. state.ActiveQuests.Select(q => q with { SecondsElapsed = q.SecondsElapsed + a.DeltaSeconds })]
             },
             SkipTimeAction a => state with { CurrentTime = state.CurrentTime + a.Seconds },
             UnlockAbilityAction a => UnlockAbility(state, a, content),

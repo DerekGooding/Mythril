@@ -1,5 +1,4 @@
 using Bunit;
-using Mythril.Blazor.Components;
 using Mythril.Data;
 
 namespace Mythril.Tests;
@@ -29,14 +28,11 @@ public class TaskIdentityTests : BunitTestBase
     [TestMethod]
     public async Task TwoSlotsStartedInTheSameTick_EachPayOnce()
     {
-        var potion = StartInSlot(QuestTask(SandboxContent.BuyPotion), 0);
-        var wood = StartInSlot(QuestTask(SandboxContent.ChopWood), 1);
+        StartInSlot(QuestTask(SandboxContent.BuyPotion), 0);
+        StartInSlot(QuestTask(SandboxContent.ChopWood), 1);
 
-        await DashboardViewModel.CompleteTaskAsync(potion);
-        Assert.AreEqual(1, ResourceManager.ActiveQuests.Single().SlotIndex);
-        await DashboardViewModel.CompleteTaskAsync(potion);
-        await DashboardViewModel.CompleteTaskAsync(wood);
-        await DashboardViewModel.CompleteTaskAsync(wood);
+        await DashboardViewModel.TickOnceAsync(1);
+        await DashboardViewModel.TickOnceAsync(1);
 
         Assert.AreEqual(1, Quantity(SandboxContent.Potion));
         Assert.AreEqual(2, Quantity(SandboxContent.Wood));
@@ -61,28 +57,9 @@ public class TaskIdentityTests : BunitTestBase
         var travel = StartInSlot(new TravelTask("Starting Area", "Forest", 1), 0);
         StartInSlot(QuestTask(SandboxContent.ChopWood), 1);
 
-        await DashboardViewModel.CompleteTaskAsync(travel);
+        await ResourceManager.ReceiveRewards(travel);
 
         Assert.AreEqual(SandboxContent.ChopWood, ResourceManager.ActiveQuests.Single().Name);
-    }
-
-    // The mobile and desktop panels both report a completion. By the time the second one does,
-    // auto-quest may already have put the next run in the same slot.
-    [TestMethod]
-    public async Task ProgressCard_ReportsTheTaskThatFinished_NotItsReplacement()
-    {
-        var finished = StartInSlot(QuestTask(SandboxContent.ChopWood), 0);
-        var next = finished with { StartTime = _sameTick.AddSeconds(5), SecondsElapsed = 0 };
-        var reported = new TaskCompletionSource<QuestProgress>();
-
-        var card = RenderComponent<QuestProgressCard>(p => p
-            .Add(c => c.QuestProgress, finished)
-            .Add(c => c.OnCompletionAnimationEnd, () => reported.TrySetResult(finished)));
-        card.SetParametersAndRender(p => p
-            .Add(c => c.QuestProgress, next)
-            .Add(c => c.OnCompletionAnimationEnd, () => reported.TrySetResult(next)));
-
-        Assert.AreEqual(finished.StartTime, (await reported.Task.WaitAsync(TimeSpan.FromSeconds(10))).StartTime);
     }
 
     [TestMethod]

@@ -109,7 +109,7 @@
                         @if (progress != null)
                         {
                             <div class="flex-grow-1">
-                                <QuestProgressCard QuestProgress="progress" OnCompletionAnimationEnd="() => OnCompletionAnimationEnd.InvokeAsync(progress)" />
+                                <QuestProgressCard QuestProgress="progress" />
                             </div>
                             @if (!progress.IsCompleted)
                             {

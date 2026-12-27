@@ -16,7 +16,6 @@ public partial class CharacterDisplay : IDisposable
     [Parameter] public IEnumerable<QuestProgress> QuestProgresses { get; set; } = [];
     [Parameter] public EventCallback<IDroppable> OnQuestDrop { get; set; }
     [Parameter] public Func<IDroppable, bool>? Accepts { get; set; }
-    [Parameter] public EventCallback<QuestProgress> OnCompletionAnimationEnd { get; set; }
     [Parameter] public EventCallback<Cadence> OnUnequip { get; set; }
 
     private bool _showJunctionMenu = false;
