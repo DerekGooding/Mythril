@@ -24,6 +24,7 @@ public sealed class BalanceReport(GameContent content)
         text.AppendLine($"\n### {player}\n");
         text.AppendLine($"The end quest is finished after {Minutes(run.EndSeconds)} minutes, and the longest wait for something new is {Minutes(run.LongestWaitSeconds)} minutes. Targets marked with ✗ are missed.");
         text.AppendLine($"One-time quest time by hero: {string.Join(", ", pace.GetQuestShares().Select(h => $"{h.Hero} {h.Percent}%"))}.");
+        text.AppendLine($"Restarted most by hand: {string.Join(", ", pace.GetRestarts().OrderByDescending(r => r.Value).Take(8).Select(r => $"{r.Key} {r.Value}"))}.");
         AppendMeasures(text, "Whole game", pace.WholeGame);
         foreach (var stage in pace.Stages) AppendMeasures(text, $"Stage {stage.Name}, minutes {Minutes(stage.From)} to {Minutes(stage.To)}", stage.Measures);
     }

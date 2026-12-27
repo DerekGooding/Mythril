@@ -25,6 +25,13 @@ public sealed partial class HeroPanel
     private IEnumerable<QuestProgress> Tasks =>
         ViewModel.Resources.ActiveQuests.Where(t => t.Character.Name == Hero.Name).OrderBy(t => t.SlotIndex);
 
+    /// <summary>What starts again as soon as there is what it needs.</summary>
+    private IEnumerable<(int Slot, IGameTask Task)> Waiting =>
+        from slot in Enumerable.Range(0, ViewModel.Resources.GetTaskLimit(Hero))
+        let task = ViewModel.Resources.GetWaitingRepeat(Hero, slot)
+        where task is not null
+        select (slot, task);
+
     private Junction? JunctionOn(Stat stat) =>
         ViewModel.Junctions.Junctions.FirstOrDefault(j => j.Character.Name == Hero.Name && j.Stat.Name == stat.Name);
 

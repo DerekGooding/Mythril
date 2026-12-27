@@ -8,7 +8,7 @@ public record QuestProgress(IGameTask Item, string Description, int DurationSeco
     public DateTime StartTime { get; set; } = DateTime.Now;
     public double SecondsElapsed { get; set; } = 0;
 
-    /// <summary>Started by auto-quest. Only the display uses this: a repeat costs no extra time.</summary>
+    /// <summary>Started by itself after the last run. Only the display uses this: a repeat costs no extra time.</summary>
     public bool IsRepeat { get; init; }
 
     public double Progress => DurationSeconds > 0 ? Math.Clamp(SecondsElapsed / DurationSeconds, 0, 1) : 1;

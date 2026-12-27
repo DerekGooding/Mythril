@@ -143,7 +143,7 @@ public sealed partial class PartySimulator
         var repeatSlot = free.FindIndex(s => _lastTask.GetValueOrDefault((hero.Name, s)) == task.Name);
         var slot = repeatSlot >= 0 ? free[repeatSlot] : free[0];
         var before = Game.ActiveQuests.Count;
-        var isRepeat = repeatSlot >= 0 && Game.IsAutoQuestSlot(hero, slot);
+        var isRepeat = repeatSlot >= 0 && Game.RepeatsByItself(task, hero, slot);
         Game.StartQuest(task, hero, isRepeat ? 0 : -ReactionSeconds, slot, isRepeat: isRepeat);
         if (Game.ActiveQuests.Count == before) return false;
 

@@ -129,7 +129,7 @@ public sealed class PaceMeasures
             new("Repeatable quests run fewer than ten times", repeated.Count(q => runs.GetValueOrDefault(q) < 10), 0, true),
             new("Recipes never used", PartySimulator.GetRecipeNames(_content).Count(r => !runs.ContainsKey(r)), 3, true),
             new("Different spells equipped at the end", _run.FinalSpells, 8, false),
-            new("Restarts by hand of the same task", CountRestarts(), 50, true),
+            new("Restarts by hand of the same task", GetRestarts().Values.Sum(), 50, true),
             new("Most new things in one minute, after stage 1",
                 _run.Milestones.Where(m => m.Seconds > laterThan && m.Seconds <= _end).GroupBy(m => (int)(m.Seconds / 60)).Select(g => g.Count()).DefaultIfEmpty(0).Max(), 4, true),
             new("Most quests opening in ten minutes, after stage 1",
@@ -163,18 +163,18 @@ public sealed class PaceMeasures
         return Minutes(LongestGap(rises));
     }
 
-    /// <summary>How often the player started the task again that the same slot had just finished.</summary>
-    private int CountRestarts()
+    /// <summary>How often the player started each task again that the same slot had just finished.</summary>
+    public IReadOnlyDictionary<string, int> GetRestarts()
     {
         var last = new Dictionary<(string, int), string>();
-        var count = 0;
+        var counts = new Dictionary<string, int>();
         foreach (var action in _run.Actions)
         {
             if (action.Task is not { } task) continue;
             var slot = (action.Hero.Name, action.Slot);
-            if (!action.IsRepeat && task is RefinementData or QuestData { Type: QuestType.Recurring } && last.GetValueOrDefault(slot) == task.Name) count++;
+            if (!action.IsRepeat && task is RefinementData or QuestData { Type: QuestType.Recurring } && last.GetValueOrDefault(slot) == task.Name) counts[task.Name] = counts.GetValueOrDefault(task.Name) + 1;
             last[slot] = task.Name;
         }
-        return count;
+        return counts;
     }
 }

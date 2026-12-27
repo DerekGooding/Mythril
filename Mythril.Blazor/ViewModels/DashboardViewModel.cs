@@ -278,6 +278,13 @@ public sealed class DashboardViewModel(
         NotifyChanged();
     }
 
+    /// <summary>Lets a hero forget the work that waits to start again in this slot.</summary>
+    public void StopRepeating(Character hero, int slot)
+    {
+        resourceManager.StopRepeating(hero, slot);
+        NotifyChanged();
+    }
+
     /// <summary>Junctions magic to a stat, or says why the character can't.</summary>
     public void Junction(Character character, string statName, Item magic)
     {

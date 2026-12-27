@@ -65,7 +65,7 @@ public sealed partial class PartySimulator
 
     /// <summary>What one of many runs takes, including what a repeat by hand costs a hero without auto-quest.</summary>
     private double GetSecondsPerRun(IGameTask task, Character hero) =>
-        GetSeconds(task, hero) + (Game.IsAutoQuestSlot(hero, 0) ? 0 : ResourceManager.CompletionPauseSeconds + ReactionSeconds);
+        GetSeconds(task, hero) + (Game.RepeatsByItself(task, hero, 0) ? 0 : ResourceManager.CompletionPauseSeconds + ReactionSeconds);
 
     private static double Income(QuestData quest) => quest.Rewards.Where(r => r.Item.ItemType == ItemType.Currency).Sum(r => r.Quantity);
 

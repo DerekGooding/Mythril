@@ -76,7 +76,17 @@
             }
         </div>
     }
-    @if (!Tasks.Any())
+    @foreach (var (slot, task) in Waiting)
+    {
+        <div @key="slot" class="hero-row" data-testid="@($"world-waiting-{slot}")">
+            <div>
+                <strong>@task.Name</strong>
+                <small class="hero-wait">@ViewModel.Resources.DescribeWait(task, Hero)</small>
+            </div>
+            <button type="button" data-testid="@($"world-stop-{slot}")" @onclick="() => ViewModel.StopRepeating(Hero, slot)">Stop</button>
+        </div>
+    }
+    @if (!Tasks.Any() && !Waiting.Any())
     {
         <p>Nothing to do. Pick a quest from a location.</p>
     }
