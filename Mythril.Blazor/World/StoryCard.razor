@@ -1,0 +1,24 @@
+@using Mythril.Data
+
+@* A new piece of the story, over the map. Everything but its button lets taps through, so it is never in the way. *@
+<article class="story-card" data-testid="story-card" aria-live="polite">
+    @if (HasRoom)
+    {
+        <StoryPicture Entry="Entry" />
+    }
+    <div>
+        <strong>@Entry.Title</strong>
+        @foreach (var line in Entry.Lines)
+        {
+            <p @key="line">@line</p>
+        }
+    </div>
+    <button type="button" data-testid="story-close" aria-label="Close" @onclick="OnClose">✕</button>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public StoryEntry Entry { get; set; } = null!;
+    /// <summary>Whether there is room for a picture.</summary>
+    [Parameter] public bool HasRoom { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnClose { get; set; }
+}

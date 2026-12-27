@@ -10,10 +10,11 @@
         {
             <span class="done" title="Done before">✓</span>
         }
-        <em>@(Quest.Kind is { } kind ? $"{kind.ToLowerInvariant()}, " : "")@(Quest.Type == QuestType.Recurring ? "repeats" : "once")</em>
+        <em>@(Quest.Kind is { } kind ? $"{kind.ToLowerInvariant()}, " : "")@(Quest.Type switch { QuestType.Recurring => "repeats", QuestType.Surge => "surge", _ => "once" })</em>
     </strong>
     <small>@Quest.Description</small>
     <small><span data-testid="quest-duration">@Seconds</span> for your fastest hero · uses @Quest.PrimaryStat</small>
+    <SurgeStatus Quest="Quest" />
     @foreach (var bonus in Resources.DescribeBonuses(Quest))
     {
         <small @key="bonus" class="done" data-testid="hero-bonus">@bonus</small>
@@ -44,7 +45,7 @@
     }
     @foreach (var junction in ViewModel.Junctions.GetAffectedJunctions(Quest.Requirements))
     {
-        <small @key="(junction.Character.Name, junction.Stat.Name)" class="missing">Spends @junction.Magic.Name, which raises @(junction.Character.Name)'s @junction.Stat.Name</small>
+        <small @key="(junction.Character.Name, junction.Stat.Name)" class="missing">Spends @junction.Magic.Name, which raises @(Resources.GetHeroName(junction.Character))'s @junction.Stat.Name</small>
     }
 </span>
 

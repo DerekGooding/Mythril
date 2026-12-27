@@ -4,6 +4,7 @@
 @inject InventoryService InventoryService
 @inject InventoryManager InventoryManager
 @inject JunctionManager JunctionManager
+@inject ResourceManager ResourceManager
 @implements IDisposable
 
 @{
@@ -17,7 +18,7 @@
      data-world-grip="@(CanPick ? "" : null)"
      @ondragstart="HandleDragStart"
      @onclick="HandleClick"
-     title="@Item.Item.Name: @Item.Item.Description @(isAtMaxCapacity ? "(MAX)" : "") @(spellOwner != null ? $"(Junctioned: {spellOwner.Character.Name} - {spellOwner.Stat.Name})" : "")">
+     title="@Item.Item.Name: @Item.Item.Description @(isAtMaxCapacity ? "(MAX)" : "") @(spellOwner != null ? $"(Junctioned: {ResourceManager.GetHeroName(spellOwner.Character)} - {spellOwner.Stat.Name})" : "")">
     
     <div class="item-icon-container">
         <ItemIcon Item="Item.Item" />
@@ -30,7 +31,7 @@
             <span class="badge spell-owner-badge"
                   data-testid="spell-owner-badge"
                   style="background-color: @spellOwner.Character.Color; font-size: 0.6rem; position: absolute; bottom: -2px; right: -2px; padding: 1px 3px;">
-                @spellOwner.Character.Name[0]:@spellOwner.Stat.Name[0]
+                @(System.Globalization.StringInfo.GetNextTextElement(ResourceManager.GetHeroName(spellOwner.Character))):@spellOwner.Stat.Name[0]
             </span>
         }
     </div>

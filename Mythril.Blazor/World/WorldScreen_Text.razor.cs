@@ -11,13 +11,13 @@ public sealed partial class WorldScreen
         (WorldPanel.Inventory, "Inventory", false),
         (WorldPanel.Cadences, "Cadences", ViewModel.Resources.HasUnseenCadence || ViewModel.Resources.HasAnyUnseenCadence),
         (WorldPanel.Workshop, "Workshop", ViewModel.Resources.HasUnseenWorkshop),
-        (WorldPanel.Menu, "Menu", false),
+        (WorldPanel.Menu, "Menu", ViewModel.Resources.HasUnseenStory),
     ];
 
     private string Title => _panel switch
     {
         WorldPanel.Location => _location!,
-        WorldPanel.Hero => _hero!,
+        WorldPanel.Hero => ViewModel.Resources.GetHeroName(_hero!),
         _ => _panel.ToString(),
     };
 
@@ -63,14 +63,14 @@ public sealed partial class WorldScreen
     /// <summary>The heroes who are on this quest or on their way to it.</summary>
     private List<string> WorkersOn(QuestData quest) => [.. ViewModel.Resources.ActiveQuests
         .Where(t => (t.Item is TravelTask travel ? travel.PendingQuest : t.Item as QuestData)?.Name == quest.Name)
-        .Select(t => t.Character.Name)];
+        .Select(t => ViewModel.Resources.GetHeroName(t.Character))];
 
-    internal static string Slug(string name) => name.ToLowerInvariant().Replace(' ', '-');
+    internal static string Slug(string name) => name.ToLowerInvariant().Replace(' ', '-').Replace("'", "");
 
     private string Describe(LocationData location)
     {
         var quests = location.Quests.Count() switch { 1 => "1 quest", var n => $"{n} quests" };
-        var here = _snapshot.Heroes.Where(h => h.Location == location.Name).Select(h => h.Name).ToList();
+        var here = _snapshot.Heroes.Where(h => h.Location == location.Name).Select(h => h.Label).ToList();
         return here.Count == 0 ? quests : $"{quests} · {string.Join(", ", here)} here";
     }
 }

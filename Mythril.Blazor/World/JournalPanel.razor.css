@@ -1,0 +1,19 @@
+.journal {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+article {
+    margin-bottom: 1rem;
+}
+
+h3 {
+    margin: 0 0 0.25rem;
+    color: #ffd166;
+    font-size: 0.95rem;
+}
+
+p {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+}

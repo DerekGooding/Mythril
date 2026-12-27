@@ -29,7 +29,7 @@ public class WorldTests : WorldTestBase
         Assert.IsGreaterThan(startX + 5, laterX, "The hero should be walking along the road.");
 
         await Assertions.Expect(hero).ToHaveAttributeAsync("data-location", Forest, new() { Timeout = 30_000 });
-        await Assertions.Expect(hero).ToHaveAttributeAsync("title", "Protagonist: Chop Wood");
+        await Assertions.Expect(hero).ToHaveAttributeAsync("title", "Ash: Chop Wood");
         await AssertHealthyAsync(page);
     }
 
@@ -67,7 +67,7 @@ public class WorldTests : WorldTestBase
         await Assertions.Expect(page.GetByTestId("world-hero-himbo")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("world-hero-himbo")).ToHaveAttributeAsync("data-location", "Crystal Peaks");
         var wifu = page.GetByTestId("world-hero-wifu");
-        await Assertions.Expect(wifu).ToHaveAttributeAsync("title", $"Wifu: Walking to {Forest}");
+        await Assertions.Expect(wifu).ToHaveAttributeAsync("title", $"Rowan: Walking to {Forest}");
         await Assertions.Expect(wifu).ToHaveAttributeAsync("data-location", Forest, new() { Timeout = 30_000 });
         await AssertHealthyAsync(page);
     }
@@ -93,9 +93,9 @@ public class WorldTests : WorldTestBase
         var page = await OpenWorldAsync(phone, $"""
             "ActiveQuests": [{string.Join(",", journeys)}],
             """);
-        foreach (var hero in heroes)
+        foreach (var (hero, name) in heroes.Zip(["Ash", "Rowan", "Wren"]))
         {
-            await Assertions.Expect(page.GetByTestId("world-hero-" + hero.ToLowerInvariant()).GetByText(hero)).ToBeVisibleAsync();
+            await Assertions.Expect(page.GetByTestId("world-hero-" + hero.ToLowerInvariant()).GetByText(name)).ToBeVisibleAsync();
         }
 
         // Heroes are apart when they are 32 art pixels away sideways or 30 up or down. One is 3 CSS pixels wide on
@@ -206,7 +206,7 @@ public class WorldTests : WorldTestBase
     {
         var slug = location.ToLowerInvariant().Replace(' ', '-');
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$$"""
-            { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 20, "Potion": 20 }, "MagicCapacity": 100,
+            { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 20, "Fire I": 30, "Potion": 20 }, "MagicCapacity": 100,
               "CharacterLocations": { "Wifu": "{{{location}}}", "Protagonist": "{{{location}}}" }, "LastSaveTime": "{{{SaveTime}}}",
               "CharacterStatBoosts": { "Wifu": { "Strength": 245, "Magic": 245, "Speed": 245, "Spirit": 245, "Vitality": 245 } },
               "ActiveQuests": [{ "ItemName": "{{{quest}}}", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 3,
@@ -317,7 +317,7 @@ public class WorldTests : WorldTestBase
         await PressAsync(hero, phone);
 
         var quest = page.GetByTestId("world-quest-visit-starting-town");
-        await Assertions.Expect(quest).ToContainTextAsync("In progress: Wifu");
+        await Assertions.Expect(quest).ToContainTextAsync("In progress: Rowan");
         await Assertions.Expect(quest).ToBeDisabledAsync();
         await Assertions.Expect(page.GetByTestId("world-grip-visit-starting-town")).ToHaveCountAsync(0);
         if (phone)

@@ -14,7 +14,8 @@ public class WorldArtTests
     private const int MaximumBytes = 2 * 1024 * 1024;
 
     private static readonly string _folder = Path.Combine(RepoPaths.WwwRoot, "assets", "world");
-    private static readonly JsonElement _manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(_folder, "manifest.json"))).RootElement;
+    private static readonly JsonElement _manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(_folder, "manifest.json")),
+        new JsonDocumentOptions { AllowDuplicateProperties = false }).RootElement; // A merge can leave an entry in twice, and the game would use the last.
 
     private static IEnumerable<JsonProperty> Entries(string name) => _manifest.GetProperty(name).EnumerateObject();
     private static int[] Numbers(JsonElement list) => [.. list.EnumerateArray().Select(n => n.GetInt32())];

@@ -2,6 +2,9 @@
 @inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
 
 <div class="world-menu">
+    <button type="button" data-testid="world-journal" @onclick="OnJournal">
+        Journal@(ViewModel.Resources.HasUnseenStory ? " (new)" : "")
+    </button>
     <button type="button" data-testid="world-help" @onclick="OnHelp">Help</button>
     <button type="button" data-testid="world-feedback" @onclick="OnFeedback">Send feedback</button>
     <PwaInstallButton />
@@ -23,6 +26,7 @@
 </div>
 
 @code {
+    [Parameter, EditorRequired] public EventCallback OnJournal { get; set; }
     [Parameter, EditorRequired] public EventCallback OnHelp { get; set; }
     [Parameter, EditorRequired] public EventCallback OnFeedback { get; set; }
     [Parameter, EditorRequired] public EventCallback OnReset { get; set; }

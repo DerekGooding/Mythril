@@ -1,9 +1,10 @@
 @using Mythril.Data
+@inject ResourceManager ResourceManager
 
 @foreach (var aura in Auras)
 {
     <span @key="@($"{aura.SourceCharacterName}:{aura.AbilityName}")" class="badge bg-info-subtle text-body border small ms-1" data-testid="location-aura-badge">
-        @Label(aura) (@aura.SourceCharacterName)
+        @Label(aura) (@ResourceManager.GetHeroName(aura.SourceCharacterName))
     </span>
 }
 

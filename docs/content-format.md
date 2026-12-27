@@ -21,7 +21,7 @@ Saves refer to content by name. To rename something, change its `name` and add t
 
 - Keep every name it ever had, and never give an old name to something else.
 - The `id` isn't saved, so it can change as well.
-- Stats and the `J-` abilities can't be renamed, because the code refers to them. Heroes aren't content; their names are in `ResourceManager`.
+- Stats and the `J-` abilities can't be renamed, because the code refers to them. Heroes aren't content: their ids are in `ResourceManager` and never change, and the names the player sees are in `HeroNames`.
 - Search the code and `wwwroot` for the old name. The world screen's art refers to content by name too.
 
 ## Node types
@@ -30,11 +30,12 @@ Saves refer to content by name. To rename something, change its `name` and add t
 |---|---|---|
 | Item | `description`, `item_type`: Currency, Consumable, Material, Spell or KeyItem; `augments` for spells | none |
 | Stat | `description` | none |
-| Quest | `description`, `duration` in seconds, `quest_type`: Single, Recurring or Unlock; `kind`, such as Hunt or Mining, if an ability helps with it; `primary_stat`, `required_stats`, `stat_rewards` | in: `requires_quest`; out: `consumes`, `rewards`, `unlocks_cadence` |
+| Quest | `description`; `story`, what the player is told when it is first finished; `duration` in seconds, `quest_type`: Single, Recurring, Unlock or Surge; `kind`, such as Hunt or Mining, if an ability helps with it; `primary_stat`, `required_stats`, `stat_rewards` | in: `requires_quest`; out: `consumes`, `rewards`, `unlocks_cadence` |
 | Location | `region_type`; `map`, its position in the map's `landscape` and `portrait` layouts, if the map draws it | in: `requires_quest`; out: `contains` (its quests), `leads_to` (roads, with the seconds they take as the quantity) |
 | Cadence | `description` | in: `requires_stat` for hidden cadences, with the value a hero needs as the quantity; out: `provides_ability` |
 | Ability | `description`, `primary_stat`, `metadata` | out: `consumes` (its research cost) |
 | Refinement | `primary_stat` | in: `requires_ability`; out: `consumes`, `produces` |
+| Act | `opening` and `closing`, one to four short lines each | in: `requires_quest`, unless it opens with the game; out: `ends_with` (the quest that closes it) |
 
 Quests and abilities can also have a top-level `effects` list, such as `[{ "Type": "MagicCapacity", "Value": 60 }]`. The types are in the `EffectType` enum. `QuestSpeed` and `MaterialBonus` name the `kind` of quest they help with in `Target`, and `WorkshopSpeed` has none. All three help only the hero who has the cadence equipped.
 
@@ -46,4 +47,6 @@ Quests and abilities can also have a top-level `effects` list, such as `[{ "Type
 - Two recipes for the same ability can't have the same first input; the second would replace the first.
 - A road works both ways and is listed once. Every location must be connected.
 - Every cadence has a quest that unlocks it or a `requires_stat`.
+- A Surge quest holds three charges, and one comes back every 10 minutes. It is a bonus: the simulator leaves it out, so no quest, cadence or location may need it.
+- Every one-time quest has a `story` of one or two sentences. No text names the heroes, because players do, or says what they think or feel.
 - Every quest must be reachable, no loop may create unlimited resources, and the end game must be reachable.

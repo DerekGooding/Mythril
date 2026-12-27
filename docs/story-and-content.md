@@ -38,7 +38,11 @@ This needs a `story` text on quests in the content file, and a journal panel.
 
 ## Act 1: The quiet forge (minutes 0 to 158)
 
+Built on 2026-12-27, except the return of colour. Four numbers differ from the first plan. Recruit's Refine Scrap and Student's Refine Mixology cost more, because at the planned prices they delayed the first 35 minutes by several minutes. Two quests give more, because their rewards were below the target for their stage. Gather Archive Fragments waits for Act 2, where its fragments are used.
+
 The miners are missing, the forest is sick, and an old book teaches the first cadences. The Treant attacks anyone near the grove, but the murals show it was put there to guard something. The act ends when the party relights the small forge in the ruins. Its light can be seen from everywhere, including from the other side.
+
+**Opening lines:** *"Long ago, the Great Forge kept the world in tune. Then it went out. The forests turned grey, and in the far north a silence began to spread. The village miners went down for one last shift, and have not come back. This morning, something under the village hummed."*
 
 **Closing lines:** *"The forge is lit. In the mountains, a door opens. Far to the north, something turns to look."*
 
@@ -48,11 +52,11 @@ The miners are missing, the forest is sick, and an old book teaches the first ca
 | Burn Back the Blight | Sacred Grove | 5 min | **Magic 25** | 30 Fire I | 60 Herb | Gather Moonberries | Hunt Thornlings |
 | The Miners' Last Shift | Forgotten Mines | 5 min | **Strength 25** | – | 2,000 Gold, 20 Iron Ore | Mine Iron Ore | Surge: Slime Outbreak; later the Foundry Gates |
 | Read the Cracked Murals | Ancient Ruins | 5 min | **Magic 30** | – | 2,000 Gold | Finding the Hearth | Needed for the Founders' Oath |
-| Listen to the Root | Sacred Grove | 6 min | **Magic 35** | – | 1 Root Note | Defeat Treant Guardian | Root Note |
+| Listen to the Root | Sacred Grove | 6 min | **Magic 35** | – | 1 Root Note, 20 Ancient Bark, 20 Mana Leaf | Defeat Treant Guardian | Root Note |
 | Dig Out the Caravan | Sun-drenched Plains | 7 min | **Strength 45** | – | 15 Leather, 3,000 Gold | Hunt Sand-Sharks | Surge: Sandstorm Salvage |
 | Follow the Dry Riverbed | Sun-drenched Plains | 7 min | **Speed 45** | – | 20 Blue Coral, 3,000 Gold | Locate the Hidden Oasis | Chart the Drowned Stair |
 | Chart the Drowned Stair | Tidal Caverns | 8 min | **Vitality 45**, Speed 50 | – | 30 Blue Coral, 3,000 Gold | Deep Sea Scavenge, Follow the Dry Riverbed | The way to the Drowned Belfry |
-| Restore the Reading Room | Ancient Library | 6 min | **Magic 40** | 40 Log, 3,000 Gold | 15 Lost Parchment | Study Ancient Texts | Archive Fragments; hints for the five hidden cadences |
+| Restore the Reading Room | Ancient Library | 6 min | **Magic 40** | 40 Log, 3,000 Gold | 40 Lost Parchment | Study Ancient Texts | Archive Fragments; hints for the five hidden cadences |
 
 ## Act 2: Four notes (minutes 158 to 270)
 
@@ -130,12 +134,14 @@ Past the rift, the land has lost its colour and sound. The miners are here, aliv
 
 Each holds three charges. One comes back every 10 minutes. They are always a bonus: nothing needs them, and the simulated times leave them out.
 
-| Quest | Place | Opened by | Gives per charge |
-|---|---|---|---|
-| Moon Harvest | Greenwood Forest | Map the Whispering Paths | 60 Moonberry, 15 Mana Leaf |
-| Slime Outbreak | Forgotten Mines | The Miners' Last Shift | 25 Slime |
-| Sandstorm Salvage | Sun-drenched Plains | Dig Out the Caravan | 3 Sun-baked Scale, 10 Leather |
-| Rift Anomaly | Void Rift | Hold the Breach | 8 Void Shard, 10 Shadow I |
+| Quest | Place | Opened by | Time | Stats | Gives per charge |
+|---|---|---|---|---|---|
+| Moon Harvest | Greenwood Forest | Map the Whispering Paths | 60 s | **Speed 20** | 60 Moonberry, 15 Mana Leaf |
+| Slime Outbreak | Forgotten Mines | The Miners' Last Shift | 60 s | **Strength 25** | 25 Slime |
+| Sandstorm Salvage | Sun-drenched Plains | Dig Out the Caravan | 60 s | **Strength 45** | 3 Sun-baked Scale, 10 Leather |
+| Rift Anomaly | Void Rift | Hold the Breach | | | 8 Void Shard, 10 Shadow I |
+
+Auto-quest doesn't repeat them, so the player decides where the charges go.
 
 ### Party quests
 
@@ -147,8 +153,8 @@ Every existing cadence gets at least one new ability. Every stat can now be rais
 
 | Cadence | New ability | Act | Researched with | Cost |
 |---|---|---|---|---|
-| Recruit | Refine Scrap | 1 | Strength | 30 Web, 1,000 Gold |
-| Student | Refine Mixology | 1 | Strength | 60 Herb, 40 Log |
+| Recruit | Refine Scrap | 1 | Strength | 40 Web, 20 Slime, 1,000 Gold |
+| Student | Refine Mixology | 1 | Strength | 60 Herb, 40 Log, 20 Moonberry |
 | Tide-Caller | Refine Life | 1 | Vitality | 20 Luminous Algae, 3,000 Gold |
 | Geologist | Smelting | 2 | Strength | 10 Slag, 4,000 Gold |
 | Recruit | Smelting | 2 | Strength | 30 Slag, 6,000 Gold |

@@ -1,0 +1,41 @@
+.story-card {
+    position: relative;
+    width: min(420px, 100%);
+    padding: 0.6rem 3rem 0.6rem 0.8rem;
+    border-radius: 8px;
+    background: rgb(16 18 24 / 88%);
+    color: #f1ead8;
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+strong {
+    color: #ffd166;
+}
+
+p {
+    margin: 0.2rem 0 0;
+}
+
+button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    pointer-events: auto;
+}
+
+.story-card ::deep img {
+    max-height: 22vh;
+    margin-bottom: 0.4rem;
+}
+
+@media (max-height: 500px) {
+    .story-card ::deep img {
+        display: none;
+    }
+}

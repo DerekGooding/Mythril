@@ -17,7 +17,8 @@ const PANEL_MIN_WIDTH = 300; // CSS pixels, when the panel is beside the scene.
 // Each layout's size is the part of the map that must always be visible. The ground continues past it to fill the
 // screen. 'elsewhere' stands in for every location that the prototype doesn't draw. Every location has a stretch of
 // road at height 'road', which meets the others at x = 'trunk', and heroes stand beside it at 'spots'. Heroes who leave
-// one location for another together have equally long ways, so the spots are in the order in which they line up.
+// one location for another together have equally long ways, so the spots are in the order in which they line up. A spot
+// is at least CLEAR_Y away from every lane, so that nobody walks over a hero who stands there.
 const LANDSCAPE = {
     width: 320,
     height: 200,
@@ -30,12 +31,12 @@ const LANDSCAPE = {
 };
 const PORTRAIT = {
     width: 192,
-    height: 320,
+    height: 351,
     trunk: 160,
-    homes: [[31, 200], [87, 201]], // Low enough that their roofs don't cover the road behind them.
-    well: [126, 202],
+    homes: [[31, 190], [87, 191]], // Between the road to the forest and the heroes, and in the way of neither.
+    well: [126, 192],
     places: {},
-    elsewhere: { x: 122, y: 262, road: 292, spots: [[92, 262], [60, 262], [28, 262]] },
+    elsewhere: { x: 122, y: 287, road: 317, spots: [[92, 287], [60, 287], [28, 287]] },
 };
 
 const HERO_ON_MAP = 32;
@@ -194,7 +195,7 @@ function draw() {
         dress(hero, seconds);
         if (snapshot.scene && hero.prop && hero.clip) sound.work(hero.name, hero.clip.name, art.frameOf(hero.clip, hero.step), hero.prop.monster && hero.other?.clip.name);
     }
-    const key = heroes.map(h => `${h.x},${h.y},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|');
+    const key = heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|');
     if (key !== lastDrawn) {
         lastDrawn = key;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -204,6 +205,7 @@ function draw() {
         // What stands nearest to the viewer goes on top.
         const things = [
             ...heroes.map(hero => ({ ground: hero.y + feet(), paint: () => drawHero(hero) })),
+            ...heroes.filter(hero => hero.prop?.back).map(hero => ({ ground: hero.y + feet() - 1, paint: () => drawOther(hero) })),
             ...standing.map(([name, x, y]) => ({ ground: y, paint: () => art.drawProp(ctx, name, x, y) })),
         ];
         for (const thing of things.sort((a, b) => a.ground - b.ground)) thing.paint();
@@ -349,7 +351,9 @@ function sceneHeroes(seconds) {
         // A placeholder has no clip that shows it at work.
         const hops = working && !reducedMotion.matches && !art.heroClip(hero, 'scene', 'idle');
         const bob = hops ? Math.floor(elapsed(task, seconds) * 4) % 2 * 2 : 0;
-        return { ...hero, x: 160 + (index - (present.length - 1) / 2) * 72, y: SCENE_HERO_Y - bob, bar: barOf(task, seconds), moving: working };
+        // The first of several heroes works to the left, so that everyone's work spreads out from the middle.
+        const turned = index === 0 && present.length > 1 && !!task && !art.taskOf(task.name)?.back;
+        return { ...hero, turned, x: 160 + (index - (present.length - 1) / 2) * 72, y: SCENE_HERO_Y - bob, bar: barOf(task, seconds), moving: working };
     });
 }
 
@@ -524,13 +528,24 @@ function paintScene(g) {
 }
 
 function drawHero(hero) {
-    const { clip, step, prop, other } = hero;
+    const { clip, step, prop, turned } = hero;
     const ground = hero.y + feet();
+    if (turned) {
+        ctx.save();
+        ctx.transform(-1, 0, 0, 1, 2 * hero.x, 0);
+    }
     const [propX, propY] = prop?.at ?? [0, 0];
     if (prop?.prop && art.hasProp(prop.prop)) art.drawProp(ctx, prop.prop, hero.x + propX, ground + propY);
-    if (other) art.drawStep(ctx, other.clip, other.step, hero.x + propX, ground + propY);
+    if (!prop?.back) drawOther(hero);
     if (clip) art.drawStep(ctx, clip, step, hero.x, ground);
     else drawPlaceholder(hero);
+    if (turned) ctx.restore();
+}
+
+/** Draws the monster, person or thing beside a hero. */
+function drawOther({ x, y, prop, other }) {
+    const [propX, propY] = prop?.at ?? [0, 0];
+    if (other) art.drawStep(ctx, other.clip, other.step, x + propX, y + feet() + propY);
 }
 
 function drawBar(hero) {
@@ -602,8 +617,9 @@ function placeName(button, hero, names) {
     const height = (hero.lift + 6) * view.scale / devicePixelRatio;
     button.style.setProperty('--name-height', `${height}px`);
     const label = button.querySelector('.world-name');
-    if (!nameWidths.has(hero.name)) nameWidths.set(hero.name, label.offsetWidth);
-    const width = nameWidths.get(hero.name), line = 17;
+    const text = label.textContent; // The player can change it.
+    if (!nameWidths.has(text)) nameWidths.set(text, label.offsetWidth);
+    const width = nameWidths.get(text), line = 17;
     const centre = (view.x + hero.x * view.scale) / devicePixelRatio;
     const left = Math.max(2, Math.min(stage.clientWidth - width - 2, centre - width / 2));
     let lift = 0;
