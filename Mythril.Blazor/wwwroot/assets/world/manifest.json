@@ -1071,6 +1071,71 @@
       "clip": "mine",
       "prop": "coral",
       "at": [36, 1]
+    },
+    "Map the Whispering Paths": {
+      "clip": "read",
+      "prop": "waystone",
+      "at": [34, 0]
+    },
+    "Moon Harvest": {
+      "clip": "gather",
+      "prop": "berry_bush",
+      "at": [27, 2]
+    },
+    "Burn Back the Blight": {
+      "clip": "cast",
+      "beside": "briarfire",
+      "at": [42, 1]
+    },
+    "Hunt Thornlings": {
+      "clip": "chop",
+      "monster": "thornling",
+      "at": [36, 1]
+    },
+    "Listen to the Root": {
+      "clip": "gather",
+      "prop": "root",
+      "at": [38, 0]
+    },
+    "The Miners' Last Shift": {
+      "clip": "read",
+      "prop": "lamps",
+      "at": [33, 1]
+    },
+    "Slime Outbreak": {
+      "clip": "chop",
+      "monster": "slime",
+      "at": [36, 1]
+    },
+    "Read the Cracked Murals": {
+      "clip": "read",
+      "prop": "mural",
+      "at": [40, -3]
+    },
+    "Dig Out the Caravan": {
+      "clip": "mine",
+      "prop": "caravan",
+      "at": [40, 2]
+    },
+    "Follow the Dry Riverbed": {
+      "clip": "gather",
+      "prop": "riverbed",
+      "at": [34, 3]
+    },
+    "Sandstorm Salvage": {
+      "clip": "gather",
+      "prop": "crates",
+      "at": [36, 2]
+    },
+    "Chart the Drowned Stair": {
+      "clip": "read",
+      "prop": "stair",
+      "at": [38, 2]
+    },
+    "Restore the Reading Room": {
+      "clip": "gather",
+      "prop": "shelf",
+      "at": [38, -1]
     }
   },
   "props": "props.png",
