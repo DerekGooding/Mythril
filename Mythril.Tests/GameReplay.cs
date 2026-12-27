@@ -23,19 +23,27 @@ internal static class GameReplay
         {
             for (; next < run.Actions.Count && run.Actions[next].Seconds <= game.Store.State.CurrentTime; next++)
             {
+                if (TryPerform(game, run.Actions[next])) continue;
+                // An action can make a finished task pay at once, by giving its slot auto-quest. The game does that on its next tick.
+                Advance(game, 0);
                 if (!TryPerform(game, run.Actions[next])) Assert.Fail($"The game refused action {next}: {run.Actions[next]}\n{Describe(game.Store.State)}");
             }
             if (game.Store.State.CurrentTime >= run.TotalSeconds) break;
 
-            var before = game.Resources.ActiveQuests;
-            game.Resources.Tick(tickSeconds);
-            var done = game.Resources.CompleteFinishedTasksAsync().GetAwaiter().GetResult();
-            PartySimulator.CancelRepeats(game.Resources, before.Where(q => !done.Any(q.IsSameTask)).Select(q => (q.Character.Name, q.SlotIndex)).ToHashSet());
+            Advance(game, tickSeconds);
         }
 
         Assert.AreEqual(run.Actions.Count, next, "The simulator acted after its own end.");
         CollectionAssert.AreEquivalent(run.FinalInventory, game.Store.State.Inventory.ToDictionary(), "The inventories differ.");
         return game.Store.State;
+    }
+
+    private static void Advance(TestEngine game, double seconds)
+    {
+        var before = game.Resources.ActiveQuests;
+        game.Resources.Tick(seconds);
+        var done = game.Resources.CompleteFinishedTasksAsync().GetAwaiter().GetResult();
+        PartySimulator.CancelRepeats(game.Resources, before.Where(q => !done.Any(q.IsSameTask)).Select(q => (q.Character.Name, q.SlotIndex)).ToHashSet());
     }
 
     private static bool TryPerform(TestEngine game, PlayerAction action)

@@ -8,10 +8,20 @@ public enum MilestoneKind { Quest, Ability, Cadence, Location }
 public sealed record Milestone(double Seconds, MilestoneKind Kind, string Name);
 
 /// <summary>A task that was started. The seconds include travel and the pause before the task pays out.</summary>
-public sealed record TaskStart(double Seconds, string Character, int Slot, string Task, int DurationSeconds, bool IsRepeat);
+public sealed record TaskStart(double Seconds, string Character, int Slot, string Task, string PrimaryStat, int DurationSeconds, bool IsRepeat);
 
 /// <summary>One thing the simulated player did: start a task, equip a cadence or junction a spell.</summary>
 public sealed record PlayerAction(double Seconds, Character Hero, IGameTask? Task = null, int Slot = 0, bool IsRepeat = false, Cadence? Cadence = null, Stat? Stat = null, Item? Spell = null);
+
+/// <summary>
+/// A one-time quest or ability when it was started. Cost and reward are the seconds one hero would have needed to gather
+/// those items at that moment, or as soon as they could be gathered. Items that never can count for nothing.
+/// </summary>
+public sealed record OneTimeTask(double Seconds, string Name, IGameTask Task)
+{
+    public double CostSeconds { get; set; }
+    public double RewardSeconds { get; set; }
+}
 
 public sealed record StatSample(double Seconds, IReadOnlyDictionary<string, int> BestStats, int TaskSlots);
 
@@ -36,12 +46,16 @@ public sealed class PartyRun
     public List<Milestone> Milestones { get; } = [];
     public List<PlayerAction> Actions { get; } = [];
     public List<TaskStart> Starts { get; } = [];
+    public List<OneTimeTask> OneTimeTasks { get; } = [];
     public List<StatSample> Stats { get; } = [];
     public Dictionary<string, TaskTotal> Totals { get; } = [];
     public Dictionary<string, int> FinalInventory { get; set; } = [];
 
     /// <summary>Quests and abilities the party never finished.</summary>
     public List<string> Unfinished { get; set; } = [];
+
+    /// <summary>The share of the heroes' time that went to one-time quests and research.</summary>
+    public double OneTimeShare => Totals.Values.Where(t => t.IsOneTime).Sum(t => t.WorkerSeconds) / Totals.Values.Sum(t => t.WorkerSeconds);
 
     /// <summary>The longest stretches before the end quest in which nothing new happened, longest first.</summary>
     public IEnumerable<(double From, double To)> Gaps()

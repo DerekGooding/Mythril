@@ -120,6 +120,10 @@ public sealed partial class PartySimulator
 
         _run.Actions.Add(new PlayerAction(Now, hero, task, slot, isRepeat));
         _lastTask[(hero.Name, slot)] = task.Name;
+        if (task is QuestData { Type: not QuestType.Recurring } quest)
+            AddOneTimeTask(new OneTimeTask(Now, quest.Name, quest), quest.Requirements, quest.Rewards);
+        else if (task is CadenceUnlock unlock)
+            AddOneTimeTask(new OneTimeTask(Now, $"{unlock.CadenceName}:{unlock.Name}", unlock), unlock.Requirements, []);
         TrackNewTasks(isRepeat);
         return true;
     }
@@ -129,7 +133,7 @@ public sealed partial class PartySimulator
         foreach (var q in Game.ActiveQuests.Where(q => _running.Add(Key(q))))
         {
             var seconds = GetSecondsLeft(q);
-            _run.Starts.Add(new TaskStart(Now, q.Character.Name, q.SlotIndex, q.Name, q.DurationSeconds, isRepeat));
+            _run.Starts.Add(new TaskStart(Now, q.Character.Name, q.SlotIndex, q.Name, q.PrimaryStat, q.DurationSeconds, isRepeat));
 
             var name = q.Item is TravelTask ? "Travel" : q.Item is CadenceUnlock u ? $"Research {u.CadenceName}: {u.Name}" : q.Name;
             if (!_run.Totals.TryGetValue(name, out var total))

@@ -22,6 +22,7 @@ public sealed partial class PartySimulator
 
         RefreshAnswers();
         _prices = PriceItems();
+        SettlePrices();
         var goals = GetGoals();
         var stock = new Stock(this);
         // Nobody stands around: with nothing else to do, heroes save up money for what comes next.
@@ -154,6 +155,24 @@ public sealed partial class PartySimulator
         }
         return total;
     }
+
+    private readonly List<(string Item, Action<double> Add)> _unpriced = [];
+
+    private void AddOneTimeTask(OneTimeTask task, IEnumerable<ItemQuantity> costs, IEnumerable<ItemQuantity> rewards)
+    {
+        _run.OneTimeTasks.Add(task);
+        foreach (var cost in costs) _unpriced.Add((cost.Item.Name, price => task.CostSeconds += price * cost.Quantity));
+        foreach (var reward in rewards) _unpriced.Add((reward.Item.Name, price => task.RewardSeconds += price * reward.Quantity));
+        SettlePrices();
+    }
+
+    private void SettlePrices() => _unpriced.RemoveAll(u =>
+    {
+        // Zero is the price of leftovers, not of anything that can be gathered.
+        if (_prices[u.Item].Seconds is not (> 0 and < double.PositiveInfinity)) return false;
+        u.Add(_prices[u.Item].Seconds);
+        return true;
+    });
 
     private List<Goal> GetGoals()
     {

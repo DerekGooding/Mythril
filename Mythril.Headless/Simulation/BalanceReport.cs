@@ -19,8 +19,7 @@ public sealed class BalanceReport(GameContent content)
         text.AppendLine();
         text.AppendLine($"- End quest finished after {Minutes(Run.EndSeconds)} minutes");
         text.AppendLine($"- Every quest and ability done after {Minutes(Run.EverythingSeconds)} minutes");
-        var active = Run.Totals.Values.Where(t => t.IsOneTime).Sum(t => t.WorkerSeconds) / Run.Totals.Values.Sum(t => t.WorkerSeconds);
-        text.AppendLine($"- {active:P0} of the work was one-time quests and research; the rest was repeatable or travel");
+        text.AppendLine($"- {Run.OneTimeShare:P0} of the work was one-time quests and research; the rest was repeatable or travel");
         text.AppendLine($"- The player made {Run.Actions.Count(a => a is { IsRepeat: false })} choices, not counting repeats");
         if (Run.Unfinished.Count > 0) text.AppendLine($"- **Never finished:** {string.Join(", ", Run.Unfinished)}");
         text.AppendLine($"- Unlimited loop: {(UnlimitedLoop.Count > 0 ? $"**{string.Join(" + ", UnlimitedLoop)}**" : "none")}");
