@@ -32,6 +32,8 @@ In `Mythril.Blazor/wwwroot/assets/story`, the still pictures of the acts:
 | --- | --- |
 | `the_quiet_forge_opening.png` | SDXL, reduced to the game's palette |
 | `the_quiet_forge_closing.png` | SDXL, turned to night and given its fire by us |
+| `four_notes_opening.png` | SDXL, with a sky of dusk by us, reduced to the game's palette |
+| `four_notes_closing.png` | SDXL, recoloured by us, with the four notes in the door drawn by hand |
 
 In `Mythril.Blazor/wwwroot/assets/sprites`:
 
