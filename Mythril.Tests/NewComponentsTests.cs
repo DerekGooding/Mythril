@@ -68,7 +68,7 @@ public class NewComponentsTests : BunitTestBase
     }
 
     [TestMethod]
-    public void CharacterProgressBars_RendersProgressWidth()
+    public void CharacterProgressBars_ScalesWithProgress()
     {
         var hero = ResourceManager.Characters[0];
         var prologue = Content.Quests.All.First(q => q.Name == SandboxContent.Prologue);
@@ -79,6 +79,6 @@ public class NewComponentsTests : BunitTestBase
             .Add(x => x.QuestProgresses, [progress]));
 
         var bar = cut.Find(".progress-bar");
-        Assert.Contains("width: 50%", bar.GetAttribute("style")!);
+        Assert.Contains("scaleX(0.5)", bar.GetAttribute("style")!);
     }
 }

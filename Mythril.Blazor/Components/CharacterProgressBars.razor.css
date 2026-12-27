@@ -22,5 +22,8 @@
 .character-card-progress .progress-bar {
     height: 100%;
     background-color: var(--secondary-color, #00adb5);
-    transition: width 0.1s linear;
+    /* Scaling redraws the bar without a layout, which changing its width would need. */
+    width: 100%;
+    transform-origin: left;
+    transition: transform 0.1s linear;
 }
