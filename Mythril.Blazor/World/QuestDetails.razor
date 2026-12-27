@@ -52,9 +52,9 @@
     {
         <small class="unlocks" data-testid="quest-unlocks">✨ Opens a new @Unlocks</small>
     }
-    @foreach (var junction in ViewModel.Junctions.GetAffectedJunctions(Quest.Requirements))
+    @foreach (var spent in Resources.DescribeSpentSpells(Quest))
     {
-        <small @key="(junction.Character.Name, junction.Stat.Name)" class="missing">Spends @junction.Magic.Name, which raises @(Resources.GetHeroName(junction.Character))'s @junction.Stat.Name</small>
+        <small @key="spent" class="missing" data-testid="quest-spends">@spent</small>
     }
 </span>
 

@@ -74,6 +74,21 @@ public partial class ResourceManager
         return slot;
     }
 
+    private static IEnumerable<ItemQuantity> GetCosts(IGameTask item) => item switch
+    {
+        QuestData quest => quest.Requirements ?? [],
+        CadenceUnlock unlock => unlock.Requirements ?? [],
+        RefinementData refinement => [new ItemQuantity(refinement.InputItem, refinement.Recipe.InputQuantity), .. refinement.Recipe.AdditionalInputs ?? []],
+        _ => []
+    };
+
+    /// <summary>For each spell the task spends that heroes have equipped, whose stats it raises now.</summary>
+    public IReadOnlyList<string> DescribeSpentSpells(IGameTask item) =>
+    [
+        .. JunctionManager.GetAffectedJunctions(GetCosts(item)).GroupBy(j => j.Magic.Name)
+            .Select(spell => $"Spends {spell.Key}, which raises {string.Join(" and ", spell.Select(j => $"{GetHeroName(j.Character)}'s {j.Stat.Name}"))}")
+    ];
+
     private bool SpendsSpellsOf(QuestData quest, Character character) =>
         JunctionManager.GetAffectedJunctions(quest.Requirements).Any(j => j.Character.Name == character.Name);
 
@@ -176,6 +191,10 @@ public partial class ResourceManager
 
     public void PayCosts(IGameTask item)
     {
+        // Spending a spell weakens every hero who has it equipped, but not for what they have already started.
+        var weakened = JunctionManager.GetAffectedJunctions(GetCosts(item)).Select(j => j.Character.Name).ToHashSet();
+        if (weakened.Count > 0) _gameStore.Dispatch(new KeepRequirementsAction(weakened));
+
         if (item is QuestData { Type: QuestType.Surge }) _gameStore.Dispatch(new SpendSurgeAction(item.Name, 1));
         if (item is QuestData quest && quest.Requirements != null)
         {

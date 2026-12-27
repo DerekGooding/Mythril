@@ -2,8 +2,8 @@ using Mythril.Data;
 
 namespace Mythril.Headless.Simulation;
 
-// Deciding who carries which cadence and spell. The first hero gets the best of everything, because one strong hero
-// passes the stat requirements soonest; the others share what is left.
+// Deciding who carries which cadence and spell. The first hero gets the best cadences, because one strong hero passes the
+// stat requirements soonest; the others share what is left. Spells are for everyone.
 public sealed partial class PartySimulator
 {
     private readonly HashSet<string> _wantsChange = [];
@@ -24,33 +24,19 @@ public sealed partial class PartySimulator
         _wantsChange.Clear();
         AssignCadences();
 
-        var free = _content.Items.All.Where(i => i.ItemType == ItemType.Spell).ToList();
-        foreach (var hero in _heroes.Where(IsLocked))
-            free.RemoveAll(s => _junctions.GetSpellOwner(s.Name)?.Character.Name == hero.Name);
-
-        var plannable = _content.Items.All.Where(i => i.ItemType == ItemType.Spell && PotentialQuantity(i) > 0).ToList();
+        var spells = _content.Items.All.Where(i => i.ItemType == ItemType.Spell).ToList();
+        var plannable = spells.Where(s => PotentialQuantity(s) > 0).ToList();
         _wantedSpells = [];
         foreach (var hero in _heroes)
         {
             var stats = GetJunctionableStats(hero);
-            foreach (var spell in ChooseSpells(stats, plannable, PotentialQuantity, null).Values.ToList())
-            {
-                plannable.Remove(spell);
-                _wantedSpells.Add(spell);
-            }
+            _wantedSpells = [.. _wantedSpells.Union(ChooseSpells(stats, plannable, PotentialQuantity, null).Values)];
 
             var role = _party?.Roles.FirstOrDefault(r => r.Hero.Name == hero.Name);
             var gate = role is not null ? new Dictionary<string, int> { [role.Stat] = role.Required }
                 : _focus != null && hero.Name == _heroes[0].Name ? GetGate(_focus, hero) : null;
             var held = _junctions.Junctions.Where(j => j.Character.Name == hero.Name).ToDictionary(j => j.Stat.Name, j => j.Magic);
-            List<Item> options = IsLocked(hero) ? [.. free, .. held.Values] : [.. free];
-
-            // What another hero needs for a party quest is given up, as soon as the work it is used for ends.
-            bool IsPromised(Item spell) => _party?.Roles.Any(r => r.Hero.Name != hero.Name && r.Spell == spell) == true;
-            options.RemoveAll(IsPromised);
-            if (IsLocked(hero) && held.Values.Any(IsPromised)) _wantsChange.Add(hero.Name);
-            foreach (var stat in held.Keys.Where(k => IsPromised(held[k])).ToList()) held.Remove(stat);
-            var chosen = ChooseSpells(stats, options, Game.Inventory.GetQuantity, gate);
+            var chosen = ChooseSpells(stats, spells, Game.Inventory.GetQuantity, gate);
             if (Worth(chosen, gate) > Worth(held, gate) + 5)
             {
                 if (IsLocked(hero))
@@ -65,10 +51,8 @@ public sealed partial class PartySimulator
                         _junctions.JunctionMagic(hero, target, spell, Game.UnlockedAbilities);
                         _run.Actions.Add(new PlayerAction(Now, hero, Stat: target, Spell: spell));
                     }
-                    held = chosen;
                 }
             }
-            free.RemoveAll(held.Values.Contains);
         }
         ForgetCancelledTasks();
     }

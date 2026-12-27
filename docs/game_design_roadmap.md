@@ -14,7 +14,7 @@ Work on one item at a time, and agree a plan with the owner before starting it. 
 ## Progress Tracker
 
 ### I. Game Design (Core Trade-Offs & Tactical Tension)
-- [x] **1. FF8 "Spend-to-Weaken" Spell Consumption & Exclusive Spell Allocation** *(Completed 2026-12-11)*
+- [x] **1. FF8 "Spend-to-Weaken" Spell Consumption & Exclusive Spell Allocation** *(Completed 2026-12-11; since 2026-12-27 heroes can share a spell)*
 - [x] **2. Spatial Party Presence, Travel Time & Mobility Cadence Abilities**
 - [x] **3. Location-Wide Cadence Auras & Co-Location Synergies**
 
@@ -49,11 +49,11 @@ Work on one item at a time, and agree a plan with the owner before starting it. 
 ### I. Game Design (Core Trade-Offs & Tactical Tension)
 
 #### 1. FF8 "Spend-to-Weaken" Spell Consumption & Exclusive Spell Allocation
-- **Concept**: Each spell stack can be junctioned to **at most one character-stat slot globally** (true FF8 exclusivity). Assigning an already-junctioned spell steals/swaps it from its previous owner. Simultaneously, introduce high-reward mid/late-game quests and Tier 2 syntheses that **consume spells directly**, temporarily reducing any character's stat junctioned to that spell until replenished.
-- **Design Goal**: Eliminate zero-opportunity-cost global spell sharing; create authentic mid-game buildcrafting tension between stockpiling magic for peak stats vs. spending magic to progress.
+- **Concept**: Each hero can junction a spell to **at most one of their own stats**; moving it takes it off the old one. Heroes can share a spell, by the owner's ruling of 2026-12-27, which replaced the first version where only one hero could have it. Simultaneously, introduce high-reward mid/late-game quests and Tier 2 syntheses that **consume spells directly**, temporarily reducing any character's stat junctioned to that spell until replenished.
+- **Design Goal**: Create authentic mid-game buildcrafting tension between stockpiling magic for peak stats vs. spending magic to progress.
 - **Architecture & Simulation Hooks**:
-  - Update `GameStateStore_Reducer` (`JunctionMagicAction`) to enforce global spell uniqueness.
-  - Update `JunctionManager` + UI drag preview to show when a spell will be stolen from another character.
+  - Update `GameStateStore_Reducer` (`JunctionMagicAction`) to enforce one stat per hero for each spell.
+  - Update `JunctionManager` + UI drag preview to show what the hero's old stat loses.
   - Update `LatticeSimulator_Stats` and `RoutedSimulator` to model party-wide spell contention.
 
 #### 2. Spatial Party Presence, Travel Time & Mobility Cadence Abilities

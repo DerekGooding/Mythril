@@ -76,25 +76,29 @@ public class JunctionPreviewTests : BunitTestBase
     }
 
     [TestMethod]
-    public void SpellFromAnotherHero_ReplacesTheOneThere()
+    public void SpellOfAnotherHero_IsSharedAndCostsThemNothing()
     {
         Junction(_other, _strength, _fire);
         Junction(_hero, _strength, _ice);
+        var before = JunctionManager.GetStatValue(_other, _strength.Name);
+
+        Assert.IsNull(JunctionManager.GetPredictedLoss(_hero, _fire));
         AssertPreviewComesTrue(15, _strength, _fire);
+        Assert.AreEqual(before, JunctionManager.GetStatValue(_other, _strength.Name));
     }
 
     [TestMethod]
     public void SpellFromAnotherStat_ShowsWhatThatStatLoses()
     {
-        Assert.IsNull(JunctionManager.GetPredictedLoss(_fire));
-        Junction(_other, _strength, _fire);
-        var before = JunctionManager.GetStatValue(_other, _strength.Name);
-
-        var loss = JunctionManager.GetPredictedLoss(_fire)!.Value;
+        Assert.IsNull(JunctionManager.GetPredictedLoss(_hero, _fire));
         Junction(_hero, _strength, _fire);
+        var before = JunctionManager.GetStatValue(_hero, _strength.Name);
 
-        Assert.AreEqual((_other.Name, _strength.Name, -30), (loss.From.Character.Name, loss.From.Stat.Name, loss.Delta));
-        Assert.AreEqual(-30, JunctionManager.GetStatValue(_other, _strength.Name) - before);
+        var loss = JunctionManager.GetPredictedLoss(_hero, _fire)!.Value;
+        Junction(_hero, _vitality, _fire);
+
+        Assert.AreEqual((_hero.Name, _strength.Name, -30), (loss.From.Character.Name, loss.From.Stat.Name, loss.Delta));
+        Assert.AreEqual(-30, JunctionManager.GetStatValue(_hero, _strength.Name) - before);
     }
 
     [TestMethod]
@@ -115,7 +119,7 @@ public class JunctionPreviewTests : BunitTestBase
     public void DraggingAJunctionedSpell_ShowsThePreview()
     {
         Junction(_hero, _vitality, _fire);
-        DragDropService.Data = JunctionManager.GetSpellOwner(_fire.Name);
+        DragDropService.Data = JunctionManager.FindJunction(_hero, _fire.Name);
         DragDropService.SetHoveredTarget(_hero, _strength);
 
         var cut = RenderComponent<CharacterDisplay>(p => p.Add(c => c.Character, _hero));

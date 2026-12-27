@@ -247,7 +247,7 @@ public sealed class DashboardViewModel(
         var previous = junctionManager.JunctionMagic(character, new Stat(statName, ""), magic, resourceManager.UnlockedAbilities);
         snackbarService.Show(previous is null
             ? $"{NameOf(character)} junctioned {magic.Name} to {statName}"
-            : $"Moved {magic.Name} from {NameOf(previous.Character)} ({previous.Stat.Name}) to {NameOf(character)} ({statName})");
+            : $"{NameOf(character)} moved {magic.Name} from {previous.Stat.Name} to {statName}");
         OnSound?.Invoke(GameSound.Equip);
         NotifyChanged();
     }

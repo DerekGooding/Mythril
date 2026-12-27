@@ -224,7 +224,7 @@ This gives four chains:
 
 ### New spells
 
-Each spell can only be on one stat of one hero, and three heroes have 15 stats to fill. The game has 13 spells today. These six give the last heroes something to equip, without raising the 255 limit.
+Each hero can put a spell on only one of their five stats. The game has 13 spells today. These six give the heroes more to choose from, without raising the 255 limit.
 
 | Spell | At 100 | Made with |
 |---|---|---|

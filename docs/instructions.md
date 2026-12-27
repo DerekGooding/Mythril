@@ -61,8 +61,8 @@ There are no levels and no equipment. Heroes get stronger through the magic you 
 
 Good to know:
 
-- The more you own of a spell, the more it adds. If you spend it, the stat drops until you make more.
-- Each spell can be on one stat of one hero. Put it somewhere else and it leaves the old place.
+- The more you own of a spell, the more it adds. If you spend it, the stat drops for every hero who has it, until you make more.
+- Heroes can share a spell, so two of them can be strong with the same Fire. Each hero can put it on only one of their own stats.
 - Spells suit different stats. Fire is good for Strength, and Ice for Magic.
 - If you unequip a cadence, the hero loses the junctions it allowed.
 - **Junction: remove** in the hero's panel clears a stat.

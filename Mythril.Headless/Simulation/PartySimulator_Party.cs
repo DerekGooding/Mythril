@@ -58,9 +58,9 @@ public sealed partial class PartySimulator
         var best = (
             from a in options[0]
             from b in options[1]
-            where a.Cadence != b.Cadence && a.Spell != b.Spell
+            where a.Cadence != b.Cadence
             from c in options[2]
-            where c.Cadence != a.Cadence && c.Cadence != b.Cadence && c.Spell != a.Spell && c.Spell != b.Spell
+            where c.Cadence != a.Cadence && c.Cadence != b.Cadence
             select new[] { a, b, c }).MinBy(o => o.Sum(r => r.Cost));
         if (best is null) return null;
 
