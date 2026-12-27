@@ -3,6 +3,17 @@
 The owner's rulings on game design. Newer entries win over older ones.
 
 ---
+## [2026-12-27] New panels and the full map
+
+The owner approved both mock-ups.
+
+- **Panels**: All panels, buttons and the bottom bar get the pixel frames, colours and icons of the map. Heroes appear as pixel portraits in their outfit.
+- **Fonts**: Names, buttons and numbers use Jersey 10. Sentences use Ark Pixel, a thin pixel font.
+- **Full map**: One connected world shows every place with its own landmark and road. The view follows the chosen hero, and the player can drag it. This replaces the map with only the Village and Greenwood Forest.
+- **Finding heroes**: A hero who is off screen gets a marker at the edge. An overview shows the whole known world, on a phone too without dragging.
+- **Undiscovered places**: Hidden in mist, without names or outlines.
+
+---
 ## [2026-12-27] Progression plan approved
 
 The owner approved all eight recommendations of the progression review. Where they differ from older rulings, these win.
