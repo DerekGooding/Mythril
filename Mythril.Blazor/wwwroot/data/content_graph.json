@@ -5588,29 +5588,19 @@
         ],
         "props": [
           {
-            "name": "shelf",
-            "x": -34,
-            "y": -2
-          },
-          {
-            "name": "index",
+            "name": "library",
             "x": 0,
-            "y": -4
-          },
-          {
-            "name": "shelf",
-            "x": 34,
-            "y": -2
+            "y": 0
           },
           {
             "name": "books",
-            "x": 62,
+            "x": 50,
             "y": 4
           },
           {
             "name": "lectern",
-            "x": -60,
-            "y": 4
+            "x": -52,
+            "y": 6
           }
         ]
       }
@@ -6065,18 +6055,13 @@
         ],
         "props": [
           {
-            "name": "flue",
-            "x": -38,
+            "name": "foundry",
+            "x": -6,
             "y": -2
           },
           {
-            "name": "forge",
-            "x": 0,
-            "y": 0
-          },
-          {
             "name": "crucible",
-            "x": 36,
+            "x": 42,
             "y": 2
           }
         ]
