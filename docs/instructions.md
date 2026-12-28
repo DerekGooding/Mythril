@@ -11,9 +11,11 @@ You can rename the heroes when the game starts, or later in each hero's panel.
 3. Open **Cadences** and equip one on each hero.
 4. Give repeatable quests to heroes who have nothing to do, and spend what they bring home on new abilities.
 
+Not sure what to do next? Open **Locations** and tap **What is left to do**.
+
 ## The map
 
-- **Tap a place** to see its quests and watch the heroes who are there. **Locations** lists every place you have found.
+- **Tap a place** to see its quests and watch the heroes who are there. **Locations** lists every place you have found, including those with nothing to do now.
 - **Drag the map** to look around. It follows the hero you tapped last. Mist lies over places you haven't found, and it lifts when one opens.
 - **Heroes out of view** have a marker at the edge of the screen. Tap it to go to them.
 - **The map button** in the corner shows all the land you know at once. Tap a place or a hero there, or tap the button again to go back. It appears once the land is larger than your screen.
@@ -36,9 +38,15 @@ The five stats are Strength, Vitality, Magic, Speed and Spirit. Every hero start
 
 Cancel a task in the hero's panel and you get back everything it cost.
 
+### What is left to do
+
+**Goals**, in the **Journal**, lists every quest that is done once, with its place and what it needs. Those you can start now come first.
+
+Tap an item that is missing to see which quests and recipes give it, and tap one of them to go there. In the **Inventory**, pick an item and tap **Where from?** for the same.
+
 ### Pins
 
-Tap the pin on a quest, or on an ability in Cadences, to keep what it needs in sight. The list stays at the bottom of the screen and ticks off each item and stat as you get it. When nothing is missing, the game tells you.
+Tap the pin on a quest, in its place or in **Goals**, or on an ability in Cadences, to keep what it needs in sight. The list stays at the bottom of the screen and ticks off each item and stat as you get it. When nothing is missing, the game tells you.
 
 - Tap a name in the list to go to where you can start it.
 - You can pin three things. A pin goes away when its quest or ability is done, or when you tap its ×.
@@ -58,6 +66,7 @@ A cadence is a job. Most come from quests. A few appear when one hero's stats ar
 
 - **Equip** a cadence to let a hero use its abilities. A hero can have several, but each cadence can be with only one hero at a time.
 - **Research** its abilities with the items they cost. Any free hero can do the research, but only the hero with the cadence equipped can use the ability.
+- An ability called **???** costs something you haven't found yet. Once you have found all of it, you can read what it does.
 - The newest of a hero's cadences decides their outfit.
 
 ## The Workshop
@@ -76,6 +85,7 @@ Good to know:
 - The more you own of a spell, the more it adds. If you spend it, the stat drops until you make more.
 - Each spell can be on one stat of one hero. Put it somewhere else and it leaves the old place.
 - Spells suit different stats. Fire is good for Strength, and Ice for Magic.
+- A stat with a lock can't take magic yet. Tap it to see what opens it.
 - If you unequip a cadence, the hero loses the junctions it allowed.
 - **Junction: remove** in the hero's panel clears a stat.
 - You can carry 30 of each spell at first. The Magic Pocket abilities raise that to 60 and then 100.
@@ -91,7 +101,7 @@ Good to know:
 
 ## The story
 
-Finishing a one-time quest tells you a little more about the Great Forge. The **Journal**, in the **Menu**, keeps all of it, newest first.
+Finishing a one-time quest tells you a little more about the Great Forge. **Story**, in the **Journal**, keeps all of it, newest first. The Journal is in the **Menu**.
 
 ## Sound
 

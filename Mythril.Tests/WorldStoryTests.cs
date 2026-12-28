@@ -39,6 +39,7 @@ public class WorldStoryTests : BunitTestBase
 
         screen.Find(Id("world-open-menu")).Click();
         screen.Find(Id("world-journal")).Click();
+        screen.Find(Id("journal-story")).Click();
         Assert.Contains("It begins.", screen.Find(Id("journal")).TextContent);
         Assert.AreEqual("Journal", screen.Find("h2").TextContent);
     }

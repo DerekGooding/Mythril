@@ -439,6 +439,7 @@ canvas {
         margin: 0;
         overflow: hidden;
         font-size: 1.05rem;
+        line-height: 1.5;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -550,11 +551,14 @@ canvas {
     font-size: 0.8rem;
 }
 
+/* Room for two lines, such as "Idle in Forgotten Mines" on a phone. */
 .world-party small {
-    font-size: 0.7rem;
-    white-space: nowrap;
+    display: -webkit-box;
     overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 0.7rem;
+    line-height: 1.15;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .world-list {

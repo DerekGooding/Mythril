@@ -142,13 +142,27 @@ public sealed partial class WorldScreen : IAsyncDisposable
         else if (ViewModel.Resources.UsableLocations.FirstOrDefault(l => l.Quests.Any(q => q.Name == goal.Name)) is { Name: { } location }) OpenLocation(location);
     }
 
+    private void OpenJournal() =>
+        Show(WorldTrail.Open(_trail, new(WorldPanel.Journal, ViewModel.Resources.HasUnseenStory ? JournalPanel.Story : JournalPanel.Goals)));
+
+    private void OpenGoals() => Show([new(WorldPanel.Menu), new(WorldPanel.Journal, JournalPanel.Goals)]);
+
+    private void OpenItem(string item) => Show(WorldTrail.Open(_trail, new(WorldPanel.Item, item)));
+
+    /// <summary>Goes to where the player can get an item.</summary>
+    private void OpenSource(ItemSource source)
+    {
+        if (source.Task is QuestData) OpenLocation(source.Place);
+        else Show([new(source.IsKnown ? WorldPanel.Workshop : WorldPanel.Cadences)]);
+    }
+
     private void Open(WorldPanel panel) => Show(WorldTrail.Open(_trail, new(panel)));
 
     private void Show(IReadOnlyList<WorldView> trail)
     {
         _pick.Clear();
         _trail = trail;
-        if (_panel == WorldPanel.Journal) ViewModel.Resources.MarkJournalSeen();
+        if (_trail is [.., { Panel: WorldPanel.Journal, Name: JournalPanel.Story }]) ViewModel.Resources.MarkJournalSeen();
         ViewModel.SelectTab(_panel switch { WorldPanel.Cadences => "cadence", WorldPanel.Workshop => "workshop", _ => "hand" });
         Update();
     }
@@ -170,10 +184,10 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private void HandleChanged() => _ = InvokeAsync(async () =>
     {
         var isDue = Stopwatch.GetElapsedTime(_lastSent) >= _resyncInterval;
-        // The panel of a working hero shows the progress of their tasks, the menu shows the play time, and a location when
-        // the next charge of a surge quest is back.
+        // The panel of a working hero shows the progress of their tasks, the menu shows the play time, and a location how long
+        // its tasks still take and when the next charge of a surge quest is back.
         var showsProgress = _panel == WorldPanel.Menu
-            || (_panel == WorldPanel.Location && !Store.State.SurgeRecharge.IsEmpty)
+            || (_panel == WorldPanel.Location && (!Store.State.SurgeRecharge.IsEmpty || Quests.Any(q => WorkersOn(q).Count > 0)))
             || (_panel == WorldPanel.Hero && ViewModel.Resources.ActiveQuests.Any(t => t.Character.Name == _hero));
         if (Refresh() || (isDue && showsProgress)) StateHasChanged();
         else if (isDue) await SendAsync();

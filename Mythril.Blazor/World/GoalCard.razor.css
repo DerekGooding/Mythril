@@ -1,0 +1,80 @@
+/* The frame and the font of the notices, at the size of the pins. */
+.goal {
+    --line: #6b6b8a;
+    margin: 0 4px 12px;
+    padding: 2px 4px 6px 10px;
+    background: #1c1a29;
+    box-shadow: 0 -2px var(--line), 0 2px var(--line), -2px 0 var(--line), 2px 0 var(--line),
+        0 -4px #0c0b12, 0 4px #0c0b12, -4px 0 #0c0b12, 4px 0 #0c0b12,
+        -2px -2px #0c0b12, 2px 2px #0c0b12, -2px 2px #0c0b12, 2px -2px #0c0b12;
+    color: #cfcfe0;
+    font: 18.667px / 1 "Jersey 10", monospace;
+}
+
+    .goal.ready {
+        --line: #a8c983;
+    }
+
+.head {
+    display: flex;
+}
+
+    .head button {
+        flex: 1;
+        min-width: 0;
+    }
+
+button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+    button:focus-visible {
+        outline: 2px solid #ffd166;
+    }
+
+strong {
+    display: block;
+    color: #d49b38;
+    font-weight: 400;
+}
+
+.ready .place {
+    color: #a8c983;
+}
+
+.goal ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+    .goal ul li,
+    .goal ul button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+    }
+
+    .goal ul button {
+        color: #f2f0e6;
+    }
+
+.met {
+    color: #a8c983;
+}
+
+@media (hover: hover) {
+    button:hover {
+        color: #ffd166;
+    }
+}

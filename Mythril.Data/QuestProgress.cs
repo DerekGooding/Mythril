@@ -12,6 +12,8 @@ public record QuestProgress(IGameTask Item, string Description, int DurationSeco
     public bool IsRepeat { get; init; }
 
     public double Progress => DurationSeconds > 0 ? Math.Clamp(SecondsElapsed / DurationSeconds, 0, 1) : 1;
+    public int SecondsLeft => (int)Math.Ceiling(Math.Max(0, DurationSeconds - SecondsElapsed));
+
     /// <summary>
     /// The quest was paid with spells the hero had equipped, so losing their stats doesn't end this run.
     /// </summary>

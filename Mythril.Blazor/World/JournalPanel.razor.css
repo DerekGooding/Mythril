@@ -17,3 +17,14 @@ p {
     margin: 0.35rem 0 0;
     font-size: 0.9rem;
 }
+
+.tabs {
+    display: flex;
+    gap: 8px;
+}
+
+ul {
+    margin: 0;
+    padding: 4px 0 0;
+    list-style: none;
+}
