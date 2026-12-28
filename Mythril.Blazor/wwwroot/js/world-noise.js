@@ -14,6 +14,12 @@ export function waves(area, length) {
     const { left, top, width, height } = area;
     const from = Math.floor(left / length), columns = Math.ceil((left + width) / length) - from + 1;
     const out = new Float32Array(width * height);
+    const cells = new Int32Array(width), parts = new Float32Array(width);
+    for (let i = 0; i < width; i++) {
+        const across = (left + i) / length, cell = Math.floor(across);
+        cells[i] = cell - from;
+        parts[i] = smooth(across - cell);
+    }
     let row = null, above, below;
     for (let j = 0; j < height; j++) {
         const at = (top + j) / length, cell = Math.floor(at), down = smooth(at - cell);
@@ -23,9 +29,11 @@ export function waves(area, length) {
             above = read(cell);
             below = read(cell + 1);
         }
-        for (let i = 0; i < width; i++) {
-            const across = (left + i) / length, c = Math.floor(across), u = smooth(across - c), k = c - from;
-            out[j * width + i] = (above[k] * (1 - u) + above[k + 1] * u) * (1 - down) + (below[k] * (1 - u) + below[k + 1] * u) * down;
+        // One line of numbers between the rows above and below, and then between its columns.
+        const line = above.map((n, i) => n * (1 - down) + below[i] * down);
+        for (let i = 0, k = j * width; i < width; i++, k++) {
+            const c = cells[i], n = line[c];
+            out[k] = n + (line[c + 1] - n) * parts[i];
         }
     }
     return out;

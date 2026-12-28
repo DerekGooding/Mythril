@@ -3,7 +3,7 @@
 
 import * as art from './world-art.js';
 import { doorOf, pathsTo, placeOf } from './world-map.js';
-import { noise, waves } from './world-noise.js';
+import { noise, waveAt, waves } from './world-noise.js';
 import { colour, drawStandIn, hasStandIn } from './world-standins.js';
 
 // How far the edge of a road wanders from its straight line, in art pixels, over 16 of them.
@@ -31,6 +31,8 @@ const EARTHY = ['#a66a4b', '#d19a6e', '#754634'];
 const ON_SAND = ['#a66a4b', '#754634', '#754634'];
 const IN_THE_NORTH = ['#5a586e', '#8a8aa8', '#2e2b42'];
 
+const STRIP = 32; // How many lines of the ground are painted in one step.
+
 const wrap = n => n & 15;
 
 function landAt(x, y, bend) {
@@ -38,42 +40,63 @@ function landAt(x, y, bend) {
     if (y + bend * 0.8 < NORTH) return x > 235 ? ASH : GREY;
     y += bend;
     if (x < 118 && y > 300 && y < 440) return DARK;
-    if (x > 432 && y > 486) return SAND;
+    if (x > 432 && y > (x > 570 ? 462 : 486)) return SAND; // Further north around the Hidden Oasis.
     if (x > 440) return y < 300 ? SNOW : ROCK;
     return y < 268 && x > 220 ? ROCK : MEADOW;
 }
 
 const riverAt = y => RIVER.x + Math.round(9 * Math.sin(y / 31) + 4 * Math.sin(y / 11));
 
-function isWet(x, y, bend, pools) {
-    if (y > RIVER.top && y < RIVER.bottom && Math.abs(x - riverAt(y)) <= 8 + (y - RIVER.top) / 90) return true;
+function isWet(x, y, bend, river, pools) {
+    if (y > RIVER.top && y < RIVER.bottom && Math.abs(x - river) <= 8 + (y - RIVER.top) / 90) return true;
     if (y + bend > 700 || y + bend > 646 && x + bend < 548 || y + bend < 38 && x + bend > 400) return true;
-    return pools.some(([left, top]) => (x - left) ** 2 / 900 + (y - top) ** 2 / 90 < 1);
+    for (const [left, top] of pools) if ((x - left) ** 2 / 900 + (y - top) ** 2 / 90 < 1) return true;
+    return false;
+}
+
+// How far the borders between the lands and those of the water wander, from two waves.
+const [WIDE, FINE, SHORE, RIPPLE] = [37, 9, 29, 7];
+const landBend = (wide, fine) => (wide - 0.5) * 44 + (fine - 0.5) * 10;
+const waterBend = (shore, ripple) => (shore - 0.5) * 26 + (ripple - 0.5) * 6;
+
+const poolsOf = names => names.map(placeOf).flatMap(({ at, props }) => props.filter(p => p.name === 'pool').map(p => [at[0] + p.x, at[1] + p.y]));
+
+const landOf = (x, y) => landAt(x, y, landBend(waveAt(x, y, WIDE), waveAt(x, y, FINE)));
+
+const isWater = (x, y, pools) => isWet(x, y, waterBend(waveAt(x, y, SHORE), waveAt(x, y, RIPPLE)), riverAt(y), pools);
+
+/** The roads, and boards where a hero would stand or walk in the water. */
+function waysTo(names, pools) {
+    const piers = names.map(placeOf).flatMap(place => {
+        const wet = place.spots.filter(([x, y]) => isWater(x, y, pools));
+        if (!wet.length) return [];
+        const [end, road] = doorOf(place), xs = [end, ...wet.map(([x]) => x)];
+        const left = Math.min(...xs) - 14;
+        return [[left, road - 11, Math.max(...xs) + 14 - left, 24], ...wet.map(([x, y]) => [x - 14, y - 7, 28, road - y])];
+    });
+    return [...pathsTo(names), ...piers];
 }
 
 /** The kind of land, and of ground, of every pixel. */
-function survey(area, names) {
+function survey(area, ways, pools) {
     const { left, top, width, height } = area;
-    const [wide, fine, shore, ripple] = [37, 9, 29, 7].map(length => waves(area, length));
-    const pools = names.map(placeOf).flatMap(({ at, props }) => props.filter(p => p.name === 'pool').map(p => [at[0] + p.x, at[1] + p.y]));
+    const [wide, fine, shore, ripple] = [WIDE, FINE, SHORE, RIPPLE].map(length => waves(area, length));
     const lands = new Uint8Array(width * height), kinds = new Uint8Array(width * height);
     for (let j = 0, i = 0; j < height; j++) {
+        const river = riverAt(top + j);
         for (let x = left; x < left + width; x++, i++) {
-            lands[i] = landAt(x, top + j, (wide[i] - 0.5) * 44 + (fine[i] - 0.5) * 10);
-            if (isWet(x, top + j, (shore[i] - 0.5) * 26 + (ripple[i] - 0.5) * 6, pools)) kinds[i] = WATER;
+            lands[i] = landAt(x, top + j, landBend(wide[i], fine[i]));
+            if (isWet(x, top + j, waterBend(shore[i], ripple[i]), river, pools)) kinds[i] = WATER;
         }
     }
     const before = kinds.slice();
-    const isWater = (x, y) => before[(y - top) * width + x - left] === WATER;
-    // Nobody stands in the water.
-    const piers = names.map(placeOf).flatMap(place => place.spots.filter(([x, y]) => isWater(x, y)).map(([x, y]) => [x - 14, y - 7, 28, doorOf(place)[1] - y]));
-    for (const [x, y, w, h] of [...pathsTo(names), ...piers]) {
+    for (const [x, y, w, h] of ways) {
         for (let j = Math.max(0, y - top - 1); j <= Math.min(height - 1, y - top + h); j++) {
             for (let i = Math.max(0, x - left - 1); i <= Math.min(width - 1, x - left + w); i++) {
                 const px = left + i, py = top + j, across = px + WOBBLE[wrap(py)], down = py + WOBBLE[wrap(px)];
                 if (across < x || across >= x + w || down < y || down >= y + h) continue;
                 // A bridge is a little longer than the river is wide at any point.
-                const isBridge = isWater(px, py) || py > RIVER.top && py < RIVER.bottom && Math.abs(px - RIVER.x) < 24;
+                const isBridge = before[j * width + i] === WATER || py > RIVER.top && py < RIVER.bottom && Math.abs(px - RIVER.x) < 24;
                 kinds[j * width + i] = isBridge ? BRIDGE : PATH;
             }
         }
@@ -113,15 +136,16 @@ function paintGround(area, { lands, kinds }) {
             const kind = kinds[i], land = lands[i], x = left + k, at = wrap(y) << 4 | wrap(x);
             const west = k ? kinds[i - 1] : kind, east = k < width - 1 ? kinds[i + 1] : kind;
             const north = j ? kinds[i - width] : kind, south = j < height - 1 ? kinds[i + width] : kind;
+            const isEdge = west !== kind || east !== kind || north !== kind || south !== kind;
             const isBy = other => west === other || east === other || north === other || south === other;
             if (kind === BRIDGE) {
-                const isRail = [north, south].some(k => k === WATER || k === EARTH);
+                const isRail = north === WATER || north === EARTH || south === WATER || south === EARTH;
                 out[i] = isRail ? rail : bridge[(4 + (y & 7)) << 4 | wrap(x)];
             } else if (kind === PATH) {
-                out[i] = isBy(EARTH) ? (isNorth ? pathEdgeNorth : pathEdge) : (isNorth ? pathNorth : land === SAND ? pathOnSand : path)[at];
+                out[i] = isEdge && isBy(EARTH) ? (isNorth ? pathEdgeNorth : pathEdge) : (isNorth ? pathNorth : land === SAND ? pathOnSand : path)[at];
             } else if (kind === WATER) {
-                out[i] = isBy(EARTH) || isBy(BRIDGE) ? (isNorth ? bankNorth : bank) : (isNorth ? waterNorth : water)[at];
-            } else if (isBy(PATH) || isBy(WATER) || isBy(BRIDGE)) {
+                out[i] = isEdge ? (isNorth ? bankNorth : bank) : (isNorth ? waterNorth : water)[at];
+            } else if (isEdge) {
                 out[i] = edge[land];
             } else {
                 const chance = noise(x >> 4, y >> 4);
@@ -149,16 +173,15 @@ function growthOn(land, chance, x, y) {
 }
 
 /** Trees, rocks and mountains for the empty parts, always in the same places. */
-function scatter(area, { lands, kinds }, names) {
+function scatter(area, names, pools) {
     const cell = 32, { left, top, width, height } = area;
     const paths = pathsTo(names);
     const homes = names.map(placeOf);
-    const read = (list, x, y) => list[Math.max(0, Math.min(height - 1, y - top)) * width + Math.max(0, Math.min(width - 1, x - left))];
     const isFree = (x, y, w, h) => {
         const isIn = (l, t, r, b) => x + w / 2 > l && x - w / 2 < r && y > t && y - h < b;
         if (homes.some(p => isIn(p.at[0] - 84, p.label[1] - 14, p.at[0] + 84, doorOf(p)[1]))) return false;
         if (paths.some(([px, py, pw, ph]) => isIn(px - 2, py - 6, px + pw + 2, py + ph + 2))) return false;
-        for (let i = -w / 2; i <= w / 2; i += 6) if (read(kinds, Math.round(x + i), y) === WATER || read(kinds, Math.round(x + i), y - 8) === WATER) return false;
+        for (let i = -w / 2; i <= w / 2; i += 6) if (isWater(Math.round(x + i), y, pools) || isWater(Math.round(x + i), y - 8, pools)) return false;
         return true;
     };
     const props = [];
@@ -166,7 +189,7 @@ function scatter(area, { lands, kinds }, names) {
         for (let column = Math.floor(left / cell) - 1; column <= (left + width) / cell + 1; column++) {
             const chance = noise(column + 71, row + 13);
             const x = Math.round((column + noise(row, column) * 0.8) * cell), y = Math.round((row + noise(column, row + 5) * 0.8) * cell);
-            const land = read(lands, x, y);
+            const land = landOf(x, y);
             if (land === ROCK || land === SNOW) {
                 const w = 44 + Math.round(noise(column, row) * 44), h = Math.round(w * 0.74);
                 if (chance < 0.62 && isFree(x, y, w, h)) props.push({ name: land === SNOW ? 'snowpeak' : 'peak', x, y, width: w, height: h });
@@ -197,23 +220,31 @@ function drawMountain(g, { name, x, y, width }) {
     return true;
 }
 
-/** Paints the part of the world in this area, with the roads to these places and everything that stands still. */
-export function paintWorld(canvas, area, names, landmarks) {
+/**
+ * Paints the part of the world in this area, with the roads to these places and everything that stands still. It does so
+ * in steps, because all at once would stop the game for a moment.
+ */
+export function* paintWorld(canvas, area, names, landmarks) {
     canvas.width = area.width;
     canvas.height = area.height;
     const g = canvas.getContext('2d');
-    const ground = survey(area, names);
-    g.putImageData(paintGround(area, ground), 0, 0);
+    const pools = poolsOf(names), ways = waysTo(names, pools);
+    for (let row = 0; row < area.height; row += STRIP) {
+        // One more line above and below, because the edges of roads and water depend on what is next to them.
+        const strip = { left: area.left, top: area.top + row - 1, width: area.width, height: Math.min(STRIP, area.height - row) + 2 };
+        g.putImageData(paintGround(strip, survey(strip, ways, pools)), 0, row - 1, 0, 1, strip.width, strip.height - 2);
+        yield;
+    }
     g.setTransform(1, 0, 0, 1, -area.left, -area.top);
-    const props = [...landmarks, ...scatter(area, ground, names)].filter(p => art.hasProp(p.name) || hasStandIn(p.name));
+    const props = [...landmarks, ...scatter(area, names, pools)].filter(p => art.hasProp(p.name) || hasStandIn(p.name));
+    yield;
     for (const prop of props.sort((a, b) => a.y - b.y)) {
         const { name, x, y, width, height } = prop;
         if (!art.hasProp(name)) {
             if (!width || !drawMountain(g, prop)) drawStandIn(g, name, x, y, width, height);
             continue;
         }
-        const land = LANDS[ground.lands[Math.max(0, Math.min(area.height - 1, y - area.top)) * area.width + Math.max(0, Math.min(area.width - 1, x - area.left))]];
-        g.fillStyle = land.shade;
+        g.fillStyle = LANDS[landOf(x, y)].shade;
         for (let dy = -2; dy <= 2; dy++) { // By hand, because a canvas would smooth the edge of an ellipse.
             const half = Math.round(art.sizeOf(name)[0] * 0.45 * Math.sqrt(1 - dy * dy / 7));
             g.fillRect(x - half, y - 1 + dy, half * 2, 1);

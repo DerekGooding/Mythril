@@ -71,7 +71,7 @@ public class WorldStoryTests : BunitTestBase
         screen.Find(Id("hero-names")).Submit();
 
         screen.WaitForAssertion(() => Assert.IsEmpty(screen.FindAll(Id("names-offer"))));
-        Assert.AreEqual("Juniper", screen.Find(Id("world-hero-wifu")).TextContent.Trim());
+        Assert.AreEqual("Juniper", screen.Find(Id("world-hero-wifu") + " .world-name").TextContent.Trim());
         Assert.IsFalse(DashboardViewModel.OffersNames);
     }
 

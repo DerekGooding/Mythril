@@ -122,12 +122,9 @@ export function pathsTo(names) {
     const paths = roadsTo(names).map(([[x1, y1], [x2, y2]]) =>
         [Math.min(x1, x2) - ROAD / 2, Math.min(y1, y2) - ROAD / 2 + 1, Math.abs(x1 - x2) + ROAD, Math.abs(y1 - y2) + ROAD]);
     for (const place of names.map(placeOf)) {
-        const [x, y] = doorOf(place), xs = place.spots.map(spot => spot[0]);
+        const [x, y] = doorOf(place);
         const top = place.at[1] + (place.props.some(prop => prop.name === 'pool') ? 14 : 3);
         if (place.at[0] === x) paths.push([x - STEP / 2, top, STEP, y - top]);
-        // The road goes on as far as heroes have to walk on it.
-        const left = Math.min(...xs) - ROAD / 2;
-        paths.push([left, y - ROAD / 2 + 1, Math.max(...xs) + ROAD / 2 - left, ROAD]);
     }
     return paths;
 }

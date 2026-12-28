@@ -9,6 +9,7 @@ import * as camera from './world-camera.js';
 import { along, lastShared, lengthOf, load as loadPlaces, placeOf, route } from './world-map.js';
 import { paintWorld, propsOf } from './world-ground.js';
 import { paintMist } from './world-mist.js';
+import * as markers from './world-markers.js';
 import { paintPlainScene } from './world-plain.js';
 
 const FRAME_MS = 1000 / 30;
@@ -24,6 +25,9 @@ const ONE_PLACE = { width: 180, height: 130 };
 const LARGE_VIEW = { width: 560, height: 300 };
 const STRIP_HEIGHT = 200;
 const AROUND_LAND = 110; // How much of the world is painted past the known land. After that the mist has only one colour.
+const LAND_EDGE = 20; // How much of the edge of the known land the overview can do without, because there is only mist.
+const NOTHING = { left: 0, top: 0, width: 0, height: 0 }; // The painted area before there is one.
+const PAINT_MS = 6; // How much of a frame may go into painting the map again.
 const DISCOVERY_MS = 3500; // How long the map looks at a place that has just opened.
 const MOST_DISCOVERIES = 3; // More at once come from another save.
 
@@ -46,6 +50,8 @@ const FADE_MS = 2500; // How long its colour takes to come back.
 const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the others.
 
 const BEYOND = '#2e2b42'; // The colour of the map until its art is there, and past what is painted.
+const IN_VIEW = 24; // How far inside the edges a hero must be, in CSS pixels, not to need a marker.
+const FACE = 40; // How far apart the faces of heroes are in the overview, in CSS pixels.
 const PLACE_WIDTH = 110; // Of the button over a place, in art pixels.
 
 let root, stage, canvas, ctx, dotnet, resizer, listeners;
@@ -54,11 +60,14 @@ let receivedAt = 0;
 let view = null;
 const backgroundCanvas = document.createElement('canvas'); // Reused, because phones limit the memory of all canvases together.
 let background = null; // That canvas, or null when it has to be painted again.
-const worldCanvas = document.createElement('canvas'); // The map, with one pixel for each art pixel.
+let worldCanvas = document.createElement('canvas'); // The map, with one pixel for each art pixel.
+let spareCanvas = document.createElement('canvas'); // The next one while it is painted, the one before while mist lifts, and empty otherwise.
 let world = null; // The area of the map that is painted there, or null when it has to be painted again.
+let before = null; // The area of the one before, while mist lifts.
+let painting = null; // The steps in which the next one is painted.
+let land = null; // The edges of the known land.
 let known = ''; // The places on it, as one text.
-const mutedCanvas = document.createElement('canvas'); // A copy of the muted background while its colour comes back, or of the map while mist lifts, and empty otherwise.
-let mutedAt = null; // Where on the map that copy belongs.
+const mutedCanvas = document.createElement('canvas'); // A copy of the muted background while its colour comes back, and empty otherwise.
 let fadingSince = 0;
 let discoveries = []; // Places that have opened, but that the map still has to show.
 let discoveryTimer = 0;
@@ -69,6 +78,7 @@ let moving = []; // The things on the map that are animated.
 let allPlaces = []; // Their names.
 let chosen = null; // The hero whom the map follows.
 let hasPanel = false;
+let isFar = false; // Whether the map shows the whole known world at once.
 let trips = new Map(); // How far along their way the walking heroes are shown, by name.
 let nameSizes = new Map(); // Of the names of heroes, by their text, and the heights of those of places.
 let steppedAt = 0;
@@ -101,11 +111,12 @@ export function start(element, callback, places) {
     document.addEventListener('pointerup', endDrag, options);
     document.addEventListener('pointercancel', cancelDrag, options);
     document.addEventListener('keydown', pressKey, options);
-    root.addEventListener('click', chooseHero, { ...options, capture: true });
+    root.addEventListener('click', tapMap, { ...options, capture: true });
     stage.addEventListener('focusin', showFocused, options);
 
     notices.start(stage, () => {
         nameSizes.clear(); // The font may have changed them.
+        markers.forget();
         lastDrawn = null; // What is new has no place yet.
         wake();
     });
@@ -116,7 +127,7 @@ export function start(element, callback, places) {
 
     const show = () => {
         isReady = true;
-        background = world = null;
+        background = world = painting = null;
         lastDrawn = null;
         wake();
     };
@@ -133,7 +144,7 @@ export function update(next) {
     receivedAt = performance.now();
     sound.setPlace({ ...next, isBoss: !!next.scene && workersAt(next).some(fights) });
     if (!isSamePlace) endFade();
-    if (colourReturns && background && !reducedMotion.matches) startFade(background);
+    if (colourReturns && background && !reducedMotion.matches) startFade();
     // On a phone, stories and pins lie over the lower part of the map, from one side to the other.
     const notes = stage.querySelector('.world-notices');
     const isWide = [...notes.children].some(note => note.offsetWidth > stage.clientWidth * 0.6);
@@ -182,6 +193,8 @@ function resize() {
     // What is left of the map beside or above a panel shows the chosen hero.
     if (root.classList.contains('world-with-panel') !== hasPanel) {
         hasPanel = !hasPanel;
+        isFar = false;
+        camera.setSlack(hasPanel);
         if (hasPanel) camera.follow(); // The end of a discovery is the same.
     }
     camera.jump();
@@ -219,14 +232,15 @@ function tick() {
 
 /** Draws if anything looks different, and returns after how many milliseconds it may look different again, or 0. */
 function draw() {
-    if (!background) buildBackground();
     if (!snapshot.scene) {
         if (!discoveryTimer) showDiscovery();
         buildWorld();
     }
+    if (!background) buildBackground();
 
     const seconds = reducedMotion.matches ? 0 : (performance.now() - receivedAt) / 1000;
     const heroes = snapshot.scene ? sceneHeroes(seconds) : mapHeroes(seconds);
+    const drawn = !snapshot.scene && isFar ? [] : heroes; // The overview shows only their faces.
     for (const hero of heroes) {
         dress(hero, seconds);
         if (snapshot.scene && hero.prop && hero.clip) sound.work(hero.name, hero.clip.name, art.frameOf(hero.clip, hero.step), hero.prop.monster && hero.other?.clip.name);
@@ -240,11 +254,10 @@ function draw() {
         lastDrawn = key;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         if (snapshot.scene) ctx.drawImage(background, 0, 0);
-        else drawWorld();
-        if (fadingSince) {
+        else drawWorld(colour);
+        if (snapshot.scene && fadingSince) {
             ctx.globalAlpha = 1 - colour;
-            if (snapshot.scene) ctx.drawImage(mutedCanvas, 0, 0);
-            else drawLand(mutedCanvas, mutedAt);
+            ctx.drawImage(mutedCanvas, 0, 0);
             ctx.globalAlpha = 1;
         }
         applyView(ctx);
@@ -252,15 +265,15 @@ function draw() {
         // What stands nearest to the viewer goes on top.
         const shapes = [
             ...things.map(({ clip, step, x, y }) => ({ ground: y, paint: () => art.drawStep(ctx, clip, step, x, y) })),
-            ...heroes.map(hero => ({ ground: hero.y + feet(), paint: () => drawHero(hero) })),
+            ...drawn.map(hero => ({ ground: hero.y + feet(), paint: () => drawHero(hero) })),
             ...heroes.filter(hero => hero.isFighter).map(hero => ({ ground: hero.y + feet() - 1, paint: () => drawOther(hero) })),
             ...(snapshot.scene ? [] : standing).map(({ name, x, y }) => ({ ground: y, paint: () => art.drawProp(ctx, name, x, y) })),
         ];
         for (const shape of shapes.sort((a, b) => a.ground - b.ground)) shape.paint();
-        for (const hero of heroes) drawBar(hero);
+        for (const hero of drawn) drawBar(hero);
         placeButtons(heroes);
     }
-    return fadingSince || isPanning || heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
+    return fadingSince || isPanning || painting || heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
 }
 
 function elapsed(task, seconds) {
@@ -456,22 +469,43 @@ function endDiscoveries() {
     discoveries = [];
 }
 
+/** Paints the map again when the known places have changed, a little in each frame. The old one stays until it is done. */
 function buildWorld() {
     const names = knownPlaces();
     const next = names.map(name => name + (snapshot.restored?.includes(name) ? '' : '*')).join();
-    if (world && known === next) return;
-    known = next;
-    if (world && !reducedMotion.matches) startFade(worldCanvas, world);
-    const { left, top, right, bottom } = camera.setLand(names);
-    world = { left: Math.floor(left) - AROUND_LAND, top: Math.floor(top) - AROUND_LAND };
-    world.width = Math.ceil(right) + AROUND_LAND - world.left;
-    world.height = Math.ceil(bottom) + AROUND_LAND - world.top;
+    if (!world || known !== next) {
+        known = next;
+        land = camera.setLand(names);
+        background = null; // The view of all of it changes.
+        if (fadingSince) endFade(); // It uses the same canvas.
+        painting = paintLand(names);
+        world ??= NOTHING;
+    }
+    if (!painting) return;
+    const start = performance.now();
+    while (!painting.next().done) {
+        if (world !== NOTHING && !reducedMotion.matches && performance.now() - start > PAINT_MS) return;
+    }
+    painting = null;
+}
+
+function* paintLand(names) {
+    const { left, top, right, bottom } = land;
+    const area = { left: Math.floor(left) - AROUND_LAND, top: Math.floor(top) - AROUND_LAND };
+    area.width = Math.ceil(right) + AROUND_LAND - area.left;
+    area.height = Math.ceil(bottom) + AROUND_LAND - area.top;
     const props = propsOf(names, snapshot.restored ?? []);
-    paintWorld(worldCanvas, world, names, props);
-    paintMist(worldCanvas.getContext('2d'), world, names);
+    yield* paintWorld(spareCanvas, area, names, props);
+    yield* paintMist(spareCanvas.getContext('2d'), area, names);
+
+    [worldCanvas, spareCanvas] = [spareCanvas, worldCanvas];
+    before = world;
+    world = area;
     standing = props.filter(p => art.hasProp(p.name));
     moving = props.filter(p => !art.hasProp(p.name)).map(p => ({ ...p, clip: art.clip(p.name, 'idle') })).filter(p => p.clip);
     lastDrawn = null;
+    fadingSince = performance.now();
+    if (before === NOTHING || reducedMotion.matches) endFade();
 }
 
 /** Moves the view towards what it follows, in whole pixels of the screen, and returns whether it has further to go. */
@@ -479,28 +513,52 @@ function moveCamera(heroes) {
     const now = performance.now();
     const seconds = Math.min(0.1, (now - shownAt) / 1000);
     shownAt = now;
-    const isPanning = camera.move(heroes.find(h => h.name === chosen) ?? heroes[0], reducedMotion.matches ? Infinity : seconds);
-    const { x, y } = camera.middle();
+    const isPanning = camera.move(heroes.find(h => h.name === chosen) ?? heroes[0], knownPlaces(), reducedMotion.matches ? Infinity : seconds);
+    const { x, y } = isFar ? { x: (land.left + land.right) / 2, y: (land.top + land.bottom) / 2 } : camera.middle();
     view.x = Math.round(canvas.width / 2 - x * view.scale);
     view.y = Math.round((canvas.height - view.covered) / 2 - y * view.scale);
     return isPanning;
 }
 
-function drawWorld() {
+function drawWorld(colour) {
     rect(ctx, BEYOND, 0, 0, canvas.width, canvas.height);
+    if (fadingSince) {
+        drawLand(spareCanvas, before);
+        ctx.globalAlpha = colour;
+    }
     drawLand(worldCanvas, world);
+    ctx.globalAlpha = 1;
 }
 
-function drawLand(land, { left, top }) {
+function drawLand(picture, { left, top }) {
     applyView(ctx);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(land, left, top);
+    ctx.imageSmoothingEnabled = isFar; // There, an art pixel doesn't cover whole pixels of the screen.
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(picture, left, top);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-function chooseHero(event) {
-    const name = event.target.closest('[data-world-hero]')?.dataset.worldHero;
-    if (name) lookAtHero(name);
+/** Taps on heroes and on the button of the overview. */
+function tapMap(event) {
+    if (event.target.closest('[data-world-overview]')) {
+        endDiscoveries();
+        setFar(!isFar);
+        return;
+    }
+    const button = event.target.closest('[data-world-hero]');
+    if (!button) return;
+    // A tap on the marker of a hero, or on their face in the overview, goes to them. The next one opens their panel.
+    if (isFar || button.dataset.away) event.stopPropagation();
+    setFar(false);
+    lookAtHero(button.dataset.worldHero);
+}
+
+function setFar(value) {
+    if (isFar === value) return;
+    isFar = value;
+    background = null;
+    camera.jump();
+    wake();
 }
 
 function lookAtHero(name) {
@@ -512,7 +570,7 @@ function lookAtHero(name) {
 
 /** Brings what the keyboard or a screen reader reaches into view. */
 function showFocused({ target }) {
-    if (snapshot.scene || performance.now() - touchedAt < FOCUS_AFTER_TOUCH_MS) return;
+    if (snapshot.scene || isFar || performance.now() - touchedAt < FOCUS_AFTER_TOUCH_MS) return;
     const { worldPlace, worldHero } = target.dataset;
     if (worldHero) lookAtHero(worldHero);
     if (!worldPlace) return;
@@ -524,7 +582,7 @@ function showFocused({ target }) {
 // Dragging the map. A drag can start on a place or a hero, which a finger can hardly avoid.
 
 function beginPan(event) {
-    if (pan || snapshot?.scene || event.button !== 0 || !event.target.closest('.world-stage > canvas, .world-stage > .world-hotspot')) return;
+    if (pan || snapshot?.scene || isFar || event.button !== 0 || !event.target.closest('.world-stage > canvas, .world-stage > .world-hotspot')) return;
     pan = { id: event.pointerId, x: event.clientX, y: event.clientY, from: null };
 }
 
@@ -549,10 +607,12 @@ function endPan(event) {
 function buildBackground() {
     view = snapshot.scene ? viewOfScene() : viewOfMap();
     const { scale } = view;
+    stage.toggleAttribute('data-far', !snapshot.scene && isFar);
+    markers.forget();
 
     stage.style.setProperty('--art-pixel', `${scale / devicePixelRatio}px`);
     // Long texts are smaller where an art pixel is large, but never smaller than one CSS pixel for each pixel of a letter.
-    stage.style.setProperty('--text-pixel', `${Math.min(scale, Math.max(Math.ceil(devicePixelRatio), Math.round(scale / 2))) / devicePixelRatio}px`);
+    stage.style.setProperty('--text-pixel', `${Math.min(Math.max(1, Math.ceil(scale)), Math.max(Math.ceil(devicePixelRatio), Math.round(scale / 2))) / devicePixelRatio}px`);
 
     nameSizes.clear();
 
@@ -575,18 +635,25 @@ function viewOfScene() {
 /** The camera decides where the view of the map is. */
 function viewOfMap() {
     const fits = ({ width, height }) => Math.floor(Math.min(canvas.width / width, canvas.height / height));
-    const scale = Math.max(1, Math.min(Math.max(Math.round(MAP_PIXEL * devicePixelRatio), fits(LARGE_VIEW)), fits(ONE_PLACE)));
+    let scale = Math.max(1, Math.min(Math.max(Math.round(MAP_PIXEL * devicePixelRatio), fits(LARGE_VIEW)), fits(ONE_PLACE)));
     const covered = Math.min(coveredHeight * devicePixelRatio, canvas.height / 2);
+    const whole = Math.min(canvas.width / (land.right - land.left - LAND_EDGE * 2), (canvas.height - covered) / (land.bottom - land.top - LAND_EDGE * 2));
+    if (whole >= scale) isFar = false;
+    const button = stage.querySelector('[data-world-overview]');
+    if (button) {
+        button.hidden = whole >= scale;
+        button.setAttribute('aria-pressed', isFar);
+    }
+    if (isFar) scale = whole;
     camera.setSize(canvas.width / scale, (canvas.height - covered) / scale);
     return { scale, covered, x: 0, y: 0 };
 }
 
-/** Keeps the picture that another one replaces, which appears over it. */
-function startFade(picture, at = null) {
-    mutedCanvas.width = picture.width;
-    mutedCanvas.height = picture.height;
-    mutedCanvas.getContext('2d', { alpha: false }).drawImage(picture, 0, 0);
-    mutedAt = at;
+/** Keeps the muted background, over which the one that replaces it appears. */
+function startFade() {
+    mutedCanvas.width = background.width;
+    mutedCanvas.height = background.height;
+    mutedCanvas.getContext('2d', { alpha: false }).drawImage(background, 0, 0);
     fadingSince = performance.now();
 }
 
@@ -594,6 +661,7 @@ function endFade() {
     if (!fadingSince) return;
     fadingSince = 0;
     mutedCanvas.width = mutedCanvas.height = 0; // Frees its memory.
+    if (!painting) spareCanvas.width = spareCanvas.height = 0;
 }
 
 /** Takes this much of the colour out of everything that is painted so far, and leaves it as light as it was. */
@@ -680,44 +748,107 @@ function drawPlaceholder(hero) {
 }
 
 function placeButtons(heroes) {
-    const shown = new Map(heroes.map(h => [h.name, h]));
-    // A finger needs about 48 pixels, even where the hero is drawn smaller.
-    const drawn = heroSize() * view.scale / devicePixelRatio;
-    const size = Math.max(48, drawn);
+    const ratio = view.scale / devicePixelRatio;
+    const toScreen = (left, top, width = 0, height = 0) => ({ left: view.x / devicePixelRatio + left * ratio, top: view.y / devicePixelRatio + top * ratio, width: width * ratio, height: height * ratio });
+    const bodyOf = hero => ({ hero: hero.name, x: toScreen(hero.x, 0).left, ...toScreen(hero.x - 14, hero.y - hero.lift, 28, hero.lift + feet()) });
+    const buttons = new Map([...stage.querySelectorAll('[data-world-hero]')].map(button => [button.dataset.worldHero, button]));
+    const area = { width: stage.clientWidth, height: stage.clientHeight - (view.covered ?? 0) / devicePixelRatio };
+    const isInView = ({ x, y }) => {
+        const { left, top } = toScreen(x, y);
+        return left > IN_VIEW && left < area.width - IN_VIEW && top > IN_VIEW && top < area.height - IN_VIEW;
+    };
+    const isMap = !snapshot.scene;
+    const away = isMap && !isFar ? heroes.filter(hero => !isInView(hero)) : [];
+    const near = heroes.filter(hero => !away.includes(hero));
+    // Read before anything moves, so that the browser has to lay out the page only once.
+    const from = stage.getBoundingClientRect();
+    const notes = away.length && !hasPanel ? [...stage.querySelectorAll('.world-notices > *, [data-world-overview]')].map(note => {
+        const box = note.getBoundingClientRect();
+        return { left: box.left - from.left, top: box.top - from.top, width: box.width, height: box.height };
+    }) : [];
+
+    for (const [name, button] of buttons) if (!heroes.some(hero => hero.name === name)) place(button, null);
     const names = [];
-    for (const button of stage.querySelectorAll('[data-world-hero]')) {
-        const hero = shown.get(button.dataset.worldHero);
-        // Heroes stand as close together on the map as they are wide, so wider buttons would cover each other.
-        button.style.width = `${snapshot.scene ? size : drawn}px`;
-        button.style.height = `${size}px`;
-        place(button, hero);
-        if (hero) placeName(button, hero, names);
-    }
+    if (isMap && isFar) placeFaces(near, buttons, toScreen);
+    else for (const hero of near) placeHero(buttons.get(hero.name), hero, names);
+
+    const labels = [];
     for (const button of stage.querySelectorAll('[data-world-place]')) {
         const name = button.dataset.worldPlace;
         if (discoveries.includes(name)) place(button, null);
-        else coverPlace(button, placeOf(name));
+        else labels.push(coverPlace(button, placeOf(name)));
     }
-    const ratio = view.scale / devicePixelRatio;
-    const toScreen = (left, top, width, height) => ({ left: view.x / devicePixelRatio + left * ratio, top: view.y / devicePixelRatio + top * ratio, width: width * ratio, height: height * ratio });
-    const bodies = heroes.map(hero => ({ hero: hero.name, x: toScreen(hero.x, 0, 0, 0).left, ...toScreen(hero.x - 14, hero.y - hero.lift, 28, hero.lift + feet()) }));
+
+    const bodies = near.map(bodyOf);
+    // The panel has a button for every hero, so nobody needs a marker beside it.
+    if (hasPanel) for (const hero of away) place(buttons.get(hero.name), null);
+    else {
+        const taken = [...notes, ...labels, ...bodies, ...names.map(n => ({ left: n.left, top: n.bottom - n.line, width: n.right - n.left, height: n.line }))];
+        for (const hero of away) {
+            const { left: x, top: y } = toScreen(hero.x, hero.y);
+            const box = markers.place(buttons.get(hero.name), hero, { x, y }, area, taken);
+            taken.push(box);
+            bodies.push({ hero: hero.name, x: box.left + box.width / 2, ...box });
+        }
+    }
     const faces = heroes.filter(hero => hero.isFighter && hero.other).map(({ other: { clip } }) => toScreen(SCENE.width / 2 - 34, SCENE_HERO_Y + FEET_IN_SCENE - clip.height, 68, 60));
     notices.place(ratio, bodies, faces);
 }
 
+function placeHero(button, hero, names) {
+    if (!button) return;
+    markers.remove(button);
+    // A finger needs about 48 pixels, even where the hero is drawn smaller.
+    const drawn = heroSize() * view.scale / devicePixelRatio;
+    const size = Math.max(48, drawn);
+    // Heroes stand as close together on the map as they are wide, so wider buttons would cover each other.
+    button.style.width = `${snapshot.scene ? size : drawn}px`;
+    button.style.height = `${size}px`;
+    place(button, hero);
+    placeName(button, hero, names);
+}
+
+/** Puts the faces of the heroes over the overview, side by side where they would cover each other. */
+function placeFaces(heroes, buttons, toScreen) {
+    const faces = heroes.map(hero => ({ hero, ...toScreen(hero.x, hero.y) })).sort((a, b) => a.left - b.left);
+    for (let round = 0; round < 4; round++) {
+        faces.forEach((a, i) => {
+            for (const b of faces.slice(i + 1)) {
+                const missing = FACE - (b.left - a.left);
+                if (missing <= 0 || Math.abs(a.top - b.top) >= FACE) continue;
+                a.left -= missing / 2;
+                b.left += missing / 2;
+            }
+        });
+    }
+    for (const { hero, left, top } of faces) {
+        const button = buttons.get(hero.name);
+        if (!button) continue;
+        markers.remove(button);
+        markers.paintFace(button, hero);
+        button.style.width = button.style.height = `${FACE}px`;
+        button.style.visibility = 'visible';
+        button.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px) translate(-50%, -50%)`;
+    }
+}
+
 /**
  * Puts the button of a place over what is drawn there, with its name at the top. It ends where the heroes stand, whose
- * own buttons would cover it.
+ * own buttons would cover it. Returns the rectangle of the name.
  */
 function coverPlace(button, { label: [x, y], spots }) {
     const name = button.firstElementChild;
-    if (!nameSizes.has(name)) nameSizes.set(name, name.offsetHeight);
+    if (!nameSizes.has(name)) nameSizes.set(name, [name.offsetWidth, name.offsetHeight]);
+    const [width, height] = nameSizes.get(name);
     const toScreen = value => (view.y + value * view.scale) / devicePixelRatio;
-    const top = toScreen(y) - nameSizes.get(name);
+    const top = toScreen(y) - height;
+    const middle = (view.x + x * view.scale) / devicePixelRatio;
+    const centre = isFar ? Math.max(width / 2 + 2, Math.min(stage.clientWidth - width / 2 - 2, middle)) : middle;
     button.style.width = `${PLACE_WIDTH * view.scale / devicePixelRatio}px`;
     button.style.height = `${toScreen(spots[0][1] - FEET_ON_MAP - HERO_ON_MAP / 2) - top}px`;
     button.style.visibility = 'visible';
-    button.style.transform = `translate(${(view.x + x * view.scale) / devicePixelRatio}px, ${top}px) translate(-50%, 0)`;
+    button.style.transform = `translate(${centre}px, ${top}px) translate(-50%, 0)`;
+    return { left: centre - width / 2, top, width, height };
 }
 
 function place(button, point) {
@@ -742,7 +873,7 @@ function placeName(button, hero, names) {
     let lift = 0;
     const bottom = (view.y + hero.y * view.scale) / devicePixelRatio - height;
     while (names.some(n => Math.abs(n.bottom - bottom + lift) < line && left < n.right + 4 && n.left < left + width + 4)) lift++;
-    names.push({ left, right: left + width, bottom: bottom - lift });
+    names.push({ left, right: left + width, bottom: bottom - lift, line });
     label.style.setProperty('--name-lift', `${lift}px`);
     label.style.setProperty('--name-shift', `${left + width / 2 - centre}px`);
 }
@@ -750,6 +881,10 @@ function placeName(button, hero, names) {
 // --- Keyboard shortcuts ---
 
 function pressKey(event) {
+    if (event.key === 'Escape' && isFar && !snapshot?.scene) {
+        setFar(false);
+        return;
+    }
     if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || drag) return;
     if (!['1', '2', '3', '?', '/', 'Escape'].includes(event.key) || event.target.closest?.('input, textarea, select')) return;
     event.preventDefault();

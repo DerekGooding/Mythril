@@ -81,6 +81,95 @@ canvas {
     padding: 0 calc(var(--text-pixel, 1px) * 3);
 }
 
+/* The marker of a hero who is out of view. */
+.world-seek {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    height: 100%;
+    padding: 0 5px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+    .world-seek canvas {
+        position: static;
+        flex: none;
+        image-rendering: pixelated;
+    }
+
+    .world-seek [data-world-face] {
+        width: 36px;
+        height: 33px;
+    }
+
+    .world-seek [data-world-arrow] {
+        width: 16.5px;
+        height: 16.5px;
+    }
+
+    .world-seek b,
+    .world-seek small {
+        display: block;
+        font: 18.67px / 14px "Jersey 10", monospace;
+    }
+
+    .world-seek small {
+        color: #cfcfe0;
+    }
+
+.world-hotspot[data-away],
+.world-stage[data-far] [data-world-hero],
+.world-overview {
+    background: #1c1a29;
+    border-radius: 0;
+    box-shadow: 0 -2px #cfcfe0, 0 2px #cfcfe0, -2px 0 #cfcfe0, 2px 0 #cfcfe0;
+}
+
+:is([data-away], .world-stage[data-far] [data-world-hero]) > .world-name {
+    display: none;
+}
+
+:is([data-away], .world-stage[data-far] [data-world-hero]) > .world-seek {
+    display: flex;
+}
+
+[data-away*='left'] [data-world-arrow] {
+    order: -1;
+}
+
+.world-stage[data-far] .world-seek {
+    padding: 0 2px;
+}
+
+    .world-stage[data-far] .world-seek > :not([data-world-face]) {
+        display: none;
+    }
+
+.world-overview {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+}
+
+    .world-overview[aria-pressed='true'] {
+        background: #47466b;
+    }
+
+    .world-overview svg {
+        width: 32px;
+        height: 28px;
+    }
+
+    .world-overview[hidden],
+    .world-with-panel .world-overview {
+        display: none;
+    }
+
 /* What there is to say, over the bottom of the map. Taps go through it to the map. */
 .world-notices {
     position: absolute;
@@ -307,6 +396,7 @@ canvas {
 }
 
 .world-hotspot:focus-visible,
+.world-overview:focus-visible,
 .world ::deep [data-world-target] {
     outline: 3px solid #ffd166;
 }

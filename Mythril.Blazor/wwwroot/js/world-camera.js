@@ -12,6 +12,7 @@ let land = { left: 0, top: 0, right: 0, bottom: 0 };
 let size = { width: 0, height: 0 };
 let at = null;
 let goal = null; // A point to look at instead of the hero.
+let slack = 0;
 let isFree = false; // Whether the player has dragged it away.
 
 /** The known land: these places and the roads to them. */
@@ -28,6 +29,14 @@ export function setLand(names) {
 /** How much of the world fits on the screen. */
 export function setSize(width, height) {
     size = { width, height };
+}
+
+/**
+ * What is left of the map beside or above a panel is small, so there the hero and their place are in the middle together,
+ * even at the edge of the land.
+ */
+export function setSlack(isSmall) {
+    slack = isSmall ? AROUND_PLACE : 0;
 }
 
 /** Looks at the hero again. */
@@ -56,12 +65,12 @@ export function jump() {
 }
 
 /** Moves for so many seconds, and returns whether it has further to go. */
-export function move(hero, seconds) {
+export function move(hero, names, seconds) {
     if (isFree && at) {
         at = clamp(at);
         return false;
     }
-    const target = clamp(goal ?? { x: hero.x, y: hero.y - ABOVE_HERO });
+    const target = clamp(goal ?? { x: slack ? middleOf(hero, names) : hero.x, y: hero.y - ABOVE_HERO });
     if (!at || Math.hypot(target.x - at.x, target.y - at.y) <= NEAR) {
         at = target;
         return false;
@@ -71,7 +80,12 @@ export function move(hero, seconds) {
     return part < 1;
 }
 
+function middleOf(hero, names) {
+    const place = names.map(placeOf).find(p => p.spots.some(([x, y]) => x === hero.x && Math.abs(y - hero.y) < 20));
+    return place ? (hero.x + place.at[0]) / 2 : hero.x;
+}
+
 function clamp({ x, y }) {
     const within = (n, from, to, length) => to - from <= length ? (from + to) / 2 : Math.max(from + length / 2, Math.min(to - length / 2, n));
-    return { x: within(x, land.left, land.right, size.width), y: within(y, land.top, land.bottom, size.height) };
+    return { x: within(x, land.left - slack, land.right + slack, size.width), y: within(y, land.top, land.bottom, size.height) };
 }

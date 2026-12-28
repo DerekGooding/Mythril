@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Mythril.E2E;
@@ -120,26 +121,25 @@ public class WorldMapTests : WorldTestBase
     [DataRow(true, DisplayName = "Phone")]
     public async Task NewPlace_ComesOutOfTheMist_AndIsShownOnce(bool phone)
     {
-        var page = await OpenMapAsync(phone, "\"Prologue\"", """
-            "ActiveQuests": [{ "ItemName": "Tutorial Section", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": -5, "DurationSeconds": 3,
+        var page = await OpenMapAsync(phone, "\"Prologue\", \"Tutorial Section\"", """
+            "ActiveQuests": [{ "ItemName": "Learn about Greenwood Forest", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": -5, "DurationSeconds": 3,
                 "StartTime": "2026-12-26T12:00:00", "Description": "" }],
             """);
         var hero = page.GetByTestId("world-hero-protagonist");
         await Assertions.Expect(hero).ToBeVisibleAsync();
         await page.WaitForTimeoutAsync(500);
-        var before = await CentreAsync(hero);
-        Assert.DoesNotContain(Forest, await page.Locator(".world").InnerHTMLAsync(), "The page names a place that isn't found yet.");
+        Assert.DoesNotContain(Forest, (await page.Locator(".world").InnerHTMLAsync()).Replace("Learn about " + Forest, ""), "The page names a place that isn't found yet.");
         if (!phone) Assert.AreEqual(0, await CountColoursAtForestAsync(page), "The mist should hide the forest.");
 
         var forest = page.GetByTestId("world-location-greenwood-forest");
         await Assertions.Expect(forest).ToBeVisibleAsync(new() { Timeout = 20_000 });
         await Assertions.Expect(forest).ToBeInViewportAsync(new() { Ratio = 0.9f });
 
-        // Then the map goes back to the hero.
+        // Then the map goes back to the hero, who can stand nearer to the middle now that more land is known.
         await page.WaitForTimeoutAsync(6000);
         await Assertions.Expect(hero).ToBeInViewportAsync(new() { Ratio = 0.9f });
-        if (phone) Assert.AreEqual(before.X, (await CentreAsync(hero)).X, 45);
-        else Assert.IsGreaterThan(10, await CountColoursAtForestAsync(page), "The mist should have lifted.");
+        if (phone) Assert.AreEqual(195, (await CentreAsync(hero)).X, 45);
+        else Assert.IsGreaterThan(4, await CountColoursAtForestAsync(page), "The mist should have lifted.");
         await AssertHealthyAsync(page);
     }
 
@@ -156,10 +156,122 @@ public class WorldMapTests : WorldTestBase
             foreach (var thing in new[] { page.Locator($".world-stage [data-testid='world-hero-{hero}']"), page.GetByTestId("world-location-" + place) })
             {
                 var box = (await thing.BoundingBoxAsync())!;
+                Assert.AreEqual(195, box.X + box.Width / 2, 60, $"{hero} and their place should be in the middle of the strip.");
                 Assert.IsTrue(box.Y >= 0 && box.Y + box.Height <= panel.Y && box.X + box.Width / 2 is > 0 and < 390, $"{hero}: {box.X}, {box.Y}, {box.Width}x{box.Height}");
             }
         }
 
+        await AssertHealthyAsync(page);
+    }
+
+    /// <summary>Which markers cover something that the player must be able to read or tap.</summary>
+    private static Task<string[]> CoveredByMarkersAsync(IPage page) => page.EvaluateAsync<string[]>(
+        """
+        () => {
+            const seen = e => getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().width > 0;
+            const all = [...document.querySelectorAll('.world-notices > *, .world-overview, .notices > *, .world-stage [data-world-hero], .world-place > span')].filter(seen);
+            const stage = document.querySelector('.world-stage').getBoundingClientRect();
+            return [...document.querySelectorAll('[data-away]')].flatMap(marker => {
+                const a = marker.getBoundingClientRect();
+                const outside = a.left < stage.left || a.top < stage.top || a.right > stage.right || a.bottom > stage.bottom;
+                return [...(outside ? [marker.dataset.worldHero + ' is outside'] : []), ...all.filter(e => e !== marker).filter(e => {
+                    const b = e.getBoundingClientRect();
+                    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+                }).map(e => marker.dataset.worldHero + ' covers ' + (e.className + ' ' + e.textContent).slice(0, 60))];
+            });
+        }
+        """);
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Marker_LeadsToAHeroOutOfView_AndCoversNothing(bool phone)
+    {
+        var page = await OpenMapAsync(phone, extra: At("Quiet Fields", "Drowned Belfry", "Tidal Caverns") + """ "PinnedGoals": ["quest:Chop Wood", "quest:Hunt Goblins", "quest:Hunt Bats"], """);
+        var rowan = page.Locator(".world-stage [data-world-hero='Wifu']");
+        await Assertions.Expect(rowan).ToHaveAttributeAsync("data-away", new Regex("down"));
+        await Assertions.Expect(rowan.Locator(".world-seek")).ToContainTextAsync("Drowned Belfry");
+        await Assertions.Expect(rowan.Locator(".world-name")).ToBeHiddenAsync();
+        Assert.IsGreaterThanOrEqualTo(48, (await rowan.BoundingBoxAsync())!.Height);
+        Assert.IsEmpty(await CoveredByMarkersAsync(page));
+
+        await PressDirectlyAsync(rowan, phone);
+        await Assertions.Expect(rowan).Not.ToHaveAttributeAsync("data-away", new Regex("."));
+        await page.WaitForTimeoutAsync(1000);
+        await Assertions.Expect(rowan).ToBeInViewportAsync(new() { Ratio = 0.9f });
+        await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(".world-stage [data-world-hero='Protagonist']")).ToHaveAttributeAsync("data-away", new Regex("up"));
+        Assert.IsEmpty(await CoveredByMarkersAsync(page));
+
+        // The second tap is on the hero.
+        await PressDirectlyAsync(rowan, phone);
+        await Assertions.Expect(page.GetByTestId("world-panel")).ToBeVisibleAsync();
+        await AssertHealthyAsync(page);
+    }
+
+    /// <summary>Without moving the map first.</summary>
+    private static Task PressDirectlyAsync(ILocator target, bool phone) => phone ? target.TapAsync() : target.ClickAsync();
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Overview_ShowsTheWholeKnownWorldAtOnce(bool phone)
+    {
+        var page = await OpenMapAsync(phone, extra: At("Quiet Fields", "Village", "Village"));
+        var overview = page.GetByTestId("world-overview");
+        await Assertions.Expect(overview).ToHaveAttributeAsync("aria-pressed", "false");
+        await PressAsync(overview, phone);
+        await Assertions.Expect(overview).ToHaveAttributeAsync("aria-pressed", "true");
+        await page.WaitForTimeoutAsync(300);
+
+        var things = page.Locator(".world-stage :is([data-world-place], [data-world-hero])");
+        Assert.AreEqual(20, await things.CountAsync());
+        foreach (var thing in await things.AllAsync()) await Assertions.Expect(thing).ToBeInViewportAsync(new() { Ratio = 0.95f });
+        foreach (var name in await page.Locator(".world-stage .world-place > span").AllAsync()) await Assertions.Expect(name).ToBeInViewportAsync(new() { Ratio = 0.99f });
+        var (x1, y1) = await CentreAsync(page.Locator(".world-stage [data-world-hero='Wifu']"));
+        var (x2, y2) = await CentreAsync(page.Locator(".world-stage [data-world-hero='Himbo']"));
+        Assert.IsGreaterThan(38, Math.Abs(x1 - x2) + Math.Abs(y1 - y2), "The faces cover each other.");
+
+        // A face leads to the hero, and a place opens as on the map.
+        await PressDirectlyAsync(page.Locator(".world-stage [data-world-hero='Himbo']"), phone);
+        await Assertions.Expect(overview).ToHaveAttributeAsync("aria-pressed", "false");
+        await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
+        await Assertions.Expect(page.Locator(".world-stage [data-world-hero='Himbo']")).ToBeInViewportAsync(new() { Ratio = 0.9f });
+        await PressAsync(overview, phone);
+        await page.Keyboard.PressAsync("Escape");
+        await Assertions.Expect(overview).ToHaveAttributeAsync("aria-pressed", "false");
+        await PressAsync(overview, phone);
+        await PressDirectlyAsync(page.GetByTestId("world-location-stormspire"), phone);
+        await Assertions.Expect(page.GetByTestId("world-panel")).ToContainTextAsync("Stormspire");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Overview_IsOfferedOnlyWhenTheLandIsLargerThanTheScreen(bool phone)
+    {
+        var page = await OpenMapAsync(phone, "\"Prologue\"");
+        await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
+        await page.WaitForTimeoutAsync(500);
+        await Assertions.Expect(page.GetByTestId("world-overview")).ToBeHiddenAsync();
+        Assert.AreEqual(0, await page.Locator("[data-away]").CountAsync());
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task ReducedMotion_MovesTheMapAtOnce()
+    {
+        var page = await OpenMapAsync(phone: false, extra: At("Quiet Fields", "Village", "Drowned Belfry"));
+        await page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.Reduce });
+        var himbo = page.Locator(".world-stage [data-world-hero='Himbo']");
+        await Assertions.Expect(himbo).ToHaveAttributeAsync("data-away", new Regex("down"));
+        await himbo.ClickAsync();
+        await page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))");
+        var before = await CentreAsync(himbo);
+        await page.WaitForTimeoutAsync(500);
+        Assert.AreEqual(before, await CentreAsync(himbo));
+        await Assertions.Expect(himbo).ToBeInViewportAsync(new() { Ratio = 0.9f });
         await AssertHealthyAsync(page);
     }
 }

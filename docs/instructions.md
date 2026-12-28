@@ -15,6 +15,8 @@ You can rename the heroes when the game starts, or later in each hero's panel.
 
 - **Tap a place** to see its quests and watch the heroes who are there. **Locations** lists every place you have found.
 - **Drag the map** to look around. It follows the hero you tapped last. Mist lies over places you haven't found, and it lifts when one opens.
+- **Heroes out of view** have a marker at the edge of the screen. Tap it to go to them.
+- **The map button** in the corner shows all the land you know at once. Tap a place or a hero there, or tap the button again to go back. It appears once the land is larger than your screen.
 - **Tap a hero** to see their stats, tasks, cadences and magic.
 - **Back** in a panel, or Esc on a keyboard, goes one step back. The line at the top of the panel shows how you got there: tap any earlier panel in it, or the map, to go straight there.
 - **What happens is shown in the picture.** Rewards rise from the hero who earned them, a hero who can't do something says why, and news comes at its top. A small portrait stands for a hero who is somewhere else.
