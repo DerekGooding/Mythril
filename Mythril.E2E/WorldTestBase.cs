@@ -42,7 +42,7 @@ public abstract class WorldTestBase : GameTestBase
             for (const end = performance.now() + 10000; performance.now() < end;) {
                 const [a, b, area] = [element.getBoundingClientRect(), await new Promise(done => setTimeout(() => done(element.getBoundingClientRect()), 150)), stage.getBoundingClientRect()];
                 const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
-                const isInView = x > area.left + 20 && x < area.right - 20 && y > area.top + 20 && y < area.bottom - 20;
+                const isInView = !element.dataset.away && x > area.left + 20 && x < area.right - 20 && y > area.top + 20 && y < area.bottom - 20;
                 if (isInView && a.x === b.x && a.y === b.y || !element.isConnected) return;
                 if (!isInView) {
                     element.blur();

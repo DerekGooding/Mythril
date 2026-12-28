@@ -99,7 +99,7 @@ public class WorldTests : WorldTestBase
             """);
         foreach (var (hero, name) in heroes.Zip(["Ash", "Rowan", "Wren"]))
         {
-            await Assertions.Expect(page.GetByTestId("world-hero-" + hero.ToLowerInvariant()).GetByText(name)).ToBeVisibleAsync();
+            await Assertions.Expect(page.GetByTestId("world-hero-" + hero.ToLowerInvariant()).Locator(".world-name").GetByText(name)).ToBeVisibleAsync();
         }
 
         // Heroes are apart when they are 32 art pixels away sideways or 30 up or down. One is 2 CSS pixels wide here, and
