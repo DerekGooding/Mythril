@@ -169,7 +169,7 @@ public class WorldMenuTests : WorldTestBase
         await PressAsync(page.GetByTestId("open-world"), phone);
         await Assertions.Expect(page.GetByTestId("world-screen")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await PressAsync(page.GetByTestId("world-location-village"), phone);
-        await Assertions.Expect(page.GetByTestId("world-quest-tutorial-section")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("world-quest-help-around-the-village")).ToBeVisibleAsync();
         await AssertHealthyAsync(page);
     }
 

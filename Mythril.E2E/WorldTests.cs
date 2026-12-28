@@ -207,7 +207,7 @@ public class WorldTests : WorldTestBase
     {
         var slug = location.ToLowerInvariant().Replace(' ', '-');
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$$"""
-            { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 80, "Fire I": 30, "Potion": 20 }, "MagicCapacity": 100,
+            { "CompletedQuests": ["Prologue", "{{{completed.Replace(", ", "\", \"")}}}"], "HasSeenPaceNote": true, "Inventory": { "Cure I": 80, "Fire I": 30, "Potion": 20, "Lost Parchment": 30 }, "MagicCapacity": 100,
               "CharacterLocations": { "Wifu": "{{{location}}}", "Protagonist": "{{{location}}}" }, "LastSaveTime": "{{{SaveTime}}}",
               "CharacterStatBoosts": { "Wifu": { "Strength": 245, "Magic": 245, "Speed": 245, "Spirit": 245, "Vitality": 245 } },
               "ActiveQuests": [{ "ItemName": "{{{quest}}}", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 3,
@@ -268,7 +268,7 @@ public class WorldTests : WorldTestBase
 
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await PressAsync(page.GetByTestId("world-list-village"), phone);
-        await Assertions.Expect(page.GetByTestId("world-quest-tutorial-section")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("world-quest-help-around-the-village")).ToBeVisibleAsync();
         await PressAsync(page.GetByTestId("world-crumb-map"), phone);
         await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
 
