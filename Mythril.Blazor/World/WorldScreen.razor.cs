@@ -211,7 +211,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private bool Refresh()
     {
         var before = _snapshot?.Key;
-        _snapshot = WorldSnapshot.Create(ViewModel.Resources, _location);
+        _snapshot = WorldSnapshot.Create(ViewModel.Resources, _location) with { IsEnding = ViewModel.Story.Current is { HasSong: true } };
         ViewModel.Notices.SetScene(_location);
         // The snapshot's key covers the tasks. Every other part of the state keeps its reference until it changes.
         var state = Store.State with { CurrentTime = 0, ActiveQuests = [], SurgeRecharge = ImmutableDictionary<string, double>.Empty };

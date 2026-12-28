@@ -126,6 +126,7 @@ public class PersistenceService(
             CurrentTime = state.CurrentTime,
             IsTestMode = state.IsTestMode,
             HasSeenPaceNote = state.HasSeenPaceNote,
+            HasSeenSpellNote = state.HasSeenSpellNote,
             ActiveTab = state.ActiveTab,
             LastSaveTime = DateTime.Now,
             CharacterStatBoosts = state.CharacterPermanentStatBoosts.ToDictionary(k => k.Key, v => v.Value.ToDictionary(ik => ik.Key, iv => iv.Value)),
@@ -253,6 +254,8 @@ public class PersistenceService(
             ActiveTab: saveData.ActiveTab,
             CharacterLocations: saveData.CharacterLocations.ToImmutableDictionary(),
             HasSeenPaceNote: saveData.HasSeenPaceNote,
+            // The tiers changed nothing for a player who has none of these spells.
+            HasSeenSpellNote: saveData.HasSeenSpellNote || !items.All.Any(i => i.IsTierII && inventory.GetValueOrDefault(i.Name) > 0),
             HeroNames: HeroNames.Change([], saveData.HeroNames.ToDictionary(n => n.Key, n => (string?)n.Value), resourceManager.Characters).Names,
             StoryOrder: [.. saveData.StoryOrder],
             SurgeRecharge: saveData.SurgeRecharge.ToImmutableDictionary(),

@@ -170,6 +170,13 @@ public partial class ResourceManager
     /// <summary>Lets a slot forget what it would start again.</summary>
     public void StopRepeating(Character hero, int slot) => _gameStore.Dispatch(new ForgetLastActivityAction(hero.Name, slot));
 
+    /// <summary>
+    /// The first spell a recipe would take from somebody who has it equipped, or null. The player is warned before they
+    /// start such a recipe, so it may go on by itself, but a slot that waited never begins to take equipped magic.
+    /// </summary>
+    private Item? GetEquippedSpellSpentBy(IGameTask task) =>
+        task is RefinementData && JunctionManager.GetAffectedJunctions(GetCosts(task)) is [var junction, ..] ? junction.Magic : null;
+
     /// <summary>What a task that wants to start again is waiting for.</summary>
     public string DescribeWait(IGameTask task, Character hero)
     {
@@ -179,8 +186,12 @@ public partial class ResourceManager
             if (recipe.Recipe.OutputItem is { ItemType: ItemType.Spell } spell && Inventory.GetQuantity(spell) >= Inventory.MagicCapacity) return $"waiting for room for {spell.Name}";
         }
         return GetCosts(task).FirstOrDefault(c => !Inventory.Has(c.Item, c.Quantity)) is { Item.Name: not null } cost
-            ? $"waiting for {cost.Quantity} {cost.Item.Name}" : "starting again";
+            ? $"waiting for {cost.Quantity} {cost.Item.Name}"
+            : GetEquippedSpellSpentBy(task) is { } spent ? $"waiting, because {spent.Name} is equipped. Start it in the workshop to spend it anyway" : "starting again";
     }
+
+    private static bool IsNextRun(QuestProgress? finished, IGameTask task, Character hero, int slot) =>
+        finished != null && finished.Name == task.Name && finished.Character.Name == hero.Name && finished.SlotIndex == slot;
 
     private void CheckAutoQuestTick(QuestProgress? finished = null)
     {
@@ -196,7 +207,7 @@ public partial class ResourceManager
                     StopRepeating(hero, slot);
                     ReportMissingStat(quest, hero);
                 }
-                else if (CanAfford(task, hero))
+                else if (CanAfford(task, hero) && (IsNextRun(finished, task, hero, slot) || GetEquippedSpellSpentBy(task) is null))
                 {
                     StartQuest(task, hero, GetTimeLeftOver(finished, hero, slot), slot, isRepeat: true);
                 }

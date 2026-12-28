@@ -134,7 +134,7 @@ export function update(next) {
     const colourReturns = isSamePlace && !snapshot.isRestored && next.isRestored;
     snapshot = next;
     receivedAt = performance.now();
-    sound.setRegion(next.region);
+    sound.setPlace({ ...next, isBoss: !!next.scene && workersAt(next).some(fights) });
     notices.prepare(next.heroes.flatMap(hero => hero.task?.rewards ?? []));
     if (!isSamePlace) endFade();
     if (colourReturns && background && !reducedMotion.matches) startFade();
@@ -375,9 +375,13 @@ function walk(seconds) {
     });
 }
 
+const workersAt = ({ heroes, scene }) => heroes.filter(h => h.location === scene && !h.task?.to);
+
+/** The great monsters stand in the background. */
+const fights = hero => !!hero.task && !!art.taskOf(hero.task.name)?.back;
+
 function sceneHeroes(seconds) {
-    const present = snapshot.heroes.filter(h => h.location === snapshot.scene && !h.task?.to);
-    const fights = hero => !!hero.task && !!art.taskOf(hero.task.name)?.back;
+    const present = workersAt(snapshot);
     const fighter = present.find(fights);
     // Whoever is second goes to the other side of the boss, and the third behind the fighter.
     const others = present.filter(h => h !== fighter);

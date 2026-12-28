@@ -49,7 +49,7 @@ The miners are missing, the forest is sick, and an old book teaches the first ca
 | Quest | Place | Time | Stats | Costs | Gives | After | Opens |
 |---|---|---|---|---|---|---|---|
 | Map the Whispering Paths | Greenwood Forest | 4 min | **Speed 20** | – | 1,500 Gold, 20 Mana Leaf | Gather Moonberries | Surge: Moon Harvest |
-| Burn Back the Blight | Sacred Grove | 5 min | **Magic 25** | 30 Fire I | 60 Herb | Gather Moonberries | Hunt Thornlings |
+| Burn Back the Blight | Sacred Grove | 5 min | **Magic 25** | 30 Fire I | 90 Herb | Gather Moonberries | Hunt Thornlings |
 | The Miners' Last Shift | Forgotten Mines | 5 min | **Strength 25** | – | 2,000 Gold, 20 Iron Ore | Mine Iron Ore | Surge: Slime Outbreak; later the Foundry Gates |
 | Read the Cracked Murals | Ancient Ruins | 5 min | **Magic 30** | – | 2,000 Gold | Finding the Hearth | Needed for the Founders' Oath |
 | Listen to the Root | Sacred Grove | 6 min | **Magic 35** | – | 1 Root Note, 20 Ancient Bark, 20 Mana Leaf | Defeat Treant Guardian | Root Note |
@@ -77,25 +77,25 @@ Built on 2026-12-27. The tables show the game as it is. It differs from the firs
 
 | Quest | Place | Time | Stats | Costs | Gives | After | Opens |
 |---|---|---|---|---|---|---|---|
-| Open the Foundry Gates | Forgotten Mines | 8 min | **Strength 70** | 60 Iron Ore | 5,000 Gold, 10 Slag | Rekindling the Spark, The Miners' Last Shift | Old Foundry; Smelting |
-| Clear the Flues | Old Foundry | 8 min | **Vitality 70** | – | 20 Slag, 5,000 Gold | Hunt Slag Hounds | Light the First Crucible |
-| Light the First Crucible | Old Foundry | 9 min | **Magic 75** | 60 Fire I, 20 Slag | 5 Iron Ingot, 5,000 Gold | Clear the Flues | Repair the Ore Rail |
-| Repair the Ore Rail | Old Foundry | 9 min | **Strength 80** | 20 Iron Ingot | 2 Mythril Component, 30 Crystal Shards | Light the First Crucible | Raise the Conduit Line |
-| Raise the Conduit Line | Crystal Peaks | 9 min | **Strength 85**, Speed 70 | 4 Conduit | 8,000 Gold | Repair the Ore Rail, High Altitude Survey | Stormspire |
-| Climb the Spire | Stormspire | 8 min | **Speed 85** | – | 10 Storm Feather, 5,000 Gold | Hunt Storm Kites | Catch the Lightning |
-| Catch the Lightning | Stormspire | 8 min | **Magic 90** | 60 Lightning I, 2 Conduit | 1 Mythril Spark | Climb the Spire | Defeat the Storm Warden |
+| Open the Foundry Gates | Forgotten Mines | 8 min | **Strength 70** | 60 Iron Ore | 5,000 Gold, 20 Slag | Rekindling the Spark, The Miners' Last Shift | Old Foundry; Smelting |
+| Clear the Flues | Old Foundry | 8 min | **Vitality 70** | – | 25 Slag, 5,000 Gold | Hunt Slag Hounds | Light the First Crucible |
+| Light the First Crucible | Old Foundry | 9 min | **Magic 75** | 60 Fire I, 20 Slag | 20 Iron Ingot, 5,000 Gold | Clear the Flues | Repair the Ore Rail |
+| Repair the Ore Rail | Old Foundry | 9 min | **Strength 80** | 20 Iron Ingot | 8 Mythril Component, 60 Crystal Shards, 10 Iron Ingot | Light the First Crucible | Raise the Conduit Line |
+| Raise the Conduit Line | Crystal Peaks | 9 min | **Strength 85**, Speed 70 | 4 Conduit | 6 Conduit, 8,000 Gold | Repair the Ore Rail, High Altitude Survey | Stormspire |
+| Climb the Spire | Stormspire | 8 min | **Speed 85** | – | 15 Storm Feather, 5,000 Gold | Hunt Storm Kites | Catch the Lightning |
+| Catch the Lightning | Stormspire | 8 min | **Magic 90** | 60 Lightning I, 2 Conduit | 1 Mythril Spark, 10 Storm Feather, 20 Lightning II | Climb the Spire | Defeat the Storm Warden |
 | Defeat the Storm Warden (boss, party) | Stormspire | 12 min | Speed 100, Magic 90, **Vitality 80** | 30 Potion | 20 Storm Feather, 10,000 Gold | Catch the Lightning | Listen to the Storm |
-| Listen to the Storm | Stormspire | 7 min | **Magic 95** | – | 1 Storm Note | Defeat the Storm Warden | Storm Note |
-| Listen to the Stone | Crystal Peaks | 7 min | **Strength 90** | – | 1 Stone Note | Defeat the Crystal Warden | Stone Note |
-| Rebuild the Index | Ancient Library | 8 min | **Magic 80** | 40 Archive Fragment | 1 Cipher Tome, 5,000 Gold | Hunt Page Moths | The Oath; the way to the Belfry |
-| Decipher the Founders' Oath | Ancient Library | 10 min | **Magic 95** | 5 Cipher Tome | 8,000 Gold | Rebuild the Index, Read the Cracked Murals | Open the Locked Wing |
-| Open the Locked Wing | Ancient Library | 9 min | **Vitality 80** | 5 Cipher Tome, 10 Iron Ingot | 40 Lost Parchment, 1 Mythril Spark | Decipher the Founders' Oath | Set the Four Notes |
-| Swim to the Belfry | Tidal Caverns | 8 min | **Vitality 85**, Speed 80 | 60 Water I | 30 Blue Coral | Chart the Drowned Stair, Rebuild the Index | Drowned Belfry |
-| Raise the Lesser Bells | Drowned Belfry | 9 min | **Strength 95** | 10 Bell Bronze, 2 Conduit | 8,000 Gold | Hunt Bell Crabs | Defeat the Tide Warden |
+| Listen to the Storm | Stormspire | 7 min | **Magic 95** | – | 1 Storm Note, 60 Lightning II | Defeat the Storm Warden | Storm Note |
+| Listen to the Stone | Crystal Peaks | 7 min | **Strength 90** | – | 1 Stone Note, 40 Earth II, 100 Crystal Shards | Defeat the Crystal Warden | Stone Note |
+| Rebuild the Index | Ancient Library | 8 min | **Magic 80** | 40 Archive Fragment | 5 Cipher Tome, 5,000 Gold | Hunt Page Moths | The Oath; the way to the Belfry |
+| Decipher the Founders' Oath | Ancient Library | 9 min | **Magic 95** | 5 Cipher Tome | 5 Cipher Tome, 8,000 Gold | Rebuild the Index, Read the Cracked Murals | Open the Locked Wing |
+| Open the Locked Wing | Ancient Library | 9 min | **Vitality 80** | 5 Cipher Tome, 10 Iron Ingot | 40 Lost Parchment, 3 Cipher Tome, 1 Mythril Spark | Decipher the Founders' Oath | Set the Four Notes |
+| Swim to the Belfry | Tidal Caverns | 8 min | **Vitality 85**, Speed 80 | 60 Water I | 30 Blue Coral, 12 Bell Bronze | Chart the Drowned Stair, Rebuild the Index | Drowned Belfry |
+| Raise the Lesser Bells | Drowned Belfry | 9 min | **Strength 95** | 10 Bell Bronze, 2 Conduit | 8 Bell Bronze, 8,000 Gold | Hunt Bell Crabs | Defeat the Tide Warden |
 | Defeat the Tide Warden (boss, party) | Drowned Belfry | 12 min | Vitality 100, Strength 90, **Speed 80** | 30 Potion | 15 Bell Bronze, 10,000 Gold | Raise the Lesser Bells | Listen to the Tide |
-| Listen to the Tide | Drowned Belfry | 7 min | **Speed 95** | – | 1 Tide Note | Defeat the Tide Warden | Tide Note |
-| Ring the Evening Bell | Village | 7 min | **Vitality 85** | 10 Bell Bronze | 10,000 Gold | Raise the Lesser Bells | Find the Lost Miners |
-| Set the Four Notes | Mythril Sanctum | 8 min | **Magic 110** | 4 Conduit | 2 Mythril Spark | Listen to the Root, Listen to the Storm, Listen to the Stone, Listen to the Tide, Open the Locked Wing | The Mythril Construct |
+| Listen to the Tide | Drowned Belfry | 7 min | **Speed 95** | – | 1 Tide Note, 40 Water II | Defeat the Tide Warden | Tide Note |
+| Ring the Evening Bell | Village | 7 min | **Vitality 85** | 10 Bell Bronze | 30 Potion, 10,000 Gold | Raise the Lesser Bells | Find the Lost Miners |
+| Set the Four Notes | Mythril Sanctum | 8 min | **Magic 110** | 4 Conduit | 2 Mythril Spark, 10 Mythril Component, 5,000 Gold | Listen to the Root, Listen to the Storm, Listen to the Stone, Listen to the Tide, Open the Locked Wing | The Mythril Construct |
 
 ## Act 3: What was taken (minutes 260 to 394)
 
@@ -108,33 +108,35 @@ Past the rift, the land has lost its colour and sound. The miners are here, aliv
 Built on 2026-12-27, except the return of colour. The tables show the game as it is. It differs from the first plan in these points:
 
 - **Hold the Breach needs Strength 130 as its third stat,** and costs 10 Potions instead of 30.
-- **The Void Sovereign needs Vitality 180, Magic 180 and Spirit 150,** one for each hero, and takes 15 minutes.
-- **The Sentinel's J-Spirit and Compound Magic also cost 5 Echo Glass each,** so there is something to work toward on the Far Shore.
+- **The Void Sovereign needs Vitality 180, Magic 180 and Spirit 150,** one for each hero.
+- **The Sentinel's J-Spirit also costs 5 Echo Glass,** so there is something to work toward on the Far Shore.
+- **Compound Magic can be learned at the start of the act,** so the heroes keep growing through it.
+- **Plant the First Colour costs Shadow II instead of Water II.** Each of the five quests that take the party's strongest spell of a stat then asks for a different stat.
 - **Speak the Founders' Names comes after Walk the Far Shore,** beside Return the First Spark instead of behind it. The Aegis needs both, and the Great Anvil.
 - **Tune the Great Forge also needs Speak the Founders' Names.** Someone who beat the Sovereign before Act 3 existed has to play the act to reach the ending.
 
 | Quest | Place | Time | Stats | Costs | Gives | After | Opens |
 |---|---|---|---|---|---|---|---|
-| Listen to the Heart | Mythril Sanctum | 10 min | **Magic 120** | – | 1 Heart Note | Defeat the Mythril Construct | Heart Note |
-| Cross the Fading Line | Void Rift | 10 min | **Vitality 120** | 80 Cure I | 5 Void Shard | Breach the Rift | Quiet Fields |
-| Find the Lost Miners | Quiet Fields | 11 min | **Speed 140** | – | 20 Iron Ingot, 15,000 Gold | Hunt Hollows, Ring the Evening Bell | Sing Them Home |
-| Sing Them Home | Quiet Fields | 12 min | **Spirit 80** | 100 Cure I, 20 Hollow Ash | 30,000 Gold | Find the Lost Miners | The Fields can be restored |
-| Plant the First Colour | Quiet Fields | 11 min | **Vitality 160** | 200 Moonberry, 60 Water II | 100 Mana Leaf, 5 Solar Essence | Sing Them Home | Needed to Step Through |
-| Anchor the Field Bells | Quiet Fields | 12 min | **Strength 130** | 20 Bell Bronze, 6 Conduit | 20,000 Gold | Sing Them Home | Hold the Breach |
-| Relight the Beacons | Quiet Fields | 12 min | **Magic 170** | 60 Fire II | 2 Mythril Spark | Sing Them Home | Hold the Breach |
-| Hold the Breach (boss, party) | Void Rift | 15 min | **Vitality 160**, Strength 130, Spirit 80 | 10 Potion | 20 Void Shard, 20 Shadow I | Seal Lesser Rift Nodes, Relight the Beacons, Anchor the Field Bells | Surge: Rift Anomaly; needed to Step Through |
-| Trace the Stolen Sparks | Void Rift | 12 min | **Magic 175** | 2 Mythril Spark, 10 Void Shard | 3 Void Essence | Harvest Void Essence, Cross the Fading Line | Bargain with the Fallen |
-| Bargain with the Fallen | Void Rift | 12 min | **Spirit 120** | 8 Void Essence | 30 Shadow I | Commune with the Fallen, Trace the Stolen Sparks | The four old places can be woken |
-| Rebuild the Great Anvil | Old Foundry | 13 min | **Strength 190** | 20 Mythril Component, 30 Iron Ingot | 2 Mythril Spark | Bargain with the Fallen | Forge the Mythril Aegis |
-| Wake the Root | Sacred Grove | 12 min | **Spirit 130** | 60 Cure II | 100 Ancient Bark | Bargain with the Fallen | Needed to Step Through |
-| Ring the Drowned Bells | Drowned Belfry | 12 min | **Vitality 190** | 60 Water II, 30 Bell Bronze | 100 Blue Coral | Bargain with the Fallen | Needed to Step Through |
-| Chain the Storm | Stormspire | 12 min | **Speed 190** | 60 Lightning II, 30 Storm Feather | 10 Storm Feather | Bargain with the Fallen | Needed to Step Through |
-| Carve the Stone Road | Crystal Peaks | 12 min | **Strength 195** | 60 Earth II, 20 Iron Ingot | 100 Crystal Shards | Bargain with the Fallen | Needed to Step Through |
-| Step Through | Void Rift | 12 min | **Speed 200**, Spirit 130 | 60 Haste II | 10 Void Shard | Wake the Root, Ring the Drowned Bells, Chain the Storm, Carve the Stone Road, Listen to the Heart, Hold the Breach, Plant the First Colour | The Far Shore |
-| Walk the Far Shore | The Far Shore | 12 min | **Spirit 160** | – | 10 Echo Glass | Hunt Echo Stags | Return the First Spark, Speak the Founders' Names |
-| Return the First Spark | The Far Shore | 13 min | **Magic 210** | 8 Mythril Spark | 5 Void Essence | Walk the Far Shore | Forge the Mythril Aegis |
-| Speak the Founders' Names | The Far Shore | 13 min | **Spirit 190** | 8 Cipher Tome, 15 Echo Glass | 30 Radiance | Walk the Far Shore | Forge the Mythril Aegis |
-| Tune the Great Forge | Ancient Ruins | 10 min | **Magic 220** | 1 Sovereign Core, 1 Root Note, 1 Stone Note, 1 Tide Note, 1 Storm Note, 1 Heart Note | 1 First Song | Defeat the Void Sovereign, Speak the Founders' Names | The ending |
+| Listen to the Heart | Mythril Sanctum | 7 min | **Magic 120** | – | 1 Heart Note, 60 Cure II | Defeat the Mythril Construct | Heart Note |
+| Cross the Fading Line | Void Rift | 7 min | **Vitality 120** | 80 Cure I | 16 Void Shard | Breach the Rift | Quiet Fields |
+| Find the Lost Miners | Quiet Fields | 7 min | **Speed 140** | – | 20 Iron Ingot, 15,000 Gold | Hunt Hollows, Ring the Evening Bell | Sing Them Home |
+| Sing Them Home | Quiet Fields | 8 min | **Spirit 80** | 100 Cure I, 20 Hollow Ash | 30,000 Gold | Find the Lost Miners | The Fields can be restored |
+| Plant the First Colour | Quiet Fields | 7 min | **Vitality 160** | 200 Moonberry, 60 Shadow II | 120 Mana Leaf, 5 Solar Essence | Sing Them Home | Needed to Step Through |
+| Anchor the Field Bells | Quiet Fields | 8 min | **Strength 130** | 20 Bell Bronze, 6 Conduit | 20,000 Gold | Sing Them Home | Hold the Breach |
+| Relight the Beacons | Quiet Fields | 8 min | **Magic 170** | 60 Fire II | 2 Mythril Spark, 40 Hollow Ash | Sing Them Home | Hold the Breach |
+| Hold the Breach (boss, party) | Void Rift | 11 min | **Vitality 160**, Strength 130, Spirit 80 | 10 Potion | 20 Void Shard, 20 Shadow I | Seal Lesser Rift Nodes, Relight the Beacons, Anchor the Field Bells | Surge: Rift Anomaly; needed to Step Through |
+| Trace the Stolen Sparks | Void Rift | 8 min | **Magic 175** | 2 Mythril Spark, 10 Void Shard | 7 Mythril Spark, 10 Void Essence | Harvest Void Essence, Cross the Fading Line | Bargain with the Fallen |
+| Bargain with the Fallen | Void Rift | 8 min | **Spirit 120** | 8 Void Essence | 30 Shadow I | Commune with the Fallen, Trace the Stolen Sparks | The four old places can be woken |
+| Rebuild the Great Anvil | Old Foundry | 9 min | **Strength 180** | 20 Mythril Component, 30 Iron Ingot | 2 Mythril Spark, 20 Magma | Bargain with the Fallen | Forge the Mythril Aegis |
+| Wake the Root | Sacred Grove | 8 min | **Spirit 130** | 60 Cure II | 100 Ancient Bark, 10 Radiance | Bargain with the Fallen | Needed to Step Through |
+| Ring the Drowned Bells | Drowned Belfry | 8 min | **Vitality 180** | 60 Water II, 30 Bell Bronze | 130 Blue Coral | Bargain with the Fallen | Needed to Step Through |
+| Chain the Storm | Stormspire | 8 min | **Speed 190** | 60 Lightning II, 15 Storm Feather | 10 Storm Feather, 15 Tempest | Bargain with the Fallen | Needed to Step Through |
+| Carve the Stone Road | Crystal Peaks | 8 min | **Strength 180** | 60 Earth II, 20 Iron Ingot | 100 Crystal Shards, 25 Magma | Bargain with the Fallen | Needed to Step Through |
+| Step Through | Void Rift | 8 min | **Speed 200**, Spirit 130 | 60 Haste II | 20 Void Shard | Wake the Root, Ring the Drowned Bells, Chain the Storm, Carve the Stone Road, Listen to the Heart, Hold the Breach, Plant the First Colour | The Far Shore |
+| Walk the Far Shore | The Far Shore | 8 min | **Spirit 160** | – | 15 Echo Glass | Hunt Echo Stags | Return the First Spark, Speak the Founders' Names |
+| Return the First Spark | The Far Shore | 9 min | **Magic 180** | 8 Mythril Spark | 5 Void Essence, 20 Tempest | Walk the Far Shore | Forge the Mythril Aegis |
+| Speak the Founders' Names | The Far Shore | 9 min | **Spirit 190** | 8 Cipher Tome, 15 Echo Glass | 30 Radiance | Walk the Far Shore | Forge the Mythril Aegis |
+| Tune the Great Forge | Ancient Ruins | 2.5 min | **Magic 180** | 1 Sovereign Core, 1 Root Note, 1 Stone Note, 1 Tide Note, 1 Storm Note, 1 Heart Note | 1 First Song | Defeat the Void Sovereign, Speak the Founders' Names | The ending |
 
 "Time" is how long a quest takes at the stat in bold. Stronger heroes finish sooner.
 
@@ -193,7 +195,7 @@ Every existing cadence gets at least one new ability. Every stat can now be rais
 | The Sentinel | J-Spirit | 3 | Vitality | 15 Hollow Ash, 15,000 Gold, 5 Echo Glass |
 | Student | Shardcraft | 3 | Magic | 6 Cipher Tome, 60 Fire Shard, 60 Ice Shard, 10 Hollow Ash |
 | Mythril Weaver | Synthesis II | 3 | Magic | 2 Mythril Spark, 40,000 Gold, 10 Hollow Ash |
-| Arcanist | Compound Magic | 3 | Magic | 10 Cipher Tome, 3 Void Essence, 5 Echo Glass |
+| Arcanist | Compound Magic | 3 | Magic | 10 Cipher Tome, 3 Void Essence, 40 Hollow Ash |
 
 **Synthesis I** now costs 1 Mythril Spark, 5,000 Gold, 3 Cipher Tome, 5 Storm Feather, which moves the Tier II spells into the middle of Act 2. Before this, they made most of the act trivial.
 
@@ -211,9 +213,9 @@ Every existing cadence gets at least one new ability. Every stat can now be rais
 | Synthesis II | 5 Cure I, 1 Hollow Ash | 4 Cure II |
 | Synthesis II | 5 Haste I, 1 Storm Feather | 4 Haste II |
 | Synthesis II | 5 Shadow I, 1 Void Shard | 4 Shadow II |
-| Compound Magic | 5 Earth II, 5 Fire II | 5 Magma |
-| Compound Magic | 5 Lightning II, 5 Water II | 5 Tempest |
-| Compound Magic | 5 Cure II, 5 Shadow II | 5 Radiance |
+| Compound Magic | 5 Earth II, 5 Fire II, 1 Void Essence | 5 Magma |
+| Compound Magic | 5 Lightning II, 5 Water II, 1 Void Essence | 5 Tempest |
+| Compound Magic | 5 Cure II, 5 Shadow II, 1 Void Essence | 5 Radiance |
 
 This gives four chains:
 
@@ -224,16 +226,16 @@ This gives four chains:
 
 ### New spells
 
-Each hero can put a spell on only one of their five stats. The game has 13 spells today. These six give the heroes more to choose from, without raising the 255 limit.
+Each hero can put a spell on only one of their five stats. The game has 13 spells today. These six give the heroes more to choose from, without raising the 255 limit. Spells of Tier II stop at 210, and only the three compound spells reach 255, each in two stats.
 
 | Spell | At 100 | Made with |
 |---|---|---|
-| Cure II | Vitality 220, Spirit 120 | Synthesis II |
-| Haste II | Speed 255 | Synthesis II |
-| Shadow II | Spirit 220, Speed 100 | Synthesis II |
-| Magma | Strength 255, Vitality 150 | Compound Magic |
-| Tempest | Speed 220, Magic 230 | Compound Magic |
-| Radiance | Spirit 255, Magic 200 | Compound Magic |
+| Cure II | Vitality 160, Spirit 130 | Synthesis II |
+| Haste II | Speed 200 | Synthesis II |
+| Shadow II | Spirit 200, Speed 100 | Synthesis II |
+| Magma | Strength 245, Vitality 245 | Compound Magic |
+| Tempest | Speed 245, Magic 245 | Compound Magic |
+| Radiance | Spirit 245, Magic 245 | Compound Magic |
 
 ### Abilities that did nothing before
 

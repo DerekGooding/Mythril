@@ -455,7 +455,7 @@
       "augments": [
         {
           "Stat": "Spirit",
-          "ModifierAtFull": 180
+          "ModifierAtFull": 170
         },
         {
           "Stat": "Speed",
@@ -476,7 +476,7 @@
       "augments": [
         {
           "Stat": "Strength",
-          "ModifierAtFull": 200
+          "ModifierAtFull": 150
         },
         {
           "Stat": "Magic",
@@ -497,11 +497,11 @@
       "augments": [
         {
           "Stat": "Magic",
-          "ModifierAtFull": 220
+          "ModifierAtFull": 150
         },
         {
           "Stat": "Speed",
-          "ModifierAtFull": 180
+          "ModifierAtFull": 130
         }
       ]
     },
@@ -518,11 +518,11 @@
       "augments": [
         {
           "Stat": "Magic",
-          "ModifierAtFull": 250
+          "ModifierAtFull": 170
         },
         {
           "Stat": "Speed",
-          "ModifierAtFull": 150
+          "ModifierAtFull": 130
         }
       ]
     },
@@ -539,11 +539,11 @@
       "augments": [
         {
           "Stat": "Strength",
-          "ModifierAtFull": 250
+          "ModifierAtFull": 170
         },
         {
           "Stat": "Vitality",
-          "ModifierAtFull": 200
+          "ModifierAtFull": 140
         }
       ]
     },
@@ -560,11 +560,11 @@
       "augments": [
         {
           "Stat": "Vitality",
-          "ModifierAtFull": 255
+          "ModifierAtFull": 170
         },
         {
           "Stat": "Speed",
-          "ModifierAtFull": 180
+          "ModifierAtFull": 140
         }
       ]
     },
@@ -577,7 +577,8 @@
     "name": "Root Note",
     "data": {
       "description": "The first of the five notes. It hums quietly when it is held.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Forest"
     },
     "in_edges": {},
     "out_edges": {}
@@ -676,7 +677,8 @@
     "name": "Stone Note",
     "data": {
       "description": "The second of the five notes. It is as steady as a heartbeat.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Mine"
     },
     "in_edges": {},
     "out_edges": {}
@@ -687,7 +689,8 @@
     "name": "Tide Note",
     "data": {
       "description": "The third of the five notes. It swells and fades, and never stops.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Water"
     },
     "in_edges": {},
     "out_edges": {}
@@ -698,7 +701,8 @@
     "name": "Storm Note",
     "data": {
       "description": "The fourth of the five notes. It is high and thin, like wind in a wire.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Plains"
     },
     "in_edges": {},
     "out_edges": {}
@@ -758,11 +762,11 @@
       "augments": [
         {
           "Stat": "Vitality",
-          "ModifierAtFull": 220
+          "ModifierAtFull": 160
         },
         {
           "Stat": "Spirit",
-          "ModifierAtFull": 120
+          "ModifierAtFull": 130
         }
       ]
     },
@@ -779,7 +783,7 @@
       "augments": [
         {
           "Stat": "Speed",
-          "ModifierAtFull": 255
+          "ModifierAtFull": 200
         }
       ]
     },
@@ -796,7 +800,7 @@
       "augments": [
         {
           "Stat": "Spirit",
-          "ModifierAtFull": 220
+          "ModifierAtFull": 200
         },
         {
           "Stat": "Speed",
@@ -817,11 +821,11 @@
       "augments": [
         {
           "Stat": "Strength",
-          "ModifierAtFull": 255
+          "ModifierAtFull": 245
         },
         {
           "Stat": "Vitality",
-          "ModifierAtFull": 150
+          "ModifierAtFull": 245
         }
       ]
     },
@@ -838,11 +842,11 @@
       "augments": [
         {
           "Stat": "Speed",
-          "ModifierAtFull": 220
+          "ModifierAtFull": 245
         },
         {
           "Stat": "Magic",
-          "ModifierAtFull": 230
+          "ModifierAtFull": 245
         }
       ]
     },
@@ -859,11 +863,11 @@
       "augments": [
         {
           "Stat": "Spirit",
-          "ModifierAtFull": 255
+          "ModifierAtFull": 245
         },
         {
           "Stat": "Magic",
-          "ModifierAtFull": 200
+          "ModifierAtFull": 245
         }
       ]
     },
@@ -1480,7 +1484,7 @@
       "rewards": [
         {
           "targetId": "item_herb",
-          "quantity": 60
+          "quantity": 90
         }
       ]
     }
@@ -1593,6 +1597,7 @@
       "story": "The Treant has stopped fighting. It never left the grove, not even to win. Something is under its roots.",
       "duration": 1003,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Strength",
       "required_stats": {
         "Strength": 40,
@@ -1696,6 +1701,14 @@
         {
           "targetId": "item_mythril_spark",
           "quantity": 2
+        },
+        {
+          "targetId": "item_mythril_component",
+          "quantity": 10
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 5000
         }
       ]
     }
@@ -1829,6 +1842,18 @@
         {
           "targetId": "item_mythril_spark",
           "quantity": 1
+        },
+        {
+          "targetId": "item_fire_i",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_potion",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 2000
         }
       ],
       "unlocks_cadence": [
@@ -1874,7 +1899,7 @@
         },
         {
           "targetId": "item_slag",
-          "quantity": 10
+          "quantity": 20
         }
       ]
     }
@@ -1936,7 +1961,7 @@
       "rewards": [
         {
           "targetId": "item_slag",
-          "quantity": 20
+          "quantity": 25
         },
         {
           "targetId": "item_gold",
@@ -1979,7 +2004,7 @@
       "rewards": [
         {
           "targetId": "item_iron_ingot",
-          "quantity": 5
+          "quantity": 20
         },
         {
           "targetId": "item_gold",
@@ -2018,11 +2043,15 @@
       "rewards": [
         {
           "targetId": "item_mythril_component",
-          "quantity": 2
+          "quantity": 8
         },
         {
           "targetId": "item_crystal_shards",
-          "quantity": 30
+          "quantity": 60
+        },
+        {
+          "targetId": "item_iron_ingot",
+          "quantity": 10
         }
       ]
     }
@@ -2057,6 +2086,10 @@
         }
       ],
       "rewards": [
+        {
+          "targetId": "item_conduit",
+          "quantity": 6
+        },
         {
           "targetId": "item_gold",
           "quantity": 8000
@@ -2121,7 +2154,7 @@
       "rewards": [
         {
           "targetId": "item_storm_feather",
-          "quantity": 10
+          "quantity": 15
         },
         {
           "targetId": "item_gold",
@@ -2165,6 +2198,14 @@
         {
           "targetId": "item_mythril_spark",
           "quantity": 1
+        },
+        {
+          "targetId": "item_storm_feather",
+          "quantity": 10
+        },
+        {
+          "targetId": "item_lightning_ii",
+          "quantity": 20
         }
       ]
     }
@@ -2178,6 +2219,7 @@
       "story": "The copper wings fold and the clouds come apart. The warden's empty eyes are turned to the north.",
       "duration": 2160,
       "quest_type": "Single",
+      "boss": true,
       "party": true,
       "primary_stat": "Speed",
       "required_stats": {
@@ -2236,6 +2278,10 @@
         {
           "targetId": "item_storm_note",
           "quantity": 1
+        },
+        {
+          "targetId": "item_lightning_ii",
+          "quantity": 60
         }
       ]
     }
@@ -2477,7 +2523,7 @@
     "name": "Power the Forge",
     "data": {
       "description": "Feed the small forge with fire magic until it gives up another spark.",
-      "duration": 180,
+      "duration": 138,
       "quest_type": "Recurring",
       "primary_stat": "Magic",
       "required_stats": {
@@ -2511,7 +2557,7 @@
     "name": "Shatter the Crystals",
     "data": {
       "description": "Harvest prismatic fragments from the peak's formations.",
-      "duration": 120,
+      "duration": 116,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {
@@ -2694,6 +2740,10 @@
         {
           "targetId": "item_blue_coral",
           "quantity": 30
+        },
+        {
+          "targetId": "item_bell_bronze",
+          "quantity": 12
         }
       ]
     }
@@ -2764,6 +2814,10 @@
       ],
       "rewards": [
         {
+          "targetId": "item_bell_bronze",
+          "quantity": 8
+        },
+        {
           "targetId": "item_gold",
           "quantity": 8000
         }
@@ -2799,6 +2853,10 @@
       ],
       "rewards": [
         {
+          "targetId": "item_potion",
+          "quantity": 30
+        },
+        {
           "targetId": "item_gold",
           "quantity": 10000
         }
@@ -2814,6 +2872,7 @@
       "story": "The stone giant sits down, and the water falls to its knees. It had its back to the bells the whole time.",
       "duration": 2160,
       "quest_type": "Single",
+      "boss": true,
       "party": true,
       "primary_stat": "Vitality",
       "required_stats": {
@@ -2872,6 +2931,10 @@
         {
           "targetId": "item_tide_note",
           "quantity": 1
+        },
+        {
+          "targetId": "item_water_ii",
+          "quantity": 40
         }
       ]
     }
@@ -3066,7 +3129,7 @@
       "rewards": [
         {
           "targetId": "item_cipher_tome",
-          "quantity": 1
+          "quantity": 5
         },
         {
           "targetId": "item_gold",
@@ -3082,7 +3145,7 @@
     "data": {
       "description": "\"We put out the fire, and we will not say why.\" Then a page is missing.",
       "story": "The Founders put the forge out themselves. The page that says why was cut out with a knife, not torn.",
-      "duration": 2057,
+      "duration": 1848,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
@@ -3105,6 +3168,10 @@
         }
       ],
       "rewards": [
+        {
+          "targetId": "item_cipher_tome",
+          "quantity": 5
+        },
         {
           "targetId": "item_gold",
           "quantity": 8000
@@ -3149,6 +3216,10 @@
           "quantity": 40
         },
         {
+          "targetId": "item_cipher_tome",
+          "quantity": 3
+        },
+        {
           "targetId": "item_mythril_spark",
           "quantity": 1
         }
@@ -3162,8 +3233,9 @@
     "data": {
       "description": "The last warden stands in front of the last note.",
       "story": "The Construct has stopped. Behind it, the last door stands open.",
-      "duration": 1800,
+      "duration": 2179,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Vitality",
       "party": true,
       "required_stats": {
@@ -3202,7 +3274,7 @@
       "rewards": [
         {
           "targetId": "item_mythril_spark",
-          "quantity": 10
+          "quantity": 12
         }
       ]
     }
@@ -3214,7 +3286,7 @@
     "data": {
       "description": "The Construct guarded one thing: the last note the Great Forge ever played.",
       "story": "The note is so low that it is felt, not heard. For a moment, everything in the sanctum keeps the same time.",
-      "duration": 2486,
+      "duration": 1690,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
@@ -3232,6 +3304,10 @@
         {
           "targetId": "item_heart_note",
           "quantity": 1
+        },
+        {
+          "targetId": "item_cure_ii",
+          "quantity": 60
         }
       ]
     }
@@ -3243,7 +3319,7 @@
     "data": {
       "description": "Sit still in the sanctum until its ice and lightning come to you.",
       "story": "In the sanctum, a spell can be heard before it is cast. A few of them stayed.",
-      "duration": 600,
+      "duration": 664,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
@@ -3282,7 +3358,7 @@
     "data": {
       "description": "Carry the stones of the sanctum until their earth and fire come along.",
       "story": "The stones of the sanctum are heavier than they look. Some of what was in them has moved over.",
-      "duration": 600,
+      "duration": 664,
       "quest_type": "Single",
       "primary_stat": "Strength",
       "required_stats": {
@@ -3321,7 +3397,7 @@
     "data": {
       "description": "The rift is already open. Hold it steady long enough to walk in.",
       "story": "On the other side, the colours stop after a few steps. So does the sound.",
-      "duration": 300,
+      "duration": 1929,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {},
@@ -3336,7 +3412,7 @@
       "rewards": [
         {
           "targetId": "item_void_shard",
-          "quantity": 5
+          "quantity": 16
         }
       ]
     },
@@ -3349,7 +3425,7 @@
     "data": {
       "description": "Beyond this line, nothing has a colour or makes a sound.",
       "story": "One step past the line, the lantern is still lit but gives no light. There are fields ahead, and a row of windmills that don't turn.",
-      "duration": 2486,
+      "duration": 1690,
       "quest_type": "Single",
       "primary_stat": "Vitality",
       "required_stats": {
@@ -3372,7 +3448,7 @@
       "rewards": [
         {
           "targetId": "item_void_shard",
-          "quantity": 5
+          "quantity": 16
         }
       ]
     }
@@ -3417,7 +3493,7 @@
     "data": {
       "description": "They're all here, standing in rows, as grey as the grass.",
       "story": "Every lamp is there, and every face. Their lips are moving, but there is no sound.",
-      "duration": 3111,
+      "duration": 2115,
       "quest_type": "Single",
       "primary_stat": "Speed",
       "required_stats": {
@@ -3451,7 +3527,7 @@
     "data": {
       "description": "Every miner knows the old shift song. Start it, and wait for them to join in.",
       "story": "One voice came back, then ten, then all of them. The miners walked home in step, and the village left its doors open that night.",
-      "duration": 2160,
+      "duration": 1469,
       "quest_type": "Single",
       "primary_stat": "Spirit",
       "required_stats": {
@@ -3490,7 +3566,7 @@
     "data": {
       "description": "Three fires on three hills, so that people can find the way back.",
       "story": "Three fires burn on three hills. Far out on the plain, shapes have turned to face them.",
-      "duration": 4011,
+      "duration": 2727,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
@@ -3514,6 +3590,10 @@
         {
           "targetId": "item_mythril_spark",
           "quantity": 2
+        },
+        {
+          "targetId": "item_hollow_ash",
+          "quantity": 40
         }
       ]
     }
@@ -3525,7 +3605,7 @@
     "data": {
       "description": "As long as the bells ring, the grey stops here.",
       "story": "The bells swing in no wind. At the edge of the fields, the grey has stopped.",
-      "duration": 3189,
+      "duration": 2169,
       "quest_type": "Single",
       "primary_stat": "Strength",
       "required_stats": {
@@ -3564,7 +3644,7 @@
     "data": {
       "description": "One green stem in a grey field. Guard it.",
       "story": "The stem has put out a second leaf. Around it is a ring of green, as wide as a cartwheel.",
-      "duration": 3489,
+      "duration": 2373,
       "quest_type": "Single",
       "primary_stat": "Vitality",
       "required_stats": {
@@ -3584,14 +3664,14 @@
           "quantity": 200
         },
         {
-          "targetId": "item_water_ii",
+          "targetId": "item_shadow_ii",
           "quantity": 60
         }
       ],
       "rewards": [
         {
           "targetId": "item_mana_leaf",
-          "quantity": 100
+          "quantity": 120
         },
         {
           "targetId": "item_solar_essence",
@@ -3606,7 +3686,7 @@
     "name": "Attune Void Crystals",
     "data": {
       "description": "Stabilize resonating shards drawn from the rift.",
-      "duration": 180,
+      "duration": 330,
       "quest_type": "Recurring",
       "primary_stat": "Magic",
       "required_stats": {
@@ -3635,7 +3715,7 @@
     "name": "Harvest Void Essence",
     "data": {
       "description": "Siphon concentrated umbral energy from rift fissures.",
-      "duration": 240,
+      "duration": 120,
       "quest_type": "Recurring",
       "primary_stat": "Spirit",
       "required_stats": {
@@ -3666,7 +3746,7 @@
     "data": {
       "description": "Every mythril spark was taken from somewhere. Follow one home.",
       "story": "The spark pulled hard toward the rift. When it was let go, a shade caught it, held it close, and was gone.",
-      "duration": 4114,
+      "duration": 2798,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
@@ -3693,8 +3773,12 @@
       ],
       "rewards": [
         {
+          "targetId": "item_mythril_spark",
+          "quantity": 7
+        },
+        {
           "targetId": "item_void_essence",
-          "quantity": 3
+          "quantity": 10
         }
       ]
     }
@@ -3705,7 +3789,7 @@
     "name": "Seal Lesser Rift Nodes",
     "data": {
       "description": "Close unstable tears spilling shadow creatures into the realm.",
-      "duration": 150,
+      "duration": 387,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
       "required_stats": {
@@ -3740,8 +3824,9 @@
     "data": {
       "description": "Everything on the other side comes at once. Stand together.",
       "story": "The last wave stopped by itself. The shades weren't attacking the fields. They were looking for something.",
-      "duration": 2700,
+      "duration": 1980,
       "quest_type": "Single",
+      "boss": true,
       "party": true,
       "primary_stat": "Vitality",
       "required_stats": {
@@ -3816,7 +3901,7 @@
     "data": {
       "description": "The Founders are still here. They have been waiting to be asked.",
       "story": "The Founders answered. They asked whether the bells are still quiet.",
-      "duration": 900,
+      "duration": 686,
       "quest_type": "Single",
       "primary_stat": "Spirit",
       "required_stats": {
@@ -3834,7 +3919,7 @@
       "rewards": [
         {
           "targetId": "item_void_essence",
-          "quantity": 10
+          "quantity": 25
         }
       ]
     },
@@ -3847,7 +3932,7 @@
     "data": {
       "description": "The Founders will help, if you finish what they were afraid to.",
       "story": "The Founders asked for one thing: give back what they took. In return, the four old places will answer again.",
-      "duration": 2983,
+      "duration": 2028,
       "quest_type": "Single",
       "primary_stat": "Spirit",
       "required_stats": {
@@ -3883,11 +3968,11 @@
     "data": {
       "description": "A road from the summit to the edge of the world.",
       "story": "The road runs from the summit to where the map stops. The last stone was already there.",
-      "duration": 4526,
+      "duration": 2868,
       "quest_type": "Single",
       "primary_stat": "Strength",
       "required_stats": {
-        "Strength": 195
+        "Strength": 180
       },
       "stat_rewards": {}
     },
@@ -3911,6 +3996,10 @@
         {
           "targetId": "item_crystal_shards",
           "quantity": 100
+        },
+        {
+          "targetId": "item_magma",
+          "quantity": 25
         }
       ]
     }
@@ -3922,7 +4011,7 @@
     "data": {
       "description": "Tie the storm to the tower, so that it guards the sky and doesn't shut it.",
       "story": "The storm circles the tower now, and leaves a gap for travellers. The copper wings have closed.",
-      "duration": 4423,
+      "duration": 3008,
       "quest_type": "Single",
       "primary_stat": "Speed",
       "required_stats": {
@@ -3943,13 +4032,17 @@
         },
         {
           "targetId": "item_storm_feather",
-          "quantity": 30
+          "quantity": 15
         }
       ],
       "rewards": [
         {
           "targetId": "item_storm_feather",
           "quantity": 10
+        },
+        {
+          "targetId": "item_tempest",
+          "quantity": 15
         }
       ]
     }
@@ -3961,11 +4054,11 @@
     "data": {
       "description": "All of them, at once, under the sea.",
       "story": "The sea went flat, all the way to the horizon. The bells were heard in places that have no sea.",
-      "duration": 4423,
+      "duration": 2868,
       "quest_type": "Single",
       "primary_stat": "Vitality",
       "required_stats": {
-        "Vitality": 190
+        "Vitality": 180
       },
       "stat_rewards": {}
     },
@@ -3988,7 +4081,7 @@
       "rewards": [
         {
           "targetId": "item_blue_coral",
-          "quantity": 100
+          "quantity": 130
         }
       ]
     }
@@ -4000,7 +4093,7 @@
     "data": {
       "description": "Give the grove its note back, and it will hold the forest.",
       "story": "New leaves have opened all over the grove. The Treant has moved one step to the side of the path.",
-      "duration": 3189,
+      "duration": 2169,
       "quest_type": "Single",
       "primary_stat": "Spirit",
       "required_stats": {
@@ -4024,6 +4117,10 @@
         {
           "targetId": "item_ancient_bark",
           "quantity": 100
+        },
+        {
+          "targetId": "item_radiance",
+          "quantity": 10
         }
       ]
     }
@@ -4035,7 +4132,7 @@
     "data": {
       "description": "The rift is a door. It always was.",
       "story": "The rift went quiet behind the party. On this side it is a door, with a handle worn smooth.",
-      "duration": 4629,
+      "duration": 3148,
       "quest_type": "Single",
       "primary_stat": "Speed",
       "required_stats": {
@@ -4065,7 +4162,7 @@
       "rewards": [
         {
           "targetId": "item_void_shard",
-          "quantity": 10
+          "quantity": 20
         }
       ]
     }
@@ -4110,7 +4207,7 @@
     "data": {
       "description": "A beach of cold sparks, under a sky with holes in it.",
       "story": "Each wave leaves a few more sparks on the sand. Something very large is standing out in the water, and it doesn't come closer.",
-      "duration": 3806,
+      "duration": 2588,
       "quest_type": "Single",
       "primary_stat": "Spirit",
       "required_stats": {
@@ -4127,7 +4224,7 @@
       "rewards": [
         {
           "targetId": "item_echo_glass",
-          "quantity": 10
+          "quantity": 15
         }
       ]
     }
@@ -4139,11 +4236,11 @@
     "data": {
       "description": "The Founders took this one first. Put it back.",
       "story": "The spark went out in the water, and far away a light came on. The thing in the water bowed its head.",
-      "duration": 5237,
+      "duration": 3106,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
-        "Magic": 210
+        "Magic": 180
       },
       "stat_rewards": {}
     },
@@ -4163,6 +4260,10 @@
         {
           "targetId": "item_void_essence",
           "quantity": 5
+        },
+        {
+          "targetId": "item_tempest",
+          "quantity": 20
         }
       ]
     }
@@ -4174,7 +4275,7 @@
     "data": {
       "description": "Read the list aloud, so that they can stop standing guard.",
       "story": "At the last name, the wind dropped. The Fallen have gone, and their hammers are lying by the anvil.",
-      "duration": 4791,
+      "duration": 3258,
       "quest_type": "Single",
       "primary_stat": "Spirit",
       "required_stats": {
@@ -4213,11 +4314,11 @@
     "data": {
       "description": "Big enough for a shield that can turn the silence aside.",
       "story": "The first blow was heard in the village. The anvil has five marks on it, one for each note.",
-      "duration": 4791,
+      "duration": 3106,
       "quest_type": "Single",
       "primary_stat": "Strength",
       "required_stats": {
-        "Strength": 190
+        "Strength": 180
       },
       "stat_rewards": {}
     },
@@ -4241,6 +4342,10 @@
         {
           "targetId": "item_mythril_spark",
           "quantity": 2
+        },
+        {
+          "targetId": "item_magma",
+          "quantity": 20
         }
       ]
     }
@@ -4252,11 +4357,11 @@
     "data": {
       "description": "Temper a legendary barrier capable of resisting the Sovereign.",
       "story": "The shield rings when it is touched, and the rift leans away from it.",
-      "duration": 1800,
+      "duration": 1933,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
-        "Magic": 200,
+        "Magic": 180,
         "Strength": 180
       },
       "stat_rewards": {}
@@ -4288,6 +4393,10 @@
         {
           "targetId": "item_mythril_aegis",
           "quantity": 1
+        },
+        {
+          "targetId": "item_magma",
+          "quantity": 25
         }
       ]
     },
@@ -4300,8 +4409,9 @@
     "data": {
       "description": "It has come for what was taken. Stand behind the shield, and stand your ground.",
       "story": "The Sovereign is gone, and the rift is quiet. The core it left behind is still warm.",
-      "duration": 4500,
+      "duration": 3600,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Vitality",
       "required_stats": {
         "Vitality": 180,
@@ -4327,6 +4437,10 @@
         {
           "targetId": "item_sovereign_core",
           "quantity": 1
+        },
+        {
+          "targetId": "item_radiance",
+          "quantity": 15
         }
       ]
     },
@@ -4339,11 +4453,11 @@
     "data": {
       "description": "Five notes and one core. Light it again, and this time it takes nothing.",
       "story": "The Great Forge is lit, and it burns nothing. A sixth note is sounding, and nobody knows where it comes from.",
-      "duration": 4200,
+      "duration": 879,
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
-        "Magic": 220
+        "Magic": 180
       },
       "stat_rewards": {}
     },
@@ -4506,7 +4620,7 @@
         },
         {
           "targetId": "item_blue_coral",
-          "quantity": 50
+          "quantity": 80
         },
         {
           "targetId": "item_gold",
@@ -4522,7 +4636,7 @@
     "name": "Spirit Walk",
     "data": {
       "description": "Step beyond the material veil to attune your spirit.",
-      "duration": 300,
+      "duration": 290,
       "quest_type": "Recurring",
       "primary_stat": "Magic",
       "stat_rewards": {}
@@ -4549,7 +4663,7 @@
     "data": {
       "description": "Achieve complete spiritual command over umbral energies.",
       "story": "The shadows in the sanctum have started to wait for orders.",
-      "duration": 900,
+      "duration": 1107,
       "quest_type": "Single",
       "primary_stat": "Spirit",
       "required_stats": {
@@ -4566,7 +4680,7 @@
       "rewards": [
         {
           "targetId": "item_shadow_i",
-          "quantity": 20
+          "quantity": 40
         }
       ]
     },
@@ -4611,6 +4725,7 @@
       "story": "The Warden broke into a thousand clear pieces. One of them is still humming.",
       "duration": 1200,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Strength",
       "required_stats": {
         "Strength": 60,
@@ -4631,7 +4746,15 @@
         },
         {
           "targetId": "item_crystal_shards",
-          "quantity": 20
+          "quantity": 100
+        },
+        {
+          "targetId": "item_earth_i",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 5000
         }
       ]
     },
@@ -4662,6 +4785,14 @@
         {
           "targetId": "item_stone_note",
           "quantity": 1
+        },
+        {
+          "targetId": "item_earth_ii",
+          "quantity": 40
+        },
+        {
+          "targetId": "item_crystal_shards",
+          "quantity": 100
         }
       ]
     }
@@ -5806,7 +5937,7 @@
         },
         {
           "targetId": "item_gold",
-          "quantity": 5000
+          "quantity": 2000
         }
       ]
     }
@@ -5832,8 +5963,8 @@
           "quantity": 3
         },
         {
-          "targetId": "item_echo_glass",
-          "quantity": 5
+          "targetId": "item_hollow_ash",
+          "quantity": 40
         }
       ]
     }
@@ -6982,7 +7113,7 @@
       "consumes": [
         {
           "targetId": "item_gold",
-          "quantity": 25000
+          "quantity": 10000
         }
       ]
     },
@@ -7609,7 +7740,7 @@
       "produces": [
         {
           "targetId": "item_cure_i",
-          "quantity": 15
+          "quantity": 50
         }
       ]
     }
@@ -8359,6 +8490,10 @@
         {
           "targetId": "item_fire_ii",
           "quantity": 5
+        },
+        {
+          "targetId": "item_void_essence",
+          "quantity": 1
         }
       ],
       "produces": [
@@ -8390,6 +8525,10 @@
         {
           "targetId": "item_water_ii",
           "quantity": 5
+        },
+        {
+          "targetId": "item_void_essence",
+          "quantity": 1
         }
       ],
       "produces": [
@@ -8421,6 +8560,10 @@
         {
           "targetId": "item_shadow_ii",
           "quantity": 5
+        },
+        {
+          "targetId": "item_void_essence",
+          "quantity": 1
         }
       ],
       "produces": [
@@ -8500,7 +8643,8 @@
       "closing": [
         "Five notes, and then a sixth that nobody had heard before.",
         "In the village, someone starts to hum."
-      ]
+      ],
+      "song": true
     },
     "in_edges": {
       "requires_quest": [

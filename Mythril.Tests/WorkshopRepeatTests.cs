@@ -96,6 +96,29 @@ public class WorkshopRepeatTests : BunitTestBase
     }
 
     [TestMethod]
+    public async Task EquippedMagic_IsOnlySpentAfterThePlayerStartsIt()
+    {
+        var spell = Output;
+        var input = Input;
+        Content.Refinements.ByKey[Recipe.Ability] = (Recipe.PrimaryStat, new Dictionary<Item, Recipe> { [spell] = new(5, input, 1) });
+        Recipe = new RefinementData(Recipe.Ability, spell, new Recipe(5, input, 1), Recipe.PrimaryStat);
+        Give(SandboxContent.Recruit, SandboxContent.JStr);
+        InventoryManager.Add(spell, 20);
+        ResourceManager.StartQuest(Recipe, Ash);
+        JunctionManager.JunctionMagic(Ash, Content.Stats.All.First(s => s.Name == SandboxContent.Strength), spell, ResourceManager.UnlockedAbilities);
+        await PassAsync(6 * Seconds);
+        Assert.AreEqual(0, InventoryManager.GetQuantity(spell), "The player started it, so it goes on.");
+
+        InventoryManager.Add(spell, 20);
+        await PassAsync(5);
+        Assert.AreEqual(20, InventoryManager.GetQuantity(spell));
+        Assert.Contains($"{spell.Name} is equipped", ResourceManager.DescribeWait(Recipe, Ash));
+
+        ResourceManager.StartQuest(Recipe, Ash);
+        Assert.AreEqual(15, InventoryManager.GetQuantity(spell));
+    }
+
+    [TestMethod]
     public async Task Quests_StillNeedAutoQuest()
     {
         var quest = Content.Quests.All.First(q => q.Name == SandboxContent.HuntBats);

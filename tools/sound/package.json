@@ -1,0 +1,9 @@
+{
+  "name": "mythril-sound",
+  "private": true,
+  "type": "module",
+  "description": "Makes the music and the sound effects of Mythril. Nothing here is part of the build or of the published site.",
+  "dependencies": {
+    "wasm-media-encoders": "0.7.0"
+  }
+}

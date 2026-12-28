@@ -5,7 +5,7 @@ namespace Mythril.Headless.Simulation;
 /// <summary>Checks of the content's supply chains that don't depend on how the game is played.</summary>
 public static class Economy
 {
-    private sealed record Conversion(string Name, ItemQuantity[] Inputs, ItemQuantity[] Outputs);
+    private sealed record Conversion(string Name, ItemQuantity[] Inputs, ItemQuantity[] Outputs, bool IsRecipe = false);
 
     private static List<Conversion> GetRepeatable(GameContent content)
     {
@@ -25,19 +25,34 @@ public static class Economy
         var recipes = content.Refinements.ByKey.SelectMany(r => r.Value.Recipes.Select(recipe => new Conversion(
             $"{r.Key.Name} ({recipe.Key.Name})",
             [new ItemQuantity(recipe.Key, recipe.Value.InputQuantity), .. recipe.Value.AdditionalInputs ?? []],
-            [new ItemQuantity(recipe.Value.OutputItem, recipe.Value.OutputQuantity)])));
+            [new ItemQuantity(recipe.Value.OutputItem, recipe.Value.OutputQuantity)], IsRecipe: true)));
         return [.. quests, .. recipes];
     }
 
-    /// <summary>Repeatable activities that stop for good once one-time rewards run out.</summary>
-    public static List<string> FindActivitiesThatRunDry(GameContent content)
+    /// <summary>
+    /// Repeatable activities that stop for good once one-time rewards run out. A treasure isn't one of them: what it makes
+    /// can always be made another way.
+    /// </summary>
+    public static List<string> FindActivitiesThatRunDry(GameContent content) =>
+        [.. FindUnfed(content, out var supplied).Where(c => !IsTreasure(c, supplied)).Select(c => c.Name)];
+
+    /// <summary>Recipes that only use up rare finds, for more of something that can also be made another way.</summary>
+    public static List<string> FindTreasures(GameContent content) =>
+        [.. FindUnfed(content, out var supplied).Where(c => IsTreasure(c, supplied)).Select(c => c.Name)];
+
+    private static bool IsTreasure(Conversion conversion, HashSet<string> supplied) =>
+        conversion.IsRecipe && conversion.Outputs.All(o => supplied.Contains(o.Item.Name));
+
+    /// <summary>The activities that need something no repeatable activity supplies, and all the items that are supplied.</summary>
+    private static List<Conversion> FindUnfed(GameContent content, out HashSet<string> supplied)
     {
         var waiting = GetRepeatable(content);
-        var supplied = new HashSet<string>();
+        supplied = [];
         while (true)
         {
-            var running = waiting.Where(c => c.Inputs.All(i => supplied.Contains(i.Item.Name))).ToList();
-            if (running.Count == 0) return [.. waiting.Select(c => c.Name)];
+            var known = supplied;
+            var running = waiting.Where(c => c.Inputs.All(i => known.Contains(i.Item.Name))).ToList();
+            if (running.Count == 0) return waiting;
             supplied.UnionWith(running.SelectMany(c => c.Outputs).Select(o => o.Item.Name));
             waiting = [.. waiting.Except(running)];
         }
