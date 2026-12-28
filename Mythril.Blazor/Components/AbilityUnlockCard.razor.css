@@ -17,6 +17,17 @@
         opacity: 0.7;
     }
 
+/* A secret: there, but dim. */
+.card.unknown {
+    cursor: default;
+    border-style: dashed;
+}
+
+    .card.unknown .card-header,
+    .card.unknown p {
+        color: #a0a0b8;
+    }
+
 .card-header {
     font-weight: bold;
     font-size: 1rem;
