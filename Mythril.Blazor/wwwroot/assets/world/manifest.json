@@ -1108,6 +1108,50 @@
         "idle": { "start": 0, "frames": 6, "fps": 6, "order": [0, 1, 1, 0, 0, 1, 0, 0, 0, 2, 3, 3, 2, 4, 4, 5] }
       }
     },
+    "mendmill": {
+      "image": "mendmill.png",
+      "frame": [58, 71],
+      "columns": 4,
+      "anchor": [29, 66],
+      "heights": { "idle": 66 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 3 }
+      }
+    },
+    "stormlantern": {
+      "image": "stormlantern.png",
+      "frame": [33, 49],
+      "columns": 4,
+      "anchor": [24, 46],
+      "heights": { "idle": 46 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 5 }
+      }
+    },
+    "sluice": {
+      "image": "sluice.png",
+      "frame": [92, 75],
+      "columns": 4,
+      "anchor": [46, 68],
+      "heights": { "idle": 68, "hit": 67, "defeated": 68 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 4 },
+        "hit": { "start": 4, "frames": 1, "fps": 4 },
+        "defeated": { "start": 5, "frames": 3, "fps": 5 }
+      }
+    },
+    "bellows": {
+      "image": "bellows.png",
+      "frame": [104, 62],
+      "columns": 4,
+      "anchor": [51, 58],
+      "heights": { "idle": 56, "hit": 52, "defeated": 58 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 4 },
+        "hit": { "start": 4, "frames": 1, "fps": 4 },
+        "defeated": { "start": 5, "frames": 3, "fps": 5 }
+      }
+    },
     "crystal_warden": {
       "image": "crystal_warden.png",
       "frame": [137, 128],
