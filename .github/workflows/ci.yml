@@ -74,9 +74,12 @@ jobs:
           - part: world
             filter: ClassName=Mythril.E2E.WorldTests
           - part: panels
-            filter: ClassName=Mythril.E2E.WorldPanelTests
+            filter: ClassName=Mythril.E2E.WorldPanelTests|ClassName=Mythril.E2E.SoundTests
+          - part: menus
+            filter: ClassName=Mythril.E2E.WorldMenuTests|ClassName=Mythril.E2E.WorldNoticeTests|ClassName=Mythril.E2E.WorldBossTests
           - part: rest # Every other class, so that a new one can't be left out.
-            filter: ClassName!=Mythril.E2E.WorldTests&ClassName!=Mythril.E2E.WorldPanelTests
+            filter: >-
+              ClassName!=Mythril.E2E.WorldTests&ClassName!=Mythril.E2E.WorldPanelTests&ClassName!=Mythril.E2E.SoundTests&ClassName!=Mythril.E2E.WorldMenuTests&ClassName!=Mythril.E2E.WorldNoticeTests&ClassName!=Mythril.E2E.WorldBossTests
     steps:
       - uses: actions/checkout@v7
 
