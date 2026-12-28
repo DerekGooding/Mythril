@@ -3,6 +3,7 @@
 
 @* What a quest is, takes and gives. Anything the party doesn't have enough of is red. *@
 @{
+    IReadOnlyList<StatNeed> soloStats = Quest.IsParty ? [] : Resources.GetStatNeeds(Quest); // PartyStatus shows those of a party quest.
     var isDone = Resources.IsCompleted(Quest.Name);
     var isPaid = Quest.Type is QuestType.Single or QuestType.Unlock && Resources.IsInProgress(Quest) && !Resources.IsGathering(Quest);
     var (time, who) = WorldScreen.DescribeFastest(Resources, Quest);
@@ -24,7 +25,7 @@
     {
         <small @key="bonus" class="px-good" data-testid="hero-bonus">@bonus</small>
     }
-    @if (Quest.Requirements.Length > 0 || SoloStats.Count > 0)
+    @if (Quest.Requirements.Length > 0 || soloStats.Count > 0)
     {
         <small class="px-row" data-testid="quest-needs">
             <span class="px-dim">Needs</span>
@@ -34,10 +35,13 @@
                 var isMissing = have < need.Quantity && !isPaid;
                 <span @key="need.Item.Name" class="@(isMissing ? "missing px-bad" : "px-good")"><PixelIcon Name="@(isMissing ? "box-missing" : "box-on")" Scale="1.5" /><ItemSprite Name="@need.Item.Name" Size="16" />@need.Quantity @need.Item.Name@(isMissing ? $" (you have {have}{LimitOf(need)})" : "")</span>
             }
-            @foreach (var (stat, value) in SoloStats)
+            @foreach (var need in soloStats)
             {
-                var best = Resources.Characters.Max(c => ViewModel.Junctions.GetStatValue(c, stat));
-                <span @key="stat" class="@(best < value ? "missing px-bad" : "px-good")"><PixelIcon Name="@(best < value ? "box-missing" : "box-on")" Scale="1.5" />@value @stat@(best < value ? $" (your best is {best})" : "")</span>
+                <span @key="need.Stat" class="@(need.IsMet ? "px-good" : "missing px-bad")"><PixelIcon Name="@(need.IsMet ? "box-on" : "box-missing")" Scale="1.5" />@need.Required @need.Stat@(need.IsMet ? "" : $" (your best is {need.Best})")</span>
+            }
+            @if (soloStats.Count > 1 && soloStats.All(n => n.IsMet) && !Resources.Characters.Any(c => Resources.MeetsRequirements(Quest, c)))
+            {
+                <span class="missing px-bad"><PixelIcon Name="box-missing" Scale="1.5" />all on one hero</span>
             }
         </small>
     }
@@ -63,9 +67,6 @@
 
 @code {
     [Parameter, EditorRequired] public QuestData Quest { get; set; }
-
-    // PartyStatus shows those of a party quest.
-    private Dictionary<string, int> SoloStats => Quest.IsParty ? [] : Quest.RequiredStats ?? [];
 
     /// <summary>More magic than anybody can hold is out of reach until the limit goes up, however much the player refines.</summary>
     private string LimitOf(ItemQuantity need) =>

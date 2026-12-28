@@ -792,6 +792,30 @@
         "defeated": { "start": 10, "frames": 6, "fps": 7 }
       }
     },
+    "hollow": {
+      "image": "hollow.png",
+      "frame": [38, 47],
+      "columns": 8,
+      "anchor": [16, 44],
+      "heights": { "idle": 43, "hit": 44, "defeated": 43 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 7 },
+        "hit": { "start": 6, "frames": 4, "fps": 8 },
+        "defeated": { "start": 10, "frames": 6, "fps": 7 }
+      }
+    },
+    "echostag": {
+      "image": "echostag.png",
+      "frame": [55, 52],
+      "columns": 8,
+      "anchor": [20, 49],
+      "heights": { "idle": 43, "hit": 49, "defeated": 38 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 7 },
+        "hit": { "start": 6, "frames": 4, "fps": 8 },
+        "defeated": { "start": 10, "frames": 6, "fps": 7 }
+      }
+    },
     "treant": {
       "image": "treant.png",
       "frame": [183, 129],
@@ -974,6 +998,116 @@
         "idle": { "start": 0, "frames": 4, "fps": 6 }
       }
     },
+    "heartnote": {
+      "image": "heartnote.png",
+      "frame": [32, 32],
+      "columns": 4,
+      "anchor": [16, 30],
+      "heights": { "idle": 30 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 4 }
+      }
+    },
+    "sparktrail": {
+      "image": "sparktrail.png",
+      "frame": [35, 30],
+      "columns": 4,
+      "anchor": [17, 28],
+      "heights": { "idle": 28 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "riftdoor": {
+      "image": "riftdoor.png",
+      "frame": [32, 43],
+      "columns": 4,
+      "anchor": [16, 38],
+      "heights": { "idle": 38 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "beacons": {
+      "image": "beacons.png",
+      "frame": [57, 29],
+      "columns": 4,
+      "anchor": [28, 26],
+      "heights": { "idle": 26 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 8 }
+      }
+    },
+    "stormleash": {
+      "image": "stormleash.png",
+      "frame": [38, 45],
+      "columns": 4,
+      "anchor": [19, 42],
+      "heights": { "idle": 42 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "shoresparks": {
+      "image": "shoresparks.png",
+      "frame": [36, 11],
+      "columns": 4,
+      "anchor": [18, 6],
+      "heights": { "idle": 6 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 5 }
+      }
+    },
+    "sparkbowl": {
+      "image": "sparkbowl.png",
+      "frame": [34, 34],
+      "columns": 4,
+      "anchor": [17, 30],
+      "heights": { "idle": 30 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "greatforge": {
+      "image": "greatforge.png",
+      "frame": [52, 53],
+      "columns": 4,
+      "anchor": [26, 50],
+      "heights": { "idle": 50 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 6 }
+      }
+    },
+    "rootawake": {
+      "image": "rootawake.png",
+      "frame": [41, 35],
+      "columns": 4,
+      "anchor": [20, 31],
+      "heights": { "idle": 31 },
+      "clips": {
+        "idle": { "start": 0, "frames": 4, "fps": 4 }
+      }
+    },
+    "lostminers": {
+      "image": "lostminers.png",
+      "frame": [64, 61],
+      "columns": 6,
+      "anchor": [37, 58],
+      "heights": { "talk": 58 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 3, "order": [0, 1, 1, 0, 0, 1, 0, 0, 0, 2, 3, 3, 2, 4, 4, 5] }
+      }
+    },
+    "miners": {
+      "image": "miners.png",
+      "frame": [64, 61],
+      "columns": 6,
+      "anchor": [37, 58],
+      "heights": { "talk": 58 },
+      "clips": {
+        "idle": { "start": 0, "frames": 6, "fps": 6, "order": [0, 1, 1, 0, 0, 1, 0, 0, 0, 2, 3, 3, 2, 4, 4, 5] }
+      }
+    },
     "crystal_warden": {
       "image": "crystal_warden.png",
       "frame": [137, 128],
@@ -1033,6 +1167,18 @@
         "hit": { "start": 1, "frames": 3, "fps": 8 },
         "defeated": { "start": 4, "frames": 2, "fps": 2 }
       }
+    },
+    "breach": {
+      "image": "breach.png",
+      "frame": [144, 144],
+      "columns": 3,
+      "anchor": [70, 135],
+      "heights": { "idle": 135, "hit": 135, "defeated": 135 },
+      "clips": {
+        "idle": { "start": 0, "frames": 1, "fps": 1 },
+        "hit": { "start": 1, "frames": 3, "fps": 8 },
+        "defeated": { "start": 4, "frames": 2, "fps": 2 }
+      }
     }
   },
   "heroes": {
@@ -1044,57 +1190,63 @@
   "sprites": {
     "house_red": [0, 0, 54, 54],
     "house_blue": [69, 55, 46, 44],
-    "well": [0, 221, 28, 33],
-    "sign": [217, 221, 27, 25],
-    "tree_a": [86, 106, 40, 38],
-    "tree_b": [35, 185, 32, 34],
+    "well": [72, 222, 28, 33],
+    "sign": [164, 257, 27, 25],
+    "tree_a": [120, 106, 40, 38],
+    "tree_b": [113, 185, 32, 34],
     "grove": [55, 0, 86, 53],
-    "rock": [92, 302, 22, 12],
-    "stump": [155, 280, 23, 19],
-    "logs": [0, 302, 31, 18],
-    "berry_bush": [79, 280, 37, 20],
-    "herbs": [32, 302, 26, 16],
-    "ore": [0, 255, 35, 24],
-    "scrap": [179, 280, 30, 19],
+    "rock": [92, 337, 22, 12],
+    "stump": [155, 315, 23, 19],
+    "logs": [0, 337, 31, 18],
+    "berry_bush": [79, 315, 37, 20],
+    "herbs": [32, 337, 26, 16],
+    "ore": [192, 257, 35, 24],
+    "scrap": [179, 315, 30, 19],
     "stele": [116, 55, 30, 42],
-    "hearth_cold": [188, 146, 44, 35],
-    "books": [36, 255, 29, 24],
-    "lectern": [97, 221, 16, 31],
-    "sapling": [68, 185, 31, 34],
-    "root": [57, 221, 39, 32],
-    "caravan": [41, 146, 49, 37],
-    "riverbed": [0, 280, 34, 21],
-    "cairn": [127, 106, 25, 38],
-    "crates": [35, 280, 43, 21],
-    "algae": [167, 255, 37, 22],
-    "tidepool": [210, 280, 36, 19],
-    "coral": [66, 255, 31, 23],
-    "stair": [100, 185, 36, 34],
-    "waystone": [137, 185, 24, 34],
-    "lamps": [98, 255, 32, 23],
-    "mural": [153, 106, 40, 38],
+    "hearth_cold": [33, 185, 44, 35],
+    "books": [0, 290, 29, 24],
+    "lectern": [44, 257, 16, 31],
+    "sapling": [146, 185, 31, 34],
+    "root": [205, 222, 39, 32],
+    "caravan": [116, 146, 49, 37],
+    "riverbed": [0, 315, 34, 21],
+    "cairn": [161, 106, 25, 38],
+    "crates": [35, 315, 43, 21],
+    "algae": [164, 290, 37, 22],
+    "tidepool": [210, 315, 36, 19],
+    "coral": [63, 290, 31, 23],
+    "stair": [178, 185, 36, 34],
+    "waystone": [215, 185, 24, 34],
+    "lamps": [95, 290, 32, 23],
+    "mural": [187, 106, 40, 38],
     "shelf": [34, 55, 34, 46],
-    "fragments": [59, 302, 32, 14],
-    "crystals": [114, 221, 38, 31],
-    "geode": [131, 255, 35, 23],
-    "spyglass": [29, 221, 27, 33],
-    "candles": [205, 255, 34, 22],
-    "dummy": [194, 106, 34, 38],
-    "voidcrystals": [153, 221, 30, 30],
-    "aegis": [126, 146, 28, 36],
+    "fragments": [59, 337, 32, 14],
+    "crystals": [61, 257, 38, 31],
+    "geode": [128, 290, 35, 23],
+    "spyglass": [101, 222, 27, 33],
+    "candles": [202, 290, 34, 22],
+    "dummy": [0, 146, 34, 38],
+    "voidcrystals": [100, 257, 30, 30],
+    "aegis": [201, 146, 28, 36],
     "gate": [0, 106, 47, 39],
-    "index": [0, 185, 34, 35],
-    "oath": [155, 146, 32, 36],
+    "index": [78, 185, 34, 35],
+    "oath": [0, 185, 32, 36],
     "lockeddoor": [147, 55, 36, 40],
-    "eveningbell": [91, 146, 34, 37],
-    "stonesong": [184, 221, 32, 30],
+    "eveningbell": [166, 146, 34, 37],
+    "stonesong": [131, 257, 32, 30],
     "flue": [0, 55, 33, 50],
-    "rail": [117, 280, 37, 20],
+    "rail": [117, 315, 37, 20],
     "steps": [48, 106, 37, 39],
-    "windharp": [162, 185, 36, 34],
+    "windharp": [0, 222, 36, 34],
     "bellwinch": [184, 55, 35, 40],
-    "tidebell": [199, 185, 34, 34],
-    "tree_a_locked": [0, 146, 40, 38],
+    "tidebell": [37, 222, 34, 34],
+    "fadingline": [129, 222, 36, 33],
+    "firststem": [30, 290, 32, 24],
+    "fieldbell": [86, 106, 33, 39],
+    "greatanvil": [0, 257, 43, 32],
+    "stoneroad": [166, 222, 38, 33],
+    "nameslab": [35, 146, 39, 38],
+    "tree_a_locked": [75, 146, 40, 38],
     "grove_locked": [142, 0, 86, 53]
   },
   "scenes": {
@@ -1186,6 +1338,19 @@
       "image": "stormspire.png",
       "anchor": [240, 242],
       "top": "#43334c",
+      "bottom": "#0c0b12"
+    },
+    "Quiet Fields": {
+      "image": "quiet_fields.png",
+      "anchor": [240, 244],
+      "top": "#6695bd",
+      "bottom": "#0c0b12",
+      "muted": 1
+    },
+    "The Far Shore": {
+      "image": "the_far_shore.png",
+      "anchor": [240, 230],
+      "top": "#302f43",
       "bottom": "#0c0b12"
     }
   },
@@ -1616,6 +1781,122 @@
       "clip": "gather",
       "prop": "tidebell",
       "at": [38, 1]
+    },
+    "Listen to the Heart": {
+      "clip": "gather",
+      "beside": "heartnote",
+      "at": [40, 0]
+    },
+    "Cross the Fading Line": {
+      "clip": "read",
+      "prop": "fadingline",
+      "at": [38, 1]
+    },
+    "Hunt Hollows": {
+      "clip": "chop",
+      "monster": "hollow",
+      "at": [37, 1]
+    },
+    "Find the Lost Miners": {
+      "clip": "talk",
+      "beside": "lostminers",
+      "at": [42, 0]
+    },
+    "Sing Them Home": {
+      "clip": "talk",
+      "beside": "miners",
+      "at": [42, 0]
+    },
+    "Relight the Beacons": {
+      "clip": "cast",
+      "beside": "beacons",
+      "at": [44, 0]
+    },
+    "Anchor the Field Bells": {
+      "clip": "mine",
+      "prop": "fieldbell",
+      "at": [42, 1]
+    },
+    "Plant the First Colour": {
+      "clip": "gather",
+      "prop": "firststem",
+      "at": [32, 2]
+    },
+    "Trace the Stolen Sparks": {
+      "clip": "read",
+      "beside": "sparktrail",
+      "at": [42, 1]
+    },
+    "Hold the Breach": {
+      "clip": "chop",
+      "monster": "breach",
+      "back": true,
+      "at": [78, 2]
+    },
+    "Rift Anomaly": {
+      "clip": "gather",
+      "beside": "fissure",
+      "at": [37, 2]
+    },
+    "Bargain with the Fallen": {
+      "clip": "talk",
+      "beside": "fallen",
+      "at": [42, 1]
+    },
+    "Carve the Stone Road": {
+      "clip": "mine",
+      "prop": "stoneroad",
+      "at": [42, 2]
+    },
+    "Chain the Storm": {
+      "clip": "cast",
+      "beside": "stormleash",
+      "at": [44, 0]
+    },
+    "Ring the Drowned Bells": {
+      "clip": "gather",
+      "prop": "bellwinch",
+      "at": [42, 0]
+    },
+    "Wake the Root": {
+      "clip": "cast",
+      "beside": "rootawake",
+      "at": [40, 0]
+    },
+    "Step Through": {
+      "clip": "cast",
+      "beside": "riftdoor",
+      "at": [42, 0]
+    },
+    "Hunt Echo Stags": {
+      "clip": "chop",
+      "monster": "echostag",
+      "at": [42, 1]
+    },
+    "Walk the Far Shore": {
+      "clip": "gather",
+      "beside": "shoresparks",
+      "at": [36, 3]
+    },
+    "Return the First Spark": {
+      "clip": "cast",
+      "beside": "sparkbowl",
+      "at": [40, 1]
+    },
+    "Speak the Founders' Names": {
+      "clip": "read",
+      "prop": "nameslab",
+      "at": [40, 0]
+    },
+    "Rebuild the Great Anvil": {
+      "clip": "mine",
+      "prop": "greatanvil",
+      "at": [42, 1]
+    },
+    "Tune the Great Forge": {
+      "clip": "cast",
+      "beside": "greatforge",
+      "at": [46, 0]
     }
   },
   "props": "props.png",

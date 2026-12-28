@@ -41,7 +41,7 @@ public partial class ResourceManager
             CadenceUnlock unlock => unlock.Requirements ?? [],
             _ => [],
         };
-        return [.. items.Select(i => new GoalNeed(i.Item.Name, Inventory.GetQuantity(i.Item), i.Quantity)), .. task is QuestData q ? GetStatNeeds(q) : []];
+        return [.. items.Select(i => new GoalNeed(i.Item.Name, Inventory.GetQuantity(i.Item), i.Quantity)), .. task is QuestData q ? GetStatGoals(q) : []];
     }
 
     /// <summary>The pins in the order in which they were made, without those that no longer mean anything.</summary>
@@ -51,7 +51,7 @@ public partial class ResourceManager
     private bool IsPaid(IGameTask task) => IsInProgress(task) && !(task is QuestData quest && IsGathering(quest));
 
     // One hero has to have every stat of a quest for one, so these are the stats of the hero who comes closest.
-    private IEnumerable<GoalNeed> GetStatNeeds(QuestData quest)
+    private IEnumerable<GoalNeed> GetStatGoals(QuestData quest)
     {
         if (quest.IsParty) return GetPartyRoles(quest).Select(r => new GoalNeed(r.Stat, r.Value, r.Required, r.Hero));
         if (quest.RequiredStats is not { Count: > 0 } stats) return [];

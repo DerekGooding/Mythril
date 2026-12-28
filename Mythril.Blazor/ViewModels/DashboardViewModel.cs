@@ -4,9 +4,6 @@ using Mythril.Data;
 
 namespace Mythril.Blazor.ViewModels;
 
-/// <summary>What happened in the game that can be heard. The names are those of the effects in assets/sound/manifest.json.</summary>
-public enum GameSound { Complete, Craft, Unlock, Equip }
-
 public sealed class DashboardViewModel(
     ResourceManager resourceManager,
     JunctionManager junctionManager,
@@ -34,6 +31,7 @@ public sealed class DashboardViewModel(
     public VersionService Version => versionService;
 
     public StoryTeller Story { get; } = new(resourceManager);
+    private readonly SoundCues _cues = new(resourceManager);
 
     /// <summary>What the world screen tells the player. Other pages show the same messages one after another at their edge.</summary>
     public NoticeBoard Notices { get; } = new(resourceManager);
@@ -49,6 +47,7 @@ public sealed class DashboardViewModel(
     {
         await persistenceService.LoadAsync();
         Story.Restart();
+        _cues.Restart(Story.Current);
         persistenceService.OnOpenedElsewhere += NotifyChanged;
         await persistenceService.SaveOnLeavingAsync();
 
@@ -94,7 +93,7 @@ public sealed class DashboardViewModel(
     {
         if (resourceManager.RenameHeroes(names) is { } problem)
         {
-            snackbarService.Show(new Notice(NoticeKind.Refused, problem));
+            Tell(new Notice(NoticeKind.Refused, problem));
             return false;
         }
         NotifyChanged();
@@ -152,6 +151,7 @@ public sealed class DashboardViewModel(
         resourceManager.Initialize(); // First, so that nothing can save the old game after its save is gone.
         await persistenceService.ClearSaveAsync();
         Story.Restart();
+        _cues.Restart(null); // The new story opens with its sound.
         snackbarService.Clear();
         Notices.Clear();
         snackbarService.Show(new Notice(NoticeKind.Info, "Game Reset") { Text = "A new game begins" });
@@ -163,8 +163,7 @@ public sealed class DashboardViewModel(
         if (item is Cadence cadence)
         {
             junctionManager.AssignCadence(cadence, character, resourceManager.UnlockedAbilities);
-            snackbarService.Show(new Notice(NoticeKind.Equip, $"{NameOf(character)} equipped {cadence.Name}") { Hero = character.Name, Text = cadence.Name });
-            OnSound?.Invoke(GameSound.Equip);
+            Tell(new Notice(NoticeKind.Equip, $"{NameOf(character)} equipped {cadence.Name}") { Hero = character.Name, Text = cadence.Name });
         }
         else if (item is RefinementData refinement)
         {
@@ -174,7 +173,7 @@ public sealed class DashboardViewModel(
             }
             else
             {
-                snackbarService.Show(new Notice(NoticeKind.Refused, $"This character does not have a cadence with the {refinement.Ability.Name} ability.")
+                Tell(new Notice(NoticeKind.Refused, $"This character does not have a cadence with the {refinement.Ability.Name} ability.")
                 {
                     Hero = character.Name, Text = $"I need a cadence with {refinement.Ability.Name}."
                 });
@@ -192,7 +191,7 @@ public sealed class DashboardViewModel(
     {
         if (item is IGameTask task && WhyBlocked(task, character) is { } reason)
         {
-            snackbarService.Show(new Notice(NoticeKind.Refused, reason.Message) { Hero = character.Name, Text = reason.InTheirWords });
+            Tell(new Notice(NoticeKind.Refused, reason.Message) { Hero = character.Name, Text = reason.InTheirWords });
             return;
         }
         HandleDrop(item, character);
@@ -264,20 +263,19 @@ public sealed class DashboardViewModel(
     {
         if (!junctionManager.CanJunction(character, statName))
         {
-            snackbarService.Show(new Notice(NoticeKind.Refused, $"{NameOf(character)} needs a cadence that junctions {statName}.")
+            Tell(new Notice(NoticeKind.Refused, $"{NameOf(character)} needs a cadence that junctions {statName}.")
             {
                 Hero = character.Name, Text = $"I need a cadence that junctions {statName}."
             });
             return;
         }
         var previous = junctionManager.JunctionMagic(character, new Stat(statName, ""), magic, resourceManager.UnlockedAbilities);
-        snackbarService.Show(new Notice(NoticeKind.Equip, previous is null
+        Tell(new Notice(NoticeKind.Equip, previous is null
             ? $"{NameOf(character)} junctioned {magic.Name} to {statName}"
             : $"Moved {magic.Name} from {NameOf(previous.Character)} ({previous.Stat.Name}) to {NameOf(character)} ({statName})")
         {
             Hero = character.Name, Text = statName, Items = [new(magic)]
         });
-        OnSound?.Invoke(GameSound.Equip);
         NotifyChanged();
     }
 
@@ -291,7 +289,7 @@ public sealed class DashboardViewModel(
     {
         var owner = resourceManager.Characters.Where(c => junctionManager.CurrentlyAssigned(c).Any(a => a.Name == cadence.Name)).Select(c => c.Name).FirstOrDefault();
         junctionManager.Unassign(cadence, resourceManager.UnlockedAbilities);
-        snackbarService.Show(new Notice(NoticeKind.Equip, $"Unequipped {cadence.Name}") { Hero = owner, Text = $"{cadence.Name} off" });
+        Tell(new Notice(NoticeKind.Equip, $"Unequipped {cadence.Name}") { Hero = owner, Text = $"{cadence.Name} off" });
         NotifyChanged();
     }
 
@@ -323,6 +321,7 @@ public sealed class DashboardViewModel(
         var newCadences = gameStore.State.UnlockedCadenceNames.Except(before.UnlockedCadenceNames).Order().ToList();
         var story = finished.Count == 0 ? [] : resourceManager.Journal.Where(e => !told.Contains(e.Id)).ToList();
         List<string> opened = [.. newLocations.Select(n => $"New place: {n}"), .. newCadences.Select(n => $"New cadence: {n}")];
+        var lost = _lost.Select(l => l.Item).ToList();
         foreach (var progress in finished)
         {
             // When several tasks finish at once, nothing tells which of them brought what.
@@ -334,9 +333,8 @@ public sealed class DashboardViewModel(
         foreach (var (item, amount) in _lost) ShowOverflow(item, amount, null);
         _lost.Clear();
         Story.Tell(story);
-        TellWhatIsReady();
-        var opensSomething = newLocations.Count > 0 || newCadences.Count > 0;
-        if (SoundOf(finished, opensSomething) is { } sound) OnSound?.Invoke(sound);
+        var isReady = TellWhatIsReady();
+        if (_cues.Hear(finished, newLocations.Count > 0 || newCadences.Count > 0, isReady, lost, Story.Current) is { } sound) OnSound?.Invoke(sound);
 
         _saveCounter++;
         // What can't be done again is saved at once.
@@ -353,34 +351,28 @@ public sealed class DashboardViewModel(
     {
         if (!resourceManager.ToggleGoalPin(goal))
         {
-            snackbarService.Show(new Notice(NoticeKind.Refused, $"You can pin {ResourceManager.MostPinnedGoals} things. Take a pin away first."));
+            Tell(new Notice(NoticeKind.Refused, $"You can pin {ResourceManager.MostPinnedGoals} things. Take a pin away first."));
         }
         TellWhatIsReady();
         NotifyChanged();
     }
 
-    /// <summary>Says once for each pin that nothing is missing any more, unless that was so when the player made it.</summary>
-    private void TellWhatIsReady()
+    /// <summary>Says once for each pin that nothing is missing any more, unless that was so when the player made it. Returns whether it said so.</summary>
+    private bool TellWhatIsReady()
     {
-        if (_pins.Count == 0 && gameStore.State.PinnedGoals.IsEmpty) return;
+        var isAnyReady = false;
+        if (_pins.Count == 0 && gameStore.State.PinnedGoals.IsEmpty) return false;
         var goals = resourceManager.GetPinnedGoals();
         foreach (var gone in _pins.Keys.Except(goals.Select(g => g.Id)).ToList()) _pins.Remove(gone);
         foreach (var goal in goals)
         {
             var isNew = !_pins.TryGetValue(goal.Id, out var isKnown);
             if (!isKnown) _pins[goal.Id] = goal.IsReady || goal.IsUnderWay;
-            if (goal.IsReady && !isKnown && !isNew)
-                snackbarService.Show(new Notice(NoticeKind.Ready, $"You have all that {goal.Task.Name} needs") { Text = goal.Task.Name });
+            if (!goal.IsReady || isKnown || isNew) continue;
+            snackbarService.Show(new Notice(NoticeKind.Ready, $"You have all that {goal.Task.Name} needs") { Text = goal.Task.Name });
+            isAnyReady = true;
         }
-    }
-
-    /// <summary>One sound for everything that finished at once: that of the rarest thing. Arriving somewhere has none.</summary>
-    private static GameSound? SoundOf(IEnumerable<QuestProgress> finished, bool opensSomething)
-    {
-        var tasks = finished.Select(p => p.Item).Where(t => t is not TravelTask).ToList();
-        if (opensSomething || tasks.Any(t => t is CadenceUnlock)) return GameSound.Unlock;
-        if (tasks.Any(t => t is QuestData)) return GameSound.Complete;
-        return tasks.Count > 0 ? GameSound.Craft : null;
+        return isAnyReady;
     }
 
     /// <summary>What to say about a finished task. The reward of the magic that got lost is told apart from the rest.</summary>
@@ -465,11 +457,18 @@ public sealed class DashboardViewModel(
             Hero = hero, Text = $"There is no room for more {itemName}.", Items = item is { } lost ? [new(lost, amount)] : []
         });
 
-    private void HandleQuestStopped(QuestStopped stopped) => snackbarService.Show(new Notice(NoticeKind.Stopped,
+    private void HandleQuestStopped(QuestStopped stopped) => Tell(new Notice(NoticeKind.Stopped,
         $"{resourceManager.GetHeroName(stopped.CharacterName)} stopped {stopped.QuestName}: it needs {stopped.RequiredValue} {stopped.StatName}.")
     {
         Hero = stopped.CharacterName, Text = $"I had to stop. {stopped.QuestName} needs {stopped.RequiredValue} {stopped.StatName}."
     });
+
+    /// <summary>Shows a notice that has a sound of its own, because it answers the player at once.</summary>
+    private void Tell(Notice notice)
+    {
+        snackbarService.Show(notice);
+        OnSound?.Invoke(notice.Kind == NoticeKind.Equip ? GameSound.Equip : GameSound.Refused);
+    }
 
     private string NameOf(Character hero) => resourceManager.GetHeroName(hero);
 
