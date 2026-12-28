@@ -55,7 +55,7 @@ public class PinnedGoalTests : WorldTestBase
         var isLow = height < 500;
         await Assertions.Expect(pins).ToBeHiddenAsync();
 
-        // An ability that needs 10 Log, and a boss that needs potions and a strong hero.
+        // An ability that needs 10 Log, and a boss that needs potions and three stats.
         await PressAsync(page.GetByTestId("world-open-cadences"), phone);
         var pin = page.GetByTestId("goal-pin-student-refine-fire");
         await PressAsync(page.GetByTestId("cadence-toggle-student"), phone);
@@ -64,7 +64,7 @@ public class PinnedGoalTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await PressAsync(page.GetByTestId("world-list-sacred-grove"), phone);
         await PressAsync(page.GetByTestId("goal-pin-defeat-treant-guardian"), phone);
-        await Assertions.Expect(page.GetByTestId("pinned-state-defeat-treant-guardian")).ToHaveTextAsync("1/3");
+        await Assertions.Expect(page.GetByTestId("pinned-state-defeat-treant-guardian")).ToHaveTextAsync("1/4");
         await ShootAsync("scene");
         await AssertInPlaceAsync();
 

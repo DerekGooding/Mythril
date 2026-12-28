@@ -11,8 +11,9 @@ public class WorldColourTests : WorldTestBase
     [DataRow(true, true, DisplayName = "Phone, with reduced motion")]
     public async Task Colour_ReturnsToAPlace_WhenItsStoryIsDone(bool phone, bool reducedMotion)
     {
-        // The forest has one part of the story, which ends a few seconds after the page opens.
+        // The last part of the forest's story ends a few seconds after the page opens.
         var page = await OpenWorldAsync(phone, """
+            "CompletedQuests": ["Prologue", "Help Around the Village", "Learn about Greenwood Forest", "Scatter the Goblin Camp", "Trail the Goblins North", "Hang the Storm Lanterns"],
             "CharacterLocations": { "Protagonist": "Greenwood Forest" },
             "ActiveQuests": [{ "ItemName": "Map the Whispering Paths", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 588,
               "DurationSeconds": 600, "StartTime": "2026-12-26T12:00:00", "Description": "" }],

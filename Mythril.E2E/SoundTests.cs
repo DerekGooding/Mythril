@@ -435,7 +435,7 @@ public class SoundTests : WorldTestBase
         await page.GetByTestId("volume-music").FillAsync("50");
         await PressAsync(page.GetByTestId("world-open-locations"), phone: false);
         await PressAsync(page.GetByTestId("world-list-village"), phone: false);
-        await PressAsync(page.GetByTestId("world-quest-tutorial-section"), phone: false);
+        await PressAsync(page.GetByTestId("world-quest-help-around-the-village"), phone: false);
         await PressAsync(page.GetByTestId("world-party-wifu"), phone: false);
 
         await Assertions.Expect(page.GetByTestId("world-party-wifu")).ToContainTextAsync("Help Around the Village");

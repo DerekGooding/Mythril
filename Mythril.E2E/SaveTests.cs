@@ -36,7 +36,7 @@ public class SaveTests : WorldTestBase
 
         await ReloadAsync(page);
         await PressAsync(page.GetByTestId("world-location-village"), phone);
-        await Assertions.Expect(page.GetByTestId("world-quest-tutorial-section")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("world-quest-help-around-the-village")).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByTestId("world-quest-prologue")).ToHaveCountAsync(0);
         await AssertHealthyAsync(page);
     }
