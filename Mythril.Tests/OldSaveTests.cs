@@ -4,6 +4,7 @@ using Moq;
 using Mythril.Blazor.Services;
 using Mythril.Blazor.ViewModels;
 using Mythril.Data;
+using Mythril.Headless.Simulation;
 
 namespace Mythril.Tests;
 
@@ -90,6 +91,28 @@ public class OldSaveTests
 
         Assert.IsNotEmpty(_game.Store.State.ActiveQuests);
         CollectionAssert.IsSubsetOf(_save.CompletedQuests, _game.Store.State.CompletedQuests.ToList());
+    }
+
+    /// <summary>The Sovereign is beaten and the Aegis forged in this save, both long before Act 3 existed.</summary>
+    [TestMethod]
+    [DataRow(false, DisplayName = "With everything")]
+    [DataRow(true, DisplayName = "After losing all that only one-time quests give")]
+    public async Task FinishedOldSave_CanPlayToTheEnding(bool hasLostItems)
+    {
+        await LoadAsync("end-game.json", save =>
+        {
+            if (hasLostItems) foreach (var item in new[] { "Sovereign Core", "Mythril Aegis", "Pure Water Crystal", "Solar Essence", "Mythril Spark" }) save.Inventory.Remove(item);
+        });
+        Assert.AreEqual(hasLostItems ? 1 : 2, _game.Store.State.Inventory["Sovereign Core"]);
+        Assert.IsFalse(_game.Resources.IsCompleted("Tune the Great Forge"));
+
+        var simulator = new PartySimulator(_game.Content) { TimeLimitSeconds = 20 * 3600 };
+        simulator.StartFrom(_game.Store.State);
+        var run = simulator.Run();
+
+        Assert.IsNotNull(run.EndSeconds, $"Never finished: {string.Join(", ", run.Unfinished)}");
+        Assert.IsEmpty(run.Unfinished);
+        CollectionAssert.IsSubsetOf(new[] { "Speak the Founders' Names", "Hold the Breach", "Tune the Great Forge" }, run.OneTimeTasks.Select(t => t.Name).ToList(), "Act 3 is played, not skipped.");
     }
 
     [TestMethod]

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Mythril.E2E;
@@ -7,7 +8,7 @@ namespace Mythril.E2E;
 public class SoundTests : WorldTestBase
 {
     // The length of each effect in milliseconds, and nothing else, tells which one it is.
-    private const int Axe = 260, Pickaxe = 360, Strike = 220, Defeat = 580, Complete = 720, Unlock = 1150, Tap = 60;
+    private const int Axe = 280, Pickaxe = 360, Strike = 240, Defeat = 580, Complete = 720, Unlock = 1150, Tap = 60, Boss = 1440, Victory = 1940, Refused = 180;
 
     private static readonly string _forester = $$"""
         "CharacterLocations": { "Protagonist": "{{Forest}}" },
@@ -22,7 +23,7 @@ public class SoundTests : WorldTestBase
         var page = await OpenWorldAsync(phone, extra, items);
         page.Request += (_, request) =>
         {
-            if (request.Url.EndsWith(".wav")) _requests.Add(request.Url.Split('/')[^1]);
+            if (request.Url.EndsWith(".wav") || request.Url.EndsWith(".mp3")) _requests.Add(request.Url.Split('/')[^1]);
         };
         await page.EvaluateAsync(
             """
@@ -31,7 +32,7 @@ public class SoundTests : WorldTestBase
                 window.contexts = 0;
                 const start = AudioBufferSourceNode.prototype.start;
                 AudioBufferSourceNode.prototype.start = function (...args) {
-                    window.sounds.push({ length: Math.round(this.buffer.duration * 100) * 10, loop: this.loop, at: performance.now() });
+                    window.sounds.push({ length: Math.round(this.buffer.duration * 100) * 10, loop: this.loop, from: args[1] ?? 0, loopStart: this.loopStart, loopEnd: this.loopEnd, at: performance.now() });
                     return start.apply(this, args);
                 };
                 const Original = window.AudioContext;
@@ -44,6 +45,12 @@ public class SoundTests : WorldTestBase
             """);
         return page;
     }
+
+    private string[] Music => [.. _requests.Where(r => Regex.IsMatch(r, @"-\d\.mp3$"))];
+
+    /// <summary>The music is long, and the ambience of a place 24 seconds.</summary>
+    private static Task WaitForTracksAsync(IPage page, int count) =>
+        page.WaitForFunctionAsync("count => sounds.filter(s => s.loop && s.length > 60_000).length >= count", count, new() { Timeout = 20_000 });
 
     /// <summary>
     /// Loads these effects, and forgets that they were heard. The game drops a sound that is ready long after what the player
@@ -63,7 +70,7 @@ public class SoundTests : WorldTestBase
             """, effects);
     }
 
-    private static Task<int[]> HeardAsync(IPage page) => page.EvaluateAsync<int[]>("() => sounds.map(s => s.length)");
+    private static Task<int[]> HeardAsync(IPage page) => page.EvaluateAsync<int[]>("() => sounds.filter(s => !s.loop).map(s => s.length)");
 
     private static Task WaitForSoundAsync(IPage page, int length, int times = 1) => page.WaitForFunctionAsync(
         "([length, times]) => sounds.filter(s => s.length === length).length >= times", new[] { length, times }, new() { Timeout = 40_000 });
@@ -182,7 +189,7 @@ public class SoundTests : WorldTestBase
     public async Task HeroesWhoWaitForTheParty_AreQuiet_UntilItStarts()
     {
         var page = await OpenFightAsync("Mythril Sanctum", (Construct, 0, true), (Construct, 0, true));
-        await LoadAsync(page, "tap");
+        await LoadAsync(page, "tap", "boss");
         await EnterAsync(page, "Mythril Sanctum");
         await WaitForSoundAsync(page, Tap); // So sound works, but two presses in quick succession can be one tap.
         await page.WaitForTimeoutAsync(3000);
@@ -190,6 +197,7 @@ public class SoundTests : WorldTestBase
 
         await PressAsync(page.GetByTestId("world-quest-defeat-the-mythril-construct"), phone: false);
         await PressAsync(page.GetByTestId("world-party-himbo"), phone: false);
+        await WaitForSoundAsync(page, Boss);
         await WaitForSoundAsync(page, Strike, 2);
         await AssertHealthyAsync(page);
     }
@@ -198,11 +206,11 @@ public class SoundTests : WorldTestBase
     public async Task PartyQuest_FinishesWithOneChime()
     {
         var page = await OpenFightAsync("Mythril Sanctum", (Construct, 15, false), (Construct, 15, false), (Construct, 15, false));
-        await LoadAsync(page, "complete", "unlock", "defeat");
+        await LoadAsync(page, "victory", "complete", "unlock", "defeat");
         await EnterAsync(page, "Mythril Sanctum");
-        await page.WaitForFunctionAsync("([a, b]) => sounds.some(s => s.length === a || s.length === b)", new[] { Complete, Unlock }, new() { Timeout = 40_000 });
+        await WaitForSoundAsync(page, Victory);
         await page.WaitForTimeoutAsync(1500);
-        Assert.AreEqual(1, (await HeardAsync(page)).Count(s => s is Complete or Unlock));
+        Assert.AreEqual(1, (await HeardAsync(page)).Count(s => s is Victory or Complete or Unlock));
         Assert.AreEqual(1, (await HeardAsync(page)).Count(s => s == Defeat));
         await AssertHealthyAsync(page);
     }
@@ -243,7 +251,6 @@ public class SoundTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-open-menu"), phone);
         await Assertions.Expect(page.GetByTestId("volume-effects-value")).ToHaveTextAsync("70%");
         await Assertions.Expect(page.GetByTestId("volume-music-value")).ToHaveTextAsync("Off");
-        await Assertions.Expect(page.GetByTestId("no-music")).ToBeVisibleAsync();
 
         await page.GetByTestId("volume-music").FillAsync("40");
         await page.GetByTestId("volume-effects").FillAsync("0");
@@ -262,30 +269,150 @@ public class SoundTests : WorldTestBase
     }
 
     [TestMethod]
-    public async Task Music_PlaysOnlyWhenTurnedOn_AndChangesWithTheRegion()
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Music_PlaysOnlyWhenTurnedOn_AndGoesOnWhereItWasLeft(bool phone)
     {
-        const int worldTrack = 380, plainsTrack = 360;
-        var page = await OpenAndListenAsync(phone: false);
+        var page = await OpenAndListenAsync(phone);
+        await LoadAsync(page, "tap");
+        await PressAsync(page.GetByTestId("world-open-menu"), phone);
+        await WaitForSoundAsync(page, Tap);
+        await page.WaitForTimeoutAsync(500);
+        Assert.IsEmpty(Music, "The music is off.");
+
+        await page.GetByTestId("volume-music").FillAsync("50");
+        await WaitForTracksAsync(page, 1);
+        await page.WaitForTimeoutAsync(1500);
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await PressAsync(page.GetByTestId("world-list-village"), phone);
+        await WaitForTracksAsync(page, 2);
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await WaitForTracksAsync(page, 3);
+        Assert.AreSequenceEqual(new[] { "world-0.mp3", "plains-0.mp3", "world-0.mp3" }, Music);
+
+        var tracks = await page.EvaluateAsync<double[][]>("() => sounds.filter(s => s.loop && s.length > 60_000).map(s => [s.from, s.loopStart, s.loopEnd, s.length / 1000])");
+        Assert.AreEqual(tracks[0][1], tracks[0][0], 0.01, "It starts at the beginning.");
+        Assert.IsGreaterThan(tracks[0][0] + 1, tracks[2][0], "The map's music goes on where it was left.");
+        foreach (var track in tracks) Assert.IsLessThan(track[3], track[2], "The loop ends inside the file.");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task Music_HasTheVersionForTheNotesRecovered()
+    {
+        var page = await OpenAndListenAsync(phone: false, """
+            "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest", "Listen to the Root", "Listen to the Stone"],
+            "CharacterLocations": { "Protagonist": "Stormspire" },
+            "ActiveQuests": [{ "ItemName": "Listen to the Storm", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 15,
+              "StartTime": "2026-12-26T12:00:00", "Description": "" }],
+            """);
+        await PressAsync(page.GetByTestId("world-open-menu"), phone: false);
+        await page.GetByTestId("volume-music").FillAsync("50");
+        await WaitForTracksAsync(page, 1);
+        Assert.AreEqual("world-2.mp3", Music[0]);
+
+        // A note that comes back while the track plays adds its part without starting the track again.
+        await WaitForTracksAsync(page, 2);
+        Assert.AreEqual("world-3.mp3", Music[1]);
+        Assert.IsGreaterThan(1.2, await page.EvaluateAsync<double>("() => sounds.filter(s => s.loop && s.length > 60_000)[1].from"));
+
+        await PressAsync(page.GetByTestId("world-open-locations"), phone: false);
+        await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone: false);
+        await WaitForTracksAsync(page, 3);
+        Assert.AreEqual("forest-1.mp3", Music[2]);
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task BossMusic_PlaysWhileTheFightIsOnScreen()
+    {
+        var page = await OpenFightAsync("Mythril Sanctum", (Construct, 12, false), (Construct, 12, false), (Construct, 12, false));
+        await PressAsync(page.GetByTestId("world-open-menu"), phone: false);
+        await page.GetByTestId("volume-music").FillAsync("50");
+        await WaitForTracksAsync(page, 1);
+        await EnterAsync(page, "Mythril Sanctum");
+        await WaitForTracksAsync(page, 2);
+        Assert.AreEqual("boss-0.mp3", Music[^1]);
+
+        await page.WaitForFunctionAsync("() => sounds.filter(s => s.loop && s.length > 60_000).length >= 3", null, new() { Timeout = 40_000 });
+        Assert.StartsWith("library-", Music[^1], "The place has its own music again.");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task Ambience_PlaysInAPlaceWithTheEffects_AndNotOnTheMap(bool phone)
+    {
+        var page = await OpenAndListenAsync(phone);
+        await LoadAsync(page, "tap");
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
+        await page.WaitForTimeoutAsync(1000);
+        Assert.IsFalse(await page.EvaluateAsync<bool>("() => sounds.some(s => s.loop)"), "The map is quiet.");
         await page.EvaluateAsync(
             """
             () => {
-                const original = window.fetch;
-                window.fetch = (url, ...args) => String(url).endsWith('sound/manifest.json')
-                    ? Promise.resolve(Response.json({ effects: {}, work: {}, music: { World: 'gather.wav', Plains: 'pickaxe.wav' } }))
-                    : original(url, ...args);
+                window.targets = [];
+                const original = AudioParam.prototype.setTargetAtTime;
+                AudioParam.prototype.setTargetAtTime = function (value, at, ...args) {
+                    targets.push([value, at]);
+                    return original.call(this, value, at, ...args);
+                };
+            }
+            """);
+
+        await PressAsync(page.GetByTestId("world-list-greenwood-forest"), phone);
+        await page.WaitForFunctionAsync("() => sounds.some(s => s.loop)");
+        CollectionAssert.Contains(_requests, "forest.mp3");
+        var volumes = await page.EvaluateAsync<double[][]>("() => targets");
+        Assert.HasCount(2, volumes);
+        Assert.IsLessThan(volumes[0][0], volumes[1][0], "It gets quieter");
+        Assert.IsGreaterThan(volumes[0][1] + 3, volumes[1][1], "once the player has noticed it.");
+        Assert.IsEmpty(Music, "The music is off.");
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task Ending_PlaysOnce_ThenTheMapAgain()
+    {
+        var page = await OpenAndListenAsync(phone: false, """
+            "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest", "Defeat the Void Sovereign", "Speak the Founders' Names"],
+            "CharacterLocations": { "Protagonist": "Mythril Sanctum" }, "CharacterStatBoosts": { "Protagonist": { "Magic": 250 } },
+            "ActiveQuests": [{ "ItemName": "Tune the Great Forge", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 12,
+              "StartTime": "2026-12-26T12:00:00", "Description": "" }],
+            """);
+        await page.EvaluateAsync(
+            """
+            () => {
+                const start = AudioBufferSourceNode.prototype.start;
+                AudioBufferSourceNode.prototype.start = function (...args) {
+                    start.apply(this, args);
+                    if (!this.loop && this.buffer.duration > 60) this.stop(this.context.currentTime + 2); // Nobody has to wait for the end.
+                };
             }
             """);
         await PressAsync(page.GetByTestId("world-open-menu"), phone: false);
-        await page.WaitForTimeoutAsync(500);
-        Assert.IsEmpty(_requests, "The music is off.");
-
         await page.GetByTestId("volume-music").FillAsync("50");
-        await WaitForSoundAsync(page, worldTrack);
-        Assert.AreSequenceEqual(new[] { "gather.wav" }, _requests);
-        await PressAsync(page.GetByTestId("world-open-locations"), phone: false);
-        await PressAsync(page.GetByTestId("world-list-village"), phone: false);
-        await WaitForSoundAsync(page, plainsTrack);
-        Assert.IsTrue(await page.EvaluateAsync<bool>("() => sounds.every(s => s.loop)"));
+        await WaitForTracksAsync(page, 1);
+
+        await Assertions.Expect(page.GetByTestId("story-card")).ToContainTextAsync("A sixth note is sounding", new() { Timeout = 30_000 });
+        await PressAsync(page.GetByTestId("story-close"), phone: false);
+        await page.WaitForFunctionAsync("() => sounds.some(s => !s.loop && s.length > 60_000)", null, new() { Timeout = 20_000 });
+        Assert.AreEqual("ending-0.mp3", Music[^1]);
+        await WaitForTracksAsync(page, 2);
+        Assert.StartsWith("world-", Music[^1]);
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
+    public async Task WhatCantBeDone_IsHeard()
+    {
+        var page = await OpenFightAsync("Mythril Sanctum", (Construct, 0, true));
+        await LoadAsync(page, "refused");
+        await EnterAsync(page, "Mythril Sanctum");
+        await PressAsync(page.GetByTestId("world-quest-defeat-the-mythril-construct"), phone: false);
+        await PressAsync(page.GetByTestId("world-party-protagonist"), phone: false); // They have joined already.
+        await WaitForSoundAsync(page, Refused);
         await AssertHealthyAsync(page);
     }
 
@@ -298,12 +425,14 @@ public class SoundTests : WorldTestBase
             () => {
                 window.missing = 0;
                 const original = window.fetch;
-                window.fetch = (url, ...args) => String(url).endsWith('.wav')
+                window.fetch = (url, ...args) => /\.(wav|mp3)$/.test(url)
                     ? (missing++ % 2 ? Promise.reject(new TypeError('offline')) : Promise.resolve(new Response('Not found', { status: 404 })))
                     : original(url, ...args);
             }
             """);
 
+        await PressAsync(page.GetByTestId("world-open-menu"), phone: false);
+        await page.GetByTestId("volume-music").FillAsync("50");
         await PressAsync(page.GetByTestId("world-open-locations"), phone: false);
         await PressAsync(page.GetByTestId("world-list-village"), phone: false);
         await PressAsync(page.GetByTestId("world-quest-tutorial-section"), phone: false);

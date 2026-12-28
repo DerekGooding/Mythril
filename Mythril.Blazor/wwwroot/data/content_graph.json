@@ -15,7 +15,7 @@
     "type": "Item",
     "name": "Potion",
     "data": {
-      "description": "Restores a small amount of health.",
+      "description": "A small, bitter tonic. Hard fights and long training use up plenty of them.",
       "item_type": "Consumable",
       "augments": [
         {
@@ -32,7 +32,7 @@
     "type": "Item",
     "name": "Basic Gem",
     "data": {
-      "description": "Is refined into the primary elemental magic.",
+      "description": "A rough stone with a warm core. It can be refined into fire magic or sold.",
       "item_type": "Material"
     },
     "in_edges": {},
@@ -109,7 +109,7 @@
     "type": "Item",
     "name": "Moonberry",
     "data": {
-      "description": "A glowing berry from the Whispering Woods.",
+      "description": "A glowing berry from Greenwood Forest.",
       "item_type": "Consumable"
     },
     "in_edges": {},
@@ -576,8 +576,9 @@
     "type": "Item",
     "name": "Root Note",
     "data": {
-      "description": "The lowest of the five notes. It hums quietly when it is held.",
-      "item_type": "KeyItem"
+      "description": "The first of the five notes. It hums quietly when it is held.",
+      "item_type": "KeyItem",
+      "wakes": "Forest"
     },
     "in_edges": {},
     "out_edges": {}
@@ -676,7 +677,8 @@
     "name": "Stone Note",
     "data": {
       "description": "The second of the five notes. It is as steady as a heartbeat.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Mine"
     },
     "in_edges": {},
     "out_edges": {}
@@ -687,7 +689,8 @@
     "name": "Tide Note",
     "data": {
       "description": "The third of the five notes. It swells and fades, and never stops.",
-      "item_type": "KeyItem"
+      "item_type": "KeyItem",
+      "wakes": "Water"
     },
     "in_edges": {},
     "out_edges": {}
@@ -698,7 +701,175 @@
     "name": "Storm Note",
     "data": {
       "description": "The fourth of the five notes. It is high and thin, like wind in a wire.",
+      "item_type": "KeyItem",
+      "wakes": "Plains"
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_hollow_ash",
+    "type": "Item",
+    "name": "Hollow Ash",
+    "data": {
+      "description": "Fine white dust that a Hollow leaves behind. It weighs nothing at all.",
+      "item_type": "Material"
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_echo_glass",
+    "type": "Item",
+    "name": "Echo Glass",
+    "data": {
+      "description": "A clear splinter that repeats the last sound it heard.",
+      "item_type": "Material"
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_heart_note",
+    "type": "Item",
+    "name": "Heart Note",
+    "data": {
+      "description": "The last of the five notes, and the one that the others follow.",
+      "item_type": "KeyItem",
+      "wakes": "Library"
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_first_song",
+    "type": "Item",
+    "name": "First Song",
+    "data": {
+      "description": "Five notes, and a sixth that nobody had heard before.",
       "item_type": "KeyItem"
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_cure_ii",
+    "type": "Item",
+    "name": "Cure II",
+    "data": {
+      "description": "A deep healing spell that also steadies the spirit.",
+      "item_type": "Spell",
+      "augments": [
+        {
+          "Stat": "Vitality",
+          "ModifierAtFull": 220
+        },
+        {
+          "Stat": "Spirit",
+          "ModifierAtFull": 120
+        }
+      ]
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_haste_ii",
+    "type": "Item",
+    "name": "Haste II",
+    "data": {
+      "description": "A spell that lets a storm do the running.",
+      "item_type": "Spell",
+      "augments": [
+        {
+          "Stat": "Speed",
+          "ModifierAtFull": 255
+        }
+      ]
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_shadow_ii",
+    "type": "Item",
+    "name": "Shadow II",
+    "data": {
+      "description": "A dense umbral spell drawn from the far side of the rift.",
+      "item_type": "Spell",
+      "augments": [
+        {
+          "Stat": "Spirit",
+          "ModifierAtFull": 220
+        },
+        {
+          "Stat": "Speed",
+          "ModifierAtFull": 100
+        }
+      ]
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_magma",
+    "type": "Item",
+    "name": "Magma",
+    "data": {
+      "description": "Earth and fire joined into one slow, heavy spell.",
+      "item_type": "Spell",
+      "augments": [
+        {
+          "Stat": "Strength",
+          "ModifierAtFull": 255
+        },
+        {
+          "Stat": "Vitality",
+          "ModifierAtFull": 150
+        }
+      ]
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_tempest",
+    "type": "Item",
+    "name": "Tempest",
+    "data": {
+      "description": "Lightning and water joined into one restless spell.",
+      "item_type": "Spell",
+      "augments": [
+        {
+          "Stat": "Speed",
+          "ModifierAtFull": 220
+        },
+        {
+          "Stat": "Magic",
+          "ModifierAtFull": 230
+        }
+      ]
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
+    "id": "item_radiance",
+    "type": "Item",
+    "name": "Radiance",
+    "data": {
+      "description": "Healing and shadow joined into a light that casts no shade.",
+      "item_type": "Spell",
+      "augments": [
+        {
+          "Stat": "Spirit",
+          "ModifierAtFull": 255
+        },
+        {
+          "Stat": "Magic",
+          "ModifierAtFull": 200
+        }
+      ]
     },
     "in_edges": {},
     "out_edges": {}
@@ -708,7 +879,7 @@
     "type": "Stat",
     "name": "Strength",
     "data": {
-      "description": "Determines the physical power of a character."
+      "description": "Tasks that use Strength finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -718,7 +889,7 @@
     "type": "Stat",
     "name": "Vitality",
     "data": {
-      "description": "Affects the robust physical defense of a character."
+      "description": "Tasks that use Vitality finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -728,7 +899,7 @@
     "type": "Stat",
     "name": "Magic",
     "data": {
-      "description": "Influences the effectiveness of magical abilities."
+      "description": "Tasks that use Magic finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -738,7 +909,7 @@
     "type": "Stat",
     "name": "Speed",
     "data": {
-      "description": "Determines the frequency of character actions."
+      "description": "Tasks that use Speed finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -748,7 +919,7 @@
     "type": "Stat",
     "name": "Spirit",
     "data": {
-      "description": "The ability to defend against magical afflictions."
+      "description": "Tasks that use Spirit finish sooner the more of it a hero has. Some quests ask for a minimum."
     },
     "in_edges": {},
     "out_edges": {}
@@ -1163,7 +1334,7 @@
     "type": "Quest",
     "name": "Mine Iron Ore",
     "data": {
-      "description": "Extract precious metals from the earth.",
+      "description": "Dig iron ore out of the old tunnels.",
       "duration": 58,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
@@ -1423,6 +1594,7 @@
       "story": "The Treant has stopped fighting. It never left the grove, not even to win. Something is under its roots.",
       "duration": 1003,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Strength",
       "required_stats": {
         "Strength": 40,
@@ -2008,6 +2180,7 @@
       "story": "The copper wings fold and the clouds come apart. The warden's empty eyes are turned to the north.",
       "duration": 2160,
       "quest_type": "Single",
+      "boss": true,
       "party": true,
       "primary_stat": "Speed",
       "required_stats": {
@@ -2306,7 +2479,7 @@
     "type": "Quest",
     "name": "Power the Forge",
     "data": {
-      "description": "Channel intense fire magic to reignite the ancient Mythril Forge.",
+      "description": "Feed the small forge with fire magic until it gives up another spark.",
       "duration": 180,
       "quest_type": "Recurring",
       "primary_stat": "Magic",
@@ -2642,6 +2815,7 @@
       "story": "The stone giant sits down, and the water falls to its knees. It had its back to the bells the whole time.",
       "duration": 2160,
       "quest_type": "Single",
+      "boss": true,
       "party": true,
       "primary_stat": "Vitality",
       "required_stats": {
@@ -2986,6 +3160,7 @@
       "story": "The Construct has stopped. Behind it, the last door stands open.",
       "duration": 1800,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Vitality",
       "party": true,
       "required_stats": {
@@ -3025,6 +3200,35 @@
         {
           "targetId": "item_mythril_spark",
           "quantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_listen_to_the_heart",
+    "type": "Quest",
+    "name": "Listen to the Heart",
+    "data": {
+      "description": "The Construct guarded one thing: the last note the Great Forge ever played.",
+      "story": "The note is so low that it is felt, not heard. For a moment, everything in the sanctum keeps the same time.",
+      "duration": 2486,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 120
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_defeat_the_mythril_construct"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_heart_note",
+          "quantity": 1
         }
       ]
     }
@@ -3112,7 +3316,7 @@
     "type": "Quest",
     "name": "Breach the Rift",
     "data": {
-      "description": "Tear open a stable passage into the Void Rift.",
+      "description": "The rift is already open. Hold it steady long enough to walk in.",
       "story": "On the other side, the colours stop after a few steps. So does the sound.",
       "duration": 300,
       "quest_type": "Single",
@@ -3134,6 +3338,264 @@
       ]
     },
     "effects": []
+  },
+  {
+    "id": "quest_cross_the_fading_line",
+    "type": "Quest",
+    "name": "Cross the Fading Line",
+    "data": {
+      "description": "Beyond this line, nothing has a colour or makes a sound.",
+      "story": "One step past the line, the lantern is still lit but gives no light. There are fields ahead, and a row of windmills that don't turn.",
+      "duration": 2486,
+      "quest_type": "Single",
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 120
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_breach_the_rift"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_cure_i",
+          "quantity": 80
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_void_shard",
+          "quantity": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_hunt_hollows",
+    "type": "Quest",
+    "name": "Hunt Hollows",
+    "data": {
+      "description": "Outlines of things that used to live here.",
+      "duration": 149,
+      "quest_type": "Recurring",
+      "kind": "Hunt",
+      "primary_stat": "Spirit",
+      "required_stats": {
+        "Spirit": 40
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_cross_the_fading_line"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_hollow_ash",
+          "quantity": 3
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 600
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_find_the_lost_miners",
+    "type": "Quest",
+    "name": "Find the Lost Miners",
+    "data": {
+      "description": "They're all here, standing in rows, as grey as the grass.",
+      "story": "Every lamp is there, and every face. Their lips are moving, but there is no sound.",
+      "duration": 3111,
+      "quest_type": "Single",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 140
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_hunt_hollows",
+        "quest_ring_the_evening_bell"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_iron_ingot",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 15000
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_sing_them_home",
+    "type": "Quest",
+    "name": "Sing Them Home",
+    "data": {
+      "description": "Every miner knows the old shift song. Start it, and wait for them to join in.",
+      "story": "One voice came back, then ten, then all of them. The miners walked home in step, and the village left its doors open that night.",
+      "duration": 2160,
+      "quest_type": "Single",
+      "primary_stat": "Spirit",
+      "required_stats": {
+        "Spirit": 80
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_find_the_lost_miners"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_cure_i",
+          "quantity": 100
+        },
+        {
+          "targetId": "item_hollow_ash",
+          "quantity": 20
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 30000
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_relight_the_beacons",
+    "type": "Quest",
+    "name": "Relight the Beacons",
+    "data": {
+      "description": "Three fires on three hills, so that people can find the way back.",
+      "story": "Three fires burn on three hills. Far out on the plain, shapes have turned to face them.",
+      "duration": 4011,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 170
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_sing_them_home"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_fire_ii",
+          "quantity": 60
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_mythril_spark",
+          "quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_anchor_the_field_bells",
+    "type": "Quest",
+    "name": "Anchor the Field Bells",
+    "data": {
+      "description": "As long as the bells ring, the grey stops here.",
+      "story": "The bells swing in no wind. At the edge of the fields, the grey has stopped.",
+      "duration": 3189,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 130
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_sing_them_home"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_bell_bronze",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_conduit",
+          "quantity": 6
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 20000
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_plant_the_first_colour",
+    "type": "Quest",
+    "name": "Plant the First Colour",
+    "data": {
+      "description": "One green stem in a grey field. Guard it.",
+      "story": "The stem has put out a second leaf. Around it is a ring of green, as wide as a cartwheel.",
+      "duration": 3489,
+      "quest_type": "Single",
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 160
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_sing_them_home"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_moonberry",
+          "quantity": 200
+        },
+        {
+          "targetId": "item_water_ii",
+          "quantity": 60
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_mana_leaf",
+          "quantity": 100
+        },
+        {
+          "targetId": "item_solar_essence",
+          "quantity": 5
+        }
+      ]
+    }
   },
   {
     "id": "quest_attune_void_crystals",
@@ -3195,6 +3657,46 @@
     "effects": []
   },
   {
+    "id": "quest_trace_the_stolen_sparks",
+    "type": "Quest",
+    "name": "Trace the Stolen Sparks",
+    "data": {
+      "description": "Every mythril spark was taken from somewhere. Follow one home.",
+      "story": "The spark pulled hard toward the rift. When it was let go, a shade caught it, held it close, and was gone.",
+      "duration": 4114,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 175
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_harvest_void_essence",
+        "quest_cross_the_fading_line"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_mythril_spark",
+          "quantity": 2
+        },
+        {
+          "targetId": "item_void_shard",
+          "quantity": 10
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_void_essence",
+          "quantity": 3
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_seal_lesser_rift_nodes",
     "type": "Quest",
     "name": "Seal Lesser Rift Nodes",
@@ -3229,6 +3731,83 @@
     "effects": []
   },
   {
+    "id": "quest_hold_the_breach",
+    "type": "Quest",
+    "name": "Hold the Breach",
+    "data": {
+      "description": "Everything on the other side comes at once. Stand together.",
+      "story": "The last wave stopped by itself. The shades weren't attacking the fields. They were looking for something.",
+      "duration": 2700,
+      "quest_type": "Single",
+      "boss": true,
+      "party": true,
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 160,
+        "Strength": 130,
+        "Spirit": 80
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_seal_lesser_rift_nodes",
+        "quest_relight_the_beacons",
+        "quest_anchor_the_field_bells"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_potion",
+          "quantity": 10
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_void_shard",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_shadow_i",
+          "quantity": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_rift_anomaly",
+    "type": "Quest",
+    "name": "Rift Anomaly",
+    "data": {
+      "description": "The rift bulges and spits things out. Catch what's worth keeping.",
+      "duration": 300,
+      "quest_type": "Surge",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 150
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_hold_the_breach"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_void_shard",
+          "quantity": 8
+        },
+        {
+          "targetId": "item_shadow_i",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_commune_with_the_fallen",
     "type": "Quest",
     "name": "Commune with the Fallen",
@@ -3260,6 +3839,411 @@
     "effects": []
   },
   {
+    "id": "quest_bargain_with_the_fallen",
+    "type": "Quest",
+    "name": "Bargain with the Fallen",
+    "data": {
+      "description": "The Founders will help, if you finish what they were afraid to.",
+      "story": "The Founders asked for one thing: give back what they took. In return, the four old places will answer again.",
+      "duration": 2983,
+      "quest_type": "Single",
+      "primary_stat": "Spirit",
+      "required_stats": {
+        "Spirit": 120
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_commune_with_the_fallen",
+        "quest_trace_the_stolen_sparks"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_void_essence",
+          "quantity": 8
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_shadow_i",
+          "quantity": 30
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_carve_the_stone_road",
+    "type": "Quest",
+    "name": "Carve the Stone Road",
+    "data": {
+      "description": "A road from the summit to the edge of the world.",
+      "story": "The road runs from the summit to where the map stops. The last stone was already there.",
+      "duration": 4526,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 195
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_bargain_with_the_fallen"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_earth_ii",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_iron_ingot",
+          "quantity": 20
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_crystal_shards",
+          "quantity": 100
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_chain_the_storm",
+    "type": "Quest",
+    "name": "Chain the Storm",
+    "data": {
+      "description": "Tie the storm to the tower, so that it guards the sky and doesn't shut it.",
+      "story": "The storm circles the tower now, and leaves a gap for travellers. The copper wings have closed.",
+      "duration": 4423,
+      "quest_type": "Single",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 190
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_bargain_with_the_fallen"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_lightning_ii",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_storm_feather",
+          "quantity": 30
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_storm_feather",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_ring_the_drowned_bells",
+    "type": "Quest",
+    "name": "Ring the Drowned Bells",
+    "data": {
+      "description": "All of them, at once, under the sea.",
+      "story": "The sea went flat, all the way to the horizon. The bells were heard in places that have no sea.",
+      "duration": 4423,
+      "quest_type": "Single",
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 190
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_bargain_with_the_fallen"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_water_ii",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_bell_bronze",
+          "quantity": 30
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_blue_coral",
+          "quantity": 100
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_wake_the_root",
+    "type": "Quest",
+    "name": "Wake the Root",
+    "data": {
+      "description": "Give the grove its note back, and it will hold the forest.",
+      "story": "New leaves have opened all over the grove. The Treant has moved one step to the side of the path.",
+      "duration": 3189,
+      "quest_type": "Single",
+      "primary_stat": "Spirit",
+      "required_stats": {
+        "Spirit": 130
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_bargain_with_the_fallen"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_cure_ii",
+          "quantity": 60
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_ancient_bark",
+          "quantity": 100
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_step_through",
+    "type": "Quest",
+    "name": "Step Through",
+    "data": {
+      "description": "The rift is a door. It always was.",
+      "story": "The rift went quiet behind the party. On this side it is a door, with a handle worn smooth.",
+      "duration": 4629,
+      "quest_type": "Single",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 200,
+        "Spirit": 130
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_wake_the_root",
+        "quest_ring_the_drowned_bells",
+        "quest_chain_the_storm",
+        "quest_carve_the_stone_road",
+        "quest_listen_to_the_heart",
+        "quest_hold_the_breach",
+        "quest_plant_the_first_colour"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_haste_ii",
+          "quantity": 60
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_void_shard",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_hunt_echo_stags",
+    "type": "Quest",
+    "name": "Hunt Echo Stags",
+    "data": {
+      "description": "Their footsteps arrive before they do.",
+      "duration": 450,
+      "quest_type": "Recurring",
+      "kind": "Hunt",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 150
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_step_through"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_echo_glass",
+          "quantity": 2
+        },
+        {
+          "targetId": "item_void_shard",
+          "quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_walk_the_far_shore",
+    "type": "Quest",
+    "name": "Walk the Far Shore",
+    "data": {
+      "description": "A beach of cold sparks, under a sky with holes in it.",
+      "story": "Each wave leaves a few more sparks on the sand. Something very large is standing out in the water, and it doesn't come closer.",
+      "duration": 3806,
+      "quest_type": "Single",
+      "primary_stat": "Spirit",
+      "required_stats": {
+        "Spirit": 160
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_hunt_echo_stags"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_echo_glass",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_return_the_first_spark",
+    "type": "Quest",
+    "name": "Return the First Spark",
+    "data": {
+      "description": "The Founders took this one first. Put it back.",
+      "story": "The spark went out in the water, and far away a light came on. The thing in the water bowed its head.",
+      "duration": 5237,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 210
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_walk_the_far_shore"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_mythril_spark",
+          "quantity": 8
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_void_essence",
+          "quantity": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_speak_the_founders_names",
+    "type": "Quest",
+    "name": "Speak the Founders' Names",
+    "data": {
+      "description": "Read the list aloud, so that they can stop standing guard.",
+      "story": "At the last name, the wind dropped. The Fallen have gone, and their hammers are lying by the anvil.",
+      "duration": 4791,
+      "quest_type": "Single",
+      "primary_stat": "Spirit",
+      "required_stats": {
+        "Spirit": 190
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_walk_the_far_shore"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_cipher_tome",
+          "quantity": 8
+        },
+        {
+          "targetId": "item_echo_glass",
+          "quantity": 15
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_radiance",
+          "quantity": 30
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_rebuild_the_great_anvil",
+    "type": "Quest",
+    "name": "Rebuild the Great Anvil",
+    "data": {
+      "description": "Big enough for a shield that can turn the silence aside.",
+      "story": "The first blow was heard in the village. The anvil has five marks on it, one for each note.",
+      "duration": 4791,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 190
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_bargain_with_the_fallen"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_mythril_component",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_iron_ingot",
+          "quantity": 30
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_mythril_spark",
+          "quantity": 2
+        }
+      ]
+    }
+  },
+  {
     "id": "quest_forge_the_mythril_aegis",
     "type": "Quest",
     "name": "Forge the Mythril Aegis",
@@ -3277,7 +4261,10 @@
     },
     "in_edges": {
       "requires_quest": [
-        "quest_commune_with_the_fallen"
+        "quest_commune_with_the_fallen",
+        "quest_rebuild_the_great_anvil",
+        "quest_speak_the_founders_names",
+        "quest_return_the_first_spark"
       ]
     },
     "out_edges": {
@@ -3311,17 +4298,17 @@
     "data": {
       "description": "It has come for what was taken. Stand behind the shield, and stand your ground.",
       "story": "The Sovereign is gone, and the rift is quiet. The core it left behind is still warm.",
-      "duration": 3600,
+      "duration": 4500,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Vitality",
       "required_stats": {
-        "Strength": 180,
         "Vitality": 180,
         "Magic": 180,
-        "Speed": 150,
-        "Spirit": 25
+        "Spirit": 150
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "party": true
     },
     "in_edges": {
       "requires_quest": [
@@ -3343,6 +4330,62 @@
       ]
     },
     "effects": []
+  },
+  {
+    "id": "quest_tune_the_great_forge",
+    "type": "Quest",
+    "name": "Tune the Great Forge",
+    "data": {
+      "description": "Five notes and one core. Light it again, and this time it takes nothing.",
+      "story": "The Great Forge is lit, and it burns nothing. A sixth note is sounding, and nobody knows where it comes from.",
+      "duration": 4200,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 220
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_defeat_the_void_sovereign",
+        "quest_speak_the_founders_names"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_sovereign_core",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_root_note",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_stone_note",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_tide_note",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_storm_note",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_heart_note",
+          "quantity": 1
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_first_song",
+          "quantity": 1
+        }
+      ]
+    }
   },
   {
     "id": "quest_forage_for_reagents",
@@ -3565,6 +4608,7 @@
       "story": "The Warden broke into a thousand clear pieces. One of them is still humming.",
       "duration": 1200,
       "quest_type": "Single",
+      "boss": true,
       "primary_stat": "Strength",
       "required_stats": {
         "Strength": 60,
@@ -3843,6 +4887,10 @@
         {
           "targetId": "quest_listen_to_the_root",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_wake_the_root",
+          "quantity": 1
         }
       ]
     }
@@ -3997,6 +5045,10 @@
         },
         {
           "targetId": "quest_listen_to_the_stone",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_carve_the_stone_road",
           "quantity": 1
         }
       ],
@@ -4154,6 +5206,10 @@
         {
           "targetId": "quest_read_the_cracked_murals",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_tune_the_great_forge",
+          "quantity": 1
         }
       ],
       "leads_to": [
@@ -4204,6 +5260,10 @@
         },
         {
           "targetId": "quest_set_the_four_notes",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_listen_to_the_heart",
           "quantity": 1
         }
       ],
@@ -4256,6 +5316,40 @@
         {
           "targetId": "quest_defeat_the_void_sovereign",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_cross_the_fading_line",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_trace_the_stolen_sparks",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_bargain_with_the_fallen",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_hold_the_breach",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_step_through",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_rift_anomaly",
+          "quantity": 1
+        }
+      ],
+      "leads_to": [
+        {
+          "targetId": "location_quiet_fields",
+          "quantity": 15
+        },
+        {
+          "targetId": "location_the_far_shore",
+          "quantity": 20
         }
       ]
     }
@@ -4288,6 +5382,10 @@
         },
         {
           "targetId": "quest_repair_the_ore_rail",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_rebuild_the_great_anvil",
           "quantity": 1
         }
       ]
@@ -4326,6 +5424,10 @@
         {
           "targetId": "quest_listen_to_the_storm",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_chain_the_storm",
+          "quantity": 1
         }
       ]
     }
@@ -4358,6 +5460,84 @@
         },
         {
           "targetId": "quest_listen_to_the_tide",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_ring_the_drowned_bells",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "location_quiet_fields",
+    "type": "Location",
+    "name": "Quiet Fields",
+    "data": {
+      "region_type": "Plains"
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_cross_the_fading_line"
+      ]
+    },
+    "out_edges": {
+      "contains": [
+        {
+          "targetId": "quest_hunt_hollows",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_find_the_lost_miners",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_sing_them_home",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_plant_the_first_colour",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_anchor_the_field_bells",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_relight_the_beacons",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "location_the_far_shore",
+    "type": "Location",
+    "name": "The Far Shore",
+    "data": {
+      "region_type": "Water"
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_step_through"
+      ]
+    },
+    "out_edges": {
+      "contains": [
+        {
+          "targetId": "quest_hunt_echo_stags",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_walk_the_far_shore",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_return_the_first_spark",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_speak_the_founders_names",
           "quantity": 1
         }
       ]
@@ -4630,6 +5810,33 @@
     }
   },
   {
+    "id": "ability_arcanist_compound_magic",
+    "type": "Ability",
+    "name": "Compound Magic",
+    "data": {
+      "description": "Can join two Tier II spells into one compound spell.",
+      "primary_stat": "Magic",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_cipher_tome",
+          "quantity": 10
+        },
+        {
+          "targetId": "item_void_essence",
+          "quantity": 3
+        },
+        {
+          "targetId": "item_echo_glass",
+          "quantity": 5
+        }
+      ]
+    }
+  },
+  {
     "id": "cadence_arcanist",
     "type": "Cadence",
     "name": "Arcanist",
@@ -4657,6 +5864,10 @@
         },
         {
           "targetId": "ability_arcanist_j_spirit",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_arcanist_compound_magic",
           "quantity": 1
         }
       ]
@@ -4984,6 +6195,37 @@
     }
   },
   {
+    "id": "ability_student_shardcraft",
+    "type": "Ability",
+    "name": "Shardcraft",
+    "data": {
+      "description": "Can turn fire and ice shards straight into Tier II spells.",
+      "primary_stat": "Magic",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_cipher_tome",
+          "quantity": 6
+        },
+        {
+          "targetId": "item_fire_shard",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_ice_shard",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_hollow_ash",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
     "id": "cadence_student",
     "type": "Cadence",
     "name": "Student",
@@ -5011,6 +6253,10 @@
         },
         {
           "targetId": "ability_student_refine_mixology",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_student_shardcraft",
           "quantity": 1
         }
       ]
@@ -5124,7 +6370,7 @@
     "type": "Ability",
     "name": "Refine Life",
     "data": {
-      "description": "Refine ancient components into life magic",
+      "description": "Refine Ancient Bark, Luminous Algae or Solar Essence into healing magic",
       "primary_stat": "Magic",
       "metadata": {}
     },
@@ -5143,7 +6389,7 @@
     "type": "Ability",
     "name": "Synthesis I",
     "data": {
-      "description": "Master the art of compounding elemental spells into Tier 2 magic",
+      "description": "Strengthens fire, ice, lightning, earth and water spells to Tier II",
       "primary_stat": "Magic",
       "metadata": {}
     },
@@ -5222,6 +6468,33 @@
     }
   },
   {
+    "id": "ability_mythril_weaver_synthesis_ii",
+    "type": "Ability",
+    "name": "Synthesis II",
+    "data": {
+      "description": "Can strengthen healing, haste and shadow spells to Tier II.",
+      "primary_stat": "Magic",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_mythril_spark",
+          "quantity": 2
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 40000
+        },
+        {
+          "targetId": "item_hollow_ash",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
     "id": "cadence_mythril_weaver",
     "type": "Cadence",
     "name": "Mythril Weaver",
@@ -5261,6 +6534,10 @@
         },
         {
           "targetId": "ability_mythril_weaver_mythril_work",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_mythril_weaver_synthesis_ii",
           "quantity": 1
         }
       ]
@@ -5349,6 +6626,33 @@
     ]
   },
   {
+    "id": "ability_the_sentinel_j_spirit",
+    "type": "Ability",
+    "name": "J-Spirit",
+    "data": {
+      "description": "Allows junctioning magic to the Spirit stat",
+      "primary_stat": "Vitality",
+      "metadata": {}
+    },
+    "in_edges": {},
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_hollow_ash",
+          "quantity": 15
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 15000
+        },
+        {
+          "targetId": "item_echo_glass",
+          "quantity": 5
+        }
+      ]
+    }
+  },
+  {
     "id": "cadence_the_sentinel",
     "type": "Cadence",
     "name": "The Sentinel",
@@ -5375,6 +6679,10 @@
         },
         {
           "targetId": "ability_the_sentinel_bastion",
+          "quantity": 1
+        },
+        {
+          "targetId": "ability_the_sentinel_j_spirit",
           "quantity": 1
         }
       ]
@@ -5792,7 +7100,7 @@
     "type": "Ability",
     "name": "Refine Life",
     "data": {
-      "description": "Refine ancient components into life magic",
+      "description": "Refine Ancient Bark, Luminous Algae or Solar Essence into healing magic",
       "primary_stat": "Vitality",
       "metadata": {}
     },
@@ -6882,6 +8190,246 @@
     }
   },
   {
+    "id": "recipe_shardcraft_fire_shard_fire_ii",
+    "type": "Refinement",
+    "name": "Shardcraft - Fire II",
+    "data": {
+      "primary_stat": "Magic"
+    },
+    "in_edges": {
+      "requires_ability": [
+        "ability_student_shardcraft"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_fire_shard",
+          "quantity": 2
+        }
+      ],
+      "produces": [
+        {
+          "targetId": "item_fire_ii",
+          "quantity": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "recipe_shardcraft_ice_shard_ice_ii",
+    "type": "Refinement",
+    "name": "Shardcraft - Ice II",
+    "data": {
+      "primary_stat": "Magic"
+    },
+    "in_edges": {
+      "requires_ability": [
+        "ability_student_shardcraft"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_ice_shard",
+          "quantity": 2
+        }
+      ],
+      "produces": [
+        {
+          "targetId": "item_ice_ii",
+          "quantity": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "recipe_synthesis_ii_cure_i_cure_ii",
+    "type": "Refinement",
+    "name": "Synthesis II - Cure II",
+    "data": {
+      "primary_stat": "Magic"
+    },
+    "in_edges": {
+      "requires_ability": [
+        "ability_mythril_weaver_synthesis_ii"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_cure_i",
+          "quantity": 5
+        },
+        {
+          "targetId": "item_hollow_ash",
+          "quantity": 1
+        }
+      ],
+      "produces": [
+        {
+          "targetId": "item_cure_ii",
+          "quantity": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "recipe_synthesis_ii_haste_i_haste_ii",
+    "type": "Refinement",
+    "name": "Synthesis II - Haste II",
+    "data": {
+      "primary_stat": "Magic"
+    },
+    "in_edges": {
+      "requires_ability": [
+        "ability_mythril_weaver_synthesis_ii"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_haste_i",
+          "quantity": 5
+        },
+        {
+          "targetId": "item_storm_feather",
+          "quantity": 1
+        }
+      ],
+      "produces": [
+        {
+          "targetId": "item_haste_ii",
+          "quantity": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "recipe_synthesis_ii_shadow_i_shadow_ii",
+    "type": "Refinement",
+    "name": "Synthesis II - Shadow II",
+    "data": {
+      "primary_stat": "Magic"
+    },
+    "in_edges": {
+      "requires_ability": [
+        "ability_mythril_weaver_synthesis_ii"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_shadow_i",
+          "quantity": 5
+        },
+        {
+          "targetId": "item_void_shard",
+          "quantity": 1
+        }
+      ],
+      "produces": [
+        {
+          "targetId": "item_shadow_ii",
+          "quantity": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "recipe_compound_magic_earth_ii_magma",
+    "type": "Refinement",
+    "name": "Compound Magic - Magma",
+    "data": {
+      "primary_stat": "Magic"
+    },
+    "in_edges": {
+      "requires_ability": [
+        "ability_arcanist_compound_magic"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_earth_ii",
+          "quantity": 5
+        },
+        {
+          "targetId": "item_fire_ii",
+          "quantity": 5
+        }
+      ],
+      "produces": [
+        {
+          "targetId": "item_magma",
+          "quantity": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "recipe_compound_magic_lightning_ii_tempest",
+    "type": "Refinement",
+    "name": "Compound Magic - Tempest",
+    "data": {
+      "primary_stat": "Magic"
+    },
+    "in_edges": {
+      "requires_ability": [
+        "ability_arcanist_compound_magic"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_lightning_ii",
+          "quantity": 5
+        },
+        {
+          "targetId": "item_water_ii",
+          "quantity": 5
+        }
+      ],
+      "produces": [
+        {
+          "targetId": "item_tempest",
+          "quantity": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "recipe_compound_magic_cure_ii_radiance",
+    "type": "Refinement",
+    "name": "Compound Magic - Radiance",
+    "data": {
+      "primary_stat": "Magic"
+    },
+    "in_edges": {
+      "requires_ability": [
+        "ability_arcanist_compound_magic"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_cure_ii",
+          "quantity": 5
+        },
+        {
+          "targetId": "item_shadow_ii",
+          "quantity": 5
+        }
+      ],
+      "produces": [
+        {
+          "targetId": "item_radiance",
+          "quantity": 5
+        }
+      ]
+    }
+  },
+  {
     "id": "act_the_quiet_forge",
     "type": "Act",
     "name": "The Quiet Forge",
@@ -6932,6 +8480,36 @@
       "ends_with": [
         {
           "targetId": "quest_defeat_the_mythril_construct",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "act_what_was_taken",
+    "type": "Act",
+    "name": "What Was Taken",
+    "data": {
+      "opening": [
+        "Past the rift, the land has lost its colour, and then its sound.",
+        "The village miners came this way.",
+        "Every spark that ever burned was taken from somebody."
+      ],
+      "closing": [
+        "Five notes, and then a sixth that nobody had heard before.",
+        "In the village, someone starts to hum."
+      ],
+      "song": true
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_defeat_the_mythril_construct"
+      ]
+    },
+    "out_edges": {
+      "ends_with": [
+        {
+          "targetId": "quest_tune_the_great_forge",
           "quantity": 1
         }
       ]

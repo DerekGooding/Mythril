@@ -171,6 +171,9 @@ public partial class ResourceManager
         return false;
     }
 
+    /// <summary>The names of the surge quests that don't have all their charges.</summary>
+    public IEnumerable<string> RechargingSurges => _gameStore.State.SurgeRecharge.Keys;
+
     /// <summary>The charges of a surge quest, or null for any other quest.</summary>
     public SurgeCharges? GetSurge(QuestData quest) => quest.Type == QuestType.Surge ? SurgeQuests.Get(_gameStore.State, quest.Name) : null;
 

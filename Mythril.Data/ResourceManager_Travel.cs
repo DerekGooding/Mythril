@@ -44,4 +44,12 @@ public partial class ResourceManager
         var personalReduction = LocationAuraService.GetPersonalAuraBonus(_gameStore.State, _content, character.Name, LocationAuraService.StatGateReductionTarget);
         return LocationAuraService.GetEffectiveRequiredStat(baseRequired, Math.Max(locReduction, personalReduction));
     }
+
+    /// <summary>What a quest for one hero asks of each stat, measured by the hero who comes closest to it.</summary>
+    public IReadOnlyList<StatNeed> GetStatNeeds(QuestData quest) =>
+    [
+        .. (quest.RequiredStats ?? []).Select(r => Characters
+            .Select(hero => new StatNeed(r.Key, GetEffectiveRequiredStat(quest, hero, r.Value), JunctionManager.GetStatValue(hero, r.Key)))
+            .MaxBy(n => n.Best - n.Required)!)
+    ];
 }

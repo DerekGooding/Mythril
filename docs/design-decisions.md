@@ -35,6 +35,16 @@ The owner approved all eight recommendations of the progression review. Where th
 - **New content**: The content list in `docs/progression-review.md` is approved: 18 one-time quests, 2 party jobs, 6 Village jobs, 6 repeatable and 4 surge quests, all optional. It is built and measured one place at a time, and adds nothing to the first ten minutes.
 
 ---
+## [2026-12-27] Sound
+
+The owner approved the plan in `docs/sound-plan.md`.
+
+- **Music**: 16-bit style, calculated by our own script. The version with recorded instruments was not chosen.
+- **Notes**: The map's music gains a part with each note the player recovers.
+- **Work sounds**: The new axe, weapon hit and gathering replace the first ones.
+- **Sizes**: Up to 700 KB of effects and 22 MB of music. Each track is loaded only when it is needed.
+
+---
 ## [2026-12-27] Progression: late-game targets, research and a full review
 
 - **Late-game targets**: The cost and reward targets for stages 5 and 6 in `docs/progression-design.md` come down to what the game has now. Higher costs made waits too long and one-time quests too rare.
