@@ -8,6 +8,7 @@ import * as notices from './notices.js';
 import * as camera from './world-camera.js';
 import { along, lastShared, lengthOf, load as loadPlaces, placeOf, route } from './world-map.js';
 import { paintWorld, propsOf } from './world-ground.js';
+import { paintMist } from './world-mist.js';
 import { paintPlainScene } from './world-plain.js';
 
 const FRAME_MS = 1000 / 30;
@@ -22,7 +23,9 @@ const MAP_PIXEL = 2;
 const ONE_PLACE = { width: 180, height: 130 };
 const LARGE_VIEW = { width: 560, height: 300 };
 const STRIP_HEIGHT = 200;
-const AROUND_LAND = 330; // How much of the world is painted past the known land, for the edges of the screen.
+const AROUND_LAND = 110; // How much of the world is painted past the known land. After that the mist has only one colour.
+const DISCOVERY_MS = 3500; // How long the map looks at a place that has just opened.
+const MOST_DISCOVERIES = 3; // More at once come from another save.
 
 const HERO_ON_MAP = 32;
 const HERO_IN_SCENE = 48;
@@ -54,8 +57,11 @@ let background = null; // That canvas, or null when it has to be painted again.
 const worldCanvas = document.createElement('canvas'); // The map, with one pixel for each art pixel.
 let world = null; // The area of the map that is painted there, or null when it has to be painted again.
 let known = ''; // The places on it, as one text.
-const mutedCanvas = document.createElement('canvas'); // A copy of the muted background while its colour comes back, and empty otherwise.
+const mutedCanvas = document.createElement('canvas'); // A copy of the muted background while its colour comes back, or of the map while mist lifts, and empty otherwise.
+let mutedAt = null; // Where on the map that copy belongs.
 let fadingSince = 0;
+let discoveries = []; // Places that have opened, but that the map still has to show.
+let discoveryTimer = 0;
 let coveredHeight = 0; // Of what lies over the lower part of the map, in CSS pixels.
 let standing = []; // The landmarks of the map, which a hero can walk behind.
 let isReady = false;
@@ -122,11 +128,12 @@ export function update(next) {
     const isSamePlace = snapshot?.scene === next.scene;
     const isOutdated = !isSamePlace || snapshot.isRestored !== next.isRestored;
     const colourReturns = isSamePlace && !snapshot.isRestored && next.isRestored;
+    if (snapshot) discover(next.unlocked.filter(name => !snapshot.unlocked.includes(name)), next.unlocked);
     snapshot = next;
     receivedAt = performance.now();
     sound.setPlace({ ...next, isBoss: !!next.scene && workersAt(next).some(fights) });
     if (!isSamePlace) endFade();
-    if (colourReturns && background && !reducedMotion.matches) startFade();
+    if (colourReturns && background && !reducedMotion.matches) startFade(background);
     // On a phone, stories and pins lie over the lower part of the map, from one side to the other.
     const notes = stage.querySelector('.world-notices');
     const isWide = [...notes.children].some(note => note.offsetWidth > stage.clientWidth * 0.6);
@@ -147,6 +154,7 @@ export function stop() {
     finishDrag();
     pan = null;
     endFade();
+    endDiscoveries();
     snapshot = background = world = chosen = null;
     camera.follow();
     camera.jump();
@@ -174,7 +182,7 @@ function resize() {
     // What is left of the map beside or above a panel shows the chosen hero.
     if (root.classList.contains('world-with-panel') !== hasPanel) {
         hasPanel = !hasPanel;
-        if (hasPanel) camera.follow();
+        if (hasPanel) camera.follow(); // The end of a discovery is the same.
     }
     camera.jump();
     nameSizes.clear();
@@ -212,7 +220,10 @@ function tick() {
 /** Draws if anything looks different, and returns after how many milliseconds it may look different again, or 0. */
 function draw() {
     if (!background) buildBackground();
-    if (!snapshot.scene) buildWorld();
+    if (!snapshot.scene) {
+        if (!discoveryTimer) showDiscovery();
+        buildWorld();
+    }
 
     const seconds = reducedMotion.matches ? 0 : (performance.now() - receivedAt) / 1000;
     const heroes = snapshot.scene ? sceneHeroes(seconds) : mapHeroes(seconds);
@@ -232,7 +243,8 @@ function draw() {
         else drawWorld();
         if (fadingSince) {
             ctx.globalAlpha = 1 - colour;
-            ctx.drawImage(mutedCanvas, 0, 0);
+            if (snapshot.scene) ctx.drawImage(mutedCanvas, 0, 0);
+            else drawLand(mutedCanvas, mutedAt);
             ctx.globalAlpha = 1;
         }
         applyView(ctx);
@@ -415,19 +427,48 @@ function sceneHeroes(seconds) {
 /** The names of the places on the map. A save can have a hero in one that isn't open. */
 function knownPlaces() {
     const names = new Set([...snapshot.unlocked, ...snapshot.heroes.flatMap(h => [h.location, h.task?.from, h.task?.to])]);
-    return allPlaces.filter(name => names.has(name));
+    return allPlaces.filter(name => names.has(name) && !discoveries.includes(name));
+}
+
+/** Remembers which places have just opened. The mist stays over them until the player sees it lift. */
+function discover(opened, unlocked) {
+    discoveries = discoveries.filter(name => unlocked.includes(name));
+    if (opened.length <= MOST_DISCOVERIES) discoveries.push(...opened.filter(name => allPlaces.includes(name)));
+}
+
+/** Looks at the next place that has opened, and at the hero again after the last one. */
+function showDiscovery() {
+    if (!discoveries.length || !isReady || snapshot.scene || hasPanel) return;
+    const name = discoveries.shift();
+    camera.lookAt(...placeOf(name).at);
+    discoveryTimer = setTimeout(() => {
+        discoveryTimer = 0;
+        camera.follow();
+        lastDrawn = null;
+        wake();
+    }, DISCOVERY_MS);
+}
+
+/** The player looks at something else. */
+function endDiscoveries() {
+    clearTimeout(discoveryTimer);
+    discoveryTimer = 0;
+    discoveries = [];
 }
 
 function buildWorld() {
     const names = knownPlaces();
-    if (world && known === names.join()) return;
-    known = names.join();
+    const next = names.map(name => name + (snapshot.restored?.includes(name) ? '' : '*')).join();
+    if (world && known === next) return;
+    known = next;
+    if (world && !reducedMotion.matches) startFade(worldCanvas, world);
     const { left, top, right, bottom } = camera.setLand(names);
     world = { left: Math.floor(left) - AROUND_LAND, top: Math.floor(top) - AROUND_LAND };
     world.width = Math.ceil(right) + AROUND_LAND - world.left;
     world.height = Math.ceil(bottom) + AROUND_LAND - world.top;
-    paintWorld(worldCanvas, world, names);
-    const props = propsOf(names);
+    const props = propsOf(names, snapshot.restored ?? []);
+    paintWorld(worldCanvas, world, names, props);
+    paintMist(worldCanvas.getContext('2d'), world, names);
     standing = props.filter(p => art.hasProp(p.name));
     moving = props.filter(p => !art.hasProp(p.name)).map(p => ({ ...p, clip: art.clip(p.name, 'idle') })).filter(p => p.clip);
     lastDrawn = null;
@@ -447,9 +488,13 @@ function moveCamera(heroes) {
 
 function drawWorld() {
     rect(ctx, BEYOND, 0, 0, canvas.width, canvas.height);
+    drawLand(worldCanvas, world);
+}
+
+function drawLand(land, { left, top }) {
     applyView(ctx);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(worldCanvas, world.left, world.top);
+    ctx.drawImage(land, left, top);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -460,6 +505,7 @@ function chooseHero(event) {
 
 function lookAtHero(name) {
     chosen = name;
+    endDiscoveries();
     camera.follow();
     wake();
 }
@@ -470,6 +516,7 @@ function showFocused({ target }) {
     const { worldPlace, worldHero } = target.dataset;
     if (worldHero) lookAtHero(worldHero);
     if (!worldPlace) return;
+    endDiscoveries();
     camera.lookAt(...placeOf(worldPlace).at);
     wake();
 }
@@ -485,6 +532,7 @@ function movePan(event) {
     if (event.pointerId !== pan?.id || !view) return;
     const [right, down] = [event.clientX - pan.x, event.clientY - pan.y];
     if (!pan.from && Math.hypot(right, down) < DRAG_START) return;
+    endDiscoveries();
     pan.from ??= camera.middle();
     camera.drag(pan.from, right * devicePixelRatio / view.scale, down * devicePixelRatio / view.scale);
     wake();
@@ -533,11 +581,12 @@ function viewOfMap() {
     return { scale, covered, x: 0, y: 0 };
 }
 
-/** Keeps the muted background, over which the one that replaces it appears. */
-function startFade() {
-    mutedCanvas.width = background.width;
-    mutedCanvas.height = background.height;
-    mutedCanvas.getContext('2d', { alpha: false }).drawImage(background, 0, 0);
+/** Keeps the picture that another one replaces, which appears over it. */
+function startFade(picture, at = null) {
+    mutedCanvas.width = picture.width;
+    mutedCanvas.height = picture.height;
+    mutedCanvas.getContext('2d', { alpha: false }).drawImage(picture, 0, 0);
+    mutedAt = at;
     fadingSince = performance.now();
 }
 
@@ -645,7 +694,9 @@ function placeButtons(heroes) {
         if (hero) placeName(button, hero, names);
     }
     for (const button of stage.querySelectorAll('[data-world-place]')) {
-        coverPlace(button, placeOf(button.dataset.worldPlace));
+        const name = button.dataset.worldPlace;
+        if (discoveries.includes(name)) place(button, null);
+        else coverPlace(button, placeOf(name));
     }
     const ratio = view.scale / devicePixelRatio;
     const toScreen = (left, top, width, height) => ({ left: view.x / devicePixelRatio + left * ratio, top: view.y / devicePixelRatio + top * ratio, width: width * ratio, height: height * ratio });

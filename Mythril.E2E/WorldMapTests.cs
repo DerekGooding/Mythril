@@ -99,6 +99,50 @@ public class WorldMapTests : WorldTestBase
         await AssertHealthyAsync(page);
     }
 
+    /// <summary>How many colours around the clearing of the forest aren't those of the mist.</summary>
+    private static async Task<int> CountColoursAtForestAsync(IPage page)
+    {
+        var (x, y) = await CentreAsync(page.GetByTestId("world-location-village"));
+        return await page.EvaluateAsync<int>(
+            """
+            ([x, y]) => {
+                const canvas = document.querySelector('.world-stage canvas');
+                const data = canvas.getContext('2d').getImageData(x - 40, y - 40, 80, 80).data;
+                const colours = new Set();
+                for (let i = 0; i < data.length; i += 4) colours.add((data[i] << 16 | data[i + 1] << 8 | data[i + 2]).toString(16));
+                return [...colours].filter(c => !['2e2b42', '26233a', '3a3857', '353250', '6b6b8a', '565579', '47466b'].includes(c)).length;
+            }
+            """, new[] { x - (330 - 152) * 2, y - 40 });
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "Desktop")]
+    [DataRow(true, DisplayName = "Phone")]
+    public async Task NewPlace_ComesOutOfTheMist_AndIsShownOnce(bool phone)
+    {
+        var page = await OpenMapAsync(phone, "\"Prologue\"", """
+            "ActiveQuests": [{ "ItemName": "Tutorial Section", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": -5, "DurationSeconds": 3,
+                "StartTime": "2026-12-26T12:00:00", "Description": "" }],
+            """);
+        var hero = page.GetByTestId("world-hero-protagonist");
+        await Assertions.Expect(hero).ToBeVisibleAsync();
+        await page.WaitForTimeoutAsync(500);
+        var before = await CentreAsync(hero);
+        Assert.DoesNotContain(Forest, await page.Locator(".world").InnerHTMLAsync(), "The page names a place that isn't found yet.");
+        if (!phone) Assert.AreEqual(0, await CountColoursAtForestAsync(page), "The mist should hide the forest.");
+
+        var forest = page.GetByTestId("world-location-greenwood-forest");
+        await Assertions.Expect(forest).ToBeVisibleAsync(new() { Timeout = 20_000 });
+        await Assertions.Expect(forest).ToBeInViewportAsync(new() { Ratio = 0.9f });
+
+        // Then the map goes back to the hero.
+        await page.WaitForTimeoutAsync(6000);
+        await Assertions.Expect(hero).ToBeInViewportAsync(new() { Ratio = 0.9f });
+        if (phone) Assert.AreEqual(before.X, (await CentreAsync(hero)).X, 45);
+        else Assert.IsGreaterThan(10, await CountColoursAtForestAsync(page), "The mist should have lifted.");
+        await AssertHealthyAsync(page);
+    }
+
     [TestMethod]
     public async Task OnAPhone_TheStripAboveAPanel_ShowsTheChosenHerosPlace()
     {

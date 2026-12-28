@@ -95,7 +95,7 @@ public class WorldMapTests
     {
         var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoPaths.WwwRoot, "assets", "world", "manifest.json"))).RootElement;
         var standIns = File.ReadAllText(Path.Combine(RepoPaths.WwwRoot, "js", "world-standins.js"));
-        AssertNone(Places.SelectMany(p => p.Place.Props).Select(p => p.Name).Distinct()
+        AssertNone(Places.SelectMany(p => p.Place.Props).SelectMany(p => new[] { p.Name, p.Before ?? p.Name }).Distinct()
             .Where(name => !manifest.GetProperty("sprites").TryGetProperty(name, out _) && !manifest.GetProperty("sheets").TryGetProperty(name, out _)
                 && !standIns.Contains($"    {name}(") && !standIns.Contains($"    {name}:")));
     }

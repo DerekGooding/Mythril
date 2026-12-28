@@ -139,8 +139,9 @@ public sealed record MapPlace(int[] At, int[] Label, int[][] Spots, int[][] Road
 
 /// <summary>A sprite, or a sheet with an "idle" clip, from the art of the world.</summary>
 /// <param name="X">From the landmark to the middle of its lower edge.</param>
+/// <param name="Before">What stands there instead until the story of the location is done.</param>
 /// <param name="Width">The size of a mountain, which is drawn to measure.</param>
-public sealed record MapProp(string Name, int X, int Y, int? Width = null, int? Height = null);
+public sealed record MapProp(string Name, int X, int Y, string? Before = null, int? Width = null, int? Height = null);
 
 public partial record struct Character(string Name)
 {

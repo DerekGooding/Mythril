@@ -180,24 +180,36 @@ function scatter(area, { lands, kinds }, names) {
     return props;
 }
 
-/** What stands in these places, with the middle of its lower edge at x and y. */
-export const propsOf = names => names.flatMap(name => {
+/** What stands in these places, with the middle of its lower edge at x and y. Some things look different until the story of their place is done. */
+export const propsOf = (names, restored) => names.flatMap(name => {
     const { at, props } = placeOf(name);
-    return props.map(prop => ({ ...prop, x: at[0] + prop.x, y: at[1] + prop.y }));
+    return props.map(prop => ({ ...prop, name: !restored.includes(name) && prop.before || prop.name, x: at[0] + prop.x, y: at[1] + prop.y }));
 });
 
+/** Mountains come in two widths, and every other one is turned around. */
+function drawMountain(g, { name, x, y, width }) {
+    const picture = `${name}_${width < 70 ? 'a' : 'b'}`;
+    if (!art.hasProp(picture)) return false;
+    g.save();
+    if (x + y & 1) g.transform(-1, 0, 0, 1, 2 * x, 0);
+    art.drawProp(g, picture, x, y);
+    g.restore();
+    return true;
+}
+
 /** Paints the part of the world in this area, with the roads to these places and everything that stands still. */
-export function paintWorld(canvas, area, names) {
+export function paintWorld(canvas, area, names, landmarks) {
     canvas.width = area.width;
     canvas.height = area.height;
     const g = canvas.getContext('2d');
     const ground = survey(area, names);
     g.putImageData(paintGround(area, ground), 0, 0);
     g.setTransform(1, 0, 0, 1, -area.left, -area.top);
-    const props = [...propsOf(names), ...scatter(area, ground, names)].filter(p => art.hasProp(p.name) || hasStandIn(p.name));
-    for (const { name, x, y, width, height } of props.sort((a, b) => a.y - b.y)) {
+    const props = [...landmarks, ...scatter(area, ground, names)].filter(p => art.hasProp(p.name) || hasStandIn(p.name));
+    for (const prop of props.sort((a, b) => a.y - b.y)) {
+        const { name, x, y, width, height } = prop;
         if (!art.hasProp(name)) {
-            drawStandIn(g, name, x, y, width, height);
+            if (!width || !drawMountain(g, prop)) drawStandIn(g, name, x, y, width, height);
             continue;
         }
         const land = LANDS[ground.lands[Math.max(0, Math.min(area.height - 1, y - area.top)) * area.width + Math.max(0, Math.min(area.width - 1, x - area.left))]];

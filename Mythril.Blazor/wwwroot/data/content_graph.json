@@ -5717,6 +5717,7 @@
           },
           {
             "name": "hearth",
+            "before": "hearth_cold",
             "x": 0,
             "y": 2
           }
