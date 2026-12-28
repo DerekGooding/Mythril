@@ -1400,7 +1400,7 @@
   },
   "tasks": {
     "Prologue": { "clip": "read" },
-    "Tutorial Section": {
+    "Help Around the Village": {
       "clip": "talk",
       "beside": "elder",
       "at": [32, 0]
@@ -1546,6 +1546,11 @@
       "beside": "spring",
       "at": [40, 0]
     },
+    "Wade the Shining Shallows": {
+      "clip": "gather",
+      "prop": "algae",
+      "at": [36, 3]
+    },
     "Harvest Sea-Life": {
       "clip": "gather",
       "prop": "tidepool",
@@ -1565,6 +1570,26 @@
       "clip": "gather",
       "prop": "berry_bush",
       "at": [27, 2]
+    },
+    "Scatter the Goblin Camp": {
+      "clip": "chop",
+      "monster": "goblin",
+      "at": [34, 0]
+    },
+    "Trail the Goblins North": {
+      "clip": "read",
+      "prop": "waystone",
+      "at": [34, 0]
+    },
+    "Raid the Goblin Stores": {
+      "clip": "chop",
+      "monster": "goblin",
+      "at": [34, 0]
+    },
+    "Hang the Storm Lanterns": {
+      "clip": "cast",
+      "beside": "stormlantern",
+      "at": [38, 1]
     },
     "Burn Back the Blight": {
       "clip": "cast",
@@ -1611,6 +1636,16 @@
       "prop": "crates",
       "at": [36, 2]
     },
+    "Read the Caravan's Ledger": {
+      "clip": "read",
+      "prop": "crates",
+      "at": [36, 2]
+    },
+    "Walk the Ledger's Route": {
+      "clip": "read",
+      "prop": "cairn",
+      "at": [34, 0]
+    },
     "Chart the Drowned Stair": {
       "clip": "read",
       "prop": "stair",
@@ -1630,11 +1665,6 @@
       "clip": "read",
       "prop": "spyglass",
       "at": [34, 1]
-    },
-    "Harvest Geodes": {
-      "clip": "mine",
-      "prop": "geode",
-      "at": [36, 2]
     },
     "Defeat the Crystal Warden": {
       "clip": "chop",
@@ -1709,6 +1739,36 @@
       "prop": "gate",
       "at": [44, 0]
     },
+    "Shore Up the East Drift": {
+      "clip": "chop",
+      "prop": "logs",
+      "at": [35, 1]
+    },
+    "Follow the Tally Marks": {
+      "clip": "read",
+      "prop": "lamps",
+      "at": [33, 1]
+    },
+    "Clear the Deep Nests": {
+      "clip": "chop",
+      "monster": "spider",
+      "at": [35, 2]
+    },
+    "Open the Lamp Room": {
+      "clip": "gather",
+      "prop": "lamps",
+      "at": [33, 1]
+    },
+    "Reopen the East Drift": {
+      "clip": "mine",
+      "prop": "ore",
+      "at": [36, 1]
+    },
+    "Mine the Deep Seam": {
+      "clip": "mine",
+      "prop": "ore",
+      "at": [36, 1]
+    },
     "Hunt Page Moths": {
       "clip": "chop",
       "monster": "pagemoth",
@@ -1734,15 +1794,76 @@
       "prop": "lockeddoor",
       "at": [41, -1]
     },
+    "Sort the Loose Pages": {
+      "clip": "gather",
+      "prop": "books",
+      "at": [31, 2]
+    },
+    "Read the Margin Notes": {
+      "clip": "read",
+      "prop": "lectern",
+      "at": [29, 1]
+    },
     "Swim to the Belfry": {
       "clip": "gather",
       "beside": "dive",
       "at": [40, 2]
     },
+    "Open the Sluice Gate": {
+      "clip": "gather",
+      "monster": "sluice",
+      "at": [78, 2],
+      "back": true
+    },
+    "Net the Tide Pools": {
+      "clip": "gather",
+      "prop": "tidepool",
+      "at": [36, 3]
+    },
     "Ring the Evening Bell": {
       "clip": "gather",
       "prop": "eveningbell",
       "at": [37, 0]
+    },
+    "Mend the Well Rope": {
+      "clip": "gather",
+      "prop": "well",
+      "at": [36, 1]
+    },
+    "Return the Stolen Tools": {
+      "clip": "talk",
+      "beside": "villager",
+      "at": [32, 0]
+    },
+    "Tune the Smith's Hammer": {
+      "clip": "mine",
+      "beside": "forge",
+      "at": [42, -2]
+    },
+    "Tune the Hunters' Horn": {
+      "clip": "talk",
+      "beside": "villager",
+      "at": [32, 0]
+    },
+    "Tune the Mill Wheel": {
+      "clip": "chop",
+      "prop": "logs",
+      "at": [35, 1]
+    },
+    "Tune the Road Stones": {
+      "clip": "mine",
+      "prop": "stoneroad",
+      "at": [42, 2]
+    },
+    "Tune the Gatherers' Baskets": {
+      "clip": "gather",
+      "prop": "crates",
+      "at": [36, 2]
+    },
+    "Tune the Scribes' Lamps": {
+      "clip": "read",
+      "prop": "candles",
+      "at": [36, 2]
     },
     "Raise the Conduit Line": {
       "clip": "gather",
@@ -1866,6 +1987,16 @@
       "prop": "firststem",
       "at": [32, 2]
     },
+    "Mend the Stopped Windmills": {
+      "clip": "mine",
+      "beside": "mendmill",
+      "at": [46, -2]
+    },
+    "Grey Harvest": {
+      "clip": "chop",
+      "monster": "hollow",
+      "at": [37, 1]
+    },
     "Trace the Stolen Sparks": {
       "clip": "read",
       "beside": "sparktrail",
@@ -1897,15 +2028,35 @@
       "beside": "stormleash",
       "at": [44, 0]
     },
+    "Kite Swarm": {
+      "clip": "chop",
+      "monster": "stormkite",
+      "at": [38, 0]
+    },
     "Ring the Drowned Bells": {
       "clip": "gather",
       "prop": "bellwinch",
       "at": [42, 0]
     },
+    "Low Tide": {
+      "clip": "chop",
+      "monster": "bellcrab",
+      "at": [40, 1]
+    },
     "Wake the Root": {
       "clip": "cast",
       "beside": "rootawake",
       "at": [40, 0]
+    },
+    "Tend the Grove": {
+      "clip": "gather",
+      "prop": "sapling",
+      "at": [36, 1]
+    },
+    "Graft the Root": {
+      "clip": "gather",
+      "prop": "root",
+      "at": [38, 0]
     },
     "Step Through": {
       "clip": "cast",
@@ -1932,9 +2083,30 @@
       "prop": "nameslab",
       "at": [40, 0]
     },
+    "Gather the Shore Sparks": {
+      "clip": "gather",
+      "beside": "shoresparks",
+      "at": [36, 3]
+    },
+    "Read the Glass Tide": {
+      "clip": "read",
+      "beside": "shoresparks",
+      "at": [36, 3]
+    },
     "Rebuild the Great Anvil": {
       "clip": "mine",
       "prop": "greatanvil",
+      "at": [42, 1]
+    },
+    "Wake the Great Bellows": {
+      "clip": "gather",
+      "monster": "bellows",
+      "at": [78, 2],
+      "back": true
+    },
+    "Slag Tap": {
+      "clip": "mine",
+      "beside": "crucible",
       "at": [42, 1]
     },
     "Tune the Great Forge": {

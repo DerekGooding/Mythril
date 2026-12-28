@@ -10,7 +10,7 @@ namespace Mythril.E2E;
 public class ReadmeScreenshots : WorldTestBase
 {
     private const string Save = $$"""
-        { "CompletedQuests": ["Prologue", "Tutorial Section", "Visit Starting Town", "Learn About Cadences", "Learn about Greenwood Forest", "Learn about the Mines",
+        { "CompletedQuests": ["Prologue", "Help Around the Village", "Visit Starting Town", "Learn About Cadences", "Learn about Greenwood Forest", "Learn about the Mines",
             "Recover the Ancient Tome", "Gather Moonberries", "Hunt Goblins", "Chop Wood", "Ancient Inscriptions"],
           "StoryOrder": ["Prologue", "Learn About Cadences", "Learn about Greenwood Forest", "Learn about the Mines", "Recover the Ancient Tome"],
           "UnlockedLocations": ["Village", "Greenwood Forest", "Forgotten Mines", "Ancient Ruins", "Sacred Grove", "Ancient Library"],

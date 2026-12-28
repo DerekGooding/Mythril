@@ -572,6 +572,17 @@
     "out_edges": {}
   },
   {
+    "id": "item_tuning_fork",
+    "type": "Item",
+    "name": "Tuning Fork",
+    "data": {
+      "description": "A fork of grey metal that still holds a clear note.",
+      "item_type": "KeyItem"
+    },
+    "in_edges": {},
+    "out_edges": {}
+  },
+  {
     "id": "item_root_note",
     "type": "Item",
     "name": "Root Note",
@@ -950,9 +961,9 @@
   {
     "id": "quest_tutorial_section",
     "type": "Quest",
-    "name": "Tutorial Section",
+    "name": "Help Around the Village",
     "data": {
-      "description": "Help around the village and learn how work gets done.",
+      "description": "Carry water, mend fences, stack wood. Once is enough to be trusted with more. After that, do it for the gems.",
       "duration": 30,
       "quest_type": "Recurring",
       "primary_stat": "Strength",
@@ -971,7 +982,10 @@
           "quantity": 3
         }
       ]
-    }
+    },
+    "former_names": [
+      "Tutorial Section"
+    ]
   },
   {
     "id": "quest_visit_starting_town",
@@ -1595,15 +1609,17 @@
     "data": {
       "description": "It guards the grove from everyone, even from help.",
       "story": "The Treant has stopped fighting. It never left the grove, not even to win. Something is under its roots.",
-      "duration": 1003,
+      "duration": 771,
       "quest_type": "Single",
       "boss": true,
       "primary_stat": "Strength",
       "required_stats": {
         "Strength": 40,
-        "Magic": 40
+        "Magic": 40,
+        "Speed": 25
       },
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "party": true
     },
     "in_edges": {
       "requires_quest": [
@@ -1803,7 +1819,7 @@
       "rewards": [
         {
           "targetId": "item_gold",
-          "quantity": 2000
+          "quantity": 2500
         }
       ]
     }
@@ -2486,12 +2502,15 @@
     "type": "Quest",
     "name": "Purify the Grove",
     "data": {
-      "description": "Use healing magic to cleanse the corruption from the sacred grove.",
-      "duration": 120,
-      "quest_type": "Recurring",
+      "description": "The healing has to go deep enough to hold.",
+      "duration": 771,
+      "quest_type": "Single",
       "primary_stat": "Magic",
-      "required_stats": {},
-      "stat_rewards": {}
+      "required_stats": {
+        "Magic": 50
+      },
+      "stat_rewards": {},
+      "story": "The grey goes out of the nearest trees. It doesn't go far, but it goes."
     },
     "in_edges": {
       "requires_quest": [
@@ -2502,17 +2521,17 @@
       "consumes": [
         {
           "targetId": "item_cure_i",
-          "quantity": 20
+          "quantity": 40
         }
       ],
       "rewards": [
         {
-          "targetId": "item_ancient_bark",
-          "quantity": 2
+          "targetId": "item_moonberry",
+          "quantity": 120
         },
         {
-          "targetId": "item_moonberry",
-          "quantity": 30
+          "targetId": "item_ancient_bark",
+          "quantity": 40
         }
       ]
     }
@@ -2578,7 +2597,10 @@
           "quantity": 20
         }
       ]
-    }
+    },
+    "former_names": [
+      "Harvest Geodes"
+    ]
   },
   {
     "id": "quest_high_altitude_survey",
@@ -2679,12 +2701,11 @@
     "data": {
       "description": "Steps cut for feet, a long way below the waterline.",
       "story": "The stair leads down to a tower full of bells, too deep to reach. When the tide turns, they almost ring.",
-      "duration": 960,
+      "duration": 1029,
       "quest_type": "Single",
-      "primary_stat": "Vitality",
+      "primary_stat": "Magic",
       "required_stats": {
-        "Vitality": 45,
-        "Speed": 50
+        "Magic": 50
       },
       "stat_rewards": {}
     },
@@ -2698,11 +2719,15 @@
       "rewards": [
         {
           "targetId": "item_blue_coral",
-          "quantity": 30
+          "quantity": 80
         },
         {
           "targetId": "item_gold",
-          "quantity": 3000
+          "quantity": 4000
+        },
+        {
+          "targetId": "item_oasis_scale",
+          "quantity": 8
         }
       ]
     }
@@ -2989,8 +3014,12 @@
     "out_edges": {
       "rewards": [
         {
+          "targetId": "item_lost_parchment",
+          "quantity": 2
+        },
+        {
           "targetId": "item_gold",
-          "quantity": 100
+          "quantity": 560
         }
       ]
     }
@@ -3213,11 +3242,11 @@
       "rewards": [
         {
           "targetId": "item_lost_parchment",
-          "quantity": 40
+          "quantity": 50
         },
         {
           "targetId": "item_cipher_tome",
-          "quantity": 3
+          "quantity": 4
         },
         {
           "targetId": "item_mythril_spark",
@@ -3514,8 +3543,8 @@
           "quantity": 20
         },
         {
-          "targetId": "item_gold",
-          "quantity": 15000
+          "targetId": "item_haste_ii",
+          "quantity": 40
         }
       ]
     }
@@ -3553,8 +3582,16 @@
       ],
       "rewards": [
         {
-          "targetId": "item_gold",
-          "quantity": 30000
+          "targetId": "item_moonberry",
+          "quantity": 200
+        },
+        {
+          "targetId": "item_bell_bronze",
+          "quantity": 10
+        },
+        {
+          "targetId": "item_mythril_component",
+          "quantity": 6
         }
       ]
     }
@@ -3631,8 +3668,12 @@
       ],
       "rewards": [
         {
-          "targetId": "item_gold",
-          "quantity": 20000
+          "targetId": "item_storm_feather",
+          "quantity": 10
+        },
+        {
+          "targetId": "item_haste_ii",
+          "quantity": 40
         }
       ]
     }
@@ -3642,7 +3683,7 @@
     "type": "Quest",
     "name": "Plant the First Colour",
     "data": {
-      "description": "One green stem in a grey field. Guard it.",
+      "description": "One green stem in a grey field. Shade it, and guard it.",
       "story": "The stem has put out a second leaf. Around it is a ring of green, as wide as a cartwheel.",
       "duration": 2373,
       "quest_type": "Single",
@@ -3779,6 +3820,10 @@
         {
           "targetId": "item_void_essence",
           "quantity": 10
+        },
+        {
+          "targetId": "item_fire_ii",
+          "quantity": 40
         }
       ]
     }
@@ -3956,7 +4001,7 @@
       "rewards": [
         {
           "targetId": "item_shadow_i",
-          "quantity": 30
+          "quantity": 60
         }
       ]
     }
@@ -4324,7 +4369,7 @@
     },
     "in_edges": {
       "requires_quest": [
-        "quest_bargain_with_the_fallen"
+        "quest_step_through"
       ]
     },
     "out_edges": {
@@ -4345,7 +4390,7 @@
         },
         {
           "targetId": "item_magma",
-          "quantity": 20
+          "quantity": 26
         }
       ]
     }
@@ -4370,7 +4415,6 @@
       "requires_quest": [
         "quest_commune_with_the_fallen",
         "quest_rebuild_the_great_anvil",
-        "quest_speak_the_founders_names",
         "quest_return_the_first_spark"
       ]
     },
@@ -4396,7 +4440,7 @@
         },
         {
           "targetId": "item_magma",
-          "quantity": 25
+          "quantity": 34
         }
       ]
     },
@@ -4440,7 +4484,7 @@
         },
         {
           "targetId": "item_radiance",
-          "quantity": 15
+          "quantity": 18
         }
       ]
     },
@@ -4602,8 +4646,7 @@
       "quest_type": "Single",
       "primary_stat": "Magic",
       "required_stats": {
-        "Magic": 55,
-        "Vitality": 60
+        "Magic": 55
       },
       "stat_rewards": {}
     },
@@ -4636,21 +4679,24 @@
     "name": "Spirit Walk",
     "data": {
       "description": "Step beyond the material veil to attune your spirit.",
-      "duration": 290,
+      "duration": 219,
       "quest_type": "Recurring",
       "primary_stat": "Magic",
-      "stat_rewards": {}
+      "stat_rewards": {},
+      "required_stats": {
+        "Magic": 60
+      }
     },
     "in_edges": {
       "requires_quest": [
-        "quest_defeat_the_mythril_construct"
+        "quest_rekindling_the_spark"
       ]
     },
     "out_edges": {
       "rewards": [
         {
           "targetId": "item_shadow_i",
-          "quantity": 3
+          "quantity": 8
         }
       ]
     },
@@ -4663,7 +4709,7 @@
     "data": {
       "description": "Achieve complete spiritual command over umbral energies.",
       "story": "The shadows in the sanctum have started to wait for orders.",
-      "duration": 1107,
+      "duration": 1714,
       "quest_type": "Single",
       "primary_stat": "Spirit",
       "required_stats": {
@@ -4679,38 +4725,12 @@
     "out_edges": {
       "rewards": [
         {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
           "targetId": "item_shadow_i",
           "quantity": 40
-        }
-      ]
-    },
-    "effects": []
-  },
-  {
-    "id": "quest_harvest_geodes",
-    "type": "Quest",
-    "name": "Harvest Geodes",
-    "data": {
-      "description": "Crack open mineral-rich formations along the Crystal Peaks.",
-      "duration": 150,
-      "quest_type": "Recurring",
-      "primary_stat": "Strength",
-      "required_stats": {
-        "Strength": 40
-      },
-      "stat_rewards": {},
-      "kind": "Mining"
-    },
-    "in_edges": {
-      "requires_quest": [
-        "quest_power_the_forge"
-      ]
-    },
-    "out_edges": {
-      "rewards": [
-        {
-          "targetId": "item_crystal_shards",
-          "quantity": 3
         }
       ]
     },
@@ -4754,7 +4774,7 @@
         },
         {
           "targetId": "item_gold",
-          "quantity": 5000
+          "quantity": 6000
         }
       ]
     },
@@ -4796,6 +4816,1331 @@
         }
       ]
     }
+  },
+  {
+    "id": "quest_read_the_caravans_ledger",
+    "type": "Quest",
+    "name": "Read the Caravan's Ledger",
+    "data": {
+      "description": "A wet book of names, weights and prices. The carters wrote down everything.",
+      "story": "Forty bells bought, none delivered. The last entry is a route, drawn in a hurry.",
+      "duration": 600,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 45
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_dig_out_the_caravan"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_leather",
+          "quantity": 15
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 2000
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_walk_the_ledgers_route",
+    "type": "Quest",
+    "name": "Walk the Ledger's Route",
+    "data": {
+      "description": "Follow the hurried line on the last page.",
+      "story": "The route ends at the sea caves. The carters weren't lost either. They were delivering.",
+      "duration": 960,
+      "quest_type": "Single",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 55
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_read_the_caravans_ledger"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_potion",
+          "quantity": 10
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_leather",
+          "quantity": 15
+        },
+        {
+          "targetId": "item_sun_baked_scale",
+          "quantity": 8
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_wade_the_shining_shallows",
+    "type": "Quest",
+    "name": "Wade the Shining Shallows",
+    "data": {
+      "description": "The bank is steep, and the light is in the middle of the water.",
+      "story": "The water glows where it is stirred. Something large moves off without hurry.",
+      "duration": 720,
+      "quest_type": "Single",
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 45
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_locate_the_hidden_oasis"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_luminous_algae",
+          "quantity": 15
+        },
+        {
+          "targetId": "item_oasis_scale",
+          "quantity": 8
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_open_the_sluice_gate",
+    "type": "Quest",
+    "name": "Open the Sluice Gate",
+    "data": {
+      "description": "A gate this size takes three: one at the wheel, one on the line and one under the water.",
+      "story": "One at the wheel, one on the line, one under the water. The gate lifts, and the pools behind it have not been fished in a lifetime.",
+      "duration": 600,
+      "quest_type": "Single",
+      "party": true,
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 50,
+        "Speed": 50,
+        "Vitality": 45
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_walk_the_ledgers_route"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_potion",
+          "quantity": 10
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_leather",
+          "quantity": 35
+        },
+        {
+          "targetId": "item_blue_coral",
+          "quantity": 35
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_net_the_tide_pools",
+    "type": "Quest",
+    "name": "Net the Tide Pools",
+    "data": {
+      "description": "Wade through the pools behind the sluice gate and pull up what lives there.",
+      "duration": 120,
+      "quest_type": "Recurring",
+      "kind": "Gathering",
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 45
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_open_the_sluice_gate"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_leather",
+          "quantity": 8
+        },
+        {
+          "targetId": "item_blue_coral",
+          "quantity": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_shore_up_the_east_drift",
+    "type": "Quest",
+    "name": "Shore Up the East Drift",
+    "data": {
+      "description": "The roof of the east drift has come down. Prop it up and see what is behind.",
+      "story": "New timber under old rock. Behind the fall, someone scratched a tally of days into the wall. It stops at nine.",
+      "duration": 231,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 20
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_learn_about_the_mines"
+      ],
+      "requires_ability": [
+        "ability_recruit_j_str",
+        "ability_apprentice_j_str"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_log",
+          "quantity": 30
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_iron_ore",
+          "quantity": 15
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 300
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_follow_the_tally_marks",
+    "type": "Quest",
+    "name": "Follow the Tally Marks",
+    "data": {
+      "description": "Whoever counted the days left marks along the way.",
+      "story": "The marks lead down, not out. The miners weren't lost. They were following something.",
+      "duration": 471,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 30
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_shore_up_the_east_drift"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_potion",
+          "quantity": 10
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 2000
+        },
+        {
+          "targetId": "item_basic_gem",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_clear_the_deep_nests",
+    "type": "Quest",
+    "name": "Clear the Deep Nests",
+    "data": {
+      "description": "The spiders below are bigger, and so is the reward for each nest.",
+      "duration": 71,
+      "quest_type": "Recurring",
+      "kind": "Hunt",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 30
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_follow_the_tally_marks"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_web",
+          "quantity": 6
+        },
+        {
+          "targetId": "item_ice_shard",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 350
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_open_the_lamp_room",
+    "type": "Quest",
+    "name": "Open the Lamp Room",
+    "data": {
+      "description": "The door is held shut by bad air. Someone with good lungs has to go first.",
+      "story": "Forty lamps, trimmed and full, as if the shift had only stepped out. By the door hangs a fork of grey metal, still humming.",
+      "duration": 900,
+      "quest_type": "Single",
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 50
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_follow_the_tally_marks"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_iron_ore",
+          "quantity": 40
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_fire_shard",
+          "quantity": 30
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_reopen_the_east_drift",
+    "type": "Quest",
+    "name": "Reopen the East Drift",
+    "data": {
+      "description": "Past the lamp room, the drift was closed on purpose. Iron props will hold it now.",
+      "story": "The drift runs on past the tally marks, into rock no pick has touched. The ore here is warm.",
+      "duration": 1380,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 90
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_open_the_lamp_room",
+        "quest_rekindling_the_spark"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_iron_ingot",
+          "quantity": 10
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_iron_ore",
+          "quantity": 100
+        },
+        {
+          "targetId": "item_slag",
+          "quantity": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_mine_the_deep_seam",
+    "type": "Quest",
+    "name": "Mine the Deep Seam",
+    "data": {
+      "description": "Cut the warm ore at the end of the east drift.",
+      "duration": 210,
+      "quest_type": "Recurring",
+      "kind": "Mining",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 80
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_reopen_the_east_drift"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_iron_ore",
+          "quantity": 25
+        },
+        {
+          "targetId": "item_slag",
+          "quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_scatter_the_goblin_camp",
+    "type": "Quest",
+    "name": "Scatter the Goblin Camp",
+    "data": {
+      "description": "Smoke behind the ridge. That is where the village tools go.",
+      "story": "The goblins run. They leave village tools, a child's shoe, and a pot that hums when it is empty.",
+      "duration": 231,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 20
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_hunt_goblins"
+      ],
+      "requires_ability": [
+        "ability_recruit_j_str",
+        "ability_apprentice_j_str"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_potion",
+          "quantity": 5
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 500
+        },
+        {
+          "targetId": "item_fire_shard",
+          "quantity": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_trail_the_goblins_north",
+    "type": "Quest",
+    "name": "Trail the Goblins North",
+    "data": {
+      "description": "They all ran the same way. Keep up with them.",
+      "story": "The trail ends at a ring of standing stones. A fork of grey metal is wedged in the tallest, and the goblins have been feeding it scraps.",
+      "duration": 429,
+      "quest_type": "Single",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 25
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_scatter_the_goblin_camp"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 2500
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_raid_the_goblin_stores",
+    "type": "Quest",
+    "name": "Raid the Goblin Stores",
+    "data": {
+      "description": "The goblins hoard anything that glows.",
+      "duration": 86,
+      "quest_type": "Recurring",
+      "kind": "Hunt",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 35
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_trail_the_goblins_north"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_fire_shard",
+          "quantity": 2
+        },
+        {
+          "targetId": "item_ice_shard",
+          "quantity": 2
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_tend_the_grove",
+    "type": "Quest",
+    "name": "Tend the Grove",
+    "data": {
+      "description": "Water the saplings and take what the old trees let go.",
+      "duration": 111,
+      "quest_type": "Recurring",
+      "kind": "Gathering",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 40
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_purify_the_grove"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_moonberry",
+          "quantity": 15
+        },
+        {
+          "targetId": "item_ancient_bark",
+          "quantity": 4
+        },
+        {
+          "targetId": "item_mana_leaf",
+          "quantity": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_hang_the_storm_lanterns",
+    "type": "Quest",
+    "name": "Hang the Storm Lanterns",
+    "data": {
+      "description": "The paths move at night. A light that turns with the wind might keep them still.",
+      "story": "The lanterns turn with the wind, and the whispering paths hold still long enough to walk.",
+      "duration": 1131,
+      "quest_type": "Single",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 85
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_climb_the_spire"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_storm_feather",
+          "quantity": 10
+        },
+        {
+          "targetId": "item_log",
+          "quantity": 20
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_moonberry",
+          "quantity": 160
+        },
+        {
+          "targetId": "item_mana_leaf",
+          "quantity": 60
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_graft_the_root",
+    "type": "Quest",
+    "name": "Graft the Root",
+    "data": {
+      "description": "Carry a living branch down to the oldest stump in the grove.",
+      "story": "A green shoot on a grey stump. It leans, very slightly, toward the ruins.",
+      "duration": 1183,
+      "quest_type": "Single",
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 90
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_defeat_treant_guardian",
+        "quest_rekindling_the_spark"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_water_i",
+          "quantity": 40
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_ancient_bark",
+          "quantity": 60
+        },
+        {
+          "targetId": "item_herb",
+          "quantity": 90
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_sort_the_loose_pages",
+    "type": "Quest",
+    "name": "Sort the Loose Pages",
+    "data": {
+      "description": "Some pages on the floor were never part of the books around them.",
+      "story": "Three pages belong to no book. One shows a figure outrunning a wave, one a figure standing in a rockfall, one a figure lifting a stone as big as a house.",
+      "duration": 377,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 30
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_archive_sifting"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_lost_parchment",
+          "quantity": 15
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 1500
+        },
+        {
+          "targetId": "item_basic_gem",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_read_the_margin_notes",
+    "type": "Quest",
+    "name": "Read the Margin Notes",
+    "data": {
+      "description": "Someone wrote in the margins, very small, in the same hand on every page.",
+      "story": "'Sixty to be called. A hundred to be taught. Both hands to hunt.' Nobody has written what it means.",
+      "duration": 823,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 55
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_sort_the_loose_pages"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_lost_parchment",
+          "quantity": 30
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_fire_shard",
+          "quantity": 8
+        },
+        {
+          "targetId": "item_ice_shard",
+          "quantity": 8
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 1500
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_mend_the_stopped_windmills",
+    "type": "Quest",
+    "name": "Mend the Stopped Windmills",
+    "data": {
+      "description": "Three mills, and not a breath of wind. The miners say they used to turn anyway.",
+      "story": "The sails turn with no wind. Where their shadows pass, the grass is green for the length of a breath.",
+      "duration": 1800,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 150
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_step_through"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_iron_ingot",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_conduit",
+          "quantity": 3
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_hollow_ash",
+          "quantity": 40
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_grey_harvest",
+    "type": "Quest",
+    "name": "Grey Harvest",
+    "data": {
+      "description": "The Hollows gather where the mills turn.",
+      "duration": 216,
+      "quest_type": "Surge",
+      "kind": "Hunt",
+      "primary_stat": "Spirit",
+      "required_stats": {
+        "Spirit": 100
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_mend_the_stopped_windmills"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_hollow_ash",
+          "quantity": 10
+        },
+        {
+          "targetId": "item_void_shard",
+          "quantity": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_gather_the_shore_sparks",
+    "type": "Quest",
+    "name": "Gather the Shore Sparks",
+    "data": {
+      "description": "Small lights wash up with every wave, and some of them can be kept.",
+      "duration": 400,
+      "quest_type": "Recurring",
+      "primary_stat": "Spirit",
+      "required_stats": {
+        "Spirit": 150
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_walk_the_far_shore"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_echo_glass",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_void_essence",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_read_the_glass_tide",
+    "type": "Quest",
+    "name": "Read the Glass Tide",
+    "data": {
+      "description": "The waves here write before they break.",
+      "story": "Each wave leaves a line of script and takes it back. It is the page that was torn out.",
+      "duration": 2109,
+      "quest_type": "Single",
+      "primary_stat": "Magic",
+      "required_stats": {
+        "Magic": 180
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_step_through"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_echo_glass",
+          "quantity": 10
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_tempest",
+          "quantity": 27
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_wake_the_great_bellows",
+    "type": "Quest",
+    "name": "Wake the Great Bellows",
+    "data": {
+      "description": "The crucible needs air, and the bellows need three.",
+      "story": "Three pairs of hands on a bellows built for thirty. It wheezes, catches, and the whole hall breathes out.",
+      "duration": 900,
+      "quest_type": "Single",
+      "party": true,
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 85,
+        "Vitality": 80,
+        "Magic": 80
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_light_the_first_crucible"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_slag",
+          "quantity": 20
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_iron_ingot",
+          "quantity": 22
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_slag_tap",
+    "type": "Quest",
+    "name": "Slag Tap",
+    "data": {
+      "description": "The crucible runs over when the bellows breathe. Be there with a ladle.",
+      "duration": 163,
+      "quest_type": "Surge",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 70
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_wake_the_great_bellows"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_slag",
+          "quantity": 20
+        },
+        {
+          "targetId": "item_iron_ingot",
+          "quantity": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_kite_swarm",
+    "type": "Quest",
+    "name": "Kite Swarm",
+    "data": {
+      "description": "When the wind turns, they come down all at once.",
+      "duration": 189,
+      "quest_type": "Surge",
+      "kind": "Hunt",
+      "primary_stat": "Speed",
+      "required_stats": {
+        "Speed": 85
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_climb_the_spire"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_storm_feather",
+          "quantity": 8
+        },
+        {
+          "targetId": "item_ice_shard",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_low_tide",
+    "type": "Quest",
+    "name": "Low Tide",
+    "data": {
+      "description": "For a few minutes the lower hall is dry, and the crabs have nowhere to hide.",
+      "duration": 189,
+      "quest_type": "Surge",
+      "kind": "Hunt",
+      "primary_stat": "Vitality",
+      "required_stats": {
+        "Vitality": 85
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_raise_the_lesser_bells"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_bell_bronze",
+          "quantity": 6
+        },
+        {
+          "targetId": "item_blue_coral",
+          "quantity": 20
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_mend_the_well_rope",
+    "type": "Quest",
+    "name": "Mend the Well Rope",
+    "data": {
+      "description": "The rope has worn through. Spider silk is stronger than hemp.",
+      "story": "The rope holds, and the bucket comes up full. For a moment the water rings like a struck glass.",
+      "duration": 154,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {
+        "Strength": 20
+      },
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_hunt_spiders"
+      ],
+      "requires_ability": [
+        "ability_recruit_j_str",
+        "ability_apprentice_j_str"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_web",
+          "quantity": 20
+        }
+      ],
+      "rewards": [
+        {
+          "targetId": "item_gold",
+          "quantity": 800
+        },
+        {
+          "targetId": "item_herb",
+          "quantity": 10
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_return_the_stolen_tools",
+    "type": "Quest",
+    "name": "Return the Stolen Tools",
+    "data": {
+      "description": "Hammers, a saw, and a pot that nobody will admit to owning.",
+      "story": "The tools go back on their pegs. The smith turns the humming pot over twice and says nothing.",
+      "duration": 79,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {},
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_scatter_the_goblin_camp"
+      ]
+    },
+    "out_edges": {
+      "rewards": [
+        {
+          "targetId": "item_potion",
+          "quantity": 5
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "quest_tune_the_smiths_hammer",
+    "type": "Quest",
+    "name": "Tune the Smith's Hammer",
+    "data": {
+      "description": "Let the fork ring against the anvil until the hammer answers.",
+      "story": "The hammer rings true. Ore splits where the smith wants it to.",
+      "duration": 309,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {},
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_trail_the_goblins_north"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_iron_ore",
+          "quantity": 30
+        }
+      ]
+    },
+    "effects": [
+      {
+        "Type": "MaterialBonus",
+        "Value": 25,
+        "Target": "Mining"
+      }
+    ]
+  },
+  {
+    "id": "quest_tune_the_hunters_horn",
+    "type": "Quest",
+    "name": "Tune the Hunters' Horn",
+    "data": {
+      "description": "The horn has been flat for years, and the animals know it.",
+      "story": "The horn carries to the tree line and back. Whatever hears it stops to listen.",
+      "duration": 309,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {},
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_trail_the_goblins_north"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_web",
+          "quantity": 30
+        }
+      ]
+    },
+    "effects": [
+      {
+        "Type": "QuestSpeed",
+        "Value": 10,
+        "Target": "Hunt"
+      }
+    ]
+  },
+  {
+    "id": "quest_tune_the_mill_wheel",
+    "type": "Quest",
+    "name": "Tune the Mill Wheel",
+    "data": {
+      "description": "The wheel stutters once in every turn. The fork may find out where.",
+      "story": "The wheel finds its pace and keeps it.",
+      "duration": 309,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {},
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_trail_the_goblins_north"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_log",
+          "quantity": 40
+        }
+      ]
+    },
+    "effects": [
+      {
+        "Type": "WorkshopSpeed",
+        "Value": 33
+      }
+    ]
+  },
+  {
+    "id": "quest_tune_the_road_stones",
+    "type": "Quest",
+    "name": "Tune the Road Stones",
+    "data": {
+      "description": "The old milestones have gone quiet. Wake them, one after the other.",
+      "story": "Each stone hums the name of the next. Nobody on the road is lost for long.",
+      "duration": 394,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {},
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_raise_the_conduit_line"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_conduit",
+          "quantity": 3
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 10000
+        }
+      ]
+    },
+    "effects": [
+      {
+        "Type": "TravelReduction",
+        "Value": 25
+      }
+    ]
+  },
+  {
+    "id": "quest_tune_the_gatherers_baskets",
+    "type": "Quest",
+    "name": "Tune the Gatherers' Baskets",
+    "data": {
+      "description": "Weave storm feathers into the rims and hold the fork to them.",
+      "story": "The baskets weigh the same full as empty. The gatherers have stopped asking why.",
+      "duration": 394,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {},
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_climb_the_spire"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_storm_feather",
+          "quantity": 10
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 10000
+        }
+      ]
+    },
+    "effects": [
+      {
+        "Type": "MaterialBonus",
+        "Value": 25,
+        "Target": "Gathering"
+      }
+    ]
+  },
+  {
+    "id": "quest_tune_the_scribes_lamps",
+    "type": "Quest",
+    "name": "Tune the Scribes' Lamps",
+    "data": {
+      "description": "A lamp that hums at the right pitch gives a light that never flickers.",
+      "story": "The lamps burn without smoke. Someone has started copying the old books again.",
+      "duration": 394,
+      "quest_type": "Single",
+      "primary_stat": "Strength",
+      "required_stats": {},
+      "stat_rewards": {}
+    },
+    "in_edges": {
+      "requires_quest": [
+        "quest_rebuild_the_index"
+      ]
+    },
+    "out_edges": {
+      "consumes": [
+        {
+          "targetId": "item_tuning_fork",
+          "quantity": 1
+        },
+        {
+          "targetId": "item_cipher_tome",
+          "quantity": 2
+        },
+        {
+          "targetId": "item_gold",
+          "quantity": 10000
+        }
+      ]
+    },
+    "effects": [
+      {
+        "Type": "QuestSpeed",
+        "Value": 20,
+        "Target": "Study"
+      }
+    ]
   },
   {
     "id": "location_village",
@@ -4877,6 +6222,38 @@
         },
         {
           "targetId": "quest_ring_the_evening_bell",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_mend_the_well_rope",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_return_the_stolen_tools",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_tune_the_smiths_hammer",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_tune_the_hunters_horn",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_tune_the_mill_wheel",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_tune_the_road_stones",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_tune_the_gatherers_baskets",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_tune_the_scribes_lamps",
           "quantity": 1
         }
       ],
@@ -4977,6 +6354,22 @@
         {
           "targetId": "quest_moon_harvest",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_scatter_the_goblin_camp",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_trail_the_goblins_north",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_raid_the_goblin_stores",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_hang_the_storm_lanterns",
+          "quantity": 1
         }
       ],
       "leads_to": [
@@ -5024,6 +6417,14 @@
         {
           "targetId": "quest_wake_the_root",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_tend_the_grove",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_graft_the_root",
+          "quantity": 1
         }
       ]
     }
@@ -5060,6 +6461,14 @@
         },
         {
           "targetId": "quest_follow_the_dry_riverbed",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_read_the_caravans_ledger",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_walk_the_ledgers_route",
           "quantity": 1
         }
       ],
@@ -5128,6 +6537,30 @@
         {
           "targetId": "quest_open_the_foundry_gates",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_shore_up_the_east_drift",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_follow_the_tally_marks",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_clear_the_deep_nests",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_open_the_lamp_room",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_reopen_the_east_drift",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_mine_the_deep_seam",
+          "quantity": 1
         }
       ],
       "leads_to": [
@@ -5162,10 +6595,6 @@
         },
         {
           "targetId": "quest_high_altitude_survey",
-          "quantity": 1
-        },
-        {
-          "targetId": "quest_harvest_geodes",
           "quantity": 1
         },
         {
@@ -5222,6 +6651,14 @@
         {
           "targetId": "quest_swim_to_the_belfry",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_open_the_sluice_gate",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_net_the_tide_pools",
+          "quantity": 1
         }
       ],
       "leads_to": [
@@ -5256,6 +6693,10 @@
         },
         {
           "targetId": "quest_channel_oasis_waters",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_wade_the_shining_shallows",
           "quantity": 1
         }
       ]
@@ -5305,6 +6746,14 @@
         },
         {
           "targetId": "quest_open_the_locked_wing",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_sort_the_loose_pages",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_read_the_margin_notes",
           "quantity": 1
         }
       ]
@@ -5520,6 +6969,14 @@
         {
           "targetId": "quest_rebuild_the_great_anvil",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_wake_the_great_bellows",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_slag_tap",
+          "quantity": 1
         }
       ]
     }
@@ -5561,6 +7018,10 @@
         {
           "targetId": "quest_chain_the_storm",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_kite_swarm",
+          "quantity": 1
         }
       ]
     }
@@ -5597,6 +7058,10 @@
         },
         {
           "targetId": "quest_ring_the_drowned_bells",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_low_tide",
           "quantity": 1
         }
       ]
@@ -5639,6 +7104,14 @@
         {
           "targetId": "quest_relight_the_beacons",
           "quantity": 1
+        },
+        {
+          "targetId": "quest_mend_the_stopped_windmills",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_grey_harvest",
+          "quantity": 1
         }
       ]
     }
@@ -5671,6 +7144,14 @@
         },
         {
           "targetId": "quest_speak_the_founders_names",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_gather_the_shore_sparks",
+          "quantity": 1
+        },
+        {
+          "targetId": "quest_read_the_glass_tide",
           "quantity": 1
         }
       ]

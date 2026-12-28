@@ -21,7 +21,7 @@ public class AwayTests : WorldTestBase
         });
         await page.Clock.InstallAsync();
         await page.AddInitScriptAsync("localStorage.getItem('mythril_save_v3') ?? localStorage.setItem('mythril_save_v3', JSON.stringify(" + $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
+            { "CompletedQuests": ["Prologue", "Help Around the Village", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
               "UnlockedCadences": ["Recruit"], "UnlockedAbilities": ["Recruit:AutoQuest I"], "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Wifu" }],
               "AutoQuestEnabled": { "Wifu": true }, "CharacterLocations": { "Protagonist": "{{Forest}}", "Wifu": "{{Forest}}" },
               "HasSeenPaceNote": true, "SeenContent": ["hero-names"], "LastSaveTime": "{{SaveTime}}",

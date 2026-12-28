@@ -15,7 +15,7 @@ public class PinnedGoalTests : WorldTestBase
     {
         var page = await NewPageAsync(new() { ViewportSize = new() { Width = width, Height = height }, IsMobile = true, HasTouch = true, DeviceScaleFactor = density });
         await page.AddInitScriptAsync("localStorage.setItem('mythril_save_v3', JSON.stringify(" + $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Gather Moonberries", "Hunt Goblins"],
+            { "CompletedQuests": ["Prologue", "Help Around the Village", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Gather Moonberries", "Hunt Goblins"],
               "UnlockedLocations": ["Village", "Greenwood Forest", "Forgotten Mines", "Sacred Grove"], "UnlockedCadences": ["Recruit", "Student"],
               "CharacterLocations": { "Protagonist": "Forgotten Mines", "Wifu": "Forgotten Mines", "Himbo": "Forgotten Mines" }, "HasSeenPaceNote": true, "SeenContent": ["hero-names"],
               "PinnedGoals": ["quest:Defeat Treant Guardian", "quest:Burn Back the Blight", "quest:Map the Whispering Paths"], "LastSaveTime": "{{SaveTime}}" }
@@ -45,7 +45,7 @@ public class PinnedGoalTests : WorldTestBase
     public async Task PinnedNeeds_StayInSight_AndTellWhenTheyAreMet(int width, int height, bool phone)
     {
         var page = await OpenAsync("", "world-hero-himbo", width, height, phone, $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Gather Moonberries", "Hunt Goblins"],
+            { "CompletedQuests": ["Prologue", "Help Around the Village", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Gather Moonberries", "Hunt Goblins"],
               "UnlockedLocations": ["Village", "Greenwood Forest", "Forgotten Mines", "Sacred Grove"], "UnlockedCadences": ["Recruit", "Student"],
               "CharacterLocations": { "Protagonist": "Greenwood Forest", "Wifu": "Village", "Himbo": "Village" }, "HasSeenPaceNote": true, "SeenContent": ["hero-names"],
               "Inventory": { "Gold": 100, "Log": 4, "Fire I": 12, "Potion": 12 }, "LastSaveTime": "{{SaveTime}}",

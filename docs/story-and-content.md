@@ -51,11 +51,11 @@ The miners are missing, the forest is sick, and an old book teaches the first ca
 | Map the Whispering Paths | Greenwood Forest | 4 min | **Speed 20** | – | 1,500 Gold, 20 Mana Leaf | Gather Moonberries | Surge: Moon Harvest |
 | Burn Back the Blight | Sacred Grove | 5 min | **Magic 25** | 30 Fire I | 90 Herb | Gather Moonberries | Hunt Thornlings |
 | The Miners' Last Shift | Forgotten Mines | 5 min | **Strength 25** | – | 2,000 Gold, 20 Iron Ore | Mine Iron Ore | Surge: Slime Outbreak; later the Foundry Gates |
-| Read the Cracked Murals | Ancient Ruins | 5 min | **Magic 30** | – | 2,000 Gold | Finding the Hearth | Needed for the Founders' Oath |
+| Read the Cracked Murals | Ancient Ruins | 5 min | **Magic 30** | – | 2,500 Gold | Finding the Hearth | Needed for the Founders' Oath |
 | Listen to the Root | Sacred Grove | 6 min | **Magic 35** | – | 1 Root Note, 20 Ancient Bark, 20 Mana Leaf | Defeat Treant Guardian | Root Note |
 | Dig Out the Caravan | Sun-drenched Plains | 7 min | **Strength 45** | – | 15 Leather, 3,000 Gold | Hunt Sand-Sharks | Surge: Sandstorm Salvage |
 | Follow the Dry Riverbed | Sun-drenched Plains | 7 min | **Speed 45** | – | 20 Blue Coral, 3,000 Gold | Locate the Hidden Oasis | Chart the Drowned Stair |
-| Chart the Drowned Stair | Tidal Caverns | 8 min | **Vitality 45**, Speed 50 | – | 30 Blue Coral, 3,000 Gold | Deep Sea Scavenge, Follow the Dry Riverbed | The way to the Drowned Belfry |
+| Chart the Drowned Stair | Tidal Caverns | 8 min | **Magic 50** | – | 80 Blue Coral, 4,000 Gold, 8 Oasis Scale | Deep Sea Scavenge, Follow the Dry Riverbed | The way to the Drowned Belfry |
 | Restore the Reading Room | Ancient Library | 6 min | **Magic 40** | 40 Log, 3,000 Gold | 40 Lost Parchment | Study Ancient Texts | Archive Fragments; hints for the five hidden cadences |
 
 ## Act 2: Four notes (minutes 154 to 260)
@@ -89,7 +89,7 @@ Built on 2026-12-27. The tables show the game as it is. It differs from the firs
 | Listen to the Stone | Crystal Peaks | 7 min | **Strength 90** | – | 1 Stone Note, 40 Earth II, 100 Crystal Shards | Defeat the Crystal Warden | Stone Note |
 | Rebuild the Index | Ancient Library | 8 min | **Magic 80** | 40 Archive Fragment | 5 Cipher Tome, 5,000 Gold | Hunt Page Moths | The Oath; the way to the Belfry |
 | Decipher the Founders' Oath | Ancient Library | 9 min | **Magic 95** | 5 Cipher Tome | 5 Cipher Tome, 8,000 Gold | Rebuild the Index, Read the Cracked Murals | Open the Locked Wing |
-| Open the Locked Wing | Ancient Library | 9 min | **Vitality 80** | 5 Cipher Tome, 10 Iron Ingot | 40 Lost Parchment, 3 Cipher Tome, 1 Mythril Spark | Decipher the Founders' Oath | Set the Four Notes |
+| Open the Locked Wing | Ancient Library | 9 min | **Vitality 80** | 5 Cipher Tome, 10 Iron Ingot | 50 Lost Parchment, 4 Cipher Tome, 1 Mythril Spark | Decipher the Founders' Oath | Set the Four Notes |
 | Swim to the Belfry | Tidal Caverns | 8 min | **Vitality 85**, Speed 80 | 60 Water I | 30 Blue Coral, 12 Bell Bronze | Chart the Drowned Stair, Rebuild the Index | Drowned Belfry |
 | Raise the Lesser Bells | Drowned Belfry | 9 min | **Strength 95** | 10 Bell Bronze, 2 Conduit | 8 Bell Bronze, 8,000 Gold | Hunt Bell Crabs | Defeat the Tide Warden |
 | Defeat the Tide Warden (boss, party) | Drowned Belfry | 12 min | Vitality 100, Strength 90, **Speed 80** | 30 Potion | 15 Bell Bronze, 10,000 Gold | Raise the Lesser Bells | Listen to the Tide |
@@ -112,22 +112,22 @@ Built on 2026-12-27, except the return of colour. The tables show the game as it
 - **The Sentinel's J-Spirit also costs 5 Echo Glass,** so there is something to work toward on the Far Shore.
 - **Compound Magic can be learned at the start of the act,** so the heroes keep growing through it.
 - **Plant the First Colour costs Shadow II instead of Water II.** Each of the five quests that take the party's strongest spell of a stat then asks for a different stat.
-- **Speak the Founders' Names comes after Walk the Far Shore,** beside Return the First Spark instead of behind it. The Aegis needs both, and the Great Anvil.
+- **Speak the Founders' Names comes after Walk the Far Shore,** beside Return the First Spark instead of behind it. The Aegis needs the First Spark and the Great Anvil.
 - **Tune the Great Forge also needs Speak the Founders' Names.** Someone who beat the Sovereign before Act 3 existed has to play the act to reach the ending.
 
 | Quest | Place | Time | Stats | Costs | Gives | After | Opens |
 |---|---|---|---|---|---|---|---|
 | Listen to the Heart | Mythril Sanctum | 7 min | **Magic 120** | – | 1 Heart Note, 60 Cure II | Defeat the Mythril Construct | Heart Note |
 | Cross the Fading Line | Void Rift | 7 min | **Vitality 120** | 80 Cure I | 16 Void Shard | Breach the Rift | Quiet Fields |
-| Find the Lost Miners | Quiet Fields | 7 min | **Speed 140** | – | 20 Iron Ingot, 15,000 Gold | Hunt Hollows, Ring the Evening Bell | Sing Them Home |
-| Sing Them Home | Quiet Fields | 8 min | **Spirit 80** | 100 Cure I, 20 Hollow Ash | 30,000 Gold | Find the Lost Miners | The Fields can be restored |
+| Find the Lost Miners | Quiet Fields | 7 min | **Speed 140** | – | 20 Iron Ingot, 40 Haste II | Hunt Hollows, Ring the Evening Bell | Sing Them Home |
+| Sing Them Home | Quiet Fields | 8 min | **Spirit 80** | 100 Cure I, 20 Hollow Ash | 200 Moonberry, 10 Bell Bronze, 6 Mythril Component | Find the Lost Miners | The Fields can be restored |
 | Plant the First Colour | Quiet Fields | 7 min | **Vitality 160** | 200 Moonberry, 60 Shadow II | 120 Mana Leaf, 5 Solar Essence | Sing Them Home | Needed to Step Through |
-| Anchor the Field Bells | Quiet Fields | 8 min | **Strength 130** | 20 Bell Bronze, 6 Conduit | 20,000 Gold | Sing Them Home | Hold the Breach |
+| Anchor the Field Bells | Quiet Fields | 8 min | **Strength 130** | 20 Bell Bronze, 6 Conduit | 10 Storm Feather, 40 Haste II | Sing Them Home | Hold the Breach |
 | Relight the Beacons | Quiet Fields | 8 min | **Magic 170** | 60 Fire II | 2 Mythril Spark, 40 Hollow Ash | Sing Them Home | Hold the Breach |
-| Hold the Breach (boss, party) | Void Rift | 11 min | **Vitality 160**, Strength 130, Spirit 80 | 10 Potion | 20 Void Shard, 20 Shadow I | Seal Lesser Rift Nodes, Relight the Beacons, Anchor the Field Bells | Surge: Rift Anomaly; needed to Step Through |
-| Trace the Stolen Sparks | Void Rift | 8 min | **Magic 175** | 2 Mythril Spark, 10 Void Shard | 7 Mythril Spark, 10 Void Essence | Harvest Void Essence, Cross the Fading Line | Bargain with the Fallen |
-| Bargain with the Fallen | Void Rift | 8 min | **Spirit 120** | 8 Void Essence | 30 Shadow I | Commune with the Fallen, Trace the Stolen Sparks | The four old places can be woken |
-| Rebuild the Great Anvil | Old Foundry | 9 min | **Strength 180** | 20 Mythril Component, 30 Iron Ingot | 2 Mythril Spark, 20 Magma | Bargain with the Fallen | Forge the Mythril Aegis |
+| Hold the Breach (boss, party) | Void Rift | 11 min | Vitality 160, Strength 130, **Spirit 80** | 10 Potion | 20 Void Shard, 20 Shadow I | Seal Lesser Rift Nodes, Relight the Beacons, Anchor the Field Bells | Surge: Rift Anomaly; needed to Step Through |
+| Trace the Stolen Sparks | Void Rift | 8 min | **Magic 175** | 2 Mythril Spark, 10 Void Shard | 7 Mythril Spark, 10 Void Essence, 40 Fire II | Harvest Void Essence, Cross the Fading Line | Bargain with the Fallen |
+| Bargain with the Fallen | Void Rift | 8 min | **Spirit 120** | 8 Void Essence | 60 Shadow I | Commune with the Fallen, Trace the Stolen Sparks | The four old places can be woken |
+| Rebuild the Great Anvil | Old Foundry | 9 min | **Strength 180** | 20 Mythril Component, 30 Iron Ingot | 2 Mythril Spark, 26 Magma | Step Through | Forge the Mythril Aegis |
 | Wake the Root | Sacred Grove | 8 min | **Spirit 130** | 60 Cure II | 100 Ancient Bark, 10 Radiance | Bargain with the Fallen | Needed to Step Through |
 | Ring the Drowned Bells | Drowned Belfry | 8 min | **Vitality 180** | 60 Water II, 30 Bell Bronze | 130 Blue Coral | Bargain with the Fallen | Needed to Step Through |
 | Chain the Storm | Stormspire | 8 min | **Speed 190** | 60 Lightning II, 15 Storm Feather | 10 Storm Feather, 15 Tempest | Bargain with the Fallen | Needed to Step Through |
@@ -139,6 +139,63 @@ Built on 2026-12-27, except the return of colour. The tables show the game as it
 | Tune the Great Forge | Ancient Ruins | 2.5 min | **Magic 180** | 1 Sovereign Core, 1 Root Note, 1 Stone Note, 1 Tide Note, 1 Storm Note, 1 Heart Note | 1 First Song | Defeat the Void Sovereign, Speak the Founders' Names | The ending |
 
 "Time" is how long a quest takes at the stat in bold. Stronger heroes finish sooner.
+
+## Side places
+
+Built on 2026-12-27 from [progression-review.md](progression-review.md), so that the heroes have work side by side. Apart from the Treant Guardian, nothing on the way to the ending needs any of it. The six quests that begin with "Tune the" cost a Tuning Fork each and give the whole party a bonus for good. The game has six forks: from Trail the Goblins North, Open the Lamp Room, Wake the Great Bellows, Master the Void, Mend the Stopped Windmills and Read the Glass Tide.
+
+It differs from the plan in these points:
+
+- **The Great Anvil, the Windmills and the Glass Tide open with Step Through,** so that three heroes have work in the last hour.
+- **Chart the Drowned Stair needs Magic 50,** not Vitality 45 and Speed 50. Only one hero had both, and did most of Act 1's last stage alone. Channel Oasis Waters no longer needs Vitality 60 either, for the same reason.
+- **The Mythril Aegis no longer waits for Speak the Founders' Names,** so both can be done side by side. Tune the Great Forge still needs the names, so nobody can end the game without them.
+- **Read the Glass Tide needs Magic 180, not 200,** which would take a compound spell.
+- **Trace the Stolen Sparks also gives Fire II, and Find the Lost Miners and Anchor the Field Bells give Haste II,** for the quests that come after them.
+
+### Act 1
+
+| Quest | Place | Time | Stats | Costs | Gives | After | Opens |
+|---|---|---|---|---|---|---|---|
+| Mend the Well Rope | Village | 2 min | **Strength 20** | 20 Web | 800 Gold, 10 Herb | Hunt Spiders, the first J-Str | – |
+| Scatter the Goblin Camp | Greenwood Forest | 3 min | **Strength 20** | 5 Potion | 500 Gold, 3 Fire Shard | Hunt Goblins, the first J-Str | Trail the Goblins North, Return the Stolen Tools |
+| Return the Stolen Tools | Village | 1 min | – | – | 5 Potion, 200 Gold | Scatter the Goblin Camp | – |
+| Trail the Goblins North | Greenwood Forest | 5 min | **Speed 25** | – | 1 Tuning Fork, 2,500 Gold | Scatter the Goblin Camp | Raid the Goblin Stores, Tune the Smith's Hammer, Tune the Hunters' Horn, Tune the Mill Wheel |
+| Shore Up the East Drift | Forgotten Mines | 3 min | **Strength 20** | 30 Log | 15 Iron Ore, 300 Gold | Learn about the Mines, the first J-Str | Follow the Tally Marks |
+| Follow the Tally Marks | Forgotten Mines | 5 min | **Strength 30** | 10 Potion | 2,000 Gold, 10 Basic Gem | Shore Up the East Drift | Clear the Deep Nests, Open the Lamp Room |
+| Open the Lamp Room | Forgotten Mines | 7 min | **Vitality 50** | 40 Iron Ore | 1 Tuning Fork, 30 Fire Shard | Follow the Tally Marks | Reopen the East Drift |
+| Sort the Loose Pages | Ancient Library | 4 min | **Magic 30** | 15 Lost Parchment | 1,500 Gold, 10 Basic Gem | Archive Sifting | Read the Margin Notes |
+| Read the Margin Notes | Ancient Library | 6 min | **Magic 55** | 30 Lost Parchment | 8 Fire Shard, 8 Ice Shard, 1,500 Gold | Sort the Loose Pages | – |
+| Defeat Treant Guardian (party) | Sacred Grove | 9 min | Strength 40, Magic 40, **Speed 25** | 12 Potion | 30 Ancient Bark, 60 Moonberry | Gather Moonberries | Listen to the Root, Hunt Sand-Sharks, Purify the Grove, Graft the Root |
+| Purify the Grove | Sacred Grove | 6 min | **Magic 50** | 40 Cure I | 120 Moonberry, 40 Ancient Bark | Defeat Treant Guardian | Tend the Grove |
+| Read the Caravan's Ledger | Sun-drenched Plains | 5 min | **Magic 45** | – | 15 Leather, 2,000 Gold | Dig Out the Caravan | Walk the Ledger's Route |
+| Walk the Ledger's Route | Sun-drenched Plains | 7 min | **Speed 55** | 10 Potion | 15 Leather, 8 Sun-baked Scale | Read the Caravan's Ledger | Open the Sluice Gate |
+| Open the Sluice Gate (party) | Tidal Caverns | 5 min | Strength 50, Speed 50, **Vitality 45** | 10 Potion | 35 Leather, 35 Blue Coral | Walk the Ledger's Route | Net the Tide Pools |
+| Wade the Shining Shallows | Hidden Oasis | 6 min | **Vitality 45** | – | 15 Luminous Algae, 8 Oasis Scale | Locate the Hidden Oasis | – |
+| Tune the Smith's Hammer | Village | 2 min | – | 1 Tuning Fork, 30 Iron Ore | 25% more from mining quests, for every hero | Trail the Goblins North | – |
+| Tune the Hunters' Horn | Village | 2 min | – | 1 Tuning Fork, 30 Web | Hunt quests finish 10% sooner, for every hero | Trail the Goblins North | – |
+| Tune the Mill Wheel | Village | 2 min | – | 1 Tuning Fork, 40 Log | Four workshop batches in the time of three, for every hero | Trail the Goblins North | – |
+
+### Act 2
+
+| Quest | Place | Time | Stats | Costs | Gives | After | Opens |
+|---|---|---|---|---|---|---|---|
+| Reopen the East Drift | Forgotten Mines | 7 min | **Strength 90** | 10 Iron Ingot | 100 Iron Ore, 20 Slag | Open the Lamp Room, Rekindling the Spark | Mine the Deep Seam |
+| Hang the Storm Lanterns | Greenwood Forest | 6 min | **Speed 85** | 10 Storm Feather, 20 Log | 160 Moonberry, 60 Mana Leaf | Climb the Spire | – |
+| Graft the Root | Sacred Grove | 6 min | **Vitality 90** | 40 Water I | 60 Ancient Bark, 90 Herb | Defeat Treant Guardian, Rekindling the Spark | – |
+| Wake the Great Bellows (party) | Old Foundry | 5 min | Strength 85, **Vitality 80**, Magic 80 | 20 Slag | 1 Tuning Fork, 22 Iron Ingot | Light the First Crucible | Surge: Slag Tap |
+| Master the Void | Mythril Sanctum | 8 min | **Spirit 100** | – | 1 Tuning Fork, 40 Shadow I | Spirit Walk | – |
+| Tune the Road Stones | Village | 2 min | – | 1 Tuning Fork, 3 Conduit, 10,000 Gold | Travel is 25% faster, for every hero | Raise the Conduit Line | – |
+| Tune the Gatherers' Baskets | Village | 2 min | – | 1 Tuning Fork, 10 Storm Feather, 10,000 Gold | 25% more from gathering quests, for every hero | Climb the Spire | – |
+| Tune the Scribes' Lamps | Village | 2 min | – | 1 Tuning Fork, 2 Cipher Tome, 10,000 Gold | Study quests finish 20% sooner, for every hero | Rebuild the Index | – |
+
+### Act 3
+
+| Quest | Place | Time | Stats | Costs | Gives | After | Opens |
+|---|---|---|---|---|---|---|---|
+| Mend the Stopped Windmills | Quiet Fields | 6 min | **Strength 150** | 20 Iron Ingot, 3 Conduit | 1 Tuning Fork, 40 Hollow Ash | Step Through | Surge: Grey Harvest |
+| Read the Glass Tide | The Far Shore | 6 min | **Magic 180** | 10 Echo Glass | 1 Tuning Fork, 27 Tempest | Step Through | – |
+
+"Time" and the bold stat mean the same as above. A party's time is that of its slowest hero.
 
 ## Repeatable quests
 
@@ -152,6 +209,13 @@ Built on 2026-12-27, except the return of colour. The tables show the game as it
 | Hunt Bell Crabs | Drowned Belfry | 80 s | **Vitality 80** | 2 Bell Bronze, 5 Blue Coral |
 | Hunt Hollows | Quiet Fields | 80 s | **Spirit 40** | 3 Hollow Ash, 600 Gold |
 | Hunt Echo Stags | The Far Shore | 90 s | **Speed 150** | 2 Echo Glass, 2 Void Shard |
+| Clear the Deep Nests | Forgotten Mines | 45 s | **Strength 30** | 6 Web, 1 Ice Shard, 350 Gold |
+| Raid the Goblin Stores | Greenwood Forest | 50 s | **Strength 35** | 2 Fire Shard, 2 Ice Shard, 200 Gold |
+| Tend the Grove | Sacred Grove | 60 s | **Magic 40** | 15 Moonberry, 4 Ancient Bark, 5 Mana Leaf |
+| Net the Tide Pools | Tidal Caverns | 60 s | **Vitality 45** | 8 Leather, 5 Blue Coral |
+| Mine the Deep Seam | Forgotten Mines | 70 s | **Strength 80** | 25 Iron Ore, 2 Slag |
+| Spirit Walk | Mythril Sanctum | 90 s | **Magic 60** | 8 Shadow I |
+| Gather the Shore Sparks | The Far Shore | 80 s | **Spirit 150** | 1 Echo Glass, 1 Void Essence |
 
 ### Surge quests
 
@@ -163,12 +227,16 @@ Each holds three charges. One comes back every 10 minutes. They are always a bon
 | Slime Outbreak | Forgotten Mines | The Miners' Last Shift | 60 s | **Strength 25** | 25 Slime |
 | Sandstorm Salvage | Sun-drenched Plains | Dig Out the Caravan | 60 s | **Strength 45** | 3 Sun-baked Scale, 10 Leather |
 | Rift Anomaly | Void Rift | Hold the Breach | 60 s | **Speed 150** | 8 Void Shard, 10 Shadow I |
+| Slag Tap | Old Foundry | Wake the Great Bellows | 60 s | **Strength 70** | 20 Slag, 2 Iron Ingot |
+| Kite Swarm | Stormspire | Climb the Spire | 60 s | **Speed 85** | 8 Storm Feather, 10 Ice Shard |
+| Low Tide | Drowned Belfry | Raise the Lesser Bells | 60 s | **Vitality 85** | 6 Bell Bronze, 20 Blue Coral |
+| Grey Harvest | Quiet Fields | Mend the Stopped Windmills | 60 s | **Spirit 100** | 10 Hollow Ash, 4 Void Shard |
 
 Auto-quest doesn't repeat them, so the player decides where the charges go.
 
 ### Party quests
 
-The Storm Warden, the Tide Warden, the Mythril Construct, Hold the Breach and the Void Sovereign take all three heroes at once, one slot each. Each hero covers a different required stat, so three balanced heroes beat one strong one. Players who already won these fights keep the win.
+The Treant Guardian, the Storm Warden, the Tide Warden, the Mythril Construct, Hold the Breach and the Void Sovereign take all three heroes at once, one slot each. Each hero covers a different required stat, so three balanced heroes beat one strong one. Players who already won these fights keep the win.
 
 - The player gives the quest to each hero in turn. A hero goes there and waits, which takes one of their task slots.
 - The game works out who covers which stat, and the slowest of the three decides how long the fight takes.
@@ -364,7 +432,7 @@ Two things are still open:
 | Hunt Hollows | Outlines of things that used to live here. |
 | Find the Lost Miners | They're all here, standing in rows, as grey as the grass. |
 | Sing Them Home | Every miner knows the old shift song. Start it, and wait for them to join in. |
-| Plant the First Colour | One green stem in a grey field. Guard it. |
+| Plant the First Colour | One green stem in a grey field. Shade it, and guard it. |
 | Anchor the Field Bells | As long as the bells ring, the grey stops here. |
 | Relight the Beacons | Three fires on three hills, so that people can find the way back. |
 | Hold the Breach | Everything on the other side comes at once. Stand together. |
@@ -387,7 +455,7 @@ Texts to replace in today's content:
 | Quest | New text |
 |---|---|
 | Prologue | Nobody alive has ever heard the hum. This morning, three people in the village did. |
-| Tutorial Section | Help around the village and learn how work gets done. |
+| Help Around the Village (was Tutorial Section) | Carry water, mend fences, stack wood. Once is enough to be trusted with more. After that, do it for the gems. |
 | Learn About Cadences | Everyone works to a rhythm. Find out where yours comes from. |
 | Learn about the Mines | The miners went down for one last shift. Ask who saw them. |
 | Recover the Ancient Tome | A book of old working songs, somewhere under the ruins. |

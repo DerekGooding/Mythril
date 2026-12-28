@@ -200,7 +200,9 @@ public class SoundTests : BunitTestBase
         var bosses = Read(RepoPaths.ContentGraph).EnumerateArray()
             .Where(n => n.GetProperty("data").TryGetProperty("boss", out var boss) && boss.GetBoolean()).Select(n => n.GetProperty("name").GetString()!).ToList();
         Assert.IsNotEmpty(bosses);
-        CollectionAssert.AreEquivalent(large, bosses, "The scene plays the music, and the game the other sounds.");
+        // These two are machines for the whole party. Nobody fights them, so they have neither the music nor the sound of a win.
+        string[] machines = ["Open the Sluice Gate", "Wake the Great Bellows"];
+        CollectionAssert.AreEquivalent(large, bosses.Concat(machines).ToList(), "The scene plays the music, and the game the other sounds.");
     }
 
     private async Task<List<GameSound>> SoundsOfAsync(string quest)
