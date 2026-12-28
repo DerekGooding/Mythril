@@ -24,7 +24,7 @@
     }
     @if (junctions.Count > 0)
     {
-        <span class="owner" data-testid="spell-owner-badge">@string.Join(" ", junctions.Select(j => $"{System.Globalization.StringInfo.GetNextTextElement(Resources.GetHeroName(j.Character))} {j.Stat.Name[..Math.Min(junctions.Count > 1 ? 1 : 3, j.Stat.Name.Length)]}"))</span>
+        <span class="owner" data-testid="spell-owner-badge">@DescribeOwners(junctions)</span>
     }
     <strong class="@(isFull ? "full" : "")">@Shorten(Stack.Quantity)</strong>
     @if (_lost)
@@ -74,6 +74,14 @@
         if (_isGone) return;
         change();
         StateHasChanged();
+    }
+
+    /// <summary>A hero's initial with the stat, or only the initials when several heroes share the spell. The title has the rest.</summary>
+    private string DescribeOwners(IReadOnlyList<Junction> junctions)
+    {
+        var initials = string.Join(" ", junctions.Select(j => System.Globalization.StringInfo.GetNextTextElement(Resources.GetHeroName(j.Character))));
+        var stat = junctions[0].Stat.Name;
+        return junctions.Count > 1 ? initials : $"{initials} {stat[..Math.Min(3, stat.Length)]}";
     }
 
     private static string Shorten(int quantity) => quantity switch

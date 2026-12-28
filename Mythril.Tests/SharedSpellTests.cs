@@ -98,6 +98,23 @@ public class SharedSpellTests : BunitTestBase
     }
 
     [TestMethod]
+    public void ASpellOfThreeHeroes_ShowsTheirInitials_AndListsAllThreeInTheWarning()
+    {
+        ShareFire();
+        var wren = ResourceManager.Characters[2];
+        ResourceManager.UnlockAbility(SandboxContent.Arcanist, SandboxContent.JStr);
+        JunctionManager.AssignCadence(Cadences.All.First(c => c.Name == SandboxContent.Arcanist), wren, ResourceManager.UnlockedAbilities);
+        DashboardViewModel.Junction(wren, SandboxContent.Strength, Fire);
+        var quest = new QuestData(new Quest("Drain Flame", ""), new QuestDetail(10, [new ItemQuantity(Fire, 30)], [], QuestType.Single));
+
+        var slot = RenderComponent<Mythril.Blazor.World.ItemSlot>(p => p
+            .AddCascadingValue(new Mythril.Blazor.World.WorldPick(() => { })).Add(x => x.Stack, new ItemQuantity(Fire, 30)));
+
+        Assert.AreEqual("A R W", slot.Find("[data-testid='spell-owner-badge']").TextContent);
+        Assert.EndsWith("Ash's Strength (14 → 11), Rowan's Strength (14 → 11) and Wren's Strength (14 → 11)", ResourceManager.DescribeSpentSpells(quest).Single());
+    }
+
+    [TestMethod]
     public void WorkUnderWay_GoesOn_WhenAnotherHeroSpendsTheSpellItNeeded()
     {
         ShareFire();

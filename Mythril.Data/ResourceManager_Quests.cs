@@ -95,8 +95,12 @@ public partial class ResourceManager
     public IReadOnlyList<string> DescribeSpentSpells(IGameTask item) =>
     [
         .. JunctionManager.GetAffectedJunctions(GetCosts(item)).GroupBy(j => j.Magic.Name)
-            .Select(spell => $"Spends {spell.Key}, which raises {string.Join(" and ", spell.Select(j => DescribeLoss(j, item)))}")
+            .Select(spell => $"Spends {spell.Key}, which raises {JoinWords([.. spell.Select(j => DescribeLoss(j, item))])}")
     ];
+
+    /// <summary>"a", "a and b" or "a, b and c".</summary>
+    private static string JoinWords(IReadOnlyList<string> words) =>
+        words.Count < 2 ? string.Concat(words) : $"{string.Join(", ", words.SkipLast(1))} and {words[^1]}";
 
     private string DescribeLoss(Junction junction, IGameTask item)
     {
@@ -143,9 +147,9 @@ public partial class ResourceManager
                 notes.Add($"{GetHeroName(hero)}: {string.Join(", ", GetRewards(quest, hero).Select(r => $"{r.Quantity} {r.Item.Name}"))} with {more.Ability}");
         }
         if (TaskBonusService.GetPartyTimeBonus(_gameStore.State, _content, task) is { Percent: > 0 } sooner)
-            notes.Add($"Everyone: {(task is RefinementData ? $"{sooner.Percent}% more batches in the same time" : $"{sooner.Percent}% sooner")} since {string.Join(" and ", sooner.Quests)}");
+            notes.Add($"Everyone: {(task is RefinementData ? $"{sooner.Percent}% more batches in the same time" : $"{sooner.Percent}% sooner")} since {JoinWords([.. sooner.Quests])}");
         if (TaskBonusService.GetPartyMaterialBonus(_gameStore.State, _content, task) is { Percent: > 0 } richer)
-            notes.Add($"Everyone: {richer.Percent}% more materials since {string.Join(" and ", richer.Quests)}");
+            notes.Add($"Everyone: {richer.Percent}% more materials since {JoinWords([.. richer.Quests])}");
         return notes;
     }
 

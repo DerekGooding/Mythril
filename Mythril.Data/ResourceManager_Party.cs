@@ -77,7 +77,7 @@ public partial class ResourceManager
     {
         if (!task.IsWaiting || task.PartyQuest is not { } quest) return null;
         var missing = Characters.Where(c => GetPartyPresence(quest, c) != PartyPresence.Waiting).Select(GetHeroName).ToList();
-        if (missing.Count > 0) return $"waiting for {string.Join(" and ", missing)}";
+        if (missing.Count > 0) return $"waiting for {JoinWords([.. missing])}";
         if (GetPartyRoles(quest).FirstOrDefault(r => !r.IsCovered) is { } role) return $"waiting for {role.Required} {role.Stat}";
         var cost = quest.Requirements.FirstOrDefault(r => !Inventory.Has(r.Item, r.Quantity));
         return $"waiting for {cost.Quantity} {cost.Item.Name}";
