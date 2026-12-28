@@ -1,10 +1,12 @@
 @* Shown instead of the game while another page has it, because only one of them can save. *@
-<div class="open-elsewhere p-4" role="alert" data-testid="open-elsewhere">
+<div class="open-elsewhere p-4 @(IsWorld ? "pixel" : "")" role="alert" data-testid="open-elsewhere">
     <h3>Mythril is open in another tab or window</h3>
     <p>Your progress is safe there.</p>
-    <button type="button" class="btn btn-primary" data-testid="play-here" @onclick="OnPlayHere">Play here instead</button>
+    <button type="button" class="@(IsWorld ? "px-button main" : "btn btn-primary")" data-testid="play-here" @onclick="OnPlayHere">Play here instead</button>
 </div>
 
 @code {
+    /// <summary>Whether it is there instead of the world screen.</summary>
+    [Parameter] public bool IsWorld { get; set; }
     [Parameter, EditorRequired] public EventCallback OnPlayHere { get; set; }
 }
