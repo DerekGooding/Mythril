@@ -32,6 +32,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private GameState? _rendered;
     private bool _hasUpdate;
     private StoryEntry? _story;
+    private AwayReport? _away;
     private StoryEntry? _ending;
     private long _lastSent;
 
@@ -86,9 +87,13 @@ public sealed partial class WorldScreen : IAsyncDisposable
     [JSInvokable]
     public void PressKey(string key)
     {
-        if (ViewModel.Ending is not null)
+        // A card is in front of everything, and a note is closed with its button, so that nobody misses it.
+        if (ViewModel.HasNote) return;
+        if (ViewModel.Away is not null || ViewModel.Ending is not null)
         {
-            if (key == "Escape") ViewModel.CloseEnding(); // The card is in front of everything.
+            if (key != "Escape") return;
+            if (ViewModel.Away is not null) ViewModel.CloseAway();
+            else ViewModel.CloseEnding();
             return;
         }
         switch (key)
@@ -225,7 +230,9 @@ public sealed partial class WorldScreen : IAsyncDisposable
         ViewModel.Notices.SetScene(_location);
         // The snapshot's key covers the tasks. Every other part of the state keeps its reference until it changes.
         var state = Store.State with { CurrentTime = 0, ActiveQuests = [], SurgeRecharge = ImmutableDictionary<string, double>.Empty };
-        var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate || ViewModel.Story.Current != _story || ViewModel.Ending?.Id != _ending?.Id;
+        var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate || ViewModel.Story.Current != _story
+            || ViewModel.Away != _away || ViewModel.Ending?.Id != _ending?.Id;
+        _away = ViewModel.Away;
         _ending = ViewModel.Ending;
         _rendered = state;
         _hasUpdate = ViewModel.Version.IsUpdateAvailable;

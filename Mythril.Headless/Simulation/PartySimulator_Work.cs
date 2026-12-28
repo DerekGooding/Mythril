@@ -41,7 +41,7 @@ public sealed partial class PartySimulator
                 if (job.Task is QuestData { IsParty: true } party)
                 {
                     if (!CanGather(party)) continue;
-                    foreach (var hero in _heroes.Where(HasFreeSlot)) Start(party, hero);
+                    foreach (var hero in _heroes.Where(h => CanTakeOn(party, h))) Start(party, hero);
                     continue;
                 }
                 for (var i = 0; i < job.Runs; i++)
@@ -65,12 +65,23 @@ public sealed partial class PartySimulator
 
     /// <summary>What one of many runs takes, including what a repeat by hand costs a hero without auto-quest.</summary>
     private double GetSecondsPerRun(IGameTask task, Character hero) =>
-        GetSeconds(task, hero) + (Game.IsAutoQuestSlot(hero, 0) ? 0 : ResourceManager.CompletionPauseSeconds + ReactionSeconds);
+        GetSeconds(task, hero) + (Game.RepeatsByItself(task, hero, 0) ? 0 : ResourceManager.CompletionPauseSeconds + ReactionSeconds);
 
     private static double Income(QuestData quest) => quest.Rewards.Where(r => r.Item.ItemType == ItemType.Currency).Sum(r => r.Quantity);
 
     private bool HasFreeSlot(Character hero) =>
         _store.State.ActiveQuests.Count(q => q.Character.Name == hero.Name) < Game.GetTaskLimit(hero);
+
+    private bool CanTakeOn(IGameTask task, Character hero) => HasFreeSlot(hero) && Game.IsFreeFor(task, hero);
+
+    /// <summary>When a hero who can't take the task on now will be able to.</summary>
+    private double GetSecondsUntilFree(IGameTask task, Character hero)
+    {
+        var busy = Game.ActiveQuests.Where(q => q.Character.Name == hero.Name).ToList();
+        if (Game.GetAdventure(hero) is not { } adventure || Game.IsFreeFor(task, hero)) return busy.Min(GetSecondsLeft);
+        return busy.Where(q => (q.Item is TravelTask travel ? travel.PendingQuest : q.Item as QuestData)?.Name == adventure.Name)
+            .Max(q => GetSecondsLeft(q) + (q.Item is TravelTask ? GetSeconds(adventure, hero) : 0));
+    }
 
     private static bool IsRepeatable(IGameTask task) => task is RefinementData or QuestData { Type: QuestType.Recurring };
 
@@ -79,7 +90,7 @@ public sealed partial class PartySimulator
         double SecondsFor(Character h) => GetSeconds(task, h)
             + (task is QuestData q && Game.GetLocationForQuest(q.Quest) is { } where ? Game.GetTravelSeconds(h, where) : 0);
 
-        var candidates = _heroes.Where(h => HasFreeSlot(h) && !(IsGated(task) && _wantsChange.Contains(h.Name)) && Game.CanAfford(task, h)).ToList();
+        var candidates = _heroes.Where(h => CanTakeOn(task, h) && !(IsGated(task) && _wantsChange.Contains(h.Name)) && Game.CanAfford(task, h)).ToList();
         if (candidates.Count == 0) return null;
         // Repeated work goes to whoever gets the most out of their time, which isn't always the fastest.
         double YieldOf(Character h) => task is QuestData { Type: QuestType.Recurring } q ? Ask(q, h).Rewards!.Sum(r => r.Quantity) : 1;
@@ -89,14 +100,16 @@ public sealed partial class PartySimulator
         if (!IsRepeatable(task))
         {
             var seconds = SecondsFor(best);
-            foreach (var busy in _heroes.Where(h => !HasFreeSlot(h) && Game.CanAfford(task, h)))
+            foreach (var busy in _heroes.Where(h => !CanTakeOn(task, h) && Game.CanAfford(task, h)))
             {
-                var wait = Game.ActiveQuests.Where(q => q.Character.Name == busy.Name).Min(GetSecondsLeft);
+                var wait = GetSecondsUntilFree(task, busy);
                 if (wait + SecondsFor(busy) < seconds * 0.7) return null;
             }
         }
         return best;
     }
+
+    public static IEnumerable<string> GetRecipeNames(GameContent content) => GetRecipes(content).Select(r => r.Task.Name);
 
     private static List<Activity> GetRecipes(GameContent content) =>
         [.. from refinement in content.Refinements.ByKey
@@ -200,12 +213,13 @@ public sealed partial class PartySimulator
             var seconds = _heroes.Min(h => GetSeconds(task, h));
             if (!_heroes.Any(h => IsAllowed(task, h)))
             {
-                if (GetNeedsForGate(task) is not { } spells) continue;
-                needs.AddRange(spells);
-                if (MissingCost(needs) == 0) _focus ??= task;
+                if (PlanGate(task) is not { } plan) continue;
+                needs.AddRange(plan.Needs);
+                if (MissingCost(needs) == 0) _focus ??= plan;
             }
             var unlocks = OpensContent(task) ? 2.0 : 1.0;
-            goals.Add(new Goal(task, needs, (MissingCost(needs) + seconds) / unlocks));
+            var missing = MissingCost(needs);
+            goals.Add(new Goal(task, needs, Style == PlayerStyle.QuestsFirst && missing == 0 ? 0 : (missing + seconds) / unlocks));
         }
 
         foreach (var unlock in UnlockedCadences.SelectMany(c => c.Abilities))

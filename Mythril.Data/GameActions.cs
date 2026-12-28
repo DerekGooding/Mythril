@@ -10,6 +10,8 @@ public record SpendResourceAction(string ItemName, int Quantity) : IGameAction;
 public record CompleteQuestAction(Quest Quest) : IGameAction;
 public record LockQuestAction(Quest Quest) : IGameAction;
 public record StartQuestAction(QuestProgress Progress) : IGameAction;
+/// <summary>The tasks these heroes have under way go on, even if their stats no longer suffice.</summary>
+public record KeepRequirementsAction(IReadOnlyCollection<string> CharacterNames) : IGameAction;
 /// <summary>Starts a party quest for the heroes who wait there.</summary>
 public record StartPartyAction(string QuestName, int DurationSeconds, bool KeepsRequirement) : IGameAction;
 public record CancelQuestAction(QuestProgress Progress) : IGameAction;
@@ -37,6 +39,7 @@ public record FinishQuestAction(QuestProgress Progress) : IGameAction;
 public record SetActiveTabAction(string TabName) : IGameAction;
 public record SetUnseenFlagsAction(bool Cadence, bool Workshop) : IGameAction;
 public record MarkPaceNoteSeenAction : IGameAction;
+public record MarkSpellNoteSeenAction : IGameAction;
 public record SetHeroNamesAction(ImmutableDictionary<string, string> Names) : IGameAction;
 /// <param name="Charges">Negative when a cancelled run gives its charge back.</param>
 public record SpendSurgeAction(string QuestName, int Charges) : IGameAction;

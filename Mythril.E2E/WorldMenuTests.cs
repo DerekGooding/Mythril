@@ -34,7 +34,7 @@ public class WorldMenuTests : WorldTestBase
     public async Task PlacesOfActTwo_AreInTheListAndCanBeWorkedIn(bool phone)
     {
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines", "Rekindling the Spark", "Open the Foundry Gates", "Raise the Conduit Line", "Swim to the Belfry"],
+            { "CompletedQuests": ["Prologue", "Help Around the Village", "Learn about the Mines", "Rekindling the Spark", "Open the Foundry Gates", "Raise the Conduit Line", "Swim to the Belfry"],
               "HasSeenPaceNote": true, "CharacterStatBoosts": { "Protagonist": { "Strength": 100 } }, "CharacterLocations": { "Protagonist": "Forgotten Mines" }, "LastSaveTime": "{{DateTime.Now:O}}" }
             """);
         foreach (var (place, quest) in new[] { ("stormspire", "hunt-storm-kites"), ("drowned-belfry", "hunt-bell-crabs"), ("old-foundry", "hunt-slag-hounds") })
@@ -58,7 +58,7 @@ public class WorldMenuTests : WorldTestBase
     public async Task PlacesOfActThree_AreInTheListAndCanBeWorkedIn(bool phone)
     {
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Rekindling the Spark", "Defeat the Mythril Construct", "Breach the Rift", "Cross the Fading Line", "Step Through"],
+            { "CompletedQuests": ["Prologue", "Help Around the Village", "Rekindling the Spark", "Defeat the Mythril Construct", "Breach the Rift", "Cross the Fading Line", "Step Through"],
               "HasSeenPaceNote": true, "CharacterStatBoosts": { "Protagonist": { "Spirit": 100 } }, "CharacterLocations": { "Protagonist": "Void Rift" }, "LastSaveTime": "{{DateTime.Now:O}}" }
             """);
         foreach (var (place, quest) in new[] { ("the-far-shore", "hunt-echo-stags"), ("quiet-fields", "hunt-hollows") })
@@ -169,7 +169,7 @@ public class WorldMenuTests : WorldTestBase
         await PressAsync(page.GetByTestId("open-world"), phone);
         await Assertions.Expect(page.GetByTestId("world-screen")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         await PressAsync(page.GetByTestId("world-location-village"), phone);
-        await Assertions.Expect(page.GetByTestId("world-quest-tutorial-section")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByTestId("world-quest-help-around-the-village")).ToBeVisibleAsync();
         await AssertHealthyAsync(page);
     }
 

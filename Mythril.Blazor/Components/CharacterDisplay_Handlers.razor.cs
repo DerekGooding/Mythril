@@ -37,7 +37,7 @@ public partial class CharacterDisplay
         var prevOwner = JunctionManager.JunctionMagic(Character, stat, magic, resourceManager.UnlockedAbilities);
         if (prevOwner != null && magic.Name != null)
         {
-            SnackbarService.Show($"Moved {magic.Name} from {resourceManager.GetHeroName(prevOwner.Character)} ({prevOwner.Stat.Name}) to {resourceManager.GetHeroName(Character)} ({stat.Name})", "info");
+            SnackbarService.Show($"{resourceManager.GetHeroName(Character)} moved {magic.Name} from {prevOwner.Stat.Name} to {stat.Name}", "info");
         }
         StateHasChanged();
     }

@@ -42,7 +42,7 @@ Agents follow [AGENTS.md](AGENTS.md). Every pull request and every push to `main
 - **Frontend**: Blazor WebAssembly (.NET 10) for the panels and a plain 2D canvas for the map and scenes.
 - **Core Logic**: C# / .NET 10 libraries with a clean separation of concerns:
     - `ResourceManager`: The orchestrator of game state, spatial travel (`TravelService`), location auras (`LocationAuraService`), and asynchronous progression.
-    - `JunctionManager`: Handles exclusive 1-to-1 FF8 spell junctioning, Cadence assignments, and stat calculations.
+    - `JunctionManager`: Handles spell junctioning in the style of FF8 (heroes can share a spell, but each can put it on only one stat), Cadence assignments, and stat calculations.
     - `InventoryManager`: Manages resource collection, pinning, and capacity limits.
 - **State Management**: Serialized state preservation via `PersistenceService` in `LocalStorage`.
 - **Content**: One JSON file, [content_graph.json](Mythril.Blazor/wwwroot/data/content_graph.json), described in [docs/content-format.md](docs/content-format.md).

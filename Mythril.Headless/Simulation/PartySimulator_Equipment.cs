@@ -2,13 +2,15 @@ using Mythril.Data;
 
 namespace Mythril.Headless.Simulation;
 
-// Deciding who carries which cadence and spell. The first hero gets the best of everything, because one strong hero
-// passes the stat requirements soonest; the others share what is left.
+// Deciding who carries which cadence and spell, for the party as a whole. A quest or party fight that needs more than a
+// hero has gets its own plan, which wins until it has started.
 public sealed partial class PartySimulator
 {
     private readonly HashSet<string> _wantsChange = [];
     private List<Item> _wantedSpells = [];
-    private QuestData? _focus;
+    private sealed record GatePlan(QuestData Quest, Character Hero, IReadOnlyList<string> Cadences, List<ItemQuantity> Needs);
+
+    private GatePlan? _focus;
     private int _plannedFor = -1;
     private Dictionary<string, Character> _cadencePlan = [];
 
@@ -24,33 +26,19 @@ public sealed partial class PartySimulator
         _wantsChange.Clear();
         AssignCadences();
 
-        var free = _content.Items.All.Where(i => i.ItemType == ItemType.Spell).ToList();
-        foreach (var hero in _heroes.Where(IsLocked))
-            free.RemoveAll(s => _junctions.GetSpellOwner(s.Name)?.Character.Name == hero.Name);
-
-        var plannable = _content.Items.All.Where(i => i.ItemType == ItemType.Spell && PotentialQuantity(i) > 0).ToList();
+        var spells = _content.Items.All.Where(i => i.ItemType == ItemType.Spell).ToList();
+        var plannable = spells.Where(s => PotentialQuantity(s) > 0).ToList();
         _wantedSpells = [];
         foreach (var hero in _heroes)
         {
             var stats = GetJunctionableStats(hero);
-            foreach (var spell in ChooseSpells(stats, plannable, PotentialQuantity, null).Values.ToList())
-            {
-                plannable.Remove(spell);
-                _wantedSpells.Add(spell);
-            }
+            _wantedSpells = [.. _wantedSpells.Union(ChooseSpells(stats, plannable, PotentialQuantity, null).Values)];
 
             var role = _party?.Roles.FirstOrDefault(r => r.Hero.Name == hero.Name);
             var gate = role is not null ? new Dictionary<string, int> { [role.Stat] = role.Required }
-                : _focus != null && hero.Name == _heroes[0].Name ? GetGate(_focus, hero) : null;
+                : _focus?.Hero.Name == hero.Name ? GetGate(_focus.Quest, hero) : null;
             var held = _junctions.Junctions.Where(j => j.Character.Name == hero.Name).ToDictionary(j => j.Stat.Name, j => j.Magic);
-            List<Item> options = IsLocked(hero) ? [.. free, .. held.Values] : [.. free];
-
-            // What another hero needs for a party quest is given up, as soon as the work it is used for ends.
-            bool IsPromised(Item spell) => _party?.Roles.Any(r => r.Hero.Name != hero.Name && r.Spell == spell) == true;
-            options.RemoveAll(IsPromised);
-            if (IsLocked(hero) && held.Values.Any(IsPromised)) _wantsChange.Add(hero.Name);
-            foreach (var stat in held.Keys.Where(k => IsPromised(held[k])).ToList()) held.Remove(stat);
-            var chosen = ChooseSpells(stats, options, Game.Inventory.GetQuantity, gate);
+            var chosen = ChooseSpells(stats, spells, Game.Inventory.GetQuantity, gate);
             if (Worth(chosen, gate) > Worth(held, gate) + 5)
             {
                 if (IsLocked(hero))
@@ -65,10 +53,8 @@ public sealed partial class PartySimulator
                         _junctions.JunctionMagic(hero, target, spell, Game.UnlockedAbilities);
                         _run.Actions.Add(new PlayerAction(Now, hero, Stat: target, Spell: spell));
                     }
-                    held = chosen;
                 }
             }
-            free.RemoveAll(held.Values.Contains);
         }
         ForgetCancelledTasks();
     }
@@ -129,13 +115,37 @@ public sealed partial class PartySimulator
     private Dictionary<string, int> GetGate(QuestData quest, Character hero) =>
         quest.RequiredStats!.ToDictionary(r => r.Key, r => Game.GetEffectiveRequiredStat(quest, hero, r.Value));
 
-    /// <summary>The spells the first hero needs to pass the quest's stat gate, or null when it is out of reach for now.</summary>
-    private List<ItemQuantity>? GetNeedsForGate(QuestData quest)
+    /// <summary>
+    /// The hero, cadences and spells that pass the quest's stat gate at the lowest cost, or null when it is out of reach for
+    /// now. A hero only gets the cadences of others when their own don't suffice.
+    /// </summary>
+    private GatePlan? PlanGate(QuestData quest)
     {
-        var hero = _heroes[0];
+        var plans = _heroes.Select(h => PlanGate(quest, h, [])).OfType<GatePlan>().ToList();
+        if (plans.Count == 0) plans = [.. _heroes.SelectMany(h => GetCadencesFor(quest, h).Select(c => PlanGate(quest, h, c))).OfType<GatePlan>()];
+        return plans.MinBy(p => MissingCost(p.Needs) + p.Cadences.Count);
+    }
+
+    /// <summary>Every way to give the hero cadences for the stats of the quest that they can't junction yet.</summary>
+    private IEnumerable<IReadOnlyList<string>> GetCadencesFor(QuestData quest, Character hero)
+    {
+        var owned = GetJunctionableStats(hero);
+        IEnumerable<IReadOnlyList<string>> ways = [[]];
+        foreach (var stat in quest.RequiredStats!.Where(r => r.Value > TaskScaling.BaseStat && !owned.Contains(r.Key)).Select(r => r.Key))
+        {
+            var sources = UnlockedCadences.Where(c => GetJunctionableStats(c).Contains(stat)).Select(c => c.Name).ToList();
+            ways = [.. from way in ways from source in sources select way.Contains(source) ? way : [.. way, source]];
+        }
+        return ways;
+    }
+
+    private GatePlan? PlanGate(QuestData quest, Character hero, IReadOnlyList<string> cadences)
+    {
         var gate = GetGate(quest, hero);
         var spells = _content.Items.All.Where(i => i.ItemType == ItemType.Spell).ToList();
-        var plan = ChooseSpells(GetJunctionableStats(hero), spells, PotentialQuantity, gate);
+        var stats = GetJunctionableStats(hero);
+        stats.UnionWith(UnlockedCadences.Where(c => cadences.Contains(c.Name)).SelectMany(GetJunctionableStats));
+        var plan = ChooseSpells(stats, spells, PotentialQuantity, gate);
 
         var needs = new List<ItemQuantity>();
         foreach (var (stat, required) in gate)
@@ -147,7 +157,7 @@ public sealed partial class PartySimulator
             if (quantity == 0) return null;
             needs.Add(new ItemQuantity(spell, quantity));
         }
-        return needs;
+        return new GatePlan(quest, hero, cadences, needs);
     }
 
     private void AssignCadences()
@@ -162,7 +172,7 @@ public sealed partial class PartySimulator
 
         foreach (var (name, planned) in _cadencePlan)
         {
-            var hero = _party?.Roles.FirstOrDefault(r => r.Cadence == name)?.Hero ?? planned;
+            var hero = _party?.Roles.FirstOrDefault(r => r.Cadence == name)?.Hero ?? (_party is null && _focus?.Cadences.Contains(name) == true ? _focus.Hero : planned);
             var cadence = _content.Cadences.All.First(c => c.Name == name);
             var owner = _junctions.GetAssignedCharacter(cadence);
             if (owner?.Name == hero.Name) continue;
@@ -183,37 +193,42 @@ public sealed partial class PartySimulator
         }
     }
 
+    /// <summary>
+    /// Which hero gets which cadence. The heroes take turns, and each picks the one that adds most to what they can do:
+    /// first stats they can't raise yet, then task slots and repeats.
+    /// </summary>
     private Dictionary<string, Character> PlanCadences()
     {
         var plan = new Dictionary<string, Character>();
         var left = UnlockedCadences.ToList();
-        int Best(Cadence c, EffectType type) => c.Abilities
-            .Where(a => _store.State.UnlockedAbilities.Contains($"{c.Name}:{a.Name}"))
-            .SelectMany(a => a.Ability.Effects ?? []).Where(e => e.Type == type)
-            .Select(e => e.Value).DefaultIfEmpty(0).Max();
-
-        foreach (var hero in _heroes)
+        var carried = _heroes.Select(_ => new Load([], 0, 0)).ToArray();
+        for (var isDone = false; !isDone;)
         {
-            var covered = new HashSet<string>();
-            var (slots, repeats) = (0, 0);
-            while (left.Count > 0)
+            isDone = true;
+            foreach (var (i, hero) in _heroes.Index())
             {
-                double Gain(Cadence c) => (GetJunctionableStats(c).Except(covered).Count() * 10)
-                    + Math.Max(0, Best(c, EffectType.Logistics) - slots)
-                    + (0.5 * Math.Max(0, Best(c, EffectType.AutoQuest) - repeats));
-                var pick = left.MaxBy(Gain);
-                if (Gain(pick) <= 0) break;
+                var load = carried[i];
+                double Gain(Cadence c) => (GetJunctionableStats(c).Except(load.Stats).Count() * 10)
+                    + Math.Max(0, GetBestEffect(c, EffectType.Logistics) - load.Slots)
+                    + (0.5 * Math.Max(0, GetBestEffect(c, EffectType.AutoQuest) - load.Repeats));
+                if (left.Count == 0 || left.MaxBy(Gain) is var pick && Gain(pick) <= 0) continue;
                 plan[pick.Name] = hero;
                 left.Remove(pick);
-                covered.UnionWith(GetJunctionableStats(pick));
-                slots = Math.Max(slots, Best(pick, EffectType.Logistics));
-                repeats = Math.Max(repeats, Best(pick, EffectType.AutoQuest));
+                carried[i] = new Load([.. load.Stats, .. GetJunctionableStats(pick)],
+                    Math.Max(load.Slots, GetBestEffect(pick, EffectType.Logistics)), Math.Max(load.Repeats, GetBestEffect(pick, EffectType.AutoQuest)));
+                isDone = false;
             }
         }
 
         // The rest are only useful for their recipes, so give them to the heroes who carry least.
-        foreach (var cadence in left)
-            plan[cadence.Name] = _heroes.Reverse().MinBy(h => plan.Values.Count(o => o.Name == h.Name));
+        foreach (var cadence in left) plan[cadence.Name] = _heroes.Reverse().MinBy(h => plan.Values.Count(o => o.Name == h.Name));
         return plan;
     }
+
+    private sealed record Load(HashSet<string> Stats, int Slots, int Repeats);
+
+    private int GetBestEffect(Cadence cadence, EffectType type) => cadence.Abilities
+        .Where(a => _store.State.UnlockedAbilities.Contains($"{cadence.Name}:{a.Name}"))
+        .SelectMany(a => a.Ability.Effects ?? []).Where(e => e.Type == type)
+        .Select(e => e.Value).DefaultIfEmpty(0).Max();
 }

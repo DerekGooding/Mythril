@@ -6,11 +6,10 @@ public partial class ResourceManager
     public const double CompletionPauseSeconds = 1;
 
     /// <summary>
-    /// The pause before this task pays out. There is none while auto-quest repeats it, because repeats cost no time.
+    /// The pause before this task pays out. There is none while it repeats by itself, because repeats cost no time.
     /// </summary>
     public double GetCompletionPauseSeconds(QuestProgress progress) =>
-        progress.Item is RefinementData or QuestData { Type: QuestType.Recurring }
-        && IsAutoQuestEnabled(progress.Character) && IsAutoQuestSlot(progress.Character, progress.SlotIndex) ? 0 : CompletionPauseSeconds;
+        RepeatsByItself(progress.Item, progress.Character, progress.SlotIndex) ? 0 : CompletionPauseSeconds;
 
     /// <summary>Pays out every task whose completion pause is over, and returns them.</summary>
     public async Task<IReadOnlyList<QuestProgress>> CompleteFinishedTasksAsync()

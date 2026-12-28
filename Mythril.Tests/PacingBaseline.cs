@@ -2,8 +2,8 @@ using System.Text.Json;
 
 namespace Mythril.Tests;
 
-/// <summary>What the simulated party achieved when the pacing was last changed on purpose.</summary>
-internal sealed record PacingBaseline(double EndQuestMinutes, double EndQuestMinutesWithPauses, double OneTimePercent, int Quests)
+/// <summary>What the simulated party achieved when the pacing was last changed on purpose. The balance report writes the Pace part to output/pace_measures.json.</summary>
+internal sealed record PacingBaseline(double EndQuestMinutes, double EndQuestMinutesWithPauses, double EndQuestMinutesQuestsFirst, double LongestWaitMinutesQuestsFirst, double OneTimePercent, int Quests, Dictionary<string, double> Pace)
 {
     public const double Tolerance = 0.15;
 

@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using Mythril.Data;
 using Mythril.Headless.Simulation;
 
@@ -11,6 +13,8 @@ namespace Mythril.Headless;
 [ExcludeFromCodeCoverage]
 internal static class Program
 {
+    private static readonly JsonSerializerOptions _json = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     private static int Main()
     {
         var root = AppDomain.CurrentDomain.BaseDirectory;
@@ -34,7 +38,10 @@ internal static class Program
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, report.ToMarkdown());
         Console.WriteLine(report.ToMarkdown());
-        Console.WriteLine($"Written to {path}");
+        // In the form of the "Pace" part of Mythril.Tests/pacing_baseline.json.
+        var pacePath = Path.Combine(root, "output", "pace_measures.json");
+        File.WriteAllText(pacePath, JsonSerializer.Serialize(report.Pace.All.ToDictionary(m => m.Name, m => m.Value), _json));
+        Console.WriteLine($"Written to {path} and {pacePath}");
         return report.Run.Unfinished.Count == 0 && report.UnlimitedLoop.Count == 0 ? 0 : 1;
     }
 }

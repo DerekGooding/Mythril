@@ -25,6 +25,9 @@ public sealed record OneTimeTask(double Seconds, string Name, IGameTask Task)
 
 public sealed record StatSample(double Seconds, IReadOnlyDictionary<string, int> BestStats, int TaskSlots);
 
+/// <summary>The party after the player has made their choices: every stat of every hero, and how many one-time quests are open or running.</summary>
+public sealed record PartySample(double Seconds, IReadOnlyList<int[]> HeroStats, int OpenQuests);
+
 public sealed class TaskTotal
 {
     public int Runs { get; set; }
@@ -48,6 +51,21 @@ public sealed class PartyRun
     public List<TaskStart> Starts { get; } = [];
     public List<OneTimeTask> OneTimeTasks { get; } = [];
     public List<StatSample> Stats { get; } = [];
+    public List<PartySample> Samples { get; } = [];
+
+    /// <summary>When the player could first see each quest.</summary>
+    public Dictionary<string, double> QuestsOpened { get; } = [];
+
+    /// <summary>All the gold the party got, up to the end quest, and what was left of it then.</summary>
+    public double GoldEarned { get; set; }
+    public double FinalGold { get; set; }
+
+    /// <summary>How many different spells the heroes had equipped at the end quest.</summary>
+    public int FinalSpells { get; set; }
+
+    /// <summary>What each hero had equipped at the end quest, by stat.</summary>
+    public List<string> FinalEquipment { get; set; } = [];
+
     public Dictionary<string, TaskTotal> Totals { get; } = [];
     public Dictionary<string, int> FinalInventory { get; set; } = [];
 
@@ -56,6 +74,8 @@ public sealed class PartyRun
 
     /// <summary>The share of the heroes' time that went to one-time quests and research.</summary>
     public double OneTimeShare => Totals.Values.Where(t => t.IsOneTime).Sum(t => t.WorkerSeconds) / Totals.Values.Sum(t => t.WorkerSeconds);
+
+    public double LongestWaitSeconds => Gaps().Select(g => g.To - g.From).FirstOrDefault();
 
     /// <summary>The longest stretches before the end quest in which nothing new happened, longest first.</summary>
     public IEnumerable<(double From, double To)> Gaps()

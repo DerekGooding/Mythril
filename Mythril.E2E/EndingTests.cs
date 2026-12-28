@@ -12,7 +12,7 @@ public class EndingTests : WorldTestBase
     public async Task LastQuest_BringsTheEnding_WhichStaysAndComesBack(int width, int height, bool phone)
     {
         var page = await OpenAsync("", "world-hero-himbo", width, height, phone, $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest", "Defeat the Void Sovereign", "Speak the Founders' Names"],
+            { "CompletedQuests": ["Prologue", "Help Around the Village", "Learn about Greenwood Forest", "Defeat the Void Sovereign", "Speak the Founders' Names"],
               "UnlockedLocations": ["Village", "Greenwood Forest"], "HasSeenPaceNote": true, "SeenContent": ["hero-names"], "CurrentTime": 25920, "LastSaveTime": "{{SaveTime}}",
               "UnlockedCadences": ["Slayer", "Tide-Caller", "The Sentinel"], "AssignedCadences": [{ "CadenceName": "Slayer", "CharacterName": "Protagonist" },
                 { "CadenceName": "Tide-Caller", "CharacterName": "Wifu" }, { "CadenceName": "The Sentinel", "CharacterName": "Himbo" }],

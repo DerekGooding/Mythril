@@ -32,6 +32,9 @@ public class PathfindingService(GameContent content)
                     if (!completedSet.Contains(pre.Name)) queue.Enqueue(pre.Name);
                 }
 
+                // One of these abilities is enough, so the path shows the first
+                if (questDetails[quest].OpenedByAbilities is { Length: > 0 } openers && !openers.Any(unlockedSet.Contains)) queue.Enqueue(openers[0]);
+
                 // Location Requirement
                 var loc = locations.All.FirstOrDefault(l => l.Quests?.Any(q => q.Name == quest.Name) == true);
                 if (loc.Name != null && !string.IsNullOrEmpty(loc.RequiredQuest) && !completedSet.Contains(loc.RequiredQuest))

@@ -10,7 +10,7 @@ namespace Mythril.E2E;
 public class ReadmeScreenshots : WorldTestBase
 {
     private const string Save = $$"""
-        { "CompletedQuests": ["Prologue", "Tutorial Section", "Visit Starting Town", "Learn About Cadences", "Learn about Greenwood Forest", "Learn about the Mines",
+        { "CompletedQuests": ["Prologue", "Help Around the Village", "Visit Starting Town", "Learn About Cadences", "Learn about Greenwood Forest", "Learn about the Mines",
             "Recover the Ancient Tome", "Gather Moonberries", "Hunt Goblins", "Chop Wood", "Ancient Inscriptions"],
           "StoryOrder": ["Prologue", "Learn About Cadences", "Learn about Greenwood Forest", "Learn about the Mines", "Recover the Ancient Tome"],
           "UnlockedLocations": ["Village", "Greenwood Forest", "Forgotten Mines", "Ancient Ruins", "Sacred Grove", "Ancient Library"],
@@ -19,7 +19,7 @@ public class ReadmeScreenshots : WorldTestBase
           "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Protagonist" }, { "CadenceName": "Student", "CharacterName": "Wifu" },
             { "CadenceName": "Arcanist", "CharacterName": "Himbo" }],
           "Junctions": [{ "CharacterName": "Protagonist", "StatName": "Strength", "MagicName": "Fire I" }],
-          "CharacterStatBoosts": { "Wifu": { "Speed": 30 }, "Himbo": { "Strength": 30, "Magic": 40, "Speed": 30 } },
+          "CharacterStatBoosts": { "Protagonist": { "Strength": 20 }, "Wifu": { "Speed": 30 }, "Himbo": { "Strength": 30, "Magic": 40, "Speed": 30 } },
           "HasSeenPaceNote": true, "CurrentTime": 5400, "LastSaveTime": "{{SaveTime}}",
           "Inventory": { "Gold": 4200, "Fire I": 26, "Ice I": 18, "Basic Gem": 9, "Log": 34, "Iron Ore": 22, "Moonberry": 40, "Mana Leaf": 17, "Potion": 6, "Web": 25, "Herb": 12 },
         """;
@@ -37,7 +37,7 @@ public class ReadmeScreenshots : WorldTestBase
         ("map", false, At("Village"), []),
         ("forest", false, $"{At(Forest)}, \"ActiveQuests\": [{Task("Protagonist", "Hunt Goblins", 20, 60)}, {Task("Wifu", "Gather Moonberries", 30, 60)}, {Task("Himbo", "Chop Wood", 25, 60)}]",
             ["world-location-greenwood-forest"]),
-        ("treant", false, $"{At("Sacred Grove")}, \"ActiveQuests\": [{Task("Protagonist", "Defeat Treant Guardian", 200, 480)}, {Task("Himbo", "Hunt Thornlings", 20, 60)}]",
+        ("treant", false, $"{At("Sacred Grove")}, \"ActiveQuests\": [{Task("Protagonist", "Defeat Treant Guardian", 200, 480)}, {Task("Wifu", "Defeat Treant Guardian", 200, 480)}, {Task("Himbo", "Defeat Treant Guardian", 200, 480)}]",
             ["world-open-locations", "world-list-sacred-grove"]),
         ("map-phone", true, At("Village"), []),
         ("quests-phone", true, At("Village"), ["world-location-greenwood-forest"]),
@@ -58,7 +58,7 @@ public class ReadmeScreenshots : WorldTestBase
         var (_, phone, state, presses) = _pictures.Single(p => p.File == file);
         var page = await OpenAsync("", "world-hero-himbo", phone ? 390 : 1280, phone ? 780 : 720, phone, $"{Save} {state} }}");
         foreach (var press in presses) await PressAsync(page.GetByTestId(press), phone);
-        await page.WaitForTimeoutAsync(4000); // The art is loaded, and a hero is in the middle of the work.
+        await page.WaitForTimeoutAsync(4500); // The art is loaded, and a hero is in the middle of the work, not at the hit, which turns a monster white.
         await page.ScreenshotAsync(new() { Path = Path.Combine(root, folder, $"{file}.png") });
         await AssertHealthyAsync(page);
     }

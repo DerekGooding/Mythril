@@ -118,6 +118,7 @@ public class SurgeQuestTests : BunitTestBase
         stored = System.Text.Json.JsonSerializer.Serialize(save);
 
         await persistence.LoadAsync();
+        await new AwayProgress(ResourceManager).PlayAsync(persistence.SecondsAway);
 
         Assert.AreEqual(1, Charges.Charges);
         Assert.AreEqual(300, Charges.SecondsToNext, 30);

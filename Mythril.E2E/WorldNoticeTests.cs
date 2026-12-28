@@ -10,7 +10,7 @@ public class WorldNoticeTests : WorldTestBase
 
     private static string Save(string locations, string missing = "", params (string Hero, string Quest)[] tasks)
     {
-        string[] done = ["Prologue", "Tutorial Section", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Unlock Mining", "Hunt Bats",
+        string[] done = ["Prologue", "Help Around the Village", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Unlock Mining", "Hunt Bats",
             "Recover the Ancient Tome", "Gather Moonberries", "Defeat Treant Guardian"];
         return $$"""
             { "CompletedQuests": ["{{string.Join("\", \"", done.Where(d => d != missing))}}"], "HasSeenPaceNote": true, "CurrentTime": 5400, "LastSaveTime": "{{SaveTime}}",

@@ -135,7 +135,7 @@ public class SoundTests : WorldTestBase
     /// <summary>Opens a game that is ready for this fight, with the magic that the Construct costs.</summary>
     private Task<IPage> OpenFightAsync(string place, params (string Quest, double Elapsed, bool IsWaiting)[] tasks)
     {
-        string[] done = ["Prologue", "Tutorial Section", "Gather Moonberries", "Defeat Treant Guardian", "Finding the Hearth", "Rekindling the Spark",
+        string[] done = ["Prologue", "Help Around the Village", "Gather Moonberries", "Defeat Treant Guardian", "Finding the Hearth", "Rekindling the Spark",
             "Power the Forge", "Hunt Sand-Sharks", "Defeat the Crystal Warden", "Set the Four Notes", "Raise the Conduit Line",
             "Catch the Lightning", "Swim to the Belfry", "Raise the Lesser Bells", .. place == "Void Rift" ? [Construct] : Array.Empty<string>()];
         string[] heroes = ["Protagonist", "Wifu", "Himbo"];
@@ -160,7 +160,7 @@ public class SoundTests : WorldTestBase
 
     [TestMethod]
     [DataRow("Sacred Grove", "Defeat Treant Guardian", "Hunt Thornlings", Strike)]
-    [DataRow("Crystal Peaks", "Defeat the Crystal Warden", "Harvest Geodes", Pickaxe)]
+    [DataRow("Crystal Peaks", "Defeat the Crystal Warden", "Shatter the Crystals", Pickaxe)]
     [DataRow("Void Rift", "Defeat the Void Sovereign", "Seal Lesser Rift Nodes", Strike)]
     [DataRow("Mythril Sanctum", Construct, Construct, Strike)]
     [DataRow("Stormspire", "Defeat the Storm Warden", "Defeat the Storm Warden", Strike)]
@@ -301,7 +301,7 @@ public class SoundTests : WorldTestBase
     public async Task Music_HasTheVersionForTheNotesRecovered()
     {
         var page = await OpenAndListenAsync(phone: false, """
-            "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest", "Listen to the Root", "Listen to the Stone"],
+            "CompletedQuests": ["Prologue", "Help Around the Village", "Learn about Greenwood Forest", "Listen to the Root", "Listen to the Stone"],
             "CharacterLocations": { "Protagonist": "Stormspire" },
             "ActiveQuests": [{ "ItemName": "Listen to the Storm", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 15,
               "StartTime": "2026-12-26T12:00:00", "Description": "" }],
@@ -376,7 +376,7 @@ public class SoundTests : WorldTestBase
     public async Task Ending_PlaysOnce_ThenTheMapAgain()
     {
         var page = await OpenAndListenAsync(phone: false, """
-            "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest", "Defeat the Void Sovereign", "Speak the Founders' Names"],
+            "CompletedQuests": ["Prologue", "Help Around the Village", "Learn about Greenwood Forest", "Defeat the Void Sovereign", "Speak the Founders' Names"],
             "CharacterLocations": { "Protagonist": "Mythril Sanctum" }, "CharacterStatBoosts": { "Protagonist": { "Magic": 250 } },
             "ActiveQuests": [{ "ItemName": "Tune the Great Forge", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 1, "DurationSeconds": 12,
               "StartTime": "2026-12-26T12:00:00", "Description": "" }],
@@ -435,10 +435,10 @@ public class SoundTests : WorldTestBase
         await page.GetByTestId("volume-music").FillAsync("50");
         await PressAsync(page.GetByTestId("world-open-locations"), phone: false);
         await PressAsync(page.GetByTestId("world-list-village"), phone: false);
-        await PressAsync(page.GetByTestId("world-quest-tutorial-section"), phone: false);
+        await PressAsync(page.GetByTestId("world-quest-help-around-the-village"), phone: false);
         await PressAsync(page.GetByTestId("world-party-wifu"), phone: false);
 
-        await Assertions.Expect(page.GetByTestId("world-party-wifu")).ToContainTextAsync("Tutorial Section");
+        await Assertions.Expect(page.GetByTestId("world-party-wifu")).ToContainTextAsync("Help Around the Village");
         Assert.IsEmpty(await HeardAsync(page));
         Assert.IsGreaterThan(0, await page.EvaluateAsync<int>("() => missing"));
         await AssertHealthyAsync(page);

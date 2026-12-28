@@ -1,0 +1,103 @@
+@using System.Globalization
+@using Mythril.Data
+@inject ResourceManager Resources
+@inject IJSRuntime JS
+
+@* What the heroes did while the player was away. It stays until the player closes it. *@
+<div class="px-shade pixel">
+    <section class="px-frame px-dialog" role="dialog" aria-modal="true" aria-labelledby="away-title" data-testid="away-card" @ref="_root">
+        <header>
+            <h2 id="away-title">While you were away</h2>
+            <span data-testid="away-time">Away @Describe(Report.Seconds)@(Report.HasRepeatingWorkStopped ? $", worked {Describe(AwayProgress.RepeatSeconds)}" : "")</span>
+        </header>
+        <ul class="heroes">
+            @foreach (var hero in Resources.Characters)
+            {
+                <li @key="hero.Name" data-testid="@($"away-hero-{WorldScreen.Slug(hero.Name)}")">
+                    <canvas width="40" height="66" aria-hidden="true" data-figure="@hero.Name"
+                            data-cadences="@string.Join('|', Resources.JunctionManager.CurrentlyAssigned(hero).Select(c => c.Name))"></canvas>
+                    <b>@Resources.GetHeroName(hero)</b>
+                    <em>@DescribeWork(hero)</em>
+                </li>
+            }
+        </ul>
+        @if (Goods.Count > 0)
+        {
+            <ul class="goods" data-testid="away-goods">
+                @foreach (var (item, amount, isFull) in Goods)
+                {
+                    <li @key="item.Name" class="@(isFull ? "px-bad" : "")" title="@item.Name">
+                        <ItemSprite Name="@item.Name" /><span class="visually-hidden">@item.Name</span>
+                        @(isFull ? $"{Format(Resources.Inventory.GetQuantity(item))} full" : amount > 0 ? $"+{Format(amount)}" : $"−{Format(-amount)}")
+                    </li>
+                }
+            </ul>
+        }
+        @foreach (var (label, names) in News)
+        {
+            <p @key="label" class="px-good">@label: @string.Join(", ", names)</p>
+        }
+        <button type="button" class="px-button main" data-testid="away-close" @onclick="OnClose">Carry on</button>
+    </section>
+</div>
+
+@code {
+    private ElementReference _root;
+
+    [Parameter, EditorRequired] public AwayReport Report { get; set; } = null!;
+    [Parameter, EditorRequired] public EventCallback OnClose { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await using var figures = await JS.InvokeAsync<IJSObjectReference>("import", "./js/figures.js");
+        await figures.InvokeVoidAsync("show", _root);
+    }
+
+    /// <summary>What there is more of, what is full and what was used up.</summary>
+    private List<(Item Item, int Amount, bool IsFull)> Goods
+    {
+        get
+        {
+            var lost = Report.Lost.Select(l => l.Item.Name).ToHashSet();
+            return
+            [
+                .. Report.Gained.Where(g => !lost.Contains(g.Item.Name)).Select(g => (g.Item, g.Quantity, false)),
+                .. Report.Lost.Select(l => (l.Item, 0, true)),
+                .. Report.Used.Where(u => !lost.Contains(u.Item.Name)).Select(u => (u.Item, -u.Quantity, false)),
+            ];
+        }
+    }
+
+    private IEnumerable<(string Label, List<string> Names)> News => new (string Label, List<string> Names)[]
+    {
+        ("Finished", [.. Report.Finished.Select(f => f.Task).OfType<QuestData>().Where(q => q.Type is QuestType.Single or QuestType.Unlock).Select(q => q.Name)]),
+        ("Learned", [.. Report.Finished.Select(f => f.Task).OfType<CadenceUnlock>().Select(u => u.Name)]),
+        ("New places", [.. Report.NewPlaces]),
+        ("New cadences", [.. Report.NewCadences]),
+    }.Where(n => n.Names.Count > 0);
+
+    private string DescribeWork(Character hero)
+    {
+        var done = Report.Heroes.GetValueOrDefault(hero.Name) ?? [];
+        if (done.Count > 0)
+        {
+            var most = done[0];
+            return $"{(most.Runs > 1 ? $"{Format(most.Runs)} × " : "")}{most.Task.Name}{(done.Count > 1 ? $" and {done.Count - 1} more" : "")}";
+        }
+        return Resources.ActiveQuests.FirstOrDefault(t => t.Character.Name == hero.Name) switch
+        {
+            null => "Rested",
+            { Item: TravelTask { PendingQuest: { } next } } => $"On the way to {next.Name}",
+            var task => $"Still on {task.Name}",
+        };
+    }
+
+    private static string Format(int number) => number.ToString("N0", CultureInfo.InvariantCulture);
+
+    private static string Describe(double seconds)
+    {
+        var minutes = (int)Math.Round(seconds / 60);
+        return minutes < 60 ? $"{minutes} min" : minutes % 60 == 0 ? $"{minutes / 60} h" : $"{minutes / 60} h {minutes % 60} min";
+    }
+}

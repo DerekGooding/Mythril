@@ -19,6 +19,10 @@
     </strong>
     <small>@Quest.Description</small>
     <small class="time"><span data-testid="quest-duration">@time</span>@(Quest.IsParty ? " for your party · the slowest hero decides" : $"{who} · uses ")@if (!Quest.IsParty) {<span>@Quest.PrimaryStat</span>}</small>
+    @if (Quest.IsAdventure && !isDone && !Resources.IsInProgress(Quest) && Resources.Characters.All(c => !Resources.IsFreeFor(Quest, c)))
+    {
+        <small class="missing px-bad" data-testid="quest-heroes-away">Every hero is on another quest that can only be done once.</small>
+    }
     <SurgeStatus Quest="Quest" />
     <PartyStatus Quest="Quest" />
     @foreach (var bonus in Resources.DescribeBonuses(Quest))
@@ -55,13 +59,17 @@
             }
         </small>
     }
+    @foreach (var bonus in TaskBonusService.DescribePartyBonuses(Resources.GetQuestDetails(Quest.Quest)))
+    {
+        <small @key="bonus" class="px-news" data-testid="quest-party-bonus"><PixelIcon Name="spark" /> @bonus</small>
+    }
     @if (!isDone && Unlocks.Length > 0)
     {
         <small class="px-news" data-testid="quest-unlocks"><PixelIcon Name="spark" /> Opens a new @Unlocks</small>
     }
-    @foreach (var junction in ViewModel.Junctions.GetAffectedJunctions(Quest.Requirements))
+    @foreach (var spent in Resources.DescribeSpentSpells(Quest))
     {
-        <small @key="(junction.Character.Name, junction.Stat.Name)" class="missing px-bad"><PixelIcon Name="warn" Scale="1.5" /> Spends @junction.Magic.Name, which raises @(Resources.GetHeroName(junction.Character))'s @junction.Stat.Name</small>
+        <small @key="spent" class="missing px-bad" data-testid="quest-spends"><PixelIcon Name="warn" Scale="1.5" /> @spent</small>
     }
 </span>
 

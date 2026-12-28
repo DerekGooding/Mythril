@@ -21,6 +21,10 @@ public partial class GameStore
                 ActiveQuests = [.. state.ActiveQuests.Select(q => q.IsWaiting && q.Name == a.QuestName
                     ? q with { IsGathering = false, SecondsElapsed = 0, DurationSeconds = a.DurationSeconds, KeepsRequirement = a.KeepsRequirement } : q)]
             },
+            KeepRequirementsAction a => state with
+            {
+                ActiveQuests = [.. state.ActiveQuests.Select(q => !q.IsGathering && a.CharacterNames.Contains(q.Character.Name) ? q with { KeepsRequirement = true } : q)]
+            },
             CancelQuestAction a => state with
             {
                 ActiveQuests = state.ActiveQuests.RemoveAll(a.Progress.IsSameTask),
@@ -32,9 +36,7 @@ public partial class GameStore
             JunctionMagicAction a => state with
             {
                 Junctions = state.Junctions
-                    .RemoveAll(j =>
-                        (j.Character.Name == a.Character.Name && j.Stat.Name == a.Stat.Name) ||
-                        j.Magic.Name == a.Magic.Name)
+                    .RemoveAll(j => j.Character.Name == a.Character.Name && (j.Stat.Name == a.Stat.Name || j.Magic.Name == a.Magic.Name))
                     .Add(new Junction(a.Character, a.Stat, a.Magic))
             },
             UnjunctionAction a => state with
@@ -64,6 +66,7 @@ public partial class GameStore
             SetActiveTabAction a => state with { ActiveTab = a.TabName },
             SetUnseenFlagsAction a => state with { HasUnseenCadence = a.Cadence, HasUnseenWorkshop = a.Workshop },
             MarkPaceNoteSeenAction => state with { HasSeenPaceNote = true },
+            MarkSpellNoteSeenAction => state with { HasSeenSpellNote = true },
             SetHeroNamesAction a => state with { HeroNames = a.Names },
             SpendSurgeAction a => SurgeQuests.Spend(state, a.QuestName, a.Charges),
             SetTestModeAction a => state with { IsTestMode = a.IsTestMode },

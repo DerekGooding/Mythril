@@ -26,6 +26,7 @@ public record GameState(
     string ActiveTab,
     ImmutableDictionary<string, string>? CharacterLocations = null,
     bool HasSeenPaceNote = true, // Only saves from before the progression redesign start without it.
+    bool HasSeenSpellNote = true, // Only saves with a Tier II spell from before the spell tiers start without it.
     ImmutableDictionary<string, string>? HeroNames = null, // Hero id -> the name the player chose
     ImmutableList<string>? StoryOrder = null, // The quests that told something when they were first finished, oldest first
     ImmutableDictionary<string, double>? SurgeRecharge = null, // Surge quest -> seconds until all its charges are back

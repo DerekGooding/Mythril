@@ -32,6 +32,9 @@ public partial record struct Item(string Name, string Description, ItemType Item
         ItemType.KeyItem => "Key Items",
         _ => "Materials"
     };
+
+    /// <summary>A strengthened spell. It takes a stat to 210 at most; only the compound spells go further.</summary>
+    public bool IsTierII => ItemType == ItemType.Spell && Name.EndsWith(" II", StringComparison.Ordinal);
 }
 
 public readonly record struct ItemQuantity(Item Item, int Quantity = 1);
@@ -169,7 +172,9 @@ public readonly record struct QuestDetail(
     string? Kind = null,
     string? Story = null,
     bool IsParty = false,
-    bool IsBoss = false);
+    bool IsBoss = false,
+    // "Cadence:Ability". The quest stays hidden until one of these is learned. Null when it waits for none.
+    string[]? OpenedByAbilities = null);
 
 public readonly record struct Recipe(int InputQuantity, Item OutputItem, int OutputQuantity, ItemQuantity[]? AdditionalInputs = null);
 
