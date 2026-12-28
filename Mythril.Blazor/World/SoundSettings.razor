@@ -2,17 +2,17 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 
-<fieldset class="sound-settings">
-    <legend>Sound</legend>
+<fieldset class="sound-settings px-frame">
+    <legend class="px-title">Sound</legend>
     <label>
-        <span>Effects</span>
-        <input type="range" min="0" max="100" step="5" value="@_volumes.Effects" data-testid="volume-effects"
+        <strong>Effects</strong>
+        <input type="range" min="0" max="100" step="5" value="@_volumes.Effects" style="--volume: @(_volumes.Effects)%" data-testid="volume-effects"
                @oninput='e => SetAsync("effects", e)' @onchange="SampleAsync" />
         <output data-testid="volume-effects-value">@Describe(_volumes.Effects)</output>
     </label>
     <label>
-        <span>Music</span>
-        <input type="range" min="0" max="100" step="5" value="@_volumes.Music" data-testid="volume-music"
+        <strong>Music</strong>
+        <input type="range" min="0" max="100" step="5" value="@_volumes.Music" style="--volume: @(_volumes.Music)%" data-testid="volume-music"
                @oninput='e => SetAsync("music", e)' />
         <output data-testid="volume-music-value">@Describe(_volumes.Music)</output>
     </label>

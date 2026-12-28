@@ -23,9 +23,11 @@ public class PlayThroughTests : BunitTestBase
             GameStore.Dispatch(new UnlockCadenceAction(name));
             GameStore.Dispatch(new AddResourceAction(name, 1));
             GameStore.Dispatch(new TogglePinAction(name));
+            GameStore.Dispatch(new AssignCadenceAction(name, ResourceManager.Characters[0].Name));
         }
 
         Assert.AreSequenceEqual(names, ResourceManager.UnlockedCadences.Select(c => c.Name));
+        Assert.AreSequenceEqual(names, JunctionManager.CurrentlyAssigned(ResourceManager.Characters[0]).Select(c => c.Name));
         Assert.AreSequenceEqual(names, ResourceManager.Inventory.GetSpells().Select(i => i.Item.Name));
         Assert.AreSequenceEqual(names, ResourceManager.Inventory.GetPinnedItems().Select(i => i.Item.Name));
     }

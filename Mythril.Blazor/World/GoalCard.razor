@@ -4,11 +4,11 @@
 
 @* Something to do, with what it needs. Each item that is missing leads to where it can be got. *@
 @{ var id = WorldPick.IdOf(Goal.Task); }
-<li class="goal @(Goal.IsReady ? "ready" : "")" data-testid="@($"goal-{id}")">
+<li class="goal px-frame @(Goal.IsReady ? "ready drop" : "")" data-testid="@($"goal-{id}")">
     <div class="head">
         <button type="button" data-testid="@($"goal-open-{id}")" @onclick="() => OnOpen.InvokeAsync(Goal.Task)">
             <strong>@Goal.Task.Name</strong>
-            <span class="place">@Place@(Goal.IsUnderWay ? " · under way" : Goal.IsReady ? " · ready" : "")</span>
+            <small class="place">@Place@(Goal.IsUnderWay ? " · under way" : Goal.IsReady ? " · ready" : "")</small>
         </button>
         <PinButton Goal="Goal.Task" />
     </div>
@@ -19,17 +19,18 @@
             {
                 var amount = $"{need.Have}/{need.Required} {need.Name}{(need.Hero is { } hero ? $" ({ViewModel.Resources.GetHeroName(hero)})" : "")}";
                 <li @key="need.Name" class="@(need.IsMet ? "met" : "")" data-testid="goal-need">
+                    <PixelIcon Name="@(need.IsMet ? "box-on" : "box-missing")" Scale="1.5" />
                     @if (need.Hero is null && !need.IsMet)
                     {
                         <button type="button" data-testid="@($"goal-item-{WorldScreen.Slug(need.Name)}")" title="@($"Where to get {need.Name}")" @onclick="() => OnItem.InvokeAsync(need.Name)">
-                            <ItemSprite Name="@need.Name" />@amount <span aria-hidden="true">›</span>
+                            <ItemSprite Name="@need.Name" Size="16" />@amount<PixelIcon Name="next" />
                         </button>
                     }
                     else
                     {
                         @if (need.Hero is null)
                         {
-                            <ItemSprite Name="@need.Name" />
+                            <ItemSprite Name="@need.Name" Size="16" />
                         }
                         <span>@amount</span>
                     }

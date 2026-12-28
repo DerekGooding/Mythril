@@ -5,10 +5,11 @@
 @if (Resources.GetSurge(Quest) is { } surge)
 {
     <small class="surge @(surge.Charges == 0 ? "empty" : "")" data-testid="surge-charges">
-        ⚡ @surge.Charges of @SurgeQuests.MaxCharges charges@(surge.SecondsToNext > 0 ? $" · next in {TimeSpan.FromSeconds(Math.Ceiling(surge.SecondsToNext)):m\\:ss}" : "")
+        @if (Pick is null) {<text>⚡ </text>} else {<PixelIcon Name="bolt" />@(" ")}@surge.Charges of @SurgeQuests.MaxCharges charges@(surge.SecondsToNext > 0 ? $" · next in {TimeSpan.FromSeconds(Math.Ceiling(surge.SecondsToNext)):m\\:ss}" : "")
     </small>
 }
 
 @code {
+    [CascadingParameter] public WorldPick? Pick { get; set; } // The old screen has none.
     [Parameter, EditorRequired] public QuestData Quest { get; set; } = null!;
 }

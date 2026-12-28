@@ -1,0 +1,69 @@
+.head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-left: 6px;
+    cursor: pointer;
+}
+
+.about {
+    flex: 1;
+    min-width: 0;
+}
+
+h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+}
+
+h3 span {
+    display: flex;
+}
+
+small,
+p {
+    color: var(--px-quiet);
+}
+
+/* A small box for each ability. */
+.pips {
+    gap: 2px;
+}
+
+    .pips i {
+        width: 8px;
+        height: 6px;
+        background: var(--px-raised);
+        box-shadow: inset 0 0 0 1px var(--px-edge);
+    }
+
+    .pips .learned {
+        background: var(--px-green);
+        box-shadow: inset 0 -2px #5e7f4b;
+    }
+
+    .pips .active {
+        background: var(--px-bright);
+        box-shadow: inset 0 -2px var(--px-gold);
+    }
+
+.toggle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-left: -4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--px-quiet);
+}
+
+    .toggle:focus-visible {
+        outline: 2px solid var(--px-white);
+        outline-offset: -4px;
+    }

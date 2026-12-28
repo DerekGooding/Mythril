@@ -1,0 +1,65 @@
+article {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 52px;
+    padding: 2px 0;
+}
+
+.star {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: 0 -4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--px-quiet);
+}
+
+    .star.on {
+        color: var(--px-bright);
+    }
+
+    .star:focus-visible {
+        outline: 2px solid var(--px-white);
+        outline-offset: -4px;
+    }
+
+.about {
+    flex: 1;
+    min-width: 0;
+}
+
+.made,
+.made span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 5px;
+}
+
+    .made span {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+    }
+
+.off .made {
+    opacity: 0.6;
+}
+
+p span {
+    color: var(--px-white);
+}
+
+/* Their portraits overlap, so that three of them fit. */
+.crew {
+    display: flex;
+    flex: none;
+}
+
+    .crew ::deep canvas + canvas {
+        margin-left: -10px;
+    }

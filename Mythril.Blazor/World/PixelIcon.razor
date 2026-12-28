@@ -1,0 +1,17 @@
+@using System.Globalization
+
+@* A picture from PixelIcons. *@
+@{ var icon = PixelIcons.Get(Name); }
+<svg class="@Class" viewBox="0 0 @icon.Width @icon.Height" width="@Size(icon.Width)" height="@Size(icon.Height)" shape-rendering="crispEdges"
+     role="@(Label is null ? null : "img")" aria-label="@Label" aria-hidden="@(Label is null ? "true" : null)">@icon.Shapes</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    /// <summary>How many CSS pixels wide each of its pixels is.</summary>
+    [Parameter] public double Scale { get; set; } = 1;
+    /// <summary>What it says to those who can't see it. Without one it is only decoration.</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private string Size(int pixels) => (pixels * Scale).ToString(CultureInfo.InvariantCulture);
+}

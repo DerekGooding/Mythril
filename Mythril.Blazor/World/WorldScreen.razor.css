@@ -164,24 +164,9 @@ canvas {
     pointer-events: none;
 }
 
-/* Bootstrap's buttons keep their hover colours after a tap, which looks like a selection. */
-.world-button {
-    min-height: 44px;
-    padding: 0.35rem 0.75rem;
-    border: 1px solid #0dcaf0;
-    border-radius: 6px;
-    background: transparent;
-    color: #6edff6;
-}
-
-.world-button.selected {
-    border-color: #ffd166;
-    color: #ffd166;
-}
-
 .world-foot {
     grid-area: nav;
-    background: var(--card-bg);
+    background: var(--px-floor);
 }
 
 /* Below a panel on a phone there is room for the names of the pins only. The map shows the rest. */
@@ -200,122 +185,63 @@ canvas {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 140px));
     justify-content: center;
-    gap: 0.4rem;
-    padding: 0.3rem;
-    background: var(--card-bg);
+    gap: 6px;
+    padding: 5px;
 }
 
     .world-nav button {
         position: relative;
-        padding: 0.35rem 0;
-        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0;
     }
+
+        .world-nav button > ::deep svg {
+            width: 32px;
+            height: 32px;
+        }
 
     .world-nav .world-update {
         grid-column: 1 / -1;
-        border-color: #ffd166;
-        color: #ffd166;
     }
-
-@media (max-width: 400px) {
-    .world-nav button {
-        font-size: 0.78rem;
-    }
-}
 
 .world-dot {
     position: absolute;
-    top: 4px;
-    right: 4px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #ffd166;
+    top: -2px;
+    right: -2px;
+    line-height: 0;
 }
 
-.world-new {
-    margin-left: 0.4rem;
-    color: #ffd166;
-    font-size: 0.7rem;
+@media (max-width: 820px) {
+    .world-nav {
+        gap: 1px;
+        padding: 5px 2px;
+    }
+
+        .world-nav button {
+            flex-direction: column;
+            gap: 0;
+        }
+
+            .world-nav button > ::deep svg {
+                width: 16px;
+                height: 16px;
+            }
 }
 
-/* The panels of the old screen are made for a mouse and for less room. */
-.world-panel ::deep .btn,
-.world-panel ::deep .btn-xs,
-.world-panel ::deep .form-control,
-.world-panel ::deep .form-check {
-    min-width: 44px;
-    min-height: 44px !important;
+.world ::deep [data-world-target]:not(.px-button) {
+    outline: 3px solid var(--px-bright);
 }
 
-.world-panel ::deep .form-check {
-    display: flex;
-    align-items: center;
-}
-
-/* A browser gives a tap near a button to the button, so the arrow beside "Equip" needs an area of its own. */
-.world-panel ::deep .expander-icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    margin-right: -0.5rem;
-    cursor: pointer;
-}
-
-.world-panel ::deep .cadence-controls,
-.world-panel ::deep .inventory-header,
-.world-panel ::deep .workshop-controls {
-    flex-wrap: wrap;
-    gap: 0.25rem !important;
-}
-
-.world-panel ::deep .cadence-controls .form-control {
-    flex-basis: 100%;
-}
-
-.world-panel ::deep .cadence-panel,
-.world-panel ::deep .inventory-panel,
-.world-panel ::deep .workshop-panel {
-    flex: 1;
-    min-height: 0;
-    max-height: none;
-    padding: 0;
-}
-
-/* Each panel scrolls as a whole, so that its search and filters don't take room from the list on a phone. */
-.world-panel ::deep .cadence-panel,
-.world-panel ::deep .workshop-panel {
-    display: block !important;
-    overflow-y: auto !important;
-}
-
-.world-panel ::deep .workshop-content {
-    max-height: none !important;
+.world-hotspot:focus-visible {
+    outline: 3px solid var(--px-bright);
 }
 
 .world-panel ::deep [data-world-pick] {
     user-select: none;
-}
-
-.world-panel ::deep .inventory-item[data-world-grip] {
-    touch-action: none;
-}
-
-@media (hover: hover) {
-    .world-crumbs button:hover {
-        text-decoration: underline;
-    }
-
-    .world-button:hover {
-        background: rgba(13, 202, 240, 0.2);
-    }
-}
-
-.world-hotspot:focus-visible,
-.world ::deep [data-world-target] {
-    outline: 3px solid #ffd166;
 }
 
 .world-panel {
@@ -323,10 +249,10 @@ canvas {
     z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 6px;
     min-height: 0;
-    padding: 0.75rem;
-    background: var(--card-bg);
+    padding: 10px 12px 0;
+    background: var(--px-floor);
 }
 
 /* Its parts are laid out as if they were in the panel itself, except on a phone held sideways. */
@@ -337,7 +263,7 @@ canvas {
     .world-panel header {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 8px;
     }
 
     .world-panel header nav {
@@ -346,25 +272,24 @@ canvas {
     }
 
     .world-panel h2 {
-        margin: 0;
         overflow: hidden;
-        font-size: 1.05rem;
-        line-height: 1.5;
+        color: var(--px-gold);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
 .world-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     flex: none;
-    white-space: nowrap;
+    width: 68px;
 }
 
 .world-crumbs {
     display: flex;
     align-items: center;
-    margin: 0;
-    padding: 0;
-    list-style: none;
 }
 
     .world-crumbs li {
@@ -383,37 +308,45 @@ canvas {
             max-width: 65%;
         }
 
-        .world-crumbs li + li::before {
-            content: "›";
-            margin: 0 0.1rem;
-            opacity: 0.6;
+        .world-crumbs li > ::deep svg {
+            margin: 0 3px;
+            color: var(--px-quiet);
         }
 
-        .world-crumbs li:last-child::before {
-            margin-right: 0.3rem;
+        .world-crumbs li:last-child > ::deep svg {
+            margin-right: 8px;
         }
 
     .world-crumbs button {
         min-width: 44px;
         min-height: 44px;
-        padding: 0 0.1rem;
+        padding: 0 2px;
         overflow: hidden;
         border: 0;
         background: transparent;
-        color: #6edff6;
-        font-size: 0.8rem;
+        color: var(--px-blue);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+
+@media (hover: hover) {
+    .world-crumbs button:hover {
+        color: var(--px-bright);
+    }
+}
 
 .world-hint {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 8px;
     min-height: 44px; /* As high as the button that pins an item, so that the heroes below stay in their place. */
-    font-size: 0.85rem;
+    color: var(--px-soft);
 }
+
+    .world-hint button {
+        flex: none;
+    }
 
     /* The hint for a picked thing takes at least the room of the one before it. */
     .world-hint [data-room] {
@@ -433,90 +366,189 @@ canvas {
 .world-auras {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 4px;
 }
 
-.world-feedback {
-    min-height: 0;
-    overflow-y: auto;
-}
+    /* The old screen's badges. */
+    .world-auras ::deep .badge {
+        margin: 0 !important;
+        padding: 0;
+        border: 0 !important;
+        background: none !important;
+        color: var(--px-green) !important;
+        font: var(--px-text);
+        white-space: normal;
+    }
 
 .world-party {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.4rem;
+    gap: 6px;
 }
 
     .world-party button {
-        min-height: 52px;
-        padding: 0.25rem;
+        height: 58px;
+        padding: 0;
         overflow: hidden;
     }
 
-.world-party strong,
-.world-party small,
-.world-list strong,
-.world-list small {
-    display: block;
-    font-size: 0.8rem;
-}
+    .world-party span {
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        gap: 2px;
+    }
 
-/* Room for two lines, such as "Idle in Forgotten Mines" on a phone. */
-.world-party small {
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: 0.7rem;
-    line-height: 1.15;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-}
+        .world-party span strong {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
 
-.world-list {
-    flex: 1;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    overflow-y: auto;
-    list-style: none;
-}
+    /* Room for two lines, such as "Walking to Greenwood Forest" on a phone. */
+    .world-party small {
+        display: grid;
+        align-content: center;
+        height: 26px;
+        overflow: hidden;
+        color: var(--px-soft);
+        font: var(--px-text);
+        line-height: 13px;
+    }
+
+        .world-party small em {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+    .world-party .on small {
+        color: var(--px-sand);
+    }
 
     .world-list li {
-        display: flex;
-        margin-bottom: 0.4rem;
-        border: 1px solid var(--card-border);
-        border-radius: 6px;
+        position: relative;
         user-select: none;
     }
 
-    .world-list li.taken {
-        opacity: 0.75;
-    }
-
-    .world-list .world-workers {
-        color: #ffd166;
-    }
-
     .world-list button {
-        flex: 1;
-        min-width: 0;
-        min-height: 48px;
-        padding: 0.35rem 0.6rem;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        color: inherit;
+        width: 100%;
         text-align: left;
     }
 
-        .world-list button.selected {
-            background: rgba(255, 209, 102, 0.25);
+    .world-list small {
+        display: block;
+        font: var(--px-text);
+    }
+
+    /* All of a quest's card picks it. Its pin and its grip lie on the corner, and QuestDetails leaves room for them. */
+    .world-list li.px-frame > button {
+        min-height: 44px;
+        padding: 0 8px 2px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+    }
+
+        .world-list li.px-frame > button:focus-visible {
+            outline: 2px solid var(--px-white);
         }
 
-/* Touch scrolls the list, so a finger drags by the grip. A mouse can drag the whole row. */
+    .world-list li.px-frame > ::deep .pin-button {
+        position: absolute;
+        top: -4px;
+        right: 40px;
+    }
+
+    .world-list li.px-frame {
+        --corner: 44px;
+    }
+
+        .world-list li.px-frame:has(> .pin-button) {
+            --corner: 88px;
+        }
+
+        .world-list li.px-frame.off {
+            --corner: 0;
+        }
+
+            .world-list li.px-frame.off:has(> .pin-button) {
+                --corner: 44px;
+            }
+
+            .world-list li.px-frame.off > ::deep .pin-button {
+                right: -4px;
+            }
+
+.world-places button {
+    padding: 4px 10px;
+}
+
+.world-places strong > span {
+    margin-left: 6px;
+}
+
+.world-places small {
+    color: var(--px-soft);
+}
+
+/* The form for feedback is shared with the old screen. */
+.world-feedback ::deep .feedback-panel {
+    display: grid;
+    gap: 8px;
+    margin: 0 !important;
+}
+
+.world-feedback ::deep h4 {
+    color: var(--px-gold);
+}
+
+.world-feedback ::deep .card {
+    padding: 0 !important;
+    border: 0;
+    background: none;
+}
+
+.world-feedback ::deep .small {
+    font-size: inherit;
+}
+
+.world-feedback ::deep label {
+    margin-bottom: 2px;
+    color: var(--px-soft);
+}
+
+.world-feedback ::deep .btn {
+    --frame: var(--px-button);
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 44px;
+    border: 4px solid transparent;
+    border-image: var(--frame) 2 fill / 4px stretch;
+    background: none;
+    color: var(--px-white);
+    font: var(--px-name);
+    image-rendering: pixelated;
+    opacity: 1;
+}
+
+    .world-feedback ::deep .btn.disabled {
+        --frame: var(--px-off);
+        color: var(--px-quiet);
+    }
+
+/* Touch scrolls the list, so a finger drags by the grip. A mouse can drag the whole card. */
 .world-grip {
+    position: absolute;
+    top: -4px;
+    right: -4px;
     display: grid;
     place-items: center;
-    width: 48px;
+    width: 44px;
+    height: 44px;
+    color: var(--px-quiet);
     cursor: grab;
     touch-action: none;
 }
@@ -524,7 +556,7 @@ canvas {
 /* On a phone held sideways the whole panel scrolls, and the heroes stay in sight as targets. */
 @media (max-height: 500px) {
     .world-panel {
-        --head-height: 104px;
+        --head-height: 110px;
         overflow-y: auto;
         padding-top: 0;
         scroll-padding-top: var(--head-height);
@@ -541,12 +573,12 @@ canvas {
         display: grid;
         grid-template: 44px auto / auto auto minmax(0, 1fr);
         align-items: center;
-        gap: 0 0.5rem;
+        gap: 0 8px;
         position: sticky;
         top: 0;
         z-index: 2;
         padding: 4px 0;
-        background: var(--card-bg);
+        background: var(--px-floor);
     }
 
         /* The title, the hint and the buttons share the first row. */
@@ -558,17 +590,13 @@ canvas {
             grid-area: 1 / 2;
         }
 
-        .world-head h2 {
-            font-size: 1rem;
-        }
-
         .world-back {
             grid-area: 1 / 1;
         }
 
         /* There is only room for the name of the panel. Back leads the same way, one step at a time. */
         .world-crumbs li:not(:last-child),
-        .world-crumbs li + li::before {
+        .world-crumbs li > ::deep svg {
             display: none;
         }
 
@@ -576,10 +604,18 @@ canvas {
             max-width: none;
         }
 
+        /* The hint names what is picked, and its buttons need the room. */
+        .world-head:has(> .world-picked) nav {
+            display: none;
+        }
+
+        .world-head > .world-picked {
+            grid-column-start: 2;
+        }
+
     .world-hint {
         grid-area: 1 / 3;
-        font-size: 0.7rem;
-        line-height: 1.15;
+        line-height: 14px;
     }
 
         .world-hint [data-room]::before {
@@ -595,7 +631,6 @@ canvas {
 
     .world-party {
         grid-area: 2 / 1 / auto / -1;
-        height: 52px;
     }
 }
 
@@ -607,5 +642,9 @@ canvas {
 
     .world-with-scene {
         grid-template-rows: var(--scene-height, 1fr) minmax(0, 1fr) auto;
+    }
+
+    .world-panel {
+        box-shadow: 0 -2px var(--px-ink), 0 -4px var(--px-edge);
     }
 }

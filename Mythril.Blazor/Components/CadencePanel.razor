@@ -4,6 +4,33 @@
 @inject ResourceManager resourceManager
 @inject PanelFilters Filters
 
+@if (Pick is not null)
+{
+    <div class="px-scroll" data-testid="cadence-panel">
+        <label class="px-search">
+            <PixelIcon Name="search" Scale="2" />
+            <input type="text" class="px-field" placeholder="Search abilities (e.g. J-Str)..." aria-label="Search abilities"
+                   data-testid="cadence-ability-search" @bind="_abilitySearchTerm" @bind:event="oninput" />
+        </label>
+        <div class="d-flex flex-wrap">
+            <FilterButton Label="Hide done abilities" TestId="hide-done-abilities" HasBox="true" IsOn="Filters.Current.HidesDoneAbilities"
+                          OnPress="() => Filters.Current = Filters.Current with { HidesDoneAbilities = !Filters.Current.HidesDoneAbilities }" />
+            <FilterButton Label="Hide done cadences" TestId="hide-done-cadences" HasBox="true" IsOn="Filters.Current.HidesDoneCadences"
+                          OnPress="() => Filters.Current = Filters.Current with { HidesDoneCadences = !Filters.Current.HidesDoneCadences }" />
+        </div>
+        @foreach (var cadence in FilteredCadences ?? [])
+        {
+            <CadenceCard @key="cadence.Name" Cadence="cadence" HidesLearned="Filters.Current.HidesDoneAbilities"
+                         IsHighlighted="@(!string.IsNullOrWhiteSpace(_abilitySearchTerm) && FindsAbility(cadence))" />
+        }
+        @if (FilteredCadences?.Any() != true)
+        {
+            <p class="px-dim">@(string.IsNullOrWhiteSpace(_abilitySearchTerm) ? "No Cadences discovered" : "No matching abilities found")</p>
+        }
+    </div>
+    return;
+}
+
 <div class="cadence-panel d-flex flex-column h-100">
     <div class="cadence-controls p-2 border-bottom d-flex align-items-center gap-3">
         <input type="text" class="form-control form-control-sm flex-grow-1" 
@@ -49,6 +76,9 @@
 </div>
 
 @code {
+    /// <summary>What the world screen has picked up. The old screen has none, and shows its own cards.</summary>
+    [CascadingParameter] public WorldPick? Pick { get; set; }
+
     [Parameter]
     public IEnumerable<Cadence>? UnlockedCadences { get; set; }
 

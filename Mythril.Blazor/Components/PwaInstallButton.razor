@@ -1,7 +1,21 @@
 @using Microsoft.JSInterop
 @inject IJSRuntime JSRuntime
 
-@if (_isStandalone)
+@if (IsWorld)
+{
+    @if (_isStandalone)
+    {
+        <p class="px-good" data-testid="pwa-install-button" title="Mythril is installed as a PWA"><PixelIcon Name="tick" Scale="1.5" /> Installed</p>
+    }
+    else
+    {
+        <button type="button" class="px-button" data-testid="pwa-install-button" @onclick="PressAsync"
+                title="@(_canInstall ? "Install Mythril locally on your device" : "PWA Info / Mobile Installation")">
+            <PixelIcon Name="phone" Scale="2" />Install the app
+        </button>
+    }
+}
+else if (_isStandalone)
 {
     <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50 d-inline-flex align-items-center gap-1 px-2 py-1"
           data-testid="pwa-install-button"
@@ -29,45 +43,62 @@ else
         <span class="material-icons" style="font-size: 1rem;">phone_android</span>
         <span class="small d-none d-sm-inline">App</span>
     </button>
+}
 
-    @if (_showInfoModal)
-    {
-        <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.7);">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content bg-dark text-light border border-info shadow-lg">
-                    <div class="modal-header border-secondary">
-                        <h5 class="modal-title d-flex align-items-center gap-2">
-                            <span class="material-icons text-info">install_mobile</span>
-                            Install Mythril RPG
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" @onclick="ToggleInfo" data-testid="pwa-modal-close"></button>
+@if (_showInfoModal && IsWorld)
+{
+    <div class="px-shade" data-testid="pwa-info">
+        <section class="px-frame px-dialog" role="dialog" aria-modal="true" aria-labelledby="pwa-title">
+            <h2 id="pwa-title">Install Mythril RPG</h2>
+            <p>Mythril is a Progressive Web App (PWA) that can be installed on your mobile or desktop device for offline access and native app integration.</p>
+            <h3 class="px-title">iOS Safari</h3>
+            <p>Tap the <b>Share</b> button in Safari. Scroll down and select <b>Add to Home Screen</b>.</p>
+            <h3 class="px-title">Android, Chrome and Edge</h3>
+            <p>Look for the install prompt icon in your browser's address bar or menu, or tap <b>Install the app</b> when prompted.</p>
+            <button type="button" class="px-button main" data-testid="pwa-modal-close" @onclick="ToggleInfo">Close</button>
+        </section>
+    </div>
+}
+else if (_showInfoModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.7);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border border-info shadow-lg">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title d-flex align-items-center gap-2">
+                        <span class="material-icons text-info">install_mobile</span>
+                        Install Mythril RPG
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="ToggleInfo" data-testid="pwa-modal-close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Mythril is a Progressive Web App (PWA) that can be installed on your mobile or desktop device for offline access and native app integration.</p>
+                    
+                    <div class="alert alert-dark border border-secondary text-light small">
+                        <h6>📱 iOS Safari Instructions:</h6>
+                        <ol class="mb-0 ps-3">
+                            <li>Tap the <strong>Share</strong> button in Safari (<span class="material-icons align-middle small">ios_share</span>).</li>
+                            <li>Scroll down and select <strong>Add to Home Screen</strong>.</li>
+                        </ol>
                     </div>
-                    <div class="modal-body">
-                        <p>Mythril is a Progressive Web App (PWA) that can be installed on your mobile or desktop device for offline access and native app integration.</p>
-                        
-                        <div class="alert alert-dark border border-secondary text-light small">
-                            <h6>📱 iOS Safari Instructions:</h6>
-                            <ol class="mb-0 ps-3">
-                                <li>Tap the <strong>Share</strong> button in Safari (<span class="material-icons align-middle small">ios_share</span>).</li>
-                                <li>Scroll down and select <strong>Add to Home Screen</strong>.</li>
-                            </ol>
-                        </div>
 
-                        <div class="alert alert-dark border border-secondary text-light small mb-0">
-                            <h6>💻 Android / Chrome / Edge Instructions:</h6>
-                            <p class="mb-0">Look for the install prompt icon in your browser's address bar or menu, or tap Install App when prompted.</p>
-                        </div>
+                    <div class="alert alert-dark border border-secondary text-light small mb-0">
+                        <h6>💻 Android / Chrome / Edge Instructions:</h6>
+                        <p class="mb-0">Look for the install prompt icon in your browser's address bar or menu, or tap Install App when prompted.</p>
                     </div>
-                    <div class="modal-footer border-secondary">
-                        <button type="button" class="btn btn-secondary" @onclick="ToggleInfo">Close</button>
-                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" @onclick="ToggleInfo">Close</button>
                 </div>
             </div>
         </div>
-    }
+    </div>
 }
 
 @code {
+    /// <summary>Whether it is in the menu of the world screen instead of the old one.</summary>
+    [Parameter] public bool IsWorld { get; set; }
+
     private bool _canInstall = false;
     private bool _isStandalone = false;
     private bool _showInfoModal = false;
@@ -92,6 +123,12 @@ else
         {
             // Fallback for non-JS or test environment
         }
+    }
+
+    private async Task PressAsync()
+    {
+        if (_canInstall) await InstallPwa();
+        else ToggleInfo();
     }
 
     private async Task InstallPwa()

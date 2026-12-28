@@ -1,0 +1,170 @@
+/* The picture takes the room that the rest leaves, so all of it fits a laptop. */
+.ending {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-rows: minmax(160px, 540px) auto;
+    align-content: center;
+    overflow-y: auto;
+    background: var(--px-floor);
+}
+
+.picture {
+    display: grid;
+    place-content: center;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.picture canvas {
+    width: 960px;
+    height: 540px;
+}
+
+canvas {
+    image-rendering: pixelated;
+}
+
+.body {
+    display: grid;
+    gap: 12px;
+    width: min(1040px, 100%);
+    margin: 0 auto;
+    padding: 10px 14px 14px;
+}
+
+.told {
+    text-align: center;
+}
+
+h2 {
+    margin: 0 0 4px;
+    color: var(--px-gold);
+    font: var(--px-title);
+}
+
+ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px;
+}
+
+    li canvas {
+        flex: none;
+        width: 80px;
+        height: 132px;
+        margin: -12px 0 0;
+    }
+
+    li > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+h3 {
+    color: var(--px-gold);
+}
+
+small {
+    display: block;
+    overflow: hidden;
+    color: var(--px-quiet);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+dl div {
+    display: flex;
+    justify-content: space-between;
+    color: var(--px-quiet);
+}
+
+dt {
+    font-weight: 400;
+}
+
+dd {
+    color: var(--px-sand);
+}
+
+dl .best {
+    color: var(--px-white);
+}
+
+    dl .best dd {
+        color: var(--px-green);
+    }
+
+footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 28px;
+}
+
+    footer p {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 28px;
+        color: var(--px-quiet);
+    }
+
+b {
+    color: var(--px-white);
+}
+
+.buttons {
+    display: flex;
+    gap: 16px;
+}
+
+@media (max-width: 700px) {
+    .ending {
+        grid-template-rows: minmax(160px, 270px) auto;
+    }
+
+    .picture canvas {
+        width: 480px;
+        height: 270px;
+    }
+
+    ul {
+        gap: 10px;
+    }
+
+    li {
+        flex-direction: column;
+        padding: 8px;
+        text-align: center;
+    }
+
+        li > div {
+            width: 100%;
+        }
+
+    footer,
+    footer p {
+        justify-content: center;
+    }
+}
+
+/* A phone held sideways has room for the words only. */
+@media (max-height: 500px) {
+    .ending {
+        grid-template-rows: auto;
+    }
+
+    .picture,
+    li canvas {
+        display: none;
+    }
+}
