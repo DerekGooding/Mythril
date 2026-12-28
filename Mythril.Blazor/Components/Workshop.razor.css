@@ -48,4 +48,22 @@
     padding: 0.2em 0.5em;
 }
 
+/* The world screen's heading of an ability. */
+.recipe-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 8px;
+    color: var(--px-gold);
+}
 
+    .recipe-title.px-dim {
+        color: var(--px-quiet);
+    }
+
+    .recipe-title small {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
