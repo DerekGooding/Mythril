@@ -363,4 +363,24 @@ public class WorldPanelTests : WorldTestBase
         await ExpectTextAsync(page, "world-hint", "Who ");
         await AssertHealthyAsync(page);
     }
+
+    /// <summary>In a list that scrolls, a card used to stay as low as its smallest height, with the text over its frame.</summary>
+    [TestMethod]
+    public async Task Recipes_FitIntoTheirCards()
+    {
+        var page = await OpenWorldAsync(phone: true, """
+            "UnlockedCadences": ["Student", "Apprentice", "Mythril Weaver"],
+            "UnlockedAbilities": ["Student:Refine Fire", "Student:Refine Mixology", "Apprentice:Refine Wood", "Apprentice:Refine Scrap", "Mythril Weaver:Mass Refine"],
+            "AssignedCadences": [{ "CadenceName": "Student", "CharacterName": "Wifu" }, { "CadenceName": "Apprentice", "CharacterName": "Wifu" },
+              { "CadenceName": "Mythril Weaver", "CharacterName": "Wifu" }],
+            "Junctions": [{ "CharacterName": "Wifu", "StatName": "Strength", "MagicName": "Fire I" }],
+            """, """, "Fire I": 20""");
+        await PressAsync(page.GetByTestId("world-open-workshop"), phone: true);
+        var cards = page.Locator("[data-testid^=refinement-card-]");
+        await Assertions.Expect(cards.First.GetByTestId("hero-bonus")).ToBeVisibleAsync();
+        Assert.IsTrue(await page.EvaluateAsync<bool>("() => { const list = document.querySelector('.world-panel .px-scroll'); return list.scrollHeight > list.clientHeight; }"), "The list is long enough to scroll.");
+        var low = await cards.EvaluateAllAsync<string[]>("cards => cards.filter(c => c.querySelector('.about').offsetHeight > c.clientHeight).map(c => c.dataset.testid)");
+        Assert.IsEmpty(low, string.Join(", ", low));
+        await AssertHealthyAsync(page);
+    }
 }
