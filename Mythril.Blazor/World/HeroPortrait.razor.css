@@ -1,0 +1,6 @@
+canvas {
+    flex: none;
+    width: 24px;
+    height: 22px;
+    image-rendering: pixelated;
+}

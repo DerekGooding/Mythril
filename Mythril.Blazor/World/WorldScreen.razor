@@ -4,8 +4,18 @@
 
 <HelpOverlay IsVisible="ViewModel.ShowHelp" OnClose="ViewModel.CloseHelp" IsWorld="true" />
 
+@* What happened while the player was away comes before the end of the story. *@
+@if (ViewModel.Away is { } away)
+{
+    <AwayCard Report="away" OnClose="ViewModel.CloseAway" />
+}
+else if (ViewModel.Ending is { } ending)
+{
+    <EndCard Entry="ending" OnClose="ViewModel.CloseEnding" OnJournal="OpenStory" />
+}
+
 <CascadingValue Value="_pick">
-<div class="world @(_panel == WorldPanel.None ? "" : "world-with-panel") @(_location is null ? "" : "world-with-scene")" data-testid="world-screen" @ref="_root">
+<div class="world @(_panel == WorldPanel.None ? "" : "world-with-panel") @(_location is null ? "" : "world-with-scene")" data-testid="world-screen" inert="@(ViewModel.Away is not null || ViewModel.Ending is not null)" @ref="_root">
     <div class="world-stage">
         <canvas aria-hidden="true"></canvas>
 
@@ -49,7 +59,7 @@
             {
                 <p class="world-tip" data-testid="world-tip">@Tip</p>
             }
-            @if (ViewModel.Story.Current is { } story)
+            @if (ViewModel.Story.Current is { HasSong: false } story)
             {
                 <StoryCard Entry="story" HasRoom="_panel == WorldPanel.None" OnClose="ViewModel.CloseStory" />
             }

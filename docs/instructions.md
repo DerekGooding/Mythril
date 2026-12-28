@@ -95,12 +95,12 @@ Good to know:
 - With an **AutoQuest** ability, a hero can repeat a quest on their own. Turn on **Auto-quest** in the hero's panel. If the quest costs something and you run out, the hero waits for more.
 - **Logistics** abilities let a hero do more than one task at once. Only one of them can be a quest that is done once; the others are for work that repeats, research and the workshop. AutoQuest I repeats only the first of them.
 - Some abilities are **auras**. They help every hero in the same place, so it can pay to work together.
-- The game saves by itself. Heroes keep working while it is closed or in the background: tasks under way finish, and recipes and AutoQuest go on for up to an hour.
+- The game saves by itself. Heroes keep working while it is closed or in the background: tasks under way finish, and recipes and AutoQuest go on for up to an hour. After a minute or more, a card tells you what everyone did.
 - If you open the game in a second tab, that one takes over with everything you did.
 
 ## The story
 
-Finishing a one-time quest tells you a little more about the Great Forge. **Story**, in the **Journal**, keeps all of it, newest first. The Journal is in the **Menu**.
+Finishing a one-time quest tells you a little more about the Great Forge. **Story**, in the **Journal**, keeps all of it, newest first. The Journal is in the **Menu**. Once you have finished the story, the Menu also shows its end again.
 
 ## Sound
 

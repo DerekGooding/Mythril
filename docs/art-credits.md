@@ -52,9 +52,13 @@ In `Mythril.Blazor/wwwroot/assets/sound`:
 | `world-0.mp3`, `world-1.mp3`, `world-2.mp3`, `world-3.mp3`, `world-4.mp3`, `world-5.mp3`, `forest-0.mp3`, `forest-1.mp3`, `plains-0.mp3`, `plains-1.mp3`, `mine-0.mp3`, `mine-1.mp3`, `water-0.mp3`, `water-1.mp3`, `library-0.mp3`, `library-1.mp3`, `boss-0.mp3`, `silence-0.mp3`, `silence-1.mp3`, `shore-0.mp3`, `ending-0.mp3` | Own work: composed by us and calculated by `tools/sound/music.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
 | `forest.mp3`, `plains.mp3`, `mine.mp3`, `water.mp3`, `library.mp3`, `silence.mp3` in `ambience` | Own work: calculated from filtered noise and short tones by `tools/sound/ambience.mjs`, without samples or AI models. Encoded with LAME, which isn't shipped |
 
+The small pictures of the panels (`World/PixelIcons.cs`) and their frames (`css/pixel.css`) are our own work.
+
 ## Fonts
 
-`Mythril.Blazor/wwwroot/assets/fonts/jersey-10.woff2` is Jersey 10 by the Soft Type Project Authors, under the SIL Open Font License 1.1, whose text ships beside it as `jersey-10-OFL.txt`. Ours holds only the letters for Latin languages. Each pixel of a letter is 75 of its 1400 units, so its edges are hard only at a size of 56/3 pixels, or a multiple of that. The notices, the story card and the names on the map use it.
+`Mythril.Blazor/wwwroot/assets/fonts/jersey-10.woff2` is Jersey 10 by the Soft Type Project Authors, under the SIL Open Font License 1.1, whose text ships beside it as `jersey-10-OFL.txt`. Ours holds only the letters for Latin languages. Each pixel of a letter is 75 of its 1400 units, so its edges are hard only at a size of 56/3 pixels, or a multiple of that. The notices, the story card and the names on the map use it, and the names, headings and buttons of the panels.
+
+`Mythril.Blazor/wwwroot/assets/fonts/ark-pixel-12.woff2` is Ark Pixel (12px, proportional, Latin) by TakWolf, under the SIL Open Font License 1.1, whose text ships beside it as `ark-pixel-12-OFL.txt`. Ours holds only the letters for Latin languages. It is sharp at 12px and its multiples. The sentences in the panels use it.
 
 Pixelify Sans and Jersey 15 are under the same licence, so they may ship too if their licence texts do.
 

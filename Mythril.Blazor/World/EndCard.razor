@@ -1,0 +1,85 @@
+@using Mythril.Blazor.ViewModels
+@using Mythril.Data
+@inject DashboardViewModel ViewModel
+@inject Stats Stats
+@inject IJSRuntime JS
+
+@* The end of the story, with what the party became. It stays until the player closes it, and the menu opens it again. *@
+<section class="ending pixel" role="dialog" aria-modal="true" aria-labelledby="end-title" data-testid="end-card" @ref="_root">
+    <div class="picture" aria-hidden="true">
+        <canvas width="480" height="270" data-picture="assets/story/@(Entry.Picture).png"
+                data-party="@string.Join(';', new[] { 1, 0, 2 }.Select(i => $"{Heroes[i].Name}:{string.Join('|', CadencesOf(Heroes[i]))}"))"></canvas>
+    </div>
+    <div class="body">
+        <div class="told">
+            <h2 id="end-title">The Great Forge is lit</h2>
+            @foreach (var line in Entry.Lines)
+            {
+                <p @key="line">@line</p>
+            }
+        </div>
+        <ul>
+            @foreach (var hero in Heroes)
+            {
+                var values = Stats.All.ToDictionary(s => s.Name, s => ViewModel.Junctions.GetStatValue(hero, s.Name));
+                <li @key="hero.Name" class="px-frame" data-testid="@($"end-hero-{WorldScreen.Slug(hero.Name)}")">
+                    <canvas width="40" height="66" aria-hidden="true" data-figure="@hero.Name" data-cadences="@string.Join('|', CadencesOf(hero))"></canvas>
+                    <div>
+                        <h3>@ViewModel.Resources.GetHeroName(hero)</h3>
+                        <small>@(CadencesOf(hero) is { Count: > 0 } cadences ? string.Join(", ", cadences) : "No cadence")</small>
+                        <dl>
+                            @foreach (var (stat, value) in values)
+                            {
+                                <div @key="stat" class="@(value == values.Values.Max() && value > values.Values.Min() ? "best" : "")"><dt>@stat</dt><dd>@value</dd></div>
+                            }
+                        </dl>
+                    </div>
+                </li>
+            }
+        </ul>
+        <footer>
+            <p>
+                <span data-testid="end-time">Play time <b>@PlayTime</b></span>
+                <span data-testid="end-quests">Quests <b>@Quests.Count(ViewModel.Resources.IsCompleted) of @Quests.Count</b></span>
+                <span>Abilities <b>@Abilities.Count(ViewModel.Resources.UnlockedAbilities.Contains) of @Abilities.Count</b></span>
+            </p>
+            <div class="buttons">
+                <button type="button" class="px-button main" data-testid="end-close" @onclick="OnClose">Keep playing</button>
+                <button type="button" class="px-button" data-testid="end-journal" @onclick="OnJournal">Journal</button>
+            </div>
+        </footer>
+    </div>
+</section>
+
+@code {
+    private ElementReference _root;
+
+    [Inject] public Quests AllQuests { get; set; } = null!;
+    [Inject] public Cadences AllCadences { get; set; } = null!;
+
+    [Parameter, EditorRequired] public StoryEntry Entry { get; set; } = null!;
+    [Parameter, EditorRequired] public EventCallback OnClose { get; set; }
+    /// <summary>Closes it as well, and opens the story in the journal.</summary>
+    [Parameter, EditorRequired] public EventCallback OnJournal { get; set; }
+
+    private Character[] Heroes => ViewModel.Resources.Characters;
+    private List<string> Quests => [.. AllQuests.All.Select(q => q.Name)];
+    private List<string> Abilities => [.. AllCadences.All.SelectMany(c => c.Abilities).Select(a => $"{a.CadenceName}:{a.Name}")];
+    private List<string> CadencesOf(Character hero) => [.. ViewModel.Junctions.CurrentlyAssigned(hero).Select(c => c.Name)];
+
+    private string PlayTime
+    {
+        get
+        {
+            var minutes = (int)(ViewModel.Resources.CurrentTime / 60);
+            return minutes < 60 ? $"{minutes} min" : $"{minutes / 60} h {minutes % 60} min";
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await using var figures = await JS.InvokeAsync<IJSObjectReference>("import", "./js/figures.js");
+        await figures.InvokeVoidAsync("show", _root);
+    }
+}

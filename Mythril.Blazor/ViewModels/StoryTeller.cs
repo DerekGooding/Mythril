@@ -3,7 +3,7 @@ using Mythril.Data;
 namespace Mythril.Blazor.ViewModels;
 
 /// <summary>
-/// Shows new pieces of the story one after another. Each one leaves by itself after a while, so nobody has to do anything;
+/// Shows new pieces of the story one after another. Each one but the end leaves by itself after a while, so nobody has to do anything;
 /// the journal keeps them all.
 /// </summary>
 public sealed class StoryTeller(ResourceManager resources)
@@ -34,7 +34,7 @@ public sealed class StoryTeller(ResourceManager resources)
 
     public void Tick(double seconds)
     {
-        if (Current is null) return;
+        if (Current is null or { HasSong: true }) return; // The end of the story stays until the player closes it.
         _secondsLeft -= seconds;
         if (_secondsLeft <= 0) ShowNext();
     }

@@ -33,7 +33,19 @@ public class AwayTests : WorldTestBase
         await WaitUntilVisibleAsync(page, "world-hero-wifu");
 
         await page.Clock.FastForwardAsync("10:00");
-        await Assertions.Expect(page.GetByTestId("notice-banner").GetByText("You were away for 10 min")).ToBeVisibleAsync();
+        var card = page.GetByTestId("away-card");
+        await Assertions.Expect(page.GetByTestId("away-time")).ToHaveTextAsync("Away 10 min");
+        await Assertions.Expect(page.GetByTestId("away-hero-wifu")).ToContainTextAsync("× Chop Wood");
+        await Assertions.Expect(page.GetByTestId("away-hero-protagonist")).ToContainTextAsync("Still on Map the Whispering Paths");
+        await Assertions.Expect(page.GetByTestId("away-close")).ToBeFocusedAsync();
+        await Assertions.Expect(page.GetByTestId("notice-banner")).ToHaveCountAsync(0);
+        await page.WaitForFunctionAsync("() => [...document.querySelectorAll('[data-figure]')].every(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v))");
+        var box = (await card.BoundingBoxAsync())!;
+        Assert.IsTrue(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= page.ViewportSize!.Width && box.Y + box.Height <= page.ViewportSize.Height, "The card fits the screen.");
+        await page.ScreenshotAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, $"away-{(phone ? "phone" : "desktop")}.png") });
+        await PressAsync(page.GetByTestId("away-close"), phone);
+        await Assertions.Expect(card).ToHaveCountAsync(0);
+        await PressAsync(page.GetByTestId("world-open-menu"), phone);
 
         await page.EvaluateAsync("() => dispatchEvent(new Event('pagehide'))");
         var save = JsonDocument.Parse(await page.EvaluateAsync<string>("() => localStorage.getItem('mythril_save_v3')")).RootElement;
