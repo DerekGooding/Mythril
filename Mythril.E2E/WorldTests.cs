@@ -184,7 +184,7 @@ public class WorldTests : WorldTestBase
                     .map(e => [e, e.getBoundingClientRect()])
                     .filter(([e, r]) => r.width > 0 && getComputedStyle(e).visibility !== 'hidden')
                     .filter(([e, r]) => r.right > innerWidth + 1 && !e.closest('.world-stage')
-                        || e.matches('.world-button, .world-menu button, .world-list button') && r.height < 40)
+                        || e.matches('.px-button, .world-list button') && r.height < 44)
                     .map(([e, r]) => `${e.dataset.testid || e.className} ${Math.round(r.x)}, ${Math.round(r.width)}x${Math.round(r.height)}`)
                 """);
             Assert.IsEmpty(problems, $"{panel}: {string.Join("; ", problems)}");

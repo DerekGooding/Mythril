@@ -1,34 +1,38 @@
-strong,
+/* Room for the pin and the grip in the corner of the card. */
+.quest::before {
+    content: "";
+    float: right;
+    width: var(--corner, 0);
+    height: 38px;
+}
+
+.quest,
 small {
     display: block;
-    font-size: 0.8rem;
 }
 
 small {
-    opacity: 0.85;
+    overflow-wrap: anywhere;
 }
+
+    small.px-row {
+        display: flex;
+    }
 
 em {
-    margin-left: 0.35rem;
-    font-size: 0.7rem;
-    font-style: normal;
-    font-weight: 400;
-    opacity: 0.7;
+    margin-left: 5px;
+    color: var(--px-quiet);
+    font: var(--px-text);
 }
 
-small > span + span::before {
-    content: "\00a0· ";
+.time {
+    color: var(--px-quiet);
 }
 
-.done {
-    color: #5fd38a;
-}
+    .time span {
+        color: var(--px-white);
+    }
 
-.missing {
-    color: #ff8a8a;
-    opacity: 1;
-}
-
-.unlocks {
-    color: #ffd166;
+strong > span {
+    margin-left: 5px;
 }

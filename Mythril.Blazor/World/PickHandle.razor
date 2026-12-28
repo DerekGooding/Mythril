@@ -1,11 +1,11 @@
 @* The button on a card that picks it up by tap, and the grip that drags it by touch. Only the world screen shows it. *@
 @if (Pick is not null)
 {
-    <button type="button" class="pick-handle @(Pick.IsPicked(Thing) ? "picked" : "")" data-world-grip
+    <button type="button" class="px-button pick-handle @(Pick.IsPicked(Thing) ? "on" : "")" data-world-grip
             data-testid="@($"pick-{WorldPick.IdOf(Thing)}")"
             aria-pressed="@(Pick.IsPicked(Thing) ? "true" : "false")" aria-label="@($"{Verb} {WorldPick.NameOf(Thing)}")"
             @onclick="() => Pick.Toggle(Thing)" @onclick:stopPropagation="true">
-        <span aria-hidden="true">⠿</span> @Verb
+        <PixelIcon Name="grip" />@Verb
     </button>
 }
 
