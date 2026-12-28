@@ -135,6 +135,7 @@ export function update(next) {
     snapshot = next;
     receivedAt = performance.now();
     sound.setPlace({ ...next, isBoss: !!next.scene && workersAt(next).some(fights) });
+    notices.prepare(next.heroes.flatMap(hero => hero.task?.rewards ?? []));
     if (!isSamePlace) endFade();
     if (colourReturns && background && !reducedMotion.matches) startFade();
     const height = stage.querySelector('.pins')?.offsetHeight ?? 0;

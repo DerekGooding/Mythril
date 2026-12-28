@@ -45,6 +45,21 @@ public static class TaskBonusService
         return (percent, quests);
     }
 
+    /// <summary>What the quest gives the whole party for good, or nothing for a quest that only gives goods.</summary>
+    public static IEnumerable<string> DescribePartyBonuses(QuestDetail quest) =>
+        from effect in quest.Effects ?? []
+        let kind = effect.Target?.ToLowerInvariant()
+        let text = effect.Type switch
+        {
+            EffectType.QuestSpeed => $"{kind} quests take {effect.Value}% less time",
+            EffectType.MaterialBonus => $"{effect.Value}% more materials from {kind} quests",
+            EffectType.WorkshopSpeed => $"{effect.Value}% more workshop batches in the same time",
+            EffectType.TravelReduction => $"travel takes {effect.Value}% less time",
+            _ => null
+        }
+        where text != null
+        select $"Everyone, from now on: {text}";
+
     public static (int Percent, IReadOnlyList<string> Quests) GetPartyTimeBonus(GameState state, GameContent content, IGameTask task) => task switch
     {
         RefinementData => GetPartyBonus(state, content, EffectType.WorkshopSpeed),

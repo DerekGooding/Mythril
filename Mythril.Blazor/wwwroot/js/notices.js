@@ -140,10 +140,18 @@ async function paint(canvas) {
         return;
     }
     const name = canvas.dataset.noticeItem;
-    if (!icons.has(name)) icons.set(name, shrink(name));
+    prepare([name]);
     const icon = await icons.get(name);
     if (icon) g.putImageData(icon, 0, 0);
     else canvas.hidden = true;
+}
+
+/** Loads the pictures of items before a notice needs them, so that a reward never rises without its own. */
+export function prepare(items) {
+    for (const item of items) {
+        const name = item.toLowerCase().replaceAll(' ', '_');
+        if (!icons.has(name)) icons.set(name, shrink(name));
+    }
 }
 
 /** The picture of an item at half its size. Each pixel takes the most common colour of the four that it stands for, and the darkest of equals. */

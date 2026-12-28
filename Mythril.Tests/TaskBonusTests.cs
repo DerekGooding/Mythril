@@ -139,6 +139,46 @@ public class TaskBonusTests : BunitTestBase
     }
 
     [TestMethod]
+    [DataRow("Tune the Smith's Hammer", "25% more materials from mining quests", "Mine Iron Ore")]
+    [DataRow("Tune the Hunters' Horn", "hunt quests take 10% less time", "Hunt Bats")]
+    [DataRow("Tune the Mill Wheel", "33% more workshop batches in the same time", null)]
+    [DataRow("Tune the Road Stones", "travel takes 25% less time", null)]
+    [DataRow("Tune the Gatherers' Baskets", "25% more materials from gathering quests", "Chop Wood")]
+    [DataRow("Tune the Scribes' Lamps", "study quests take 20% less time", "Archive Sifting")]
+    public void VillageOffer_SaysWhatItGives_AndGivesItToEveryone(string offer, string text, string? helped)
+    {
+        var quest = Quest(offer);
+        var card = RenderComponent<Mythril.Blazor.World.QuestDetails>(p => p.Add(c => c.Quest, quest));
+        Assert.Contains(text, card.Find("[data-testid='quest-party-bonus']").TextContent);
+        Assert.AreEqual(1, quest.Requirements.Single(r => r.Item.Name == "Tuning Fork").Quantity);
+
+        var task = helped is null ? (IGameTask)FirstRecipe("Refine Fire") : Quest(helped);
+        var road = ResourceManager.GetTravelSeconds(Other, "Greenwood Forest");
+        ResourceManager.RestoreCompletedQuest(quest.Quest);
+        if (offer == "Tune the Road Stones") Assert.IsLessThan(road, ResourceManager.GetTravelSeconds(Other, "Greenwood Forest"));
+        else Assert.Contains(n => n.StartsWith("Everyone: ") && n.EndsWith("since " + offer), ResourceManager.DescribeBonuses(task));
+    }
+
+    [TestMethod]
+    public void EveryTuningFork_HasAnOffer_AndIsFoundFromTheGoalsList()
+    {
+        var details = Content.QuestDetails.ByKey;
+        var givers = details.Where(d => d.Value.Rewards.Any(r => r.Item.Name == "Tuning Fork")).Select(d => d.Key).ToList();
+        Assert.HasCount(6, givers);
+        Assert.HasCount(6, details.Values.Where(d => d.Requirements.Any(r => r.Item.Name == "Tuning Fork")).ToList());
+
+        ResourceManager.UnlockAbility("Recruit", "J-Str");
+        foreach (var name in new[] { "Prologue", "Help Around the Village", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Hunt Goblins", "Scatter the Goblin Camp" })
+            ResourceManager.RestoreCompletedQuest(Quest(name).Quest);
+        Assert.Contains(g => g.Goal.Task.Name == "Trail the Goblins North" && g.Place == "Greenwood Forest", ResourceManager.GetOpenGoals());
+        var source = ResourceManager.GetSources("Tuning Fork").Single();
+        Assert.AreEqual(("Trail the Goblins North", "Greenwood Forest", 1), (source.Task.Name, source.Place, source.Quantity));
+
+        ResourceManager.RestoreCompletedQuest(Quest("Trail the Goblins North").Quest);
+        Assert.HasCount(3, ResourceManager.GetOpenGoals().Where(g => g.Goal.Task.Name.StartsWith("Tune the ")).ToList());
+    }
+
+    [TestMethod]
     public void PartyBonus_ComesOnlyWithTheFinishedQuest()
     {
         var quest = Content.Quests.All.First(q => q.Name == "Prologue");

@@ -1,0 +1,48 @@
+@using Mythril.Data
+@using Mythril.Blazor.Components
+@inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
+
+@* Something to do, with what it needs. Each item that is missing leads to where it can be got. *@
+@{ var id = WorldPick.IdOf(Goal.Task); }
+<li class="goal @(Goal.IsReady ? "ready" : "")" data-testid="@($"goal-{id}")">
+    <div class="head">
+        <button type="button" data-testid="@($"goal-open-{id}")" @onclick="() => OnOpen.InvokeAsync(Goal.Task)">
+            <strong>@Goal.Task.Name</strong>
+            <span class="place">@Place@(Goal.IsUnderWay ? " · under way" : Goal.IsReady ? " · ready" : "")</span>
+        </button>
+        <PinButton Goal="Goal.Task" />
+    </div>
+    @if (!Goal.IsUnderWay && Goal.Needs.Count > 0)
+    {
+        <ul>
+            @foreach (var need in Goal.Needs)
+            {
+                var amount = $"{need.Have}/{need.Required} {need.Name}{(need.Hero is { } hero ? $" ({ViewModel.Resources.GetHeroName(hero)})" : "")}";
+                <li @key="need.Name" class="@(need.IsMet ? "met" : "")" data-testid="goal-need">
+                    @if (need.Hero is null && !need.IsMet)
+                    {
+                        <button type="button" data-testid="@($"goal-item-{WorldScreen.Slug(need.Name)}")" title="@($"Where to get {need.Name}")" @onclick="() => OnItem.InvokeAsync(need.Name)">
+                            <ItemSprite Name="@need.Name" />@amount <span aria-hidden="true">›</span>
+                        </button>
+                    }
+                    else
+                    {
+                        @if (need.Hero is null)
+                        {
+                            <ItemSprite Name="@need.Name" />
+                        }
+                        <span>@amount</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</li>
+
+@code {
+    [Parameter, EditorRequired] public PinnedGoal Goal { get; set; } = null!;
+    /// <summary>Where it is done.</summary>
+    [Parameter, EditorRequired] public string Place { get; set; } = "";
+    [Parameter, EditorRequired] public EventCallback<IGameTask> OnOpen { get; set; }
+    [Parameter, EditorRequired] public EventCallback<string> OnItem { get; set; }
+}

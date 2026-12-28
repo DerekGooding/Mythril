@@ -8,46 +8,43 @@
 @{
     bool inProgress = ResourceManager.IsInProgress(Unlock);
     string abilityKey = $"{Unlock.CadenceName}:{Unlock.Ability.Name}";
+    bool isUnknown = ResourceManager.IsUnknown(Unlock);
     bool isHighlighted = ResourceManager.HighlightedPath.Contains(abilityKey);
 }
 
-<div class="card @(inProgress ? "locked" : "") @(isHighlighted ? "prerequisite-highlight" : "")" 
-     draggable="@(inProgress || Pick is not null ? "false" : "true")"
-     data-world-pick="@(CanPick ? Pick!.Offer(Unlock) : null)"
+<div class="card @(isUnknown ? "unknown" : "") @(inProgress ? "locked" : "") @(isHighlighted ? "prerequisite-highlight" : "")" 
+     data-testid="@(isUnknown ? "ability-unknown" : "ability-known")"
+     draggable="@(inProgress || isUnknown ? "false" : "true")"
      @ondragstart="HandleDragStart"
      @onmouseenter="() => ResourceManager.HighlightPath(abilityKey)"
      @onmouseleave="() => ResourceManager.ClearHighlight()">
     <div class="card-header d-flex align-items-center">
-        @Unlock.Ability.Name
+        @(isUnknown ? "???" : Unlock.Ability.Name)
         @if (inProgress)
         {
             <span class="active-dot ms-2" title="Active Task In Progress"></span>
             <span class="ms-auto badge bg-warning text-dark small">In Progress</span>
         }
-        @if (CanPick)
-        {
-            <span class="ms-auto"><PickHandle Thing="Unlock" Verb="Research" /></span>
-        }
-        @if (Pick is not null && !ResourceManager.UnlockedAbilities.Contains(abilityKey))
-        {
-            <PinButton Goal="Unlock" />
-        }
     </div>
     <div class="card-content">
         <div class="card-main">
-            <p>@Unlock.Ability.Description</p>
+            <p>@(isUnknown ? "You haven't found everything it needs." : Unlock.Ability.Description)</p>
         </div>
         <div class="card-side">
             <ul>
-                <li class="text-info">
-                    <span title="Stat used to improve task time">⚡</span> <strong>@Unlock.PrimaryStat</strong>
-                </li>
+                @if (!isUnknown && !ResourceManager.UnlockedAbilities.Contains(abilityKey))
+                {
+                    var (time, who) = Mythril.Blazor.World.WorldScreen.DescribeFastest(ResourceManager, Unlock);
+                    <li class="text-info" data-testid="ability-time">
+                        <strong>@time</strong> to research@(who) · more <strong>@Unlock.PrimaryStat</strong> makes it faster
+                    </li>
+                }
                 @if (Unlock.Requirements is not null && Unlock.Requirements.Length > 0)
                 {
                     @foreach (var requirement in Unlock.Requirements)
                     {
                         <li @key="requirement">
-                            <span title="Item Requirement">📦</span> @requirement.Item.Name @requirement.Quantity
+                            <span title="Item Requirement">📦</span> @(ResourceManager.IsDiscovered(requirement.Item.Name) ? $"{requirement.Item.Name} {requirement.Quantity}" : "???")
                         </li>
                     }
                 }
@@ -59,11 +56,6 @@
 @code {
     [Parameter]
     public CadenceUnlock Unlock { get; set; }
-
-    [CascadingParameter] public WorldPick? Pick { get; set; }
-
-    private bool CanPick => Pick is not null && !ResourceManager.IsInProgress(Unlock)
-        && !ResourceManager.UnlockedAbilities.Contains($"{Unlock.CadenceName}:{Unlock.Ability.Name}");
 
     private void HandleDragStart(DragEventArgs args)
     {

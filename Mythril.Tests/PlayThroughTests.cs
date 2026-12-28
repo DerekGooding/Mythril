@@ -30,7 +30,81 @@ public class PlayThroughTests : BunitTestBase
         Assert.AreSequenceEqual(names, ResourceManager.Inventory.GetPinnedItems().Select(i => i.Item.Name));
     }
 
-    
+    private static string Id(string testId) => $"[data-testid='{testId}']";
+
+    private IRenderedComponent<HeroPanel> ShowHero() => RenderComponent<HeroPanel>(p => p
+        .AddCascadingValue(new WorldPick(() => { })).Add(h => h.Hero, ResourceManager.Characters[0]).Add(h => h.OnWorkshop, () => _wentToWorkshop = true));
+
+    private bool _wentToWorkshop;
+
+    [TestMethod]
+    public void Place_StaysInTheList_WhenItsQuestsAreDone()
+    {
+        Content.Locations.Load([new Location("Village", [Quest(SandboxContent.BuyPotion)]), new Location("Ruins", [Quest(SandboxContent.Prologue)])]);
+        Content.QuestUnlocks.ByKey[Quest(SandboxContent.BuyPotion)] = [];
+        var screen = RenderComponent<WorldScreen>();
+        screen.Find(Id("world-open-locations")).Click();
+        Assert.Contains("1 quest", screen.Find(Id("world-list-ruins")).TextContent);
+
+        GameStore.Dispatch(new CompleteQuestAction(Quest(SandboxContent.Prologue)));
+        ResourceManager.SetCharacterLocation(ResourceManager.Characters[0], "Ruins");
+        screen.Find(Id("world-crumb-map")).Click();
+        screen.Find(Id("world-open-locations")).Click();
+        Assert.Contains("Nothing to do now · Ash here", screen.Find(Id("world-list-ruins")).TextContent);
+        Assert.DoesNotContain("New", screen.Find(Id("world-list-ruins")).TextContent);
+        screen.Find(Id("world-list-ruins")).Click();
+        Assert.HasCount(1, screen.FindAll(Id("world-empty")));
+    }
+
+    [TestMethod]
+    public void LockedStat_TellsWhatOpensIt_WithoutSpoilingIt()
+    {
+        var panel = ShowHero();
+        string Tap()
+        {
+            panel.Find(Id("world-stat-strength")).Click();
+            return panel.Find(Id("world-stat-locked")).TextContent;
+        }
+
+        Assert.AreEqual("Strength is locked. What opens it is not discovered yet.", Tap());
+        ResourceManager.UnlockCadence(Cadences.All.First(c => c.Name == SandboxContent.Arcanist));
+        Assert.AreEqual("Strength is locked. J-Str opens it: research it with Arcanist.", Tap());
+        ResourceManager.UnlockAbility(SandboxContent.Arcanist, SandboxContent.JStr);
+        Assert.AreEqual("Strength is locked. J-Str opens it: equip Arcanist.", Tap());
+
+        JunctionManager.AssignCadence(Cadences.All.First(c => c.Name == SandboxContent.Arcanist), ResourceManager.Characters[0], ResourceManager.UnlockedAbilities);
+        panel.Find(Id("world-stat-strength")).Click();
+        Assert.IsEmpty(panel.FindAll(Id("world-stat-locked")));
+    }
+
+    [TestMethod]
+    public void HeroWithoutMagic_IsSentToTheWorkshop()
+    {
+        var panel = ShowHero();
+        panel.Find(Id("world-magic-workshop")).Click();
+        Assert.IsTrue(_wentToWorkshop);
+
+        InventoryManager.Add(Content.Items.All.First(i => i.Name == SandboxContent.FireI), 1);
+        panel.Render();
+        Assert.IsEmpty(panel.FindAll(Id("world-magic-workshop")));
+    }
+
+    [TestMethod]
+    public void Times_NameTheFastestHero_OnlyWhenThereIsOne()
+    {
+        var quest = Quest(SandboxContent.HuntGoblins);
+        var unlock = Cadences.All.First(c => c.Name == SandboxContent.Arcanist).Abilities.First(a => a.Ability.Name == SandboxContent.JStr);
+        string ShowQuest() => RenderComponent<Blazor.World.QuestDetails>(p => p.Add(q => q.Quest, new QuestData(quest, Content.QuestDetails[quest]))).Markup;
+        string ShowAbility() => RenderComponent<AbilityUnlockCard>(p => p.Add(a => a.Unlock, unlock)).Find(Id("ability-time")).TextContent.Trim();
+
+        Assert.DoesNotContain("fastest hero", ShowQuest());
+        Assert.EndsWith("to research · more Magic makes it faster", ShowAbility());
+
+        GameStore.Dispatch(new AddStatBoostAction(ResourceManager.Characters[0].Name, SandboxContent.Strength, 50));
+        GameStore.Dispatch(new AddStatBoostAction(ResourceManager.Characters[0].Name, SandboxContent.Magic, 50));
+        Assert.Contains("for your fastest hero", ShowQuest());
+        Assert.Contains("to research for your fastest hero", ShowAbility());
+    }
 
     [TestMethod]
     public void Quest_PromisesALocation_OnlyWhenThereIsSomethingToDo()
