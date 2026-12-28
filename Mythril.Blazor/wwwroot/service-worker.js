@@ -11,6 +11,9 @@ const ASSETS_TO_CACHE = [
     'css/dark-theme.css',
     'css/light-theme.css',
     'css/completion-effects.css',
+    'css/pixel.css',
+    'assets/fonts/jersey-10.woff2',
+    'assets/fonts/ark-pixel-12.woff2',
     'data/content_graph.json'
 ];
 

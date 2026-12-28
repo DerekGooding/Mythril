@@ -48,9 +48,13 @@ In `Mythril.Blazor/wwwroot/assets/sound`:
 | --- | --- |
 | `axe.wav`, `pickaxe.wav`, `strike.wav`, `gather.wav`, `defeat.wav`, `complete.wav`, `unlock.wav`, `craft.wav`, `equip.wav`, `tap.wav` | Own work: calculated from sine waves and filtered noise by a script of ours, without samples or AI models |
 
+The small pictures of the panels (`World/PixelIcons.cs`) and their frames (`css/pixel.css`) are our own work.
+
 ## Fonts
 
-`Mythril.Blazor/wwwroot/assets/fonts/jersey-10.woff2` is Jersey 10 by the Soft Type Project Authors, under the SIL Open Font License 1.1, whose text ships beside it as `jersey-10-OFL.txt`. Ours holds only the letters for Latin languages. Each pixel of a letter is 75 of its 1400 units, so its edges are hard only at a size of 56/3 pixels, or a multiple of that. The notices, the story card and the names on the map use it.
+`Mythril.Blazor/wwwroot/assets/fonts/jersey-10.woff2` is Jersey 10 by the Soft Type Project Authors, under the SIL Open Font License 1.1, whose text ships beside it as `jersey-10-OFL.txt`. Ours holds only the letters for Latin languages. Each pixel of a letter is 75 of its 1400 units, so its edges are hard only at a size of 56/3 pixels, or a multiple of that. The notices, the story card and the names on the map use it, and the names, headings and buttons of the panels.
+
+`Mythril.Blazor/wwwroot/assets/fonts/ark-pixel-12.woff2` is Ark Pixel (12px, proportional, Latin) by TakWolf, under the SIL Open Font License 1.1, whose text ships beside it as `ark-pixel-12-OFL.txt`. Ours holds only the letters for Latin languages. It is sharp at 12px and its multiples. The sentences in the panels use it.
 
 Pixelify Sans and Jersey 15 are under the same licence, so they may ship too if their licence texts do.
 

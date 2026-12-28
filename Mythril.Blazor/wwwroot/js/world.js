@@ -5,6 +5,7 @@
 import * as art from './world-art.js';
 import * as sound from './sound.js';
 import * as notices from './notices.js';
+import * as portraits from './portraits.js';
 import { paintPlainScene } from './world-plain.js';
 
 const TILE = 16;
@@ -108,6 +109,7 @@ export function start(element, callback, places) {
     document.addEventListener('pointercancel', cancelDrag, options);
     document.addEventListener('keydown', pressKey, options);
 
+    portraits.start(root);
     notices.start(stage, () => {
         nameWidths.clear(); // The font may have changed them.
         lastDrawn = null; // What is new has no place yet.
@@ -148,6 +150,7 @@ export function update(next) {
 export function stop() {
     sound.stop();
     notices.stop();
+    portraits.stop();
     listeners?.abort();
     resizer?.disconnect();
     stopDrawing();
@@ -734,7 +737,7 @@ function moveDrag(event) {
         if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
         drag.label = document.createElement('div');
         drag.label.textContent = drag.key.split(':').slice(2).join(':');
-        drag.label.style.cssText = 'position:fixed;left:0;top:0;z-index:3000;pointer-events:none;padding:4px 8px;border-radius:6px;background:#ffd166;color:#222';
+        drag.label.className = 'px-dragged';
         document.body.append(drag.label);
         dotnet.invokeMethodAsync('PickUp', drag.key);
     }
