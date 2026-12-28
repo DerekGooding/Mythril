@@ -37,6 +37,18 @@
                 color: var(--px-quiet);
             }
 
+        .hero-stats button strong {
+            position: relative;
+        }
+
+        /* Beside the value, because "Lightning II" needs the whole width. */
+        .hero-stats .spell {
+            position: absolute;
+            right: calc(100% + 2px);
+            top: 1px;
+            display: flex;
+        }
+
         .hero-stats button small {
             display: flex;
             align-items: center;

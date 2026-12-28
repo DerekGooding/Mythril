@@ -369,6 +369,17 @@ canvas {
     gap: 4px;
 }
 
+    /* The old screen's badges. */
+    .world-auras ::deep .badge {
+        margin: 0 !important;
+        padding: 0;
+        border: 0 !important;
+        background: none !important;
+        color: var(--px-green) !important;
+        font: var(--px-text);
+        white-space: normal;
+    }
+
 .world-party {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -377,7 +388,7 @@ canvas {
 
     .world-party button {
         height: 58px;
-        padding: 0 2px;
+        padding: 0;
         overflow: hidden;
     }
 
@@ -385,7 +396,7 @@ canvas {
         display: flex;
         align-items: end;
         justify-content: center;
-        gap: 4px;
+        gap: 2px;
     }
 
         .world-party span strong {
@@ -404,6 +415,13 @@ canvas {
         font: var(--px-text);
         line-height: 13px;
     }
+
+        .world-party small em {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
 
     .world-party .on small {
         color: var(--px-sand);

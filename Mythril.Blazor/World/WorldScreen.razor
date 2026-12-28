@@ -111,7 +111,7 @@
                             <button @key="hero.Name" type="button" class="px-button @(_panel == WorldPanel.Hero && _hero == hero.Name ? "on" : "")" data-world-hero="@hero.Name"
                                     data-testid="@($"world-party-{Slug(hero.Name)}")" @onclick="() => TapHero(hero.Name)">
                                 <span><HeroPortrait Hero="Find(hero.Name)" /><strong>@hero.Label</strong></span>
-                                <small>@(_panel == WorldPanel.Cadences ? CadencesOf(hero.Name) : hero.Status)</small>
+                                <small><em>@(_panel == WorldPanel.Cadences ? CadencesOf(hero.Name) : hero.Status)</em></small>
                             </button>
                         }
                     </div>

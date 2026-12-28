@@ -222,6 +222,7 @@
 .px-scroll {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content; /* In a full list, a row would otherwise be only as high as the min-height of its card. */
     align-content: start;
     gap: 6px;
 }

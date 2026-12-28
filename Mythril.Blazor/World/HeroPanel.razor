@@ -13,6 +13,10 @@
                 title="@(open ? stat.Description : DescribeLock(stat))" @onclick="() => TapStatAsync(stat)">
             <small>@stat.Name</small>
             <strong>
+                @if (junction is not null && delta == 0)
+                {
+                    <span class="spell"><ItemSprite Name="@junction.Magic.Name" Size="16" /></span>
+                }
                 @ViewModel.Junctions.GetStatValue(Hero, stat.Name)
                 @if (delta != 0)
                 {
@@ -22,7 +26,7 @@
             <small>
                 @if (junction is not null)
                 {
-                    <ItemSprite Name="@junction.Magic.Name" Size="16" />@junction.Magic.Name
+                    @junction.Magic.Name
                 }
                 else if (open)
                 {
