@@ -5,7 +5,7 @@
 @inject IJSRuntime JS
 
 @* The end of the story, with what the party became. It stays until the player closes it, and the menu opens it again. *@
-<section class="ending" role="dialog" aria-modal="true" aria-labelledby="end-title" data-testid="end-card" @ref="_root">
+<section class="ending pixel" role="dialog" aria-modal="true" aria-labelledby="end-title" data-testid="end-card" @ref="_root">
     <div class="picture" aria-hidden="true">
         <canvas width="480" height="270" data-picture="assets/story/@(Entry.Picture).png"
                 data-party="@string.Join(';', new[] { 1, 0, 2 }.Select(i => $"{Heroes[i].Name}:{string.Join('|', CadencesOf(Heroes[i]))}"))"></canvas>
@@ -22,7 +22,7 @@
             @foreach (var hero in Heroes)
             {
                 var values = Stats.All.ToDictionary(s => s.Name, s => ViewModel.Junctions.GetStatValue(hero, s.Name));
-                <li @key="hero.Name" data-testid="@($"end-hero-{WorldScreen.Slug(hero.Name)}")">
+                <li @key="hero.Name" class="px-frame" data-testid="@($"end-hero-{WorldScreen.Slug(hero.Name)}")">
                     <canvas width="40" height="66" aria-hidden="true" data-figure="@hero.Name" data-cadences="@string.Join('|', CadencesOf(hero))"></canvas>
                     <div>
                         <h3>@ViewModel.Resources.GetHeroName(hero)</h3>
@@ -44,8 +44,8 @@
                 <span>Abilities <b>@Abilities.Count(ViewModel.Resources.UnlockedAbilities.Contains) of @Abilities.Count</b></span>
             </p>
             <div class="buttons">
-                <button type="button" data-testid="end-close" @onclick="OnClose">Keep playing</button>
-                <button type="button" class="quiet" data-testid="end-journal" @onclick="OnJournal">Journal</button>
+                <button type="button" class="px-button main" data-testid="end-close" @onclick="OnClose">Keep playing</button>
+                <button type="button" class="px-button" data-testid="end-journal" @onclick="OnJournal">Journal</button>
             </div>
         </footer>
     </div>
