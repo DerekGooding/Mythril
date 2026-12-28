@@ -1,44 +1,28 @@
-// Draws the map and location scenes of the world prototype. WorldScreen.razor.cs sends a snapshot when a task changes
+// Draws the map and the location scenes of the world. WorldScreen.razor.cs sends a snapshot when a task changes
 // and about once a second, and this module animates in between. world-art.js draws the art, and anything that has none is
 // a placeholder shape here.
 
 import * as art from './world-art.js';
 import * as sound from './sound.js';
 import * as notices from './notices.js';
+import * as camera from './world-camera.js';
+import { along, lastShared, lengthOf, load as loadPlaces, placeOf, route } from './world-map.js';
+import { paintWorld, propsOf } from './world-ground.js';
 import { paintPlainScene } from './world-plain.js';
 
-const TILE = 16;
 const FRAME_MS = 1000 / 30;
 const IDLE_FRAME_MS = 100; // Heroes who only breathe need fewer frames.
 
 const SCENE = { width: 320, height: 180 };
 const PANEL_MIN_WIDTH = 300; // CSS pixels, when the panel is beside the scene.
 
-// The places come from content_graph.json when the screen starts.
-// Each layout's size is the part of the map that must always be visible. The ground continues past it to fill the
-// screen. 'elsewhere' stands in for every location that the prototype doesn't draw. Every location has a stretch of
-// road at height 'road', which meets the others at x = 'trunk', and heroes stand beside it at 'spots'. Heroes who leave
-// one location for another together have equally long ways, so the spots are in the order in which they line up. A spot
-// is at least CLEAR_Y away from every lane, so that nobody walks over a hero who stands there.
-const LANDSCAPE = {
-    width: 320,
-    height: 200,
-    trunk: 152,
-    river: { x: 116, width: 18 },
-    homes: [[27, 108], [80, 110]],
-    well: [-8, 152],
-    places: {},
-    elsewhere: { x: 188, y: 136, road: 166, spots: [[216, 136], [248, 136], [280, 136]] },
-};
-const PORTRAIT = {
-    width: 192,
-    height: 351,
-    trunk: 160,
-    homes: [[31, 190], [87, 191]], // Between the road to the forest and the heroes, and in the way of neither.
-    well: [126, 192],
-    places: {},
-    elsewhere: { x: 122, y: 287, road: 317, spots: [[92, 287], [60, 287], [28, 287]] },
-};
+// How large an art pixel of the map is: two CSS pixels, or more on a large screen, but there is always room for one place
+// with its heroes. Above the panels of a phone the map is a strip of this height.
+const MAP_PIXEL = 2;
+const ONE_PLACE = { width: 180, height: 130 };
+const LARGE_VIEW = { width: 560, height: 300 };
+const STRIP_HEIGHT = 200;
+const AROUND_LAND = 330; // How much of the world is painted past the known land, for the edges of the screen.
 
 const HERO_ON_MAP = 32;
 const HERO_IN_SCENE = 48;
@@ -50,19 +34,16 @@ const AT_BOSS = { fighter: 107, left: 61, right: 252 };
 // Two heroes this far apart, in either direction, don't hide each other's face, name or progress bar.
 const CLEAR_X = 32;
 const CLEAR_Y = 30;
-// Heroes keep to the right, so those who meet pass on two sides of the road: this many art pixels apart.
-const LANE = 14;
-const ROAD = 30; // The width of every road, which leaves room for the feet of both lanes.
-const ROAD_TOP = 4; // From the middle of the heroes in the far lane to the far edge of the road.
 const DEFEAT_SECONDS = 2; // How long before the end of a hunt the monster falls.
 const ART_TIMEOUT_MS = 3000; // How long the screen stays empty before the shapes stand in for art that is still loading.
-const PLACE_TOP = 38; // From the middle of a place on the map to the top of what is drawn there, and to the bottom of it.
-const PLACE_BOTTOM = 18;
 const MUTED = 0.4; // How much colour a place lacks until its story is done, from 0 to 1, unless the manifest says otherwise.
+const DRAG_START = 8; // CSS pixels that a finger or a mouse may move during a tap.
+const FOCUS_AFTER_TOUCH_MS = 700; // A tap moves the focus as well, a little later.
 const FADE_MS = 2500; // How long its colour takes to come back.
 const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the others.
 
-const GRASS = '#45713f'; // The colour of the map until its art is there.
+const BEYOND = '#2e2b42'; // The colour of the map until its art is there, and past what is painted.
+const PLACE_WIDTH = 110; // Of the button over a place, in art pixels.
 
 let root, stage, canvas, ctx, dotnet, resizer, listeners;
 let snapshot = null;
@@ -70,28 +51,35 @@ let receivedAt = 0;
 let view = null;
 const backgroundCanvas = document.createElement('canvas'); // Reused, because phones limit the memory of all canvases together.
 let background = null; // That canvas, or null when it has to be painted again.
+const worldCanvas = document.createElement('canvas'); // The map, with one pixel for each art pixel.
+let world = null; // The area of the map that is painted there, or null when it has to be painted again.
+let known = ''; // The places on it, as one text.
 const mutedCanvas = document.createElement('canvas'); // A copy of the muted background while its colour comes back, and empty otherwise.
 let fadingSince = 0;
-let pinsHeight = 0; // Of the list of pins, where it lies over the map.
+let coveredHeight = 0; // Of what lies over the lower part of the map, in CSS pixels.
 let standing = []; // The landmarks of the map, which a hero can walk behind.
 let isReady = false;
-let map = LANDSCAPE;
+let moving = []; // The things on the map that are animated.
+let allPlaces = []; // Their names.
+let chosen = null; // The hero whom the map follows.
+let hasPanel = false;
 let trips = new Map(); // How far along their way the walking heroes are shown, by name.
-let nameWidths = new Map();
+let nameSizes = new Map(); // Of the names of heroes, by their text, and the heights of those of places.
 let steppedAt = 0;
+let shownAt = 0; // When the camera last moved.
 let lastDrawn = null;
 let timer = 0;
 let frame = 0;
 let drag = null;
+let pan = null; // A finger or mouse that is on the map, and what was in the middle when it began to pull.
+let touchedAt = -Infinity;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function start(element, callback, places) {
     sound.start();
-    for (const [name, place] of Object.entries(places)) {
-        LANDSCAPE.places[name] = place.landscape;
-        PORTRAIT.places[name] = place.portrait;
-    }
+    loadPlaces(places);
+    allPlaces = Object.keys(places);
     root = element;
     stage = root.querySelector('.world-stage');
     canvas = stage.querySelector('canvas');
@@ -107,9 +95,11 @@ export function start(element, callback, places) {
     document.addEventListener('pointerup', endDrag, options);
     document.addEventListener('pointercancel', cancelDrag, options);
     document.addEventListener('keydown', pressKey, options);
+    root.addEventListener('click', chooseHero, { ...options, capture: true });
+    stage.addEventListener('focusin', showFocused, options);
 
     notices.start(stage, () => {
-        nameWidths.clear(); // The font may have changed them.
+        nameSizes.clear(); // The font may have changed them.
         lastDrawn = null; // What is new has no place yet.
         wake();
     });
@@ -120,7 +110,7 @@ export function start(element, callback, places) {
 
     const show = () => {
         isReady = true;
-        background = null;
+        background = world = null;
         lastDrawn = null;
         wake();
     };
@@ -130,16 +120,20 @@ export function start(element, callback, places) {
 
 export function update(next) {
     const isSamePlace = snapshot?.scene === next.scene;
-    const isOutdated = !isSamePlace || snapshot.unlocked.length !== next.unlocked.length || snapshot.isRestored !== next.isRestored;
+    const isOutdated = !isSamePlace || snapshot.isRestored !== next.isRestored;
     const colourReturns = isSamePlace && !snapshot.isRestored && next.isRestored;
     snapshot = next;
     receivedAt = performance.now();
     sound.setPlace({ ...next, isBoss: !!next.scene && workersAt(next).some(fights) });
     if (!isSamePlace) endFade();
     if (colourReturns && background && !reducedMotion.matches) startFade();
-    const height = stage.querySelector('.pins')?.offsetHeight ?? 0;
-    if (isOutdated || height !== pinsHeight) background = null;
-    pinsHeight = height;
+    // On a phone, stories and pins lie over the lower part of the map, from one side to the other.
+    const notes = stage.querySelector('.world-notices');
+    const isWide = [...notes.children].some(note => note.offsetWidth > stage.clientWidth * 0.6);
+    const height = isWide ? notes.offsetHeight : 0;
+    if (isOutdated || height !== coveredHeight) background = null;
+    coveredHeight = height;
+    chosen ??= next.heroes[0].name;
     lastDrawn = null; // Blazor may have added buttons that have no position yet.
     wake();
 }
@@ -151,8 +145,11 @@ export function stop() {
     resizer?.disconnect();
     stopDrawing();
     finishDrag();
+    pan = null;
     endFade();
-    snapshot = background = null;
+    snapshot = background = world = chosen = null;
+    camera.follow();
+    camera.jump();
 }
 
 // --- Frames ---
@@ -164,19 +161,23 @@ function resize() {
         (root.clientWidth - PANEL_MIN_WIDTH) * devicePixelRatio / SCENE.width,
         stage.clientHeight * devicePixelRatio / SCENE.height)));
     root.style.setProperty('--scene-height', `${SCENE.height * scaleBelow / devicePixelRatio}px`);
-    root.style.setProperty('--map-height', `${LANDSCAPE.height * scaleBelow / devicePixelRatio}px`);
+    root.style.setProperty('--map-height', `${STRIP_HEIGHT * scaleBelow / devicePixelRatio}px`);
     root.style.setProperty('--scene-width', `${SCENE.width * scaleBeside / devicePixelRatio}px`);
 
     // Work in whole device pixels, so that every art pixel covers the same number of them.
     canvas.width = Math.max(1, Math.round(stage.clientWidth * devicePixelRatio));
     canvas.height = Math.max(1, Math.round(stage.clientHeight * devicePixelRatio));
     if (!isReady) {
-        ctx.fillStyle = GRASS;
+        ctx.fillStyle = BEYOND;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
-    map = stage.clientHeight > stage.clientWidth ? PORTRAIT : LANDSCAPE;
-    trips.clear();
-    nameWidths.clear();
+    // What is left of the map beside or above a panel shows the chosen hero.
+    if (root.classList.contains('world-with-panel') !== hasPanel) {
+        hasPanel = !hasPanel;
+        if (hasPanel) camera.follow();
+    }
+    camera.jump();
+    nameSizes.clear();
     endFade();
     background = null;
     // The new size emptied the canvas, and the browser is about to show it.
@@ -211,6 +212,7 @@ function tick() {
 /** Draws if anything looks different, and returns after how many milliseconds it may look different again, or 0. */
 function draw() {
     if (!background) buildBackground();
+    if (!snapshot.scene) buildWorld();
 
     const seconds = reducedMotion.matches ? 0 : (performance.now() - receivedAt) / 1000;
     const heroes = snapshot.scene ? sceneHeroes(seconds) : mapHeroes(seconds);
@@ -220,11 +222,14 @@ function draw() {
     }
     const colour = fadingSince ? (performance.now() - fadingSince) / FADE_MS : 1;
     if (colour >= 1 || reducedMotion.matches) endFade();
-    const key = heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|') + (fadingSince ? colour : '');
+    const isPanning = !snapshot.scene && moveCamera(heroes);
+    const things = snapshot.scene ? [] : moving.map(thing => ({ ...thing, step: art.stepAt(thing.clip, reducedMotion.matches ? 0 : performance.now() / 1000 + thing.x) }));
+    const key = `${view.x},${view.y},${things.map(t => t.step)}|` + heroes.map(h => `${h.x},${h.y},${h.turned},${h.bar},${h.clip?.name},${h.step},${h.other?.clip.name},${h.other?.step}`).join('|') + (fadingSince ? colour : '');
     if (key !== lastDrawn) {
         lastDrawn = key;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(background, 0, 0);
+        if (snapshot.scene) ctx.drawImage(background, 0, 0);
+        else drawWorld();
         if (fadingSince) {
             ctx.globalAlpha = 1 - colour;
             ctx.drawImage(mutedCanvas, 0, 0);
@@ -233,16 +238,17 @@ function draw() {
         applyView(ctx);
         ctx.imageSmoothingEnabled = false;
         // What stands nearest to the viewer goes on top.
-        const things = [
+        const shapes = [
+            ...things.map(({ clip, step, x, y }) => ({ ground: y, paint: () => art.drawStep(ctx, clip, step, x, y) })),
             ...heroes.map(hero => ({ ground: hero.y + feet(), paint: () => drawHero(hero) })),
             ...heroes.filter(hero => hero.isFighter).map(hero => ({ ground: hero.y + feet() - 1, paint: () => drawOther(hero) })),
-            ...standing.map(([name, x, y]) => ({ ground: y, paint: () => art.drawProp(ctx, name, x, y) })),
+            ...(snapshot.scene ? [] : standing).map(({ name, x, y }) => ({ ground: y, paint: () => art.drawProp(ctx, name, x, y) })),
         ];
-        for (const thing of things.sort((a, b) => a.ground - b.ground)) thing.paint();
+        for (const shape of shapes.sort((a, b) => a.ground - b.ground)) shape.paint();
         for (const hero of heroes) drawBar(hero);
         placeButtons(heroes);
     }
-    return fadingSince || heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
+    return fadingSince || isPanning || heroes.some(h => h.moving) ? FRAME_MS : heroes.some(h => h.clip) ? IDLE_FRAME_MS : 0;
 }
 
 function elapsed(task, seconds) {
@@ -294,11 +300,11 @@ function mapHeroes(seconds) {
     return snapshot.heroes.map((hero, index) => {
         const { task } = hero;
         const trip = trips.get(hero.name);
-        const [x, y] = trip ? trip.at : placeOf(hero.location).spots[index];
+        const [x, ground] = trip ? trip.at : placeOf(hero.location).spots[index];
         // The progress bar of a hero who stands still can wait for the next snapshot.
         // The task can be over before a hero has caught up with it.
         const moving = !!trip && (trip.walked < trip.goal || (!!task && isRunning(task, seconds)));
-        return { ...hero, x: Math.round(x), y: Math.round(y), bar: barOf(task, seconds), moving, facing: moving ? facingOf(trip) : null };
+        return { ...hero, x: Math.round(x), y: Math.round(ground) - FEET_ON_MAP, bar: barOf(task, seconds), moving, facing: moving ? facingOf(trip) : null };
     });
 }
 
@@ -330,7 +336,7 @@ function walk(seconds) {
             const id = task.id.replace(/-(True|False)$/, ''); // The rest of the id says whether it is finished.
             if (trip?.id !== id) {
                 const points = route(task.from, task.to, index);
-                trip = { id, from: placeOf(task.from), to: placeOf(task.to), place: task.to, points, length: lengthOf(points), walked: 0 };
+                trip = { id, place: task.to, points, length: lengthOf(points), walked: 0 };
                 started.push(trip);
             }
             trip.goal = trip.length * Math.max(0, elapsed(task, seconds)) / Math.max(1, task.duration);
@@ -344,14 +350,16 @@ function walk(seconds) {
         trips.set(hero.name, trip);
     });
 
-    // Whoever is on the road goes before those who still have to step onto it, and then the first in line goes first.
-    // How far a hero still has to go to the last corner that they share with another one.
-    const left = (trip, other) => lengthOf(trip.points.slice(0, trip.to === other.to ? 4 : 3)) - (trip.walked || trip.goal);
-    const inOrder = [...trips.values()].sort((a, b) =>
-        (b.walked > 0) - (a.walked > 0)
-        || left(a, b) - left(b, a));
+    // Whoever is on the road goes before those who still have to step onto it, and then the first in line goes first:
+    // the one who is nearer to where their ways part. Heroes with no way in common don't wait for each other.
+    const progress = trip => trip.walked || trip.goal;
+    const shared = (a, b) => a === b ? null : lastShared(a.points, b.points);
+    const inOrder = [...trips.values()].sort((a, b) => {
+        const last = shared(a, b);
+        return (b.walked > 0) - (a.walked > 0) || (last ? last[0] - progress(a) - (last[1] - progress(b)) : 0);
+    });
     inOrder.forEach((trip, i) => {
-        const others = inOrder.slice(0, i).filter(o => o.from === trip.from || o.to === trip.to);
+        const others = inOrder.slice(0, i).filter(o => shared(o, trip));
         const isClear = ([x, y]) => others.every(o => Math.abs(o.at[0] - x) >= CLEAR_X || Math.abs(o.at[1] - y) >= CLEAR_Y);
         if (started.includes(trip) && trip.goal > trip.speed) {
             // The page was opened in the middle of this journey.
@@ -402,63 +410,127 @@ function sceneHeroes(seconds) {
     });
 }
 
-const placeOf = name => map.places[name] ?? map.elsewhere;
+// --- The camera ---
 
-function route(from, to, index) {
-    const [start, end] = [placeOf(from), placeOf(to)];
-    const [startX, startY] = start.spots[index], [endX, endY] = end.spots[index];
-    if (start === end) return [[startX, startY], [endX, endY]];
-    // Up on the right half of the road and down on the left, and to the left on the far half and to the right on the near one.
-    const x = map.trunk - Math.sign(end.road - start.road) * LANE / 2;
-    const leaveY = start.road + (map.trunk > startX ? LANE : 0), arriveY = end.road + (endX > map.trunk ? LANE : 0);
-    return [[startX, startY], [startX, leaveY], [x, leaveY], [x, arriveY], [endX, arriveY], [endX, endY]];
+/** The names of the places on the map. A save can have a hero in one that isn't open. */
+function knownPlaces() {
+    const names = new Set([...snapshot.unlocked, ...snapshot.heroes.flatMap(h => [h.location, h.task?.from, h.task?.to])]);
+    return allPlaces.filter(name => names.has(name));
 }
 
-const distance = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+function buildWorld() {
+    const names = knownPlaces();
+    if (world && known === names.join()) return;
+    known = names.join();
+    const { left, top, right, bottom } = camera.setLand(names);
+    world = { left: Math.floor(left) - AROUND_LAND, top: Math.floor(top) - AROUND_LAND };
+    world.width = Math.ceil(right) + AROUND_LAND - world.left;
+    world.height = Math.ceil(bottom) + AROUND_LAND - world.top;
+    paintWorld(worldCanvas, world, names);
+    const props = propsOf(names);
+    standing = props.filter(p => art.hasProp(p.name));
+    moving = props.filter(p => !art.hasProp(p.name)).map(p => ({ ...p, clip: art.clip(p.name, 'idle') })).filter(p => p.clip);
+    lastDrawn = null;
+}
 
-const lengthOf = points => points.slice(1).reduce((sum, p, i) => sum + distance(points[i], p), 0);
+/** Moves the view towards what it follows, in whole pixels of the screen, and returns whether it has further to go. */
+function moveCamera(heroes) {
+    const now = performance.now();
+    const seconds = Math.min(0.1, (now - shownAt) / 1000);
+    shownAt = now;
+    const isPanning = camera.move(heroes.find(h => h.name === chosen) ?? heroes[0], reducedMotion.matches ? Infinity : seconds);
+    const { x, y } = camera.middle();
+    view.x = Math.round(canvas.width / 2 - x * view.scale);
+    view.y = Math.round((canvas.height - view.covered) / 2 - y * view.scale);
+    return isPanning;
+}
 
-function along(points, walked) {
-    for (let i = 1; i < points.length; i++) {
-        const [a, b] = [points[i - 1], points[i]];
-        const length = distance(a, b);
-        if (walked <= length && length > 0) return [a[0] + (b[0] - a[0]) * walked / length, a[1] + (b[1] - a[1]) * walked / length];
-        walked -= length;
-    }
-    return points.at(-1);
+function drawWorld() {
+    rect(ctx, BEYOND, 0, 0, canvas.width, canvas.height);
+    applyView(ctx);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(worldCanvas, world.left, world.top);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+function chooseHero(event) {
+    const name = event.target.closest('[data-world-hero]')?.dataset.worldHero;
+    if (name) lookAtHero(name);
+}
+
+function lookAtHero(name) {
+    chosen = name;
+    camera.follow();
+    wake();
+}
+
+/** Brings what the keyboard or a screen reader reaches into view. */
+function showFocused({ target }) {
+    if (snapshot.scene || performance.now() - touchedAt < FOCUS_AFTER_TOUCH_MS) return;
+    const { worldPlace, worldHero } = target.dataset;
+    if (worldHero) lookAtHero(worldHero);
+    if (!worldPlace) return;
+    camera.lookAt(...placeOf(worldPlace).at);
+    wake();
+}
+
+// Dragging the map. A drag can start on a place or a hero, which a finger can hardly avoid.
+
+function beginPan(event) {
+    if (pan || snapshot?.scene || event.button !== 0 || !event.target.closest('.world-stage > canvas, .world-stage > .world-hotspot')) return;
+    pan = { id: event.pointerId, x: event.clientX, y: event.clientY, from: null };
+}
+
+function movePan(event) {
+    if (event.pointerId !== pan?.id || !view) return;
+    const [right, down] = [event.clientX - pan.x, event.clientY - pan.y];
+    if (!pan.from && Math.hypot(right, down) < DRAG_START) return;
+    pan.from ??= camera.middle();
+    camera.drag(pan.from, right * devicePixelRatio / view.scale, down * devicePixelRatio / view.scale);
+    wake();
+}
+
+function endPan(event) {
+    if (event.pointerId !== pan?.id) return;
+    if (pan.from && event.type === 'pointerup') swallowClick();
+    pan = null;
 }
 
 // --- Drawing ---
 
 function buildBackground() {
-    const size = snapshot.scene ? SCENE : map;
-    const scale = Math.max(1, Math.floor(Math.min(canvas.width / size.width, canvas.height / size.height)));
-    const spare = canvas.height - size.height * scale;
-    view = {
-        scale,
-        x: Math.floor((canvas.width - size.width * scale) / 2),
-        // The room that is left over in a scene is mostly sky. The map moves out from under the pins as far as there is room.
-        y: Math.floor(snapshot.scene ? spare * 0.7 : Math.max(Math.min(0, spare / 2), (spare - pinsHeight * devicePixelRatio) / 2)),
-    };
+    view = snapshot.scene ? viewOfScene() : viewOfMap();
+    const { scale } = view;
 
     stage.style.setProperty('--art-pixel', `${scale / devicePixelRatio}px`);
     // Long texts are smaller where an art pixel is large, but never smaller than one CSS pixel for each pixel of a letter.
     stage.style.setProperty('--text-pixel', `${Math.min(scale, Math.max(Math.ceil(devicePixelRatio), Math.round(scale / 2))) / devicePixelRatio}px`);
 
-    nameWidths.clear();
+    nameSizes.clear();
 
+    lastDrawn = null;
     background = backgroundCanvas;
+    if (!snapshot.scene) return;
     background.width = canvas.width;
     background.height = canvas.height;
     const g = background.getContext('2d', { alpha: false });
-    standing = [];
-    if (snapshot.scene) {
-        paintScene(g);
-        if (!snapshot.isRestored) mute(g, art.mutedOf(snapshot.scene) ?? MUTED);
-    } else {
-        paintMap(g);
-    }
-    lastDrawn = null;
+    paintScene(g);
+    if (!snapshot.isRestored) mute(g, art.mutedOf(snapshot.scene) ?? MUTED);
+}
+
+function viewOfScene() {
+    const scale = Math.max(1, Math.floor(Math.min(canvas.width / SCENE.width, canvas.height / SCENE.height)));
+    // The room that is left over is mostly sky.
+    return { scale, x: Math.floor((canvas.width - SCENE.width * scale) / 2), y: Math.floor((canvas.height - SCENE.height * scale) * 0.7) };
+}
+
+/** The camera decides where the view of the map is. */
+function viewOfMap() {
+    const fits = ({ width, height }) => Math.floor(Math.min(canvas.width / width, canvas.height / height));
+    const scale = Math.max(1, Math.min(Math.max(Math.round(MAP_PIXEL * devicePixelRatio), fits(LARGE_VIEW)), fits(ONE_PLACE)));
+    const covered = Math.min(coveredHeight * devicePixelRatio, canvas.height / 2);
+    camera.setSize(canvas.width / scale, (canvas.height - covered) / scale);
+    return { scale, covered, x: 0, y: 0 };
 }
 
 /** Keeps the muted background, over which the one that replaces it appears. */
@@ -492,98 +564,9 @@ function rect(g, color, x, y, width, height) {
     g.fillRect(x, y, width, height);
 }
 
-const allPlaces = () => [...Object.values(map.places), map.elsewhere];
-
-function roadsOf(map) {
-    const roads = allPlaces().map(({ road, spots }) => {
-        const ends = [map.trunk, ...spots.map(s => s[0])];
-        const start = Math.min(...ends) - ROAD / 2;
-        return [start, road + ROAD_TOP, Math.max(...ends) + ROAD / 2 - start, ROAD];
-    });
-    const heights = allPlaces().map(p => p.road);
-    roads.push([map.trunk - ROAD / 2, Math.min(...heights) + ROAD_TOP, ROAD, Math.max(...heights) - Math.min(...heights) + ROAD]);
-    return roads;
-}
-
-/** The ground between the roads and what they lead to. Heroes stand on it, and the road to elsewhere leaves the map. */
-function yardsOf(map) {
-    const yardOf = ({ road, spots }) => {
-        const xs = spots.map(s => s[0]), top = spots[0][1] + FEET_ON_MAP - 9;
-        return [Math.min(...xs) - 9, top, Math.max(...xs) - Math.min(...xs) + 18, road + ROAD_TOP + 1 - top];
-    };
-    const yards = allPlaces().map(yardOf);
-    const { 'Village': village, 'Greenwood Forest': forest } = map.places;
-    if (village) {
-        const [, top] = yardOf(village);
-        for (const [x, y] of map.homes) if (y - 3 < top) yards.push([x - 5, y - 3, 11, top + 5 - y]);
-    }
-    if (forest) yards.push([forest.x - 9, forest.y + 2, 18, yardOf(forest)[1] - forest.y]);
-    const { road, spots } = map.elsewhere;
-    yards.push([spots[0][0] > map.trunk ? map.trunk : map.trunk - 1000, road + ROAD_TOP, 1000, ROAD]);
-    return yards;
-}
-
-/** The props that show where a location is. */
-function landmarks() {
-    const forest = map.places['Greenwood Forest'];
-    const trees = snapshot.unlocked.includes('Greenwood Forest') ? '' : '_locked';
-    return [
-        ['house_red', ...map.homes[0]],
-        ['house_blue', ...map.homes[1]],
-        ['well', ...map.well],
-        ['grove' + trees, forest.x - 34, forest.y + 8],
-        ['grove' + trees, forest.x + 34, forest.y + 8],
-        ['tree_a' + trees, forest.x + 27, forest.y + 17],
-        ['sign', map.elsewhere.x, map.elsewhere.y + 18],
-    ];
-}
-
-const placesToKeepClear = () => [
-    ...allPlaces().flatMap(({ x, y, spots }) => [
-        [x - 70, y - 48, 140, 72],
-        ...spots.map(([spotX, spotY]) => [spotX - 18, spotY - 34, 36, 60]),
-    ]),
-    ...map.homes.map(([x, y]) => [x - 30, y - 56, 60, 58]),
-];
-
-function paintMap(g) {
-    const roads = roadsOf(map);
-    const props = landmarks();
-    if (art.paintMap(g, view, { roads: [...roads, ...yardsOf(map)], river: map.river, landmarks: props, keepClear: placesToKeepClear() })) {
-        standing = props.filter(([name]) => art.hasProp(name));
-        return;
-    }
-
-    applyView(g);
-    const left = -Math.ceil(view.x / view.scale / TILE), top = -Math.ceil(view.y / view.scale / TILE);
-    const right = Math.ceil((canvas.width - view.x) / view.scale / TILE);
-    const bottom = Math.ceil((canvas.height - view.y) / view.scale / TILE);
-    for (let y = top; y < bottom; y++) {
-        for (let x = left; x < right; x++) {
-            rect(g, (x + y) & 1 ? '#4f8f4a' : '#55984f', x * TILE, y * TILE, TILE, TILE);
-        }
-    }
-
-    for (const [x, y, width, height] of roads) rect(g, '#8a6f48', x - 1, y - 1, width + 2, height + 2);
-    for (const road of roads) rect(g, '#b99b6b', ...road);
-
-    const village = map.places['Village'], forest = map.places['Greenwood Forest'], sign = map.elsewhere;
-    for (const [dx, dy] of [[-30, 0], [-8, -10], [14, 0]]) {
-        rect(g, '#c98f5a', village.x + dx, village.y + dy, 18, 14);
-        rect(g, '#9c3f35', village.x + dx - 2, village.y + dy - 8, 22, 8);
-    }
-    const unlocked = snapshot.unlocked.includes('Greenwood Forest');
-    for (const [dx, dy] of [[-34, -6], [-20, 4], [-6, -8], [8, 4], [22, -6]]) {
-        rect(g, '#6b4a2f', forest.x + dx + 5, forest.y + dy + 10, 4, 8);
-        rect(g, unlocked ? '#1f5c36' : '#4a5650', forest.x + dx, forest.y + dy - 8, 14, 18);
-    }
-    rect(g, '#6b4a2f', sign.x - 2, sign.y, 4, 18);
-    rect(g, '#d8c08c', sign.x - 12, sign.y - 6, 24, 10);
-}
-
 function paintScene(g) {
     if (art.paintScene(g, snapshot.scene, view, SCENE.width / 2, SCENE_HERO_Y + FEET_IN_SCENE)) return;
-    if (!map.places[snapshot.scene]) {
+    if (!['Village', 'Greenwood Forest'].includes(snapshot.scene)) {
         paintPlainScene(g, snapshot.scene, snapshot.region, view);
         return;
     }
@@ -662,9 +645,7 @@ function placeButtons(heroes) {
         if (hero) placeName(button, hero, names);
     }
     for (const button of stage.querySelectorAll('[data-world-place]')) {
-        const spot = map.places[button.dataset.worldPlace];
-        if (spot) coverPlace(button, spot, button.dataset.worldPlace === 'Village' ? Math.max(...map.homes.map(home => home[1])) + 2 - spot.y : PLACE_BOTTOM);
-        else place(button, map.elsewhere);
+        coverPlace(button, placeOf(button.dataset.worldPlace));
     }
     const ratio = view.scale / devicePixelRatio;
     const toScreen = (left, top, width, height) => ({ left: view.x / devicePixelRatio + left * ratio, top: view.y / devicePixelRatio + top * ratio, width: width * ratio, height: height * ratio });
@@ -674,14 +655,16 @@ function placeButtons(heroes) {
 }
 
 /**
- * Puts the button of a place over what is drawn there, with its name just above that. It ends where the heroes stand,
- * whose own buttons would cover it.
+ * Puts the button of a place over what is drawn there, with its name at the top. It ends where the heroes stand, whose
+ * own buttons would cover it.
  */
-function coverPlace(button, { x, y, spots }, bottom) {
+function coverPlace(button, { label: [x, y], spots }) {
+    const name = button.firstElementChild;
+    if (!nameSizes.has(name)) nameSizes.set(name, name.offsetHeight);
     const toScreen = value => (view.y + value * view.scale) / devicePixelRatio;
-    const top = Math.max(2, toScreen(y + bottom - PLACE_BOTTOM - PLACE_TOP) - button.firstElementChild.offsetHeight);
-    const height = toScreen(Math.min(y + bottom, spots[0][1] - HERO_ON_MAP / 2)) - top;
-    button.style.height = `${height}px`;
+    const top = toScreen(y) - nameSizes.get(name);
+    button.style.width = `${PLACE_WIDTH * view.scale / devicePixelRatio}px`;
+    button.style.height = `${toScreen(spots[0][1] - FEET_ON_MAP - HERO_ON_MAP / 2) - top}px`;
     button.style.visibility = 'visible';
     button.style.transform = `translate(${(view.x + x * view.scale) / devicePixelRatio}px, ${top}px) translate(-50%, 0)`;
 }
@@ -701,8 +684,8 @@ function placeName(button, hero, names) {
     button.style.setProperty('--name-height', `${height}px`);
     const label = button.querySelector('.world-name');
     const text = label.textContent; // The player can change it.
-    if (!nameWidths.has(text)) nameWidths.set(text, label.offsetWidth);
-    const width = nameWidths.get(text), line = label.offsetHeight;
+    if (!nameSizes.has(text)) nameSizes.set(text, [label.offsetWidth, label.offsetHeight]);
+    const [width, line] = nameSizes.get(text);
     const centre = (view.x + hero.x * view.scale) / devicePixelRatio;
     const left = Math.max(2, Math.min(stage.clientWidth - width - 2, centre - width / 2));
     let lift = 0;
@@ -725,6 +708,8 @@ function pressKey(event) {
 // --- Dragging a quest, cadence, recipe or magic onto a hero or a stat, by mouse, pen or touch ---
 
 function beginDrag(event) {
+    touchedAt = performance.now();
+    beginPan(event);
     const card = event.target.closest('[data-world-pick]');
     if (!card || event.button !== 0 || drag) return;
     if (event.pointerType === 'touch' && !event.target.closest('[data-world-grip]')) return;
@@ -732,9 +717,10 @@ function beginDrag(event) {
 }
 
 function moveDrag(event) {
+    movePan(event);
     if (!drag || event.pointerId !== drag.id) return;
     if (!drag.label) {
-        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_START) return;
         drag.label = document.createElement('div');
         drag.label.textContent = drag.key.split(':').slice(2).join(':');
         drag.label.style.cssText = 'position:fixed;left:0;top:0;z-index:3000;pointer-events:none;padding:4px 8px;border-radius:6px;background:#ffd166;color:#222';
@@ -746,18 +732,26 @@ function moveDrag(event) {
 }
 
 function endDrag(event) {
+    touchedAt = performance.now();
+    endPan(event);
     if (!drag || event.pointerId !== drag.id) return;
     const { key, label, target } = drag;
     finishDrag();
     if (!label) return; // It never moved, so it is a tap and the click handles it.
-    const swallow = e => { e.preventDefault(); e.stopPropagation(); };
-    document.addEventListener('click', swallow, { capture: true, once: true });
-    setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 0);
+    swallowClick();
     if (target) dotnet.invokeMethodAsync('Drop', key, target.dataset.worldHero ?? null, target.dataset.worldStat ?? null);
     else dotnet.invokeMethodAsync('PickUp', null);
 }
 
+/** The end of a drag is no tap on what lies below. */
+function swallowClick() {
+    const swallow = e => { e.preventDefault(); e.stopPropagation(); };
+    document.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 0);
+}
+
 function cancelDrag(event) {
+    endPan(event);
     if (!drag || event.pointerId !== drag.id) return;
     if (drag.label) dotnet.invokeMethodAsync('PickUp', null);
     finishDrag();

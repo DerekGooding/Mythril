@@ -80,10 +80,10 @@ public class SaveTests : WorldTestBase
         page.Dialog += async (_, dialog) => await dialog.AcceptAsync();
         await PressAsync(page.GetByTestId("world-open-menu"), phone);
         await PressAsync(page.GetByTestId("reset-game"), phone);
-        await Assertions.Expect(page.GetByTestId("world-location-greenwood-forest")).ToBeDisabledAsync();
+        await Assertions.Expect(page.GetByTestId("world-location-greenwood-forest")).ToHaveCountAsync(0);
 
         await ReloadAsync(page);
-        await Assertions.Expect(page.GetByTestId("world-location-greenwood-forest")).ToBeDisabledAsync();
+        await Assertions.Expect(page.GetByTestId("world-location-greenwood-forest")).ToHaveCountAsync(0);
         await AssertHealthyAsync(page);
     }
 
@@ -158,7 +158,7 @@ public class SaveTests : WorldTestBase
                 dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
             }
             """);
-        await Assertions.Expect(page.GetByTestId("world-location-greenwood-forest")).ToBeDisabledAsync(new() { Timeout = 30_000 });
+        await Assertions.Expect(page.GetByTestId("world-location-greenwood-forest")).ToHaveCountAsync(0, new() { Timeout = 30_000 });
         await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToBeVisibleAsync();
         await AssertHealthyAsync(page);
     }

@@ -4671,44 +4671,51 @@
     "data": {
       "region_type": "Plains",
       "map": {
-        "landscape": {
-          "x": 56,
-          "y": 92,
-          "road": 166,
-          "spots": [
-            [
-              24,
-              136
-            ],
-            [
-              56,
-              136
-            ],
-            [
-              88,
-              136
-            ]
+        "at": [
+          330,
+          500
+        ],
+        "label": [
+          330,
+          444
+        ],
+        "spots": [
+          [
+            296,
+            520
+          ],
+          [
+            330,
+            520
+          ],
+          [
+            364,
+            520
           ]
-        },
-        "portrait": {
-          "x": 60,
-          "y": 154,
-          "road": 243,
-          "spots": [
-            [
-              28,
-              213
-            ],
-            [
-              60,
-              213
-            ],
-            [
-              92,
-              213
-            ]
+        ],
+        "road": [
+          [
+            330,
+            557
           ]
-        }
+        ],
+        "props": [
+          {
+            "name": "house_red",
+            "x": -30,
+            "y": -2
+          },
+          {
+            "name": "house_blue",
+            "x": 28,
+            "y": 0
+          },
+          {
+            "name": "well",
+            "x": -76,
+            "y": 10
+          }
+        ]
       }
     },
     "in_edges": {},
@@ -4774,44 +4781,59 @@
     "data": {
       "region_type": "Forest",
       "map": {
-        "landscape": {
-          "x": 248,
-          "y": 34,
-          "road": 100,
-          "spots": [
-            [
-              216,
-              70
-            ],
-            [
-              248,
-              70
-            ],
-            [
-              280,
-              70
-            ]
+        "at": [
+          152,
+          470
+        ],
+        "label": [
+          152,
+          431
+        ],
+        "spots": [
+          [
+            118,
+            490
+          ],
+          [
+            152,
+            490
+          ],
+          [
+            186,
+            490
           ]
-        },
-        "portrait": {
-          "x": 72,
-          "y": 42,
-          "road": 106,
-          "spots": [
-            [
-              104,
-              76
-            ],
-            [
-              72,
-              76
-            ],
-            [
-              40,
-              76
-            ]
+        ],
+        "road": [
+          [
+            330,
+            557
+          ],
+          [
+            152,
+            557
+          ],
+          [
+            152,
+            527
           ]
-        }
+        ],
+        "props": [
+          {
+            "name": "grove",
+            "x": -28,
+            "y": -6
+          },
+          {
+            "name": "grove",
+            "x": 34,
+            "y": -8
+          },
+          {
+            "name": "tree_a",
+            "x": 2,
+            "y": 2
+          }
+        ]
       }
     },
     "in_edges": {
@@ -4859,7 +4881,72 @@
     "type": "Location",
     "name": "Sacred Grove",
     "data": {
-      "region_type": "Forest"
+      "region_type": "Forest",
+      "map": {
+        "at": [
+          68,
+          372
+        ],
+        "label": [
+          68,
+          326
+        ],
+        "spots": [
+          [
+            34,
+            392
+          ],
+          [
+            68,
+            392
+          ],
+          [
+            102,
+            392
+          ]
+        ],
+        "road": [
+          [
+            152,
+            527
+          ],
+          [
+            68,
+            527
+          ],
+          [
+            68,
+            429
+          ]
+        ],
+        "props": [
+          {
+            "name": "tree_a",
+            "x": -44,
+            "y": -6
+          },
+          {
+            "name": "tree_a",
+            "x": 44,
+            "y": -6
+          },
+          {
+            "name": "root",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "berry_bush",
+            "x": -34,
+            "y": 4
+          },
+          {
+            "name": "herbs",
+            "x": 32,
+            "y": 4
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -4900,7 +4987,66 @@
     "type": "Location",
     "name": "Sun-drenched Plains",
     "data": {
-      "region_type": "Plains"
+      "region_type": "Plains",
+      "map": {
+        "at": [
+          480,
+          552
+        ],
+        "label": [
+          480,
+          508
+        ],
+        "spots": [
+          [
+            446,
+            572
+          ],
+          [
+            480,
+            572
+          ],
+          [
+            514,
+            572
+          ]
+        ],
+        "road": [
+          [
+            330,
+            557
+          ],
+          [
+            404,
+            557
+          ],
+          [
+            404,
+            609
+          ],
+          [
+            480,
+            609
+          ]
+        ],
+        "props": [
+          {
+            "name": "caravan",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "cairn",
+            "x": 42,
+            "y": 2
+          },
+          {
+            "name": "riverbed",
+            "x": -44,
+            "y": 4
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -4947,7 +5093,73 @@
     "type": "Location",
     "name": "Forgotten Mines",
     "data": {
-      "region_type": "Mine"
+      "region_type": "Mine",
+      "map": {
+        "at": [
+          488,
+          424
+        ],
+        "label": [
+          488,
+          374
+        ],
+        "spots": [
+          [
+            454,
+            444
+          ],
+          [
+            488,
+            444
+          ],
+          [
+            522,
+            444
+          ]
+        ],
+        "road": [
+          [
+            330,
+            557
+          ],
+          [
+            404,
+            557
+          ],
+          [
+            404,
+            481
+          ],
+          [
+            488,
+            481
+          ]
+        ],
+        "props": [
+          {
+            "name": "peak",
+            "x": 0,
+            "y": -6,
+            "width": 92,
+            "height": 60
+          },
+          {
+            "name": "mine",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "lamps",
+            "x": -40,
+            "y": 2
+          },
+          {
+            "name": "ore",
+            "x": 42,
+            "y": 2
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5014,7 +5226,80 @@
     "type": "Location",
     "name": "Crystal Peaks",
     "data": {
-      "region_type": "Mine"
+      "region_type": "Mine",
+      "map": {
+        "at": [
+          494,
+          292
+        ],
+        "label": [
+          494,
+          222
+        ],
+        "spots": [
+          [
+            460,
+            312
+          ],
+          [
+            494,
+            312
+          ],
+          [
+            528,
+            312
+          ]
+        ],
+        "road": [
+          [
+            488,
+            481
+          ],
+          [
+            568,
+            481
+          ],
+          [
+            568,
+            349
+          ],
+          [
+            494,
+            349
+          ]
+        ],
+        "props": [
+          {
+            "name": "snowpeak",
+            "x": -26,
+            "y": -8,
+            "width": 80,
+            "height": 66
+          },
+          {
+            "name": "snowpeak",
+            "x": 30,
+            "y": -6,
+            "width": 66,
+            "height": 50
+          },
+          {
+            "name": "crystals",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "name": "geode",
+            "x": -34,
+            "y": 4
+          },
+          {
+            "name": "crystals",
+            "x": 30,
+            "y": 4
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5065,7 +5350,73 @@
     "type": "Location",
     "name": "Tidal Caverns",
     "data": {
-      "region_type": "Water"
+      "region_type": "Water",
+      "map": {
+        "at": [
+          634,
+          630
+        ],
+        "label": [
+          634,
+          584
+        ],
+        "spots": [
+          [
+            600,
+            648
+          ],
+          [
+            634,
+            648
+          ],
+          [
+            668,
+            648
+          ]
+        ],
+        "road": [
+          [
+            480,
+            609
+          ],
+          [
+            556,
+            609
+          ],
+          [
+            556,
+            685
+          ],
+          [
+            634,
+            685
+          ]
+        ],
+        "props": [
+          {
+            "name": "peak",
+            "x": 8,
+            "y": -6,
+            "width": 96,
+            "height": 46
+          },
+          {
+            "name": "cave",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "stair",
+            "x": 40,
+            "y": 4
+          },
+          {
+            "name": "coral",
+            "x": -40,
+            "y": 4
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5104,7 +5455,71 @@
     "type": "Location",
     "name": "Hidden Oasis",
     "data": {
-      "region_type": "Water"
+      "region_type": "Water",
+      "map": {
+        "at": [
+          652,
+          502
+        ],
+        "label": [
+          652,
+          458
+        ],
+        "spots": [
+          [
+            618,
+            522
+          ],
+          [
+            652,
+            522
+          ],
+          [
+            686,
+            522
+          ]
+        ],
+        "road": [
+          [
+            480,
+            609
+          ],
+          [
+            556,
+            609
+          ],
+          [
+            556,
+            559
+          ],
+          [
+            652,
+            559
+          ]
+        ],
+        "props": [
+          {
+            "name": "pool",
+            "x": 0,
+            "y": 6
+          },
+          {
+            "name": "palm",
+            "x": -36,
+            "y": 0
+          },
+          {
+            "name": "palm",
+            "x": 34,
+            "y": 2
+          },
+          {
+            "name": "spring",
+            "x": 0,
+            "y": 2
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5133,7 +5548,72 @@
     "type": "Location",
     "name": "Ancient Library",
     "data": {
-      "region_type": "Library"
+      "region_type": "Library",
+      "map": {
+        "at": [
+          156,
+          292
+        ],
+        "label": [
+          156,
+          240
+        ],
+        "spots": [
+          [
+            122,
+            312
+          ],
+          [
+            156,
+            312
+          ],
+          [
+            190,
+            312
+          ]
+        ],
+        "road": [
+          [
+            318,
+            407
+          ],
+          [
+            156,
+            407
+          ],
+          [
+            156,
+            349
+          ]
+        ],
+        "props": [
+          {
+            "name": "shelf",
+            "x": -34,
+            "y": -2
+          },
+          {
+            "name": "index",
+            "x": 0,
+            "y": -4
+          },
+          {
+            "name": "shelf",
+            "x": 34,
+            "y": -2
+          },
+          {
+            "name": "books",
+            "x": 62,
+            "y": 4
+          },
+          {
+            "name": "lectern",
+            "x": -60,
+            "y": 4
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5182,7 +5662,66 @@
     "type": "Location",
     "name": "Ancient Ruins",
     "data": {
-      "region_type": "Library"
+      "region_type": "Library",
+      "map": {
+        "at": [
+          318,
+          350
+        ],
+        "label": [
+          318,
+          304
+        ],
+        "spots": [
+          [
+            284,
+            370
+          ],
+          [
+            318,
+            370
+          ],
+          [
+            352,
+            370
+          ]
+        ],
+        "road": [
+          [
+            330,
+            557
+          ],
+          [
+            404,
+            557
+          ],
+          [
+            404,
+            407
+          ],
+          [
+            318,
+            407
+          ]
+        ],
+        "props": [
+          {
+            "name": "mural",
+            "x": -40,
+            "y": -4
+          },
+          {
+            "name": "stele",
+            "x": 38,
+            "y": -2
+          },
+          {
+            "name": "hearth",
+            "x": 0,
+            "y": 2
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5229,7 +5768,70 @@
     "type": "Location",
     "name": "Mythril Sanctum",
     "data": {
-      "region_type": "Library"
+      "region_type": "Library",
+      "map": {
+        "at": [
+          318,
+          212
+        ],
+        "label": [
+          318,
+          167
+        ],
+        "spots": [
+          [
+            284,
+            232
+          ],
+          [
+            318,
+            232
+          ],
+          [
+            352,
+            232
+          ]
+        ],
+        "road": [
+          [
+            318,
+            407
+          ],
+          [
+            404,
+            407
+          ],
+          [
+            404,
+            269
+          ],
+          [
+            318,
+            269
+          ]
+        ],
+        "props": [
+          {
+            "name": "peak",
+            "x": -46,
+            "y": -4,
+            "width": 74,
+            "height": 58
+          },
+          {
+            "name": "peak",
+            "x": 46,
+            "y": -2,
+            "width": 70,
+            "height": 52
+          },
+          {
+            "name": "gate",
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5280,7 +5882,66 @@
     "type": "Location",
     "name": "Void Rift",
     "data": {
-      "region_type": "Library"
+      "region_type": "Library",
+      "map": {
+        "at": [
+          318,
+          86
+        ],
+        "label": [
+          318,
+          36
+        ],
+        "spots": [
+          [
+            284,
+            106
+          ],
+          [
+            318,
+            106
+          ],
+          [
+            352,
+            106
+          ]
+        ],
+        "road": [
+          [
+            318,
+            269
+          ],
+          [
+            404,
+            269
+          ],
+          [
+            404,
+            143
+          ],
+          [
+            318,
+            143
+          ]
+        ],
+        "props": [
+          {
+            "name": "voidcrystals",
+            "x": -40,
+            "y": 2
+          },
+          {
+            "name": "tear",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "fissure",
+            "x": 38,
+            "y": 2
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5359,7 +6020,66 @@
     "type": "Location",
     "name": "Old Foundry",
     "data": {
-      "region_type": "Mine"
+      "region_type": "Mine",
+      "map": {
+        "at": [
+          648,
+          376
+        ],
+        "label": [
+          648,
+          320
+        ],
+        "spots": [
+          [
+            614,
+            396
+          ],
+          [
+            648,
+            396
+          ],
+          [
+            682,
+            396
+          ]
+        ],
+        "road": [
+          [
+            488,
+            481
+          ],
+          [
+            568,
+            481
+          ],
+          [
+            568,
+            433
+          ],
+          [
+            648,
+            433
+          ]
+        ],
+        "props": [
+          {
+            "name": "flue",
+            "x": -38,
+            "y": -2
+          },
+          {
+            "name": "forge",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "crucible",
+            "x": 36,
+            "y": 2
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5396,7 +6116,73 @@
     "type": "Location",
     "name": "Stormspire",
     "data": {
-      "region_type": "Plains"
+      "region_type": "Plains",
+      "map": {
+        "at": [
+          648,
+          208
+        ],
+        "label": [
+          648,
+          142
+        ],
+        "spots": [
+          [
+            614,
+            228
+          ],
+          [
+            648,
+            228
+          ],
+          [
+            682,
+            228
+          ]
+        ],
+        "road": [
+          [
+            494,
+            349
+          ],
+          [
+            568,
+            349
+          ],
+          [
+            568,
+            265
+          ],
+          [
+            648,
+            265
+          ]
+        ],
+        "props": [
+          {
+            "name": "snowpeak",
+            "x": -44,
+            "y": -4,
+            "width": 60,
+            "height": 44
+          },
+          {
+            "name": "spire",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "rod",
+            "x": 34,
+            "y": 2
+          },
+          {
+            "name": "steps",
+            "x": -34,
+            "y": 4
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5437,7 +6223,61 @@
     "type": "Location",
     "name": "Drowned Belfry",
     "data": {
-      "region_type": "Water"
+      "region_type": "Water",
+      "map": {
+        "at": [
+          404,
+          688
+        ],
+        "label": [
+          404,
+          633
+        ],
+        "spots": [
+          [
+            448,
+            680
+          ],
+          [
+            482,
+            680
+          ],
+          [
+            364,
+            680
+          ]
+        ],
+        "road": [
+          [
+            634,
+            685
+          ],
+          [
+            556,
+            685
+          ],
+          [
+            556,
+            717
+          ],
+          [
+            448,
+            717
+          ]
+        ],
+        "props": [
+          {
+            "name": "belfry",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "tidebell",
+            "x": -78,
+            "y": 6
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5474,7 +6314,58 @@
     "type": "Location",
     "name": "Quiet Fields",
     "data": {
-      "region_type": "Plains"
+      "region_type": "Plains",
+      "map": {
+        "at": [
+          140,
+          86
+        ],
+        "label": [
+          140,
+          22
+        ],
+        "spots": [
+          [
+            106,
+            106
+          ],
+          [
+            140,
+            106
+          ],
+          [
+            174,
+            106
+          ]
+        ],
+        "road": [
+          [
+            318,
+            143
+          ],
+          [
+            140,
+            143
+          ]
+        ],
+        "props": [
+          {
+            "name": "mendmill",
+            "x": -4,
+            "y": 0
+          },
+          {
+            "name": "fieldbell",
+            "x": 42,
+            "y": 2
+          },
+          {
+            "name": "firststem",
+            "x": -46,
+            "y": 4
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [
@@ -5515,7 +6406,66 @@
     "type": "Location",
     "name": "The Far Shore",
     "data": {
-      "region_type": "Water"
+      "region_type": "Water",
+      "map": {
+        "at": [
+          560,
+          68
+        ],
+        "label": [
+          560,
+          22
+        ],
+        "spots": [
+          [
+            526,
+            88
+          ],
+          [
+            560,
+            88
+          ],
+          [
+            594,
+            88
+          ]
+        ],
+        "road": [
+          [
+            318,
+            143
+          ],
+          [
+            404,
+            143
+          ],
+          [
+            404,
+            125
+          ],
+          [
+            560,
+            125
+          ]
+        ],
+        "props": [
+          {
+            "name": "nameslab",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "name": "shoresparks",
+            "x": -42,
+            "y": 4
+          },
+          {
+            "name": "shoresparks",
+            "x": 42,
+            "y": 2
+          }
+        ]
+      }
     },
     "in_edges": {
       "requires_quest": [

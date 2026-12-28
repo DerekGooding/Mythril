@@ -20,6 +20,14 @@
     grid-area: stage;
     position: relative;
     overflow: hidden;
+    overflow: clip; /* The browser would scroll to a focused place that is out of view, and world.js brings it into view. */
+    user-select: none;
+}
+
+/* A finger or a mouse that pulls the map moves the view. Two fingers still zoom. */
+canvas,
+.world-hotspot {
+    touch-action: pinch-zoom;
 }
 
 canvas {
@@ -49,8 +57,6 @@ canvas {
 }
 
 .world-place {
-    width: 120px;
-    height: 72px;
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -66,26 +72,13 @@ canvas {
     white-space: nowrap;
 }
 
+.world-place > span {
+    color: #ffd166;
+}
+
 .world-place > span,
 .world-name {
     padding: 0 calc(var(--text-pixel, 1px) * 3);
-}
-
-.world-place:disabled > span {
-    color: #9b9bb5;
-}
-
-.world-place svg {
-    width: calc(var(--text-pixel, 1px) * 7);
-    height: calc(var(--text-pixel, 1px) * 8);
-    margin-left: calc(var(--text-pixel, 1px) * 2);
-    fill: #d49b38;
-    vertical-align: baseline;
-}
-
-/* Heroes stand beside the sign, so its name goes below it. */
-.world-elsewhere {
-    align-items: flex-end;
 }
 
 /* What there is to say, over the bottom of the map. Taps go through it to the map. */
@@ -596,7 +589,6 @@ canvas {
 }
 
 @media (max-width: 820px) and (orientation: portrait) {
-    /* The map above a panel is wide and low, so world.js shows it in its landscape layout. */
     .world-with-panel {
         grid-template: "stage" var(--map-height, 1fr) "panel" minmax(0, 1fr) "nav" auto / minmax(0, 1fr);
     }

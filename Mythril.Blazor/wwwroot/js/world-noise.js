@@ -1,0 +1,40 @@
+// Chance that is the same every time, for a map that always looks the same.
+
+/** The same number between 0 and 1 for the same place every time. */
+export function noise(x, y) {
+    let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+    n = Math.imul(n ^ n >>> 13, 1274126177);
+    return ((n ^ n >>> 16) >>> 0) / 2 ** 32;
+}
+
+const smooth = n => n * n * (3 - 2 * n);
+
+/** Slow waves between 0 and 1, about this long, for every pixel of an area. */
+export function waves(area, length) {
+    const { left, top, width, height } = area;
+    const from = Math.floor(left / length), columns = Math.ceil((left + width) / length) - from + 1;
+    const out = new Float32Array(width * height);
+    let row = null, above, below;
+    for (let j = 0; j < height; j++) {
+        const at = (top + j) / length, cell = Math.floor(at), down = smooth(at - cell);
+        if (cell !== row) {
+            row = cell;
+            const read = y => Float32Array.from({ length: columns + 1 }, (_, i) => noise(from + i, y));
+            above = read(cell);
+            below = read(cell + 1);
+        }
+        for (let i = 0; i < width; i++) {
+            const across = (left + i) / length, c = Math.floor(across), u = smooth(across - c), k = c - from;
+            out[j * width + i] = (above[k] * (1 - u) + above[k + 1] * u) * (1 - down) + (below[k] * (1 - u) + below[k + 1] * u) * down;
+        }
+    }
+    return out;
+}
+
+/** The same waves at one point. */
+export function waveAt(x, y, length) {
+    const [cx, cy] = [Math.floor(x / length), Math.floor(y / length)];
+    const u = smooth(x / length - cx), v = smooth(y / length - cy);
+    const across = row => noise(cx, row) * (1 - u) + noise(cx + 1, row) * u;
+    return across(cy) * (1 - v) + across(cy + 1) * v;
+}

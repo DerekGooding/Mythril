@@ -41,13 +41,13 @@ public sealed partial class WorldScreen : IAsyncDisposable
     /// <summary>The place whose scene is on screen. It stays there while the panel shows a hero.</summary>
     private string? _location => _trail.LastOrDefault(v => v.Panel == WorldPanel.Location).Name;
 
-    /// <summary>The locations that the map draws, with their place in each layout.</summary>
-    private Dictionary<string, IReadOnlyDictionary<string, MapPlace>> OnMap =>
-        Locations.All.Where(l => l.Map is not null).ToDictionary(l => l.Name, l => l.Map!);
+    /// <summary>The locations that the map draws.</summary>
+    private Dictionary<string, MapPlace> OnMap { get; set; } = [];
 
     protected override void OnInitialized()
     {
         _pick = new WorldPick(StateHasChanged);
+        OnMap = Locations.All.Where(l => l.Map is not null).ToDictionary(l => l.Name, l => l.Map!);
         Refresh();
         ViewModel.OnChanged += HandleChanged;
         ViewModel.OnSound += HandleSound;

@@ -24,10 +24,13 @@ public class WorldTests : WorldTestBase
         await PressAsync(page.GetByTestId("world-back"), phone);
         var hero = page.GetByTestId("world-hero-protagonist");
         await Assertions.Expect(hero).ToBeVisibleAsync();
-        var (startX, _) = await CentreAsync(hero);
+        // The map follows the hero, so it is the place behind them that moves on the screen.
+        async Task<float> WayFromTheVillageAsync() => (await CentreAsync(page.GetByTestId("world-location-village"))).X - (await CentreAsync(hero)).X;
+        var start = await WayFromTheVillageAsync();
         await page.WaitForTimeoutAsync(3000);
-        var (laterX, _) = await CentreAsync(hero);
-        Assert.IsGreaterThan(startX + 5, laterX, "The hero should be walking along the road.");
+        Assert.IsGreaterThan(start + 5, await WayFromTheVillageAsync(), "The hero should be walking along the road.");
+        var middle = page.ViewportSize!.Width / 2;
+        Assert.AreEqual(middle, (await CentreAsync(hero)).X, middle * 0.75f, "The map should follow the hero.");
 
         await Assertions.Expect(hero).ToHaveAttributeAsync("data-location", Forest, new() { Timeout = 30_000 });
         await Assertions.Expect(hero).ToHaveAttributeAsync("title", "Ash: Chop Wood");
@@ -99,8 +102,8 @@ public class WorldTests : WorldTestBase
             await Assertions.Expect(page.GetByTestId("world-hero-" + hero.ToLowerInvariant()).GetByText(name)).ToBeVisibleAsync();
         }
 
-        // Heroes are apart when they are 32 art pixels away sideways or 30 up or down. One is 3 CSS pixels wide on
-        // this desktop and 2 on this phone, and positions are rounded to whole ones.
+        // Heroes are apart when they are 32 art pixels away sideways or 30 up or down. One is 2 CSS pixels wide here, and
+        // positions are rounded to whole ones.
         var hidden = await page.EvaluateAsync<string[]>(
             """
             async ([scale, seconds]) => {
@@ -118,7 +121,7 @@ public class WorldTests : WorldTestBase
                 }
                 return hidden;
             }
-            """, new[] { phone ? 2 : 3, 17 + walking * secondsApart });
+            """, new[] { 2, 17 + walking * secondsApart });
         Assert.IsEmpty(hidden, string.Join("; ", hidden.Take(5)));
 
         for (var i = 0; i < heroes.Length; i++)
@@ -156,7 +159,7 @@ public class WorldTests : WorldTestBase
                 }
                 return nearest;
             }
-            """, phone ? 2 : 3);
+            """, 2);
         Assert.IsGreaterThan(12.9, nearest, "They walked through each other.");
         Assert.IsLessThan(24, nearest, "They should have met.");
         await Assertions.Expect(page.GetByTestId("world-hero-wifu")).ToHaveAttributeAsync("data-location", "Village");
@@ -381,7 +384,7 @@ public class WorldTests : WorldTestBase
 
         Assert.AreEqual(artIsMissing, await page.EvaluateAsync<bool>("() => window.sprites === 0"));
         Assert.HasCount(artIsMissing ? 1 : 0, warnings, string.Join("; ", warnings));
-        await page.GetByTestId("world-location-village").ClickAsync();
+        await PressAsync(page.GetByTestId("world-location-village"), phone: false);
         await Assertions.Expect(page.GetByTestId("world-hero-himbo")).ToBeVisibleAsync();
         await AssertHealthyAsync(page);
     }
@@ -396,7 +399,7 @@ public class WorldTests : WorldTestBase
                 window.draws = 0;
                 const original = CanvasRenderingContext2D.prototype.drawImage;
                 CanvasRenderingContext2D.prototype.drawImage = function (...args) {
-                    if (args.length === 3) window.draws++; // The background, once for every frame. Sprites pass more arguments.
+                    if (args.length === 3) window.draws++; // The land, once for every frame. Sprites pass more arguments.
                     return original.apply(this, args);
                 };
                 window.setHidden = hidden => {
@@ -405,7 +408,7 @@ public class WorldTests : WorldTestBase
                 };
             }
             """);
-        await page.GetByTestId("world-location-greenwood-forest").ClickAsync();
+        await PressAsync(page.GetByTestId("world-location-greenwood-forest"), phone: false);
         await page.GetByTestId(Chop).ClickAsync();
         await page.GetByTestId("world-party-protagonist").ClickAsync();
         await page.GetByTestId("world-back").ClickAsync();

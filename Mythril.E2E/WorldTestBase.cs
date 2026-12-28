@@ -27,7 +27,30 @@ public abstract class WorldTestBase : GameTestBase
         return page;
     }
 
-    protected static Task PressAsync(ILocator target, bool phone) => phone ? target.TapAsync() : target.ClickAsync();
+    protected static async Task PressAsync(ILocator target, bool phone)
+    {
+        await ShowOnMapAsync(target);
+        await (phone ? target.TapAsync() : target.ClickAsync());
+    }
+
+    /// <summary>Moves the map to a place or a hero who is out of view, by the keyboard. Does nothing for anything else.</summary>
+    protected static Task ShowOnMapAsync(ILocator target) => target.EvaluateAsync(
+        """
+        async element => {
+            const stage = element.closest('.world-stage');
+            if (!stage || !element.matches('[data-world-place], [data-world-hero]')) return;
+            for (const end = performance.now() + 10000; performance.now() < end;) {
+                const [a, b, area] = [element.getBoundingClientRect(), await new Promise(done => setTimeout(() => done(element.getBoundingClientRect()), 150)), stage.getBoundingClientRect()];
+                const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+                const isInView = x > area.left + 20 && x < area.right - 20 && y > area.top + 20 && y < area.bottom - 20;
+                if (isInView && a.x === b.x && a.y === b.y || !element.isConnected) return;
+                if (!isInView) {
+                    element.blur();
+                    element.focus();
+                }
+            }
+        }
+        """);
 
     protected static async Task<(float X, float Y)> CentreAsync(ILocator target)
     {
