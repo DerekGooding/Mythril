@@ -43,14 +43,18 @@ public sealed class DashboardViewModel(
     /// <summary>Whether the game is open in another page. This one no longer plays or saves it.</summary>
     public bool IsOpenElsewhere => persistenceService.IsOpenElsewhere;
 
+    /// <summary>Whether a note about a change to the game waits to be read. It comes before every other card.</summary>
+    public bool HasNote => !resourceManager.HasSeenPaceNote || !resourceManager.HasSeenSpellNote;
+
     /// <summary>What happened while the player was away for a minute or more, until they close it.</summary>
-    public AwayReport? Away { get; private set; }
+    public AwayReport? Away => HasNote ? null : _awayReport;
+    private AwayReport? _awayReport;
 
     private const double ShortestAwayReport = 60;
 
     public void CloseAway()
     {
-        Away = null;
+        _awayReport = null;
         NotifyChanged();
     }
 
@@ -156,7 +160,7 @@ public sealed class DashboardViewModel(
     }
 
     /// <summary>The end of the story while its screen is open: when it is told, and when the menu opens it again.</summary>
-    public StoryEntry? Ending => Story.Current is { HasSong: true } told ? told : _isEndingOpen ? KnownEnding : null;
+    public StoryEntry? Ending => HasNote ? null : Story.Current is { HasSong: true } told ? told : _isEndingOpen ? KnownEnding : null;
 
     /// <summary>The end of the story, once the player has reached it.</summary>
     public StoryEntry? KnownEnding => resourceManager.Journal.LastOrDefault(e => e.HasSong);
@@ -191,7 +195,7 @@ public sealed class DashboardViewModel(
     public async Task ResetGameAsync()
     {
         _away.Reset();
-        Away = null;
+        _awayReport = null;
         resourceManager.Initialize(); // First, so that nothing can save the old game after its save is gone.
         await persistenceService.ClearSaveAsync();
         _isEndingOpen = false;
@@ -399,13 +403,13 @@ public sealed class DashboardViewModel(
         var story = finished.Count == 0 ? [] : resourceManager.Journal.Where(e => !told.Contains(e.Id)).ToList();
         List<string> opened = [.. newLocations.Select(n => $"New place: {n}"), .. newCadences.Select(n => $"New cadence: {n}")];
         var lost = _lost.Select(l => l.Item).ToList();
-        var report = _isCatchingUp && (finished.Count > 0 || Away is not null) ? _away.GetReport() : null;
+        var report = _isCatchingUp && (finished.Count > 0 || _awayReport is not null) ? _away.GetReport() : null;
         if (report?.Seconds >= ShortestAwayReport)
         {
-            Away = report;
+            _awayReport = report;
             _lost.Clear();
         }
-        foreach (var progress in report is null || Away != report ? finished : [])
+        foreach (var progress in report is null || _awayReport != report ? finished : [])
         {
             // When several tasks finish at once, nothing tells which of them brought what.
             var gains = finished.Count == 1 ? DescribeGains(before, gameStore.State, newLocations) : "";

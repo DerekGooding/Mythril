@@ -115,6 +115,19 @@ public class SharedSpellTests : BunitTestBase
     }
 
     [TestMethod]
+    public void SpendingASpell_WarnsOnlyAboutHeroesWhoseStatFalls()
+    {
+        ShareFire();
+        JunctionManager.AddStatBoost(Ash, SandboxContent.Strength, 255);
+        var quest = new QuestData(new Quest("Drain Flame", ""), new QuestDetail(10, [new ItemQuantity(Fire, 30)], [], QuestType.Single));
+
+        Assert.AreEqual("Spends Fire I, which raises Rowan's Strength (14 → 11)", ResourceManager.DescribeSpentSpells(quest).Single());
+
+        JunctionManager.AddStatBoost(Rowan, SandboxContent.Strength, 255);
+        Assert.IsEmpty(ResourceManager.DescribeSpentSpells(quest));
+    }
+
+    [TestMethod]
     public void WorkUnderWay_GoesOn_WhenAnotherHeroSpendsTheSpellItNeeded()
     {
         ShareFire();

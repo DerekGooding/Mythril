@@ -70,6 +70,23 @@ public class AwayCardTests : BunitTestBase
     }
 
     [TestMethod]
+    public async Task ANoteAboutTheGame_ComesBeforeTheCard()
+    {
+        var screen = RenderComponent<WorldScreen>();
+        await screen.InvokeAsync(() => GameStore.Dispatch(new SetStateAction(GameStore.State with { HasSeenPaceNote = false, HasSeenSpellNote = false })));
+        ResourceManager.StartQuest(Quest(SandboxContent.HuntBats, 30, QuestType.Recurring, [], []), Ash);
+        await DashboardViewModel.CatchUpAsync(600);
+
+        await screen.InvokeAsync(DashboardViewModel.ClosePaceNoteAsync);
+        await screen.InvokeAsync(() => screen.Instance.PressKey("Escape"));
+        Assert.IsEmpty(screen.FindAll(Id("away-card")));
+        Assert.IsTrue(screen.Find(Id("world-screen")).HasAttribute("inert"), "Nothing behind the note can be used.");
+
+        await screen.InvokeAsync(DashboardViewModel.CloseSpellNoteAsync);
+        screen.WaitForAssertion(() => Assert.AreEqual("Away 10 min", screen.Find(Id("away-time")).TextContent));
+    }
+
+    [TestMethod]
     public async Task HeroStillAtWork_IsNotCalledIdle()
     {
         ResourceManager.StartQuest(Quest(SandboxContent.HuntBats, 30, QuestType.Recurring, [], []), Ash);

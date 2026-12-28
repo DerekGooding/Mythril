@@ -87,7 +87,8 @@ public sealed partial class WorldScreen : IAsyncDisposable
     [JSInvokable]
     public void PressKey(string key)
     {
-        // A card is in front of everything.
+        // A card is in front of everything, and a note is closed with its button, so that nobody misses it.
+        if (ViewModel.HasNote) return;
         if (ViewModel.Away is not null || ViewModel.Ending is not null)
         {
             if (key != "Escape") return;

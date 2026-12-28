@@ -15,7 +15,7 @@ else if (ViewModel.Ending is { } ending)
 }
 
 <CascadingValue Value="_pick">
-<div class="world @(_panel == WorldPanel.None ? "" : "world-with-panel") @(_location is null ? "" : "world-with-scene")" data-testid="world-screen" inert="@(ViewModel.Away is not null || ViewModel.Ending is not null)" @ref="_root">
+<div class="world @(_panel == WorldPanel.None ? "" : "world-with-panel") @(_location is null ? "" : "world-with-scene")" data-testid="world-screen" inert="@(ViewModel.HasNote || ViewModel.Away is not null || ViewModel.Ending is not null)" @ref="_root">
     <div class="world-stage">
         <canvas aria-hidden="true"></canvas>
 

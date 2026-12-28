@@ -91,21 +91,23 @@ public partial class ResourceManager
         _ => []
     };
 
-    /// <summary>For each spell the task spends that heroes have equipped, whose stats it raises now, and what they fall to.</summary>
+    /// <summary>For each spell the task spends that heroes have equipped, whose stats fall, and from what to what.</summary>
     public IReadOnlyList<string> DescribeSpentSpells(IGameTask item) =>
     [
-        .. JunctionManager.GetAffectedJunctions(GetCosts(item)).GroupBy(j => j.Magic.Name)
-            .Select(spell => $"Spends {spell.Key}, which raises {JoinWords([.. spell.Select(j => DescribeLoss(j, item))])}")
+        .. JunctionManager.GetAffectedJunctions(GetCosts(item))
+            .Select(j => (j.Magic.Name, Loss: DescribeLoss(j, item))).Where(j => j.Loss is not null).GroupBy(j => j.Name)
+            .Select(spell => $"Spends {spell.Key}, which raises {JoinWords([.. spell.Select(j => j.Loss!)])}")
     ];
 
     /// <summary>"a", "a and b" or "a, b and c".</summary>
     private static string JoinWords(IReadOnlyList<string> words) =>
         words.Count < 2 ? string.Concat(words) : $"{string.Join(", ", words.SkipLast(1))} and {words[^1]}";
 
-    private string DescribeLoss(Junction junction, IGameTask item)
+    private string? DescribeLoss(Junction junction, IGameTask item)
     {
         var after = JunctionManager.GetStatAfterSpending(junction, GetCosts(item).Where(c => c.Item.Name == junction.Magic.Name).Sum(c => c.Quantity));
-        return $"{GetHeroName(junction.Character)}'s {junction.Stat.Name} ({JunctionManager.GetStatValue(junction.Character, junction.Stat.Name)} → {after})";
+        var now = JunctionManager.GetStatValue(junction.Character, junction.Stat.Name);
+        return after < now ? $"{GetHeroName(junction.Character)}'s {junction.Stat.Name} ({now} → {after})" : null;
     }
 
     private bool SpendsSpellsOf(QuestData quest, Character character) =>
