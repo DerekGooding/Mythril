@@ -88,7 +88,7 @@ public class GoalListTests : WorldTestBase
         var page = await OpenAsync(phone);
         await PressAsync(page.GetByTestId("world-hero-himbo"), phone);
         await PressAsync(page.GetByTestId("world-stat-strength"), phone);
-        await Assertions.Expect(page.GetByTestId("world-stat-locked")).ToHaveTextAsync("Strength is locked. J-Str opens it: research it with Recruit.");
+        await Assertions.Expect(page.GetByTestId("world-stat-locked")).ToHaveTextAsync("Strength is locked. Recruit can open it, but you haven't found everything it needs.");
         await page.ScreenshotAsync(new() { Path = Path.Combine(AppContext.BaseDirectory, $"locked-{(phone ? "phone" : "desktop")}.png") });
         await PressAsync(page.GetByTestId("world-magic-workshop"), phone);
         await Assertions.Expect(page.GetByTestId("world-open-workshop")).ToHaveAttributeAsync("aria-pressed", "true");

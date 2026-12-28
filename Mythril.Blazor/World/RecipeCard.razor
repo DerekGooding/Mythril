@@ -1,0 +1,46 @@
+@using Mythril.Data
+@inject ResourceManager Resources
+
+@* What an ability makes out of what, and the heroes who can do it. *@
+@{
+    var crew = Resources.Characters.Where(c => Resources.HasAbility(c, Recipe.Ability)).ToList();
+    var seconds = crew.Select(c => Resources.GetTaskDurationSeconds(Recipe, c)).DefaultIfEmpty(Recipe.BaseDurationSeconds).Min();
+    var isStarred = Resources.StarredRecipes.Contains(Recipe.Name);
+    var isAffordable = Resources.Inventory.Has(Recipe.InputItem, Recipe.Recipe.InputQuantity);
+}
+<article class="px-frame @(isAffordable && crew.Count > 0 ? "" : "off")" data-testid="@($"refinement-card-{WorldScreen.Slug(Recipe.Name)}")" data-world-pick="@Pick.Offer(Recipe)">
+    <button type="button" class="star @(isStarred ? "on" : "")" aria-pressed="@(isStarred ? "true" : "false")" aria-label="@($"Favorite {Recipe.Name}")"
+            data-testid="@($"star-{WorldPick.IdOf(Recipe)}")" @onclick="() => Resources.ToggleRecipeStar(Recipe.Name)">
+        <PixelIcon Name="@(isStarred ? "star" : "star-empty")" Scale="2" />
+    </button>
+    <div class="about">
+        <div class="made px-name">
+            <span><ItemSprite Name="@Recipe.InputItem.Name" Size="16" />@Recipe.Recipe.InputQuantity @Recipe.InputItem.Name</span>
+            <PixelIcon Name="arrow" Class="px-dim" Label="makes" />
+            <span class="px-gain"><ItemSprite Name="@Recipe.Recipe.OutputItem.Name" Size="16" />@Recipe.Recipe.OutputQuantity @Recipe.Recipe.OutputItem.Name</span>
+        </div>
+        <p class="px-dim"><span data-testid="refinement-duration" title="Time for the fastest hero who can craft it">@seconds s</span> · uses <span>@Recipe.PrimaryStat</span></p>
+        @foreach (var bonus in Resources.DescribeBonuses(Recipe))
+        {
+            <p @key="bonus" class="px-good" data-testid="hero-bonus">@bonus</p>
+        }
+        @foreach (var junction in Resources.JunctionManager.GetAffectedJunctions([new ItemQuantity(Recipe.InputItem, Recipe.Recipe.InputQuantity), .. Recipe.Recipe.AdditionalInputs ?? []]))
+        {
+            <p @key="(junction.Character.Name, junction.Stat.Name)" class="px-bad" data-testid="spend-to-weaken-warning">
+                <PixelIcon Name="warn" Scale="1.5" /> Spends @junction.Magic.Name, which raises @(Resources.GetHeroName(junction.Character))'s @junction.Stat.Name
+            </p>
+        }
+    </div>
+    <div class="crew">
+        @foreach (var hero in crew)
+        {
+            <HeroPortrait @key="hero.Name" Hero="hero" Title="@Resources.GetHeroName(hero)" />
+        }
+    </div>
+    <PickHandle Thing="Recipe" Verb="Craft" />
+</article>
+
+@code {
+    [Parameter, EditorRequired] public RefinementData Recipe { get; set; }
+    [CascadingParameter] public WorldPick Pick { get; set; } = null!;
+}

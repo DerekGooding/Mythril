@@ -6,13 +6,13 @@
     <FilterButton Label="Goals" TestId="journal-goals" IsOn="!ShowsStory" OnPress="() => OnTab.InvokeAsync(Goals)" />
     <FilterButton Label="Story" TestId="journal-story" IsOn="ShowsStory" OnPress="() => OnTab.InvokeAsync(Story)" />
 </div>
-<div class="journal" data-testid="journal">
+<div class="journal px-scroll" data-testid="journal">
     @if (ShowsStory)
     {
         @foreach (var entry in Resources.Journal.Reverse())
         {
             <article @key="entry.Id">
-                <h3>@entry.Title</h3>
+                <h3 class="px-title">@entry.Title</h3>
                 <StoryPicture Entry="entry" />
                 @foreach (var line in entry.Lines)
                 {
@@ -28,8 +28,8 @@
         var rest = open.Where(g => pinned.All(p => p.Id != g.Goal.Id)).ToList();
         @if (pinned.Count > 0)
         {
-            <h3>Pinned</h3>
-            <ul data-testid="goals-pinned">
+            <h3 class="px-title">Pinned</h3>
+            <ul class="px-list" data-testid="goals-pinned">
                 @foreach (var goal in pinned)
                 {
                     <GoalCard @key="goal.Id" Goal="goal" Place="@PlaceOf(goal.Task)" OnOpen="OnOpen" OnItem="OnItem" />
@@ -38,8 +38,8 @@
         }
         @if (rest.Count > 0)
         {
-            <h3>Quests to finish</h3>
-            <ul data-testid="goals-open">
+            <h3 class="px-title">Quests to finish</h3>
+            <ul class="px-list" data-testid="goals-open">
                 @foreach (var (goal, place) in rest)
                 {
                     <GoalCard @key="goal.Id" Goal="goal" Place="@place" OnOpen="OnOpen" OnItem="OnItem" />

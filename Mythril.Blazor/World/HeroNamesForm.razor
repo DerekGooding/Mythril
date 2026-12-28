@@ -4,12 +4,12 @@
 <form class="hero-names" @onsubmit="SaveAsync" @onsubmit:preventDefault="true" data-testid="hero-names">
     @foreach (var hero in Heroes)
     {
-        <input @key="hero.Name" @bind="_names[hero.Name]" @bind:event="oninput" maxlength="@(HeroNames.MaxLength * 2)" autocomplete="off" enterkeyhint="done"
+        <input class="px-field" @key="hero.Name" @bind="_names[hero.Name]" @bind:event="oninput" maxlength="@(HeroNames.MaxLength * 2)" autocomplete="off" enterkeyhint="done"
                placeholder="@HeroNames.GetDefault(hero.Name)" aria-label="@($"Name of {ViewModel.Resources.GetHeroName(hero)}")"
                data-testid="@($"hero-name-{WorldScreen.Slug(hero.Name)}")" />
     }
-    <button type="submit" data-testid="hero-names-save">Save</button>
-    <button type="button" data-testid="hero-names-cancel" @onclick="OnDone">Cancel</button>
+    <button type="submit" class="px-button" data-testid="hero-names-save">Save</button>
+    <button type="button" class="px-button" data-testid="hero-names-cancel" @onclick="OnDone">Cancel</button>
 </form>
 
 @code {

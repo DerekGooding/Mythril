@@ -1,0 +1,64 @@
+@using Mythril.Data
+@inject ResourceManager Resources
+
+@* A cadence, who has it on, and the abilities it teaches. All of its head opens and closes it. *@
+@{
+    var owner = Resources.JunctionManager.GetAssignedCharacter(Cadence);
+    var learned = Cadence.Abilities.Where(IsLearned).ToList();
+    var isActive = Resources.ActiveQuests.Any(q => q.Item is CadenceUnlock unlock && unlock.CadenceName == Cadence.Name);
+}
+<article class="px-frame @(IsHighlighted ? "on" : "")" data-testid="@($"cadence-{WorldPick.IdOf(Cadence)}")">
+    <div class="head" data-world-pick="@Pick.Offer(Cadence)" @onclick="Toggle">
+        @if (owner is { } hero)
+        {
+            <HeroPortrait Hero="hero" Title="@($"Equipped by {Resources.GetHeroName(hero)}")" />
+        }
+        <div class="about">
+            <h3>
+                @Cadence.Name
+                @if (Resources.HasUnseenContent(Cadence))
+                {
+                    <span title="New content available"><PixelIcon Name="new" Scale="2" /></span>
+                }
+                <small>@learned.Count/@Cadence.Abilities.Length</small>
+                <span class="pips" title="@(isActive ? "Active Task In Progress" : null)" aria-hidden="true">
+                    @foreach (var ability in Cadence.Abilities)
+                    {
+                        <i @key="ability.Name" class="@(IsLearned(ability) ? "learned" : Resources.IsInProgress(ability) ? "active" : "")"></i>
+                    }
+                </span>
+            </h3>
+            <p>@Cadence.Description</p>
+        </div>
+        <PickHandle Thing="Cadence" Verb="Equip" />
+        <button type="button" class="toggle" aria-expanded="@(_isOpen ? "true" : "false")" aria-label="@($"What {Cadence.Name} teaches")"
+                data-testid="@($"cadence-toggle-{WorldPick.IdOf(Cadence)}")" @onclick="Toggle" @onclick:stopPropagation="true">
+            <PixelIcon Name="@(_isOpen ? "up" : "down")" Scale="2" />
+        </button>
+    </div>
+    @if (_isOpen)
+    {
+        @foreach (var ability in Cadence.Abilities.Where(a => !HidesLearned || !IsLearned(a)))
+        {
+            <AbilityCard @key="ability.Name" Unlock="ability" />
+        }
+    }
+</article>
+
+@code {
+    private bool _isOpen;
+
+    [CascadingParameter] public WorldPick Pick { get; set; } = null!;
+    [Parameter, EditorRequired] public Cadence Cadence { get; set; }
+    /// <summary>Whether it is what the player searches for.</summary>
+    [Parameter] public bool IsHighlighted { get; set; }
+    [Parameter] public bool HidesLearned { get; set; }
+
+    private bool IsLearned(CadenceUnlock ability) => Resources.UnlockedAbilities.Contains($"{Cadence.Name}:{ability.Name}");
+
+    private void Toggle()
+    {
+        _isOpen = !_isOpen;
+        if (_isOpen) Resources.MarkCadenceAsSeen(Cadence);
+    }
+}

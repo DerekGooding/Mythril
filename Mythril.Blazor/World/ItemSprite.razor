@@ -1,6 +1,8 @@
 @* The picture of an item, beside its name. An item without one shows only its name. *@
-<img src="@($"assets/sprites/{Name.ToLowerInvariant().Replace(' ', '_')}.png")" alt="" width="32" height="32" onerror="this.hidden = true" />
+<img src="@($"assets/sprites/{Name.ToLowerInvariant().Replace(' ', '_')}.png")" alt="" width="@Size" height="@Size" onerror="this.hidden = true" />
 
 @code {
     [Parameter, EditorRequired] public string Name { get; set; } = "";
+    /// <summary>16 beside a line of text, or 32.</summary>
+    [Parameter] public int Size { get; set; } = 32;
 }

@@ -1,4 +1,33 @@
-@if (IsVisible)
+@if (IsVisible && IsWorld)
+{
+    <div class="px-shade pixel" data-testid="help-overlay" @onclick="OnClose">
+        <section class="px-frame px-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title" @onclick:stopPropagation="true">
+            <header>
+                <h2 id="help-title">Mythril Help</h2>
+                <button type="button" class="px-button" aria-label="Close" data-testid="help-close-icon" @onclick="OnClose"><PixelIcon Name="close" Scale="2" /></button>
+            </header>
+            <h3 class="px-title">Keyboard Shortcuts</h3>
+            <ul>
+                <li><kbd>1</kbd> Locations</li>
+                <li><kbd>2</kbd> Cadences</li>
+                <li><kbd>3</kbd> Workshop</li>
+                <li><kbd>?</kbd> Toggle Help</li>
+                <li><kbd>Esc</kbd> One step back</li>
+            </ul>
+            <h3 class="px-title">Junction System</h3>
+            <p>Equip a <b>Cadence</b> that has a J- ability, such as J-Str. Then open the hero, pick <b>Magic</b> and tap a stat, or drag the magic onto it. Green and red numbers show what would change.</p>
+            <p>The more you own of a spell, the more it adds, so spending it makes the stat weaker.</p>
+            <h3 class="px-title">Surge quests</h3>
+            <p>They pay more than other work, but each run takes a charge. A charge comes back every 10 minutes, also while the game is closed.</p>
+            <h3 class="px-title">Party quests</h3>
+            <p>These need all three heroes, each covering a different stat. Give the quest to every hero. Those who are there wait for the rest, and the quest is paid when it starts.</p>
+            <h3 class="px-title">Automation</h3>
+            <p>Learn <b>AutoQuest I</b> from the Recruit, Apprentice or Student cadence. A hero who has it equipped can repeat a task without being asked.</p>
+            <button type="button" class="px-button main" data-testid="help-got-it" @onclick="OnClose">Got it!</button>
+        </section>
+    </div>
+}
+else if (IsVisible)
 {
     <div class="help-overlay shadow-lg" data-testid="help-overlay" @onclick="OnClose">
         <div class="help-content p-4" @onclick:stopPropagation="true">
@@ -14,38 +43,14 @@
                     <li><kbd>2</kbd> - Cadences</li>
                     <li><kbd>3</kbd> - Workshop</li>
                     <li><kbd>?</kbd> - Toggle Help</li>
-                    @if (IsWorld)
-                    {
-                        <li><kbd>Esc</kbd> - One step back</li>
-                    }
                 </ul>
             </section>
 
             <section class="mb-4">
                 <h5>⛓️ Junction System</h5>
-                @if (IsWorld)
-                {
-                    <p class="small">Equip a <strong>Cadence</strong> that has a J- ability, such as J-Str. Then open the hero, pick <strong>Magic</strong> and tap a stat, or drag the magic onto it. Green and red numbers show what would change.</p>
-                    <p class="small">The more you own of a spell, the more it adds, so spending it makes the stat weaker.</p>
-                }
-                else
-                {
-                    <p class="small">Assign a <strong>Cadence</strong> to a character to unlock Stat Junctions. Drag <strong>Magic</strong> from your inventory onto a Stat Badge to increase that attribute.</p>
-                    <code>Stat = Base(10) + (Quantity * Modifier / 100)</code>
-                }
+                <p class="small">Assign a <strong>Cadence</strong> to a character to unlock Stat Junctions. Drag <strong>Magic</strong> from your inventory onto a Stat Badge to increase that attribute.</p>
+                <code>Stat = Base(10) + (Quantity * Modifier / 100)</code>
             </section>
-
-            @if (IsWorld)
-            {
-                <section class="mb-4">
-                    <h5>⚡ Surge quests</h5>
-                    <p class="small">They pay more than other work, but each run takes a charge. A charge comes back every 10 minutes, also while the game is closed.</p>
-                </section>
-                <section>
-                    <h5>⚔ Party quests</h5>
-                    <p class="small">These need all three heroes, each covering a different stat. Give the quest to every hero. Those who are there wait for the rest, and the quest is paid when it starts.</p>
-                </section>
-            }
 
             <section>
                 <h5>🤖 Automation</h5>

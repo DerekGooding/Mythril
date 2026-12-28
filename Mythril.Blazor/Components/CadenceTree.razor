@@ -1,15 +1,6 @@
 @using Mythril.Data
 @inject ResourceManager resourceManager
 
-@if (Pick is not null)
-{
-    @foreach (var ability in Shown)
-    {
-        <AbilityCard @key="ability.Name" Unlock="ability" />
-    }
-    return;
-}
-
 <div class="cadence-tree">
     @foreach (var abilityUnlock in CadenceData.Abilities)
     {
@@ -83,11 +74,6 @@
 </style>
 
 @code {
-    [CascadingParameter] public WorldPick? Pick { get; set; }
-
-    private IEnumerable<CadenceUnlock> Shown =>
-        CadenceData.Abilities.Where(a => !HideLearned || !resourceManager.UnlockedAbilities.Contains($"{CadenceData.Name}:{a.Name}"));
-
     [Parameter]
     public Cadence CadenceData { get; set; }
 
