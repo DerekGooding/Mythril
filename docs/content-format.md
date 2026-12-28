@@ -28,14 +28,14 @@ Saves refer to content by name. To rename something, change its `name` and add t
 
 | Type | `data` | Edges |
 |---|---|---|
-| Item | `description`, `item_type`: Currency, Consumable, Material, Spell or KeyItem; `augments` for spells | none |
+| Item | `description`, `item_type`: Currency, Consumable, Material, Spell or KeyItem; `augments` for spells; `wakes`, on one of the lost notes, the `region_type` whose music changes when a quest has given it | none |
 | Stat | `description` | none |
-| Quest | `description`; `story`, what the player is told when it is first finished; `duration` in seconds, `quest_type`: Single, Recurring, Unlock or Surge; `kind`, such as Hunt or Mining, if an ability helps with it; `primary_stat`, `required_stats`, `stat_rewards`; `party`: true for a quest that takes all three heroes | in: `requires_quest`; out: `consumes`, `rewards`, `unlocks_cadence` |
+| Quest | `description`; `story`, what the player is told when it is first finished; `duration` in seconds, `quest_type`: Single, Recurring, Unlock or Surge; `kind`, such as Hunt or Mining, if an ability helps with it; `primary_stat`, `required_stats`, `stat_rewards`; `party`: true for a quest that takes all three heroes; `boss`: true for a fight that has the boss's sounds and music | in: `requires_quest`; out: `consumes`, `rewards`, `unlocks_cadence` |
 | Location | `region_type`; `map`, its position in the map's `landscape` and `portrait` layouts, if the map draws it | in: `requires_quest`; out: `contains` (its quests), `leads_to` (roads, with the seconds they take as the quantity) |
 | Cadence | `description` | in: `requires_stat` for hidden cadences, with the value a hero needs as the quantity; out: `provides_ability` |
 | Ability | `description`, `primary_stat`, `metadata` | out: `consumes` (its research cost) |
 | Refinement | `primary_stat` | in: `requires_ability`; out: `consumes`, `produces` |
-| Act | `opening` and `closing`, one to four short lines each | in: `requires_quest`, unless it opens with the game; out: `ends_with` (the quest that closes it) |
+| Act | `opening` and `closing`, one to four short lines each; `song`: true if the closing is told with the music of the ending | in: `requires_quest`, unless it opens with the game; out: `ends_with` (the quest that closes it) |
 
 Quests and abilities can also have a top-level `effects` list, such as `[{ "Type": "MagicCapacity", "Value": 60 }]`. The types are in the `EffectType` enum. `QuestSpeed` and `MaterialBonus` name the `kind` of quest they help with in `Target`, and `WorkshopSpeed` has none. All three help only the hero who has the cadence equipped.
 
@@ -50,4 +50,5 @@ Quests and abilities can also have a top-level `effects` list, such as `[{ "Type
 - A Surge quest holds three charges, and one comes back every 10 minutes. It is a bonus: the simulator leaves it out, so no quest, cadence or location may need it.
 - A party quest is Single and has exactly three `required_stats`, one for each hero. The slowest hero in their own stat decides how long it takes, and `primary_stat` has no effect.
 - Every one-time quest has a `story` of one or two sentences. No text names the heroes, because players do, or says what they think or feel.
+- When a save loads, a finished one-time quest gives back what is missing and only one-time quests give, as long as another one still costs it (`Keepsakes`). So a new quest may cost such a thing, and old saves can still pay.
 - Every quest must be reachable, no loop may create unlimited resources, and the end game must be reachable.

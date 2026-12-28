@@ -56,6 +56,12 @@ public enum EffectType
 public record EffectDefinition(EffectType Type, int Value, string? Target = null);
 public record ActiveLocationAura(string AbilityName, string CadenceName, string SourceCharacterName, string Target, int Value);
 
+/// <summary>A stat a quest asks for, with the auras that lower it, and the stat of the hero who comes closest.</summary>
+public sealed record StatNeed(string Stat, int Required, int Best)
+{
+    public bool IsMet => Best >= Required;
+}
+
 public partial record struct CadenceAbility(string Name, string Description) : INamed
 {
     public Dictionary<string, string> Metadata { get; init; } = [];
@@ -162,7 +168,8 @@ public readonly record struct QuestDetail(
     EffectDefinition[]? Effects = null,
     string? Kind = null,
     string? Story = null,
-    bool IsParty = false);
+    bool IsParty = false,
+    bool IsBoss = false);
 
 public readonly record struct Recipe(int InputQuantity, Item OutputItem, int OutputQuantity, ItemQuantity[]? AdditionalInputs = null);
 

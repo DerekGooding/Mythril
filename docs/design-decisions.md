@@ -3,6 +3,17 @@
 The owner's rulings on game design. Newer entries win over older ones.
 
 ---
+## [2026-12-27] New panels and the full map
+
+The owner approved both mock-ups.
+
+- **Panels**: All panels, buttons and the bottom bar get the pixel frames, colours and icons of the map. Heroes appear as pixel portraits in their outfit.
+- **Fonts**: Names, buttons and numbers use Jersey 10. Sentences use Ark Pixel, a thin pixel font.
+- **Full map**: One connected world shows every place with its own landmark and road. The view follows the chosen hero, and the player can drag it. This replaces the map with only the Village and Greenwood Forest.
+- **Finding heroes**: A hero who is off screen gets a marker at the edge. An overview shows the whole known world, on a phone too without dragging.
+- **Undiscovered places**: Hidden in mist, without names or outlines.
+
+---
 ## [2026-12-27] Progression plan approved
 
 The owner approved all eight recommendations of the progression review. Where they differ from older rulings, these win.
@@ -22,6 +33,16 @@ The owner approved all eight recommendations of the progression review. Where th
 - **Party bonuses**: The six "Tune the…" jobs in the Village improve the whole party for good, such as more ore or faster travel. They are the one exception to "Permanent growth: None", and never raise stats.
 - **Sacrifices in Act 3**: The five quests that cost 60 of a Tier II spell stay. The quest shows who gets weaker, and two in a row never ask for the same stat.
 - **New content**: The content list in `docs/progression-review.md` is approved: 18 one-time quests, 2 party jobs, 6 Village jobs, 6 repeatable and 4 surge quests, all optional. It is built and measured one place at a time, and adds nothing to the first ten minutes.
+
+---
+## [2026-12-27] Sound
+
+The owner approved the plan in `docs/sound-plan.md`.
+
+- **Music**: 16-bit style, calculated by our own script. The version with recorded instruments was not chosen.
+- **Notes**: The map's music gains a part with each note the player recovers.
+- **Work sounds**: The new axe, weapon hit and gathering replace the first ones.
+- **Sizes**: Up to 700 KB of effects and 22 MB of music. Each track is loaded only when it is needed.
 
 ---
 ## [2026-12-27] Progression: late-game targets, research and a full review

@@ -1,20 +1,20 @@
 # Progression redesign
 
-Status: approved by the owner on 2026-12-26. Steps 1 and 2 are built and wait for the owner's playthrough. Step 3 comes with the Phase 5 content.
+Status: approved by the owner on 2026-12-26. All three steps are built. The game waits for the owner's playthrough.
 
 ## What is built
 
-The formula, the research and workshop steps, both timing rules and stages 1 to 4. Stages 5 and 6 can be finished but keep most of their old costs, times and requirements, so the game is still shorter than the goal.
+The formula, the research and workshop steps, both timing rules and all six stages. The new quests are in [story-and-content.md](story-and-content.md). Every quest meets the target time of its stage. The cost and reward targets are only enforced for stages 1 to 4 so far.
 
 | | Before | Built | Goal |
 |---|---|---|---|
-| Whole game, no pauses | 79 min | 185 min | |
-| Whole game, with pauses | 118 min | 213 min (3.6 hours) | 6 to 8 hours |
-| Stages 1 to 4, with pauses | | 112 min | |
+| Whole game, no pauses | 79 min | 362 min | |
+| Whole game, with pauses | 118 min | 394 min (6.6 hours) | 6 to 8 hours |
+| Stages 1 to 4, with pauses | | 154 min | |
 | Longest wait | | 14 min | 15 min |
-| Time on one-time tasks | 15% (no pauses) | 14% | about a third |
+| Time on one-time tasks | 15% (no pauses) | 27% | 25% to 40% |
 
-With pauses, Strength opens at about minute 10, Magic at 24, Speed at 50 and Vitality at 86. No task uses a stat before it opens, except that everything before minute 10 uses Strength.
+With pauses, Strength opens at about minute 10, Magic at 24, Speed at 57, Vitality at 99 and Spirit at 142. No task uses a stat before it opens, except that everything before minute 10 uses Strength.
 
 Players whose save is from before the change see a short note about it once.
 
@@ -24,7 +24,7 @@ Three things differ from the proposal below:
 - **Purify the Grove** now gives 2 Ancient Bark and 30 Moonberries instead of 10 Ancient Bark. That closes the Cure I loop.
 - **The five Synthesis I recipes** make 2 Tier II spells instead of 1. A full stack of Earth I already gives 130 Strength, so the first 65 Fire II added nothing, and the Mythril Aegis came after a wait of more than 20 minutes.
 
-The rest of this document is the proposal as approved. Its trial figures also included new costs and times for stages 5 and 6.
+The rest of this document is the proposal as approved, so its tables and minutes describe the old game or the trial, not the game as it is. Its trial figures also included new costs and times for stages 5 and 6.
 
 **In short:** make stats speed work up steadily instead of explosively, open the five stats one at a time over the game, and never use a stat before the player can raise it. In a trial with today's 48 quests, this turned a 79-minute game into one of about 7 hours. The trial also shows that the second half needs more content, not just slower content.
 
