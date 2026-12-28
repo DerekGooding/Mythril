@@ -58,7 +58,7 @@ public class PinnedGoalTests : WorldTestBase
         // An ability that needs 10 Log, and a boss that needs potions and a strong hero.
         await PressAsync(page.GetByTestId("world-open-cadences"), phone);
         var pin = page.GetByTestId("goal-pin-student-refine-fire");
-        await PressAsync(page.GetByText("Student", new() { Exact = true }).First, phone);
+        await PressAsync(page.GetByTestId("cadence-toggle-student"), phone);
         await PressAsync(pin, phone);
         await Assertions.Expect(page.GetByTestId("pinned-state-student-refine-fire")).ToHaveTextAsync("0/1");
         await PressAsync(page.GetByTestId("world-open-locations"), phone);

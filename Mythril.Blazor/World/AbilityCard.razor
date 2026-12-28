@@ -10,49 +10,50 @@
 }
 <article class="ability @(isUnknown ? "unknown" : isLearned ? "learned" : "")" data-testid="@(isUnknown ? "ability-unknown" : "ability-known")"
          data-world-pick="@(canPick ? Pick.Offer(Unlock) : null)">
-    <header>
-        <h4>@(isUnknown ? "???" : Unlock.Name)@if (isLearned) {<span class="done"> · learned</span>}</h4>
-        @if (canPick)
-        {
-            <PickHandle Thing="Unlock" Verb="Research" />
-        }
-        @if (!isLearned && !isUnknown)
-        {
+    @if (!isLearned && !isUnknown)
+    {
+        <div class="buttons">
+            @if (canPick)
+            {
+                <PickHandle Thing="Unlock" Verb="Research" />
+            }
             <PinButton Goal="Unlock" />
-        }
-    </header>
+        </div>
+    }
+    <h4>@(isUnknown ? "???" : Unlock.Name)@if (isLearned) {<PixelIcon Name="tick" Scale="1.5" Label="learned" />}</h4>
     <p>@(isUnknown ? "You haven't found everything it needs. New quests bring new things." : Unlock.Ability.Description)</p>
     @if (isRunning)
     {
-        <p class="done">Being researched</p>
+        <p class="px-good">Being researched</p>
     }
     else if (!isLearned)
     {
         @if (!isUnknown)
         {
             var (time, who) = WorldScreen.DescribeFastest(Resources, Unlock);
-            <p class="time" data-testid="ability-time">@time to research@(who) · more @Unlock.PrimaryStat makes it faster</p>
+            <p class="px-dim" data-testid="ability-time"><span>@time</span> to research@(who) · more <span>@Unlock.PrimaryStat</span> makes it faster</p>
         }
-        <ul>
-            @foreach (var need in Unlock.Requirements ?? [])
-            {
-                var have = Resources.Inventory.GetQuantity(need.Item);
-                <li @key="need.Item.Name" class="@(have >= need.Quantity ? "done" : "")">
+        @if (Unlock.Requirements is { Length: > 0 } needs)
+        {
+            <div class="px-row">
+                <span class="px-dim">Needs</span>
+                @foreach (var need in needs)
+                {
+                    var have = Resources.Inventory.GetQuantity(need.Item);
+                    var isMet = have >= need.Quantity;
                     @if (Resources.IsDiscovered(need.Item.Name))
                     {
-                        <ItemSprite Name="@need.Item.Name" />
-                        <span>@have / @need.Quantity @need.Item.Name</span>
+                        <span @key="need.Item.Name" class="@(isMet ? "px-good" : "px-bad")">
+                            <PixelIcon Name="@(isMet ? "box-on" : "box-missing")" Scale="1.5" /><ItemSprite Name="@need.Item.Name" Size="16" />@have / @need.Quantity @need.Item.Name
+                        </span>
                     }
                     else
                     {
-                        <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges" role="img" aria-label="Something you haven't found">
-                            <path fill="#0c0b12" d="M1 0h14v16H1zM0 1h16v14H0z" /><path fill="#2e2b42" d="M1 1h14v14H1z" /><path fill="#47466b" d="M1 1h14v1H1zM1 1h1v14H1z" />
-                            <path fill="#8a8aa8" d="M6 3h4v2H6zM5 4h2v2H5zM9 4h2v4H9zM7 7h3v2H7zM7 8h2v2H7zM7 11h2v2H7z" />
-                        </svg>
+                        <span @key="need.Item.Name"><PixelIcon Name="unknown" Label="Something you haven't found" /></span>
                     }
-                </li>
-            }
-        </ul>
+                }
+            </div>
+        }
     }
 </article>
 
