@@ -46,3 +46,11 @@ export function waveAt(x, y, length) {
     const across = row => noise(cx, row) * (1 - u) + noise(cx + 1, row) * u;
     return across(cy) * (1 - v) + across(cy + 1) * v;
 }
+
+const known = new Map();
+
+/** A colour as canvases keep it in their memory. */
+export function colour(hex) {
+    if (!known.has(hex)) known.set(hex, (0xff000000 | parseInt(hex.slice(5, 7), 16) << 16 | parseInt(hex.slice(3, 5), 16) << 8 | parseInt(hex.slice(1, 3), 16)) >>> 0);
+    return known.get(hex);
+}

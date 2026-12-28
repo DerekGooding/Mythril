@@ -5137,11 +5137,9 @@
         ],
         "props": [
           {
-            "name": "peak",
+            "name": "peak_b",
             "x": 0,
-            "y": -6,
-            "width": 92,
-            "height": 60
+            "y": -6
           },
           {
             "name": "mine",
@@ -5270,18 +5268,14 @@
         ],
         "props": [
           {
-            "name": "snowpeak",
+            "name": "snowpeak_b",
             "x": -26,
-            "y": -20,
-            "width": 80,
-            "height": 66
+            "y": -20
           },
           {
-            "name": "snowpeak",
+            "name": "snowpeak_a",
             "x": 30,
-            "y": -18,
-            "width": 66,
-            "height": 50
+            "y": -18
           },
           {
             "name": "crystals",
@@ -5394,11 +5388,9 @@
         ],
         "props": [
           {
-            "name": "peak",
+            "name": "peak_b",
             "x": 8,
-            "y": -6,
-            "width": 96,
-            "height": 46
+            "y": -6
           },
           {
             "name": "cave",
@@ -5823,18 +5815,14 @@
         ],
         "props": [
           {
-            "name": "peak",
+            "name": "peak_b",
             "x": -46,
-            "y": -4,
-            "width": 74,
-            "height": 58
+            "y": -4
           },
           {
-            "name": "peak",
+            "name": "peak_b",
             "x": 46,
-            "y": -2,
-            "width": 70,
-            "height": 52
+            "y": -2
           },
           {
             "name": "gate",
@@ -6166,11 +6154,9 @@
         ],
         "props": [
           {
-            "name": "snowpeak",
+            "name": "snowpeak_a",
             "x": -44,
-            "y": -4,
-            "width": 60,
-            "height": 44
+            "y": -4
           },
           {
             "name": "spire",

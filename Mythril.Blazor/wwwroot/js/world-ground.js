@@ -3,8 +3,8 @@
 
 import * as art from './world-art.js';
 import { doorOf, pathsTo, placeOf } from './world-map.js';
-import { noise, waveAt, waves } from './world-noise.js';
-import { colour, drawStandIn, hasStandIn } from './world-standins.js';
+import { colour, noise, waveAt, waves } from './world-noise.js';
+import { drawStandIn, hasStandIn } from './world-standins.js';
 
 // How far the edge of a road wanders from its straight line, in art pixels, over 16 of them.
 const WOBBLE = [0, 0, 1, 1, 0, -1, -1, 0, 0, 1, 1, 0, -1, 0, 0, 0];
@@ -210,14 +210,12 @@ export const propsOf = (names, restored) => names.flatMap(name => {
 });
 
 /** Mountains come in two widths, and every other one is turned around. */
-function drawMountain(g, { name, x, y, width }) {
-    const picture = `${name}_${width < 70 ? 'a' : 'b'}`;
-    if (!art.hasProp(picture)) return false;
+/** Draws a prop. Every other mountain is the other way round, so that they don't look the same. */
+function drawLandmark(g, { name, x, y }) {
     g.save();
-    if (x + y & 1) g.transform(-1, 0, 0, 1, 2 * x, 0);
-    art.drawProp(g, picture, x, y);
+    if (name.includes('peak') && x + y & 1) g.transform(-1, 0, 0, 1, 2 * x, 0);
+    art.drawProp(g, name, x, y);
     g.restore();
-    return true;
 }
 
 /**
@@ -236,12 +234,12 @@ export function* paintWorld(canvas, area, names, landmarks) {
         yield;
     }
     g.setTransform(1, 0, 0, 1, -area.left, -area.top);
-    const props = [...landmarks, ...scatter(area, names, pools)].filter(p => art.hasProp(p.name) || hasStandIn(p.name));
+    const props = [...landmarks, ...scatter(area, names, pools)].filter(p => art.hasProp(p.name) || hasStandIn(p.name) && !art.clip(p.name, 'idle'));
     yield;
     for (const prop of props.sort((a, b) => a.y - b.y)) {
-        const { name, x, y, width, height } = prop;
+        const { name, x, y } = prop;
         if (!art.hasProp(name)) {
-            if (!width || !drawMountain(g, prop)) drawStandIn(g, name, x, y, width, height);
+            drawStandIn(g, name, x, y);
             continue;
         }
         g.fillStyle = LANDS[landOf(x, y)].shade;
@@ -249,6 +247,6 @@ export function* paintWorld(canvas, area, names, landmarks) {
             const half = Math.round(art.sizeOf(name)[0] * 0.45 * Math.sqrt(1 - dy * dy / 7));
             g.fillRect(x - half, y - 1 + dy, half * 2, 1);
         }
-        art.drawProp(g, name, x, y);
+        drawLandmark(g, prop);
     }
 }

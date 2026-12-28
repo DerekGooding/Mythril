@@ -1,8 +1,7 @@
 // The mist over everything that isn't found yet. It hides the land completely, so nothing shows that a place is there.
 
 import { doorOf, placeOf, roadsTo } from './world-map.js';
-import { noise, waveAt } from './world-noise.js';
-import { colour } from './world-standins.js';
+import { colour, noise, waveAt } from './world-noise.js';
 
 const ACROSS = 15, DOWN = 13; // How far apart the puffs are.
 const AROUND_PLACE = 84, AROUND_ROAD = 46; // How far the land can be seen.

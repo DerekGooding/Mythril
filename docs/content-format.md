@@ -46,7 +46,7 @@ Every location has a `map`. All positions are `[x, y]` in art pixels of one worl
 - `at`: where the landmark stands. `label`: the middle of the lower edge of the name.
 - `spots`: the feet of each of the three heroes. Keep them 32 pixels apart, and 37 above the middle of the road, so that nobody walks over a hero.
 - `road`: the corners of the road from the location that has it in `leads_to`, without slopes. It starts where that location's own road ends. Village has only the point where the roads begin.
-- `props`: what stands there, each with `name`, and `x` and `y` from `at` to the middle of its lower edge. The name is a sprite in `assets/world/manifest.json`, or a sheet with an `idle` clip. A prop can have `before`, what stands there until the story of the place is done, and mountains have a `width` and a `height`. `world-standins.js` draws a few that have no art yet.
+- `props`: what stands there, each with `name`, and `x` and `y` from `at` to the middle of its lower edge. The name is a sprite in `assets/world/manifest.json`, or a sheet with an `idle` clip. A prop can have `before`, what stands there until the story of the place is done. `world-standins.js` draws a few that have no art yet.
 
 The tests in `WorldMapTests` check that names, roads and heroes don't cover each other.
 
