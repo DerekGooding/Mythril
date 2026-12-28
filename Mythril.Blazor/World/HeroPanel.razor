@@ -8,18 +8,35 @@
         var open = ViewModel.Junctions.CanJunction(Hero, stat.Name);
         var delta = open && Magic is { } magic ? ViewModel.Junctions.GetPredictedStatDelta(Hero, stat, magic) : 0;
         if (loss is { } moved && moved.From == junction) delta = moved.Delta; // The spell stays there or leaves it.
-        <button @key="stat.Name" type="button" class="@(open ? "" : "locked") @(_removing && junction is not null ? "removing" : "")"
+        <button @key="stat.Name" type="button" class="px-button @(_removing && junction is not null ? "danger" : open ? delta > 0 ? "drop" : "px-frame" : "locked")"
                 data-world-stat="@stat.Name" data-testid="@($"world-stat-{WorldScreen.Slug(stat.Name)}")"
                 title="@(open ? stat.Description : DescribeLock(stat))" @onclick="() => TapStatAsync(stat)">
             <small>@stat.Name</small>
             <strong>
+                @if (junction is not null && delta == 0)
+                {
+                    <span class="spell"><ItemSprite Name="@junction.Magic.Name" Size="16" /></span>
+                }
                 @ViewModel.Junctions.GetStatValue(Hero, stat.Name)
                 @if (delta != 0)
                 {
                     <span class="@(delta > 0 ? "gain" : "loss")" data-testid="world-stat-delta">@(delta > 0 ? "+" : "−")@Math.Abs(delta)</span>
                 }
             </strong>
-            <small>@(junction?.Magic.Name ?? (open ? "Empty" : "🔒"))</small>
+            <small>
+                @if (junction is not null)
+                {
+                    @junction.Magic.Name
+                }
+                else if (open)
+                {
+                    <text>Empty</text>
+                }
+                else
+                {
+                    <PixelIcon Name="lock" Label="Locked" />
+                }
+            </small>
         </button>
     }
     @if (_locked is { } locked && !ViewModel.Junctions.CanJunction(Hero, locked.Name))
@@ -35,11 +52,11 @@
     }
 </div>
 
-<div class="hero-details">
+<div class="hero-details px-scroll">
     <div class="hero-actions">
         @if (Stats.All.Any(s => JunctionOn(s) is not null))
         {
-            <button type="button" class="@(_removing ? "removing" : "")" aria-pressed="@(_removing ? "true" : "false")"
+            <button type="button" class="px-button @(_removing ? "danger" : "")" aria-pressed="@(_removing ? "true" : "false")"
                     data-testid="world-junction" @onclick="() => _removing = !_removing">
                 @(_removing ? "Tap a stat to clear it" : "Junction: remove")
             </button>
@@ -47,14 +64,14 @@
         @if (ViewModel.Resources.CanAutoQuest(Hero))
         {
             var auto = ViewModel.Resources.IsAutoQuestEnabled(Hero);
-            <button type="button" aria-pressed="@(auto ? "true" : "false")" data-testid="world-auto"
+            <button type="button" class="px-button @(auto ? "on" : "")" aria-pressed="@(auto ? "true" : "false")" data-testid="world-auto"
                     @onclick="() => ViewModel.Resources.ToggleAutoQuest(Hero)">
                 Auto-quest: @(auto ? "on" : "off")
             </button>
         }
         @if (!_isRenaming)
         {
-            <button type="button" data-testid="world-rename" @onclick="() => _isRenaming = true">Rename</button>
+            <button type="button" class="px-button" data-testid="world-rename" @onclick="() => _isRenaming = true">Rename</button>
         }
     </div>
     @if (_isRenaming)
@@ -62,7 +79,7 @@
         <HeroNamesForm Heroes="[Hero]" OnDone="() => _isRenaming = false" />
     }
 
-    <h3>Tasks</h3>
+    <h3 class="px-title">Tasks</h3>
     @foreach (var task in Tasks)
     {
         <div @key="(task.SlotIndex, task.StartTime)" class="hero-row" data-testid="@($"world-task-{task.SlotIndex}")">
@@ -80,7 +97,7 @@
             </div>
             @if (!task.IsCompleted)
             {
-                <button type="button" data-testid="@($"world-cancel-{task.SlotIndex}")" @onclick="() => ViewModel.CancelTask(task)">@(task is { PartyQuest: not null, IsGathering: false } ? "Stop for all" : "Cancel")</button>
+                <button type="button" class="px-button" data-testid="@($"world-cancel-{task.SlotIndex}")" @onclick="() => ViewModel.CancelTask(task)">@(task is { PartyQuest: not null, IsGathering: false } ? "Stop for all" : "Cancel")</button>
             }
         </div>
     }
@@ -91,7 +108,7 @@
                 <strong>@task.Name</strong>
                 <small class="hero-wait">@ViewModel.Resources.DescribeWait(task, Hero)</small>
             </div>
-            <button type="button" data-testid="@($"world-stop-{slot}")" @onclick="() => ViewModel.StopRepeating(Hero, slot)">Stop</button>
+            <button type="button" class="px-button" data-testid="@($"world-stop-{slot}")" @onclick="() => ViewModel.StopRepeating(Hero, slot)">Stop</button>
         </div>
     }
     @if (!Tasks.Any() && !Waiting.Any())
@@ -99,12 +116,12 @@
         <p>Nothing to do. Pick a quest from a location.</p>
     }
 
-    <h3>Cadences</h3>
+    <h3 class="px-title">Cadences</h3>
     @foreach (var cadence in Cadences)
     {
         <div @key="cadence.Name" class="hero-row">
             <strong>@cadence.Name</strong>
-            <button type="button" data-testid="@($"world-unequip-{WorldScreen.Slug(cadence.Name)}")" @onclick="() => ViewModel.UnassignCadence(cadence)">Unequip</button>
+            <button type="button" class="px-button" data-testid="@($"world-unequip-{WorldScreen.Slug(cadence.Name)}")" @onclick="() => ViewModel.UnassignCadence(cadence)">Unequip</button>
         </div>
     }
     @if (!Cadences.Any())
@@ -112,16 +129,16 @@
         <p>None equipped. A cadence lets a hero use its abilities.</p>
     }
 
-    <h3>Magic</h3>
+    <h3 class="px-title">Magic</h3>
     @if (!Spells.Any())
     {
         <p>No magic yet. Refine it from materials in the Workshop.</p>
-        <button type="button" data-testid="world-magic-workshop" @onclick="OnWorkshop">Open the Workshop</button>
+        <button type="button" class="px-button" data-testid="world-magic-workshop" @onclick="OnWorkshop">Open the Workshop</button>
     }
     <div class="hero-magic">
         @foreach (var spell in Spells)
         {
-            <InventoryItem @key="spell.Item.Name" Item="spell" />
+            <ItemSlot @key="spell.Item.Name" Stack="spell" />
         }
     </div>
 </div>

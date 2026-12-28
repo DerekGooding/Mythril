@@ -4,16 +4,16 @@
 
 @if (ViewModel.IsOpenElsewhere)
 {
-    <OpenElsewhere OnPlayHere="RefreshPage" />
+    <OpenElsewhere IsWorld="ShowWorld" OnPlayHere="RefreshPage" />
     return;
 }
 
-<OnceNote TestId="pace-note" Title="The pace has changed" IsVisible="!ViewModel.Resources.HasSeenPaceNote" OnClose="ViewModel.ClosePaceNoteAsync">
+<OnceNote TestId="pace-note" Title="The pace has changed" IsVisible="!ViewModel.Resources.HasSeenPaceNote" IsWorld="ShowWorld" OnClose="ViewModel.ClosePaceNoteAsync">
     <p>Your heroes now get faster at a steadier rate, so work can take longer than you're used to.</p>
     <p>Most early spells are weaker, and some quests need higher stats.</p>
     <p>You keep everything you own: your items, spells, cadences and finished quests.</p>
 </OnceNote>
-<OnceNote TestId="spell-note" Title="Strong spells have changed" IsVisible="ViewModel.Resources is { HasSeenPaceNote: true, HasSeenSpellNote: false }" OnClose="ViewModel.CloseSpellNoteAsync">
+<OnceNote TestId="spell-note" Title="Strong spells have changed" IsVisible="ViewModel.Resources is { HasSeenPaceNote: true, HasSeenSpellNote: false }" IsWorld="ShowWorld" OnClose="ViewModel.CloseSpellNoteAsync">
     <p>Spells such as Fire II now raise a stat to 210 at most, so your heroes may be slower than before.</p>
     <p>The way to 255 is compound magic: Magma, Tempest and Radiance, each strong in two stats. The Arcanist can learn to make them.</p>
     <p>You keep all your spells, and no quest needs more than 210.</p>

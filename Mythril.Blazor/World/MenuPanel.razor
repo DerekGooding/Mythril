@@ -1,29 +1,29 @@
 @using Mythril.Blazor.Components
 @inject Mythril.Blazor.ViewModels.DashboardViewModel ViewModel
 
-<div class="world-menu">
-    <button type="button" data-testid="world-journal" @onclick="OnJournal">
-        Journal@(ViewModel.Resources.HasUnseenStory ? " (new)" : "")
+<div class="world-menu px-scroll">
+    <button type="button" class="px-button" data-testid="world-journal" @onclick="OnJournal">
+        <PixelIcon Name="journal" Scale="2" />Journal@(ViewModel.Resources.HasUnseenStory ? " (new)" : "")
     </button>
     @if (ViewModel.KnownEnding is not null)
     {
-        <button type="button" data-testid="world-ending" @onclick="ViewModel.OpenEnding">The end of the story</button>
+        <button type="button" class="px-button" data-testid="world-ending" @onclick="ViewModel.OpenEnding"><PixelIcon Name="ending" Scale="2" />The end of the story</button>
     }
-    <button type="button" data-testid="world-help" @onclick="OnHelp">Help</button>
-    <button type="button" data-testid="world-feedback" @onclick="OnFeedback">Send feedback</button>
-    <PwaInstallButton />
+    <button type="button" class="px-button" data-testid="world-help" @onclick="OnHelp"><PixelIcon Name="help" Scale="2" />Help</button>
+    <button type="button" class="px-button" data-testid="world-feedback" @onclick="OnFeedback"><PixelIcon Name="mail" Scale="2" />Send feedback</button>
+    <PwaInstallButton IsWorld="true" />
     <SoundSettings />
     @if (ViewModel.Auth.IsAuthenticated)
     {
-        <button type="button" aria-pressed="@(ViewModel.Resources.IsTestMode ? "true" : "false")" data-testid="test-mode-toggle"
+        <button type="button" class="px-button @(ViewModel.Resources.IsTestMode ? "on" : "")" aria-pressed="@(ViewModel.Resources.IsTestMode ? "true" : "false")" data-testid="test-mode-toggle"
                 @onclick="ViewModel.ToggleTestMode">
             Test mode: @(ViewModel.Resources.IsTestMode ? "on" : "off")
         </button>
     }
-    <button type="button" data-testid="world-old-screen" @onclick="OnOldScreen">Old screen</button>
-    <button type="button" class="danger" data-testid="reset-game" @onclick="OnReset">Reset game</button>
+    <button type="button" class="px-button" data-testid="world-old-screen" @onclick="OnOldScreen"><PixelIcon Name="screen" Scale="2" />Old screen</button>
+    <button type="button" class="px-button danger" data-testid="reset-game" @onclick="OnReset"><PixelIcon Name="warn" Scale="2" />Reset game</button>
 
-    <p>Play time: <span data-testid="world-play-time">@ViewModel.Resources.CurrentTimeFormatted</span></p>
+    <p>Play time: <span class="px-name" data-testid="world-play-time">@ViewModel.Resources.CurrentTimeFormatted</span></p>
     <button type="button" class="version" data-testid="world-version" @onclick="ViewModel.OnVersionClickAsync">
         Version @(ViewModel.Version.CurrentVersion is { } version ? version[..Math.Min(7, version.Length)] : "local")
     </button>

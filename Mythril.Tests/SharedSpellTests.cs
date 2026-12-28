@@ -90,7 +90,7 @@ public class SharedSpellTests : BunitTestBase
         var quest = new QuestData(new Quest("Drain Flame", ""), new QuestDetail(10, [new ItemQuantity(Fire, 30)], [], QuestType.Single));
 
         var card = RenderComponent<Mythril.Blazor.World.QuestDetails>(p => p.Add(x => x.Quest, quest));
-        Assert.AreEqual("Spends Fire I, which raises Ash's Strength (14 → 11) and Rowan's Strength (14 → 11)", card.Find("[data-testid='quest-spends']").TextContent);
+        Assert.AreEqual("Spends Fire I, which raises Ash's Strength (14 → 11) and Rowan's Strength (14 → 11)", card.Find("[data-testid='quest-spends']").TextContent.Trim());
         ResourceManager.StartQuest(quest, Ash);
 
         Assert.AreEqual(11, JunctionManager.GetStatValue(Ash, SandboxContent.Strength));

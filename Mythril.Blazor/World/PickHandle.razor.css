@@ -1,19 +1,9 @@
 .pick-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     flex: none;
-    min-width: 48px;
-    min-height: 44px;
-    padding: 0.25rem 0.6rem;
-    border: 1px solid #0dcaf0;
-    border-radius: 6px;
-    background: transparent;
-    color: #6edff6;
-    font-size: 0.8rem;
     cursor: grab;
     touch-action: none;
 }
-
-    .pick-handle.picked {
-        background: rgba(255, 209, 102, 0.25);
-        border-color: #ffd166;
-        color: #ffd166;
-    }

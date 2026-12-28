@@ -1,0 +1,91 @@
+@using Mythril.Blazor.Services
+@using Mythril.Data
+@inject InventoryService InventoryService
+@inject ResourceManager Resources
+@implements IDisposable
+
+@* An item in the inventory, or magic beside a hero's stats. *@
+@{
+    var item = Stack.Item;
+    var isSpell = item.ItemType == ItemType.Spell;
+    var isFull = isSpell && Stack.Quantity >= Resources.Inventory.MagicCapacity;
+    var isPinned = Resources.Inventory.IsPinned(item.Name);
+    var junctions = isSpell ? Resources.JunctionManager.Junctions.Where(j => j.Magic.Name == item.Name).ToList() : [];
+}
+<button type="button" class="px-button @(Pick.IsPicked(Stack) ? "on" : "")" aria-pressed="@(Pick.IsPicked(Stack) ? "true" : "false")"
+        data-testid="@($"inventory-item-{item.Name.Replace(" ", "-").ToLowerInvariant()}")"
+        data-world-pick="@(isSpell ? Pick.Offer(Stack) : null)" data-world-grip="@(isSpell ? "" : null)"
+        title="@item.Name: @item.Description @(isFull ? "(MAX)" : "") @(junctions.Count > 0 ? $"(Junctioned: {string.Join(", ", junctions.Select(j => $"{Resources.GetHeroName(j.Character)} - {j.Stat.Name}"))})" : "")"
+        @onclick="() => Pick.Toggle(Stack)">
+    <img src="@($"assets/sprites/{item.Name.ToLowerInvariant().Replace(' ', '_')}.png")" alt="@item.Name" width="32" height="32" />
+    @if (isPinned)
+    {
+        <span class="pin" data-testid="pin-icon"><PixelIcon Name="pin" /></span>
+    }
+    @if (junctions.Count > 0)
+    {
+        <span class="owner" data-testid="spell-owner-badge">@string.Join(" ", junctions.Select(j => $"{System.Globalization.StringInfo.GetNextTextElement(Resources.GetHeroName(j.Character))} {j.Stat.Name[..Math.Min(junctions.Count > 1 ? 1 : 3, j.Stat.Name.Length)]}"))</span>
+    }
+    <strong class="@(isFull ? "full" : "")">@Shorten(Stack.Quantity)</strong>
+    @if (_lost)
+    {
+        <span class="lost" data-testid="item-overflow">Full</span>
+    }
+    else if (_change != 0)
+    {
+        <span @key="_changes" class="change @(_change > 0 ? "" : "less")">@(_change > 0 ? "+" : "−")@Math.Abs(_change)</span>
+    }
+</button>
+
+@code {
+    private int? _before;
+    private int _change;
+    private int _changes;
+    private bool _lost;
+    private bool _isGone;
+
+    [Parameter, EditorRequired] public ItemQuantity Stack { get; set; }
+    [CascadingParameter] public WorldPick Pick { get; set; } = null!;
+
+    protected override void OnInitialized() => InventoryService.OnItemOverflow += HandleOverflow;
+
+    protected override void OnParametersSet()
+    {
+        if (_before is { } before && before != Stack.Quantity)
+        {
+            _change = Stack.Quantity - before;
+            var number = ++_changes;
+            _ = LaterAsync(1000, () => { if (number == _changes) _change = 0; });
+        }
+        _before = Stack.Quantity;
+    }
+
+    private void HandleOverflow(string name) => _ = InvokeAsync(() =>
+    {
+        if (name != Stack.Item.Name || _lost) return;
+        _lost = true;
+        StateHasChanged();
+        _ = LaterAsync(2000, () => _lost = false);
+    });
+
+    private async Task LaterAsync(int milliseconds, Action change)
+    {
+        await Task.Delay(milliseconds);
+        if (_isGone) return;
+        change();
+        StateHasChanged();
+    }
+
+    private static string Shorten(int quantity) => quantity switch
+    {
+        >= 1_000_000 => $"{quantity / 1_000_000.0:0.#}M",
+        >= 1_000 => $"{quantity / 1_000.0:0.#}k",
+        _ => $"{quantity}",
+    };
+
+    public void Dispose()
+    {
+        _isGone = true;
+        InventoryService.OnItemOverflow -= HandleOverflow;
+    }
+}

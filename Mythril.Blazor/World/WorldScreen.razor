@@ -76,10 +76,10 @@ else if (ViewModel.Ending is { } ending)
 
     @if (_panel != WorldPanel.None)
     {
-        <section class="world-panel" data-testid="world-panel" aria-label="@Title">
+        <section class="world-panel pixel" data-testid="world-panel" aria-label="@Title">
             <div class="world-head">
                 <header>
-                    <button type="button" class="world-button world-back" data-testid="world-back" @onclick="() => Show(WorldTrail.Back(_trail))">‹ Back</button>
+                    <button type="button" class="px-button world-back" data-testid="world-back" @onclick="() => Show(WorldTrail.Back(_trail))"><PixelIcon Name="back" />Back</button>
                     <nav aria-label="Breadcrumb" data-testid="world-crumbs">
                         <ol class="world-crumbs">
                             <li><button type="button" data-testid="world-crumb-map" @onclick="() => Open(WorldPanel.None)">Map</button></li>
@@ -87,25 +87,25 @@ else if (ViewModel.Ending is { } ending)
                             {
                                 var steps = i;
                                 var name = TitleOf(_trail[steps - 1]);
-                                <li><button type="button" data-testid="@($"world-crumb-{Slug(name)}")" title="@name" @onclick="() => Show([.. _trail.Take(steps)])">@name</button></li>
+                                <li><PixelIcon Name="next" /><button type="button" data-testid="@($"world-crumb-{Slug(name)}")" title="@name" @onclick="() => Show([.. _trail.Take(steps)])">@name</button></li>
                             }
-                            <li aria-current="page"><h2 title="@Title">@Title</h2></li>
+                            <li aria-current="page"><PixelIcon Name="next" /><h2 title="@Title">@Title</h2></li>
                         </ol>
                     </nav>
                 </header>
 
                 @if (_panel is not (WorldPanel.Menu or WorldPanel.Feedback or WorldPanel.Journal or WorldPanel.Item))
                 {
-                    <div class="world-hint" data-testid="world-hint">
+                    <div class="world-hint @(_pick is { IsDragged: false, Current: ItemQuantity } ? "world-picked" : "")" data-testid="world-hint">
                         <span data-room="@Invitation"><span>@Hint</span></span>
                         @if (_panel == WorldPanel.Locations)
                         {
-                            <button type="button" class="world-button" data-testid="world-goals" @onclick="OpenGoals">What is left to do</button>
+                            <button type="button" class="px-button" data-testid="world-goals" @onclick="OpenGoals">What is left to do</button>
                         }
                         @if (_pick is { IsDragged: false, Current: ItemQuantity stack })
                         {
-                            <button type="button" class="world-button" data-testid="world-item-sources" @onclick="() => OpenItem(stack.Item.Name)">Where from?</button>
-                            <button type="button" class="world-button" data-testid="world-pin" @onclick="() => ViewModel.Resources.Inventory.TogglePin(stack.Item.Name)">
+                            <button type="button" class="px-button" data-testid="world-item-sources" @onclick="() => OpenItem(stack.Item.Name)">Where from?</button>
+                            <button type="button" class="px-button" data-testid="world-pin" @onclick="() => ViewModel.Resources.Inventory.TogglePin(stack.Item.Name)">
                                 @(ViewModel.Resources.Inventory.IsPinned(stack.Item.Name) ? "Unpin" : "Pin")
                             </button>
                         }
@@ -113,10 +113,10 @@ else if (ViewModel.Ending is { } ending)
                     <div class="world-party">
                         @foreach (var hero in _snapshot.Heroes)
                         {
-                            <button @key="hero.Name" type="button" class="world-button @(_panel == WorldPanel.Hero && _hero == hero.Name ? "selected" : "")" data-world-hero="@hero.Name"
+                            <button @key="hero.Name" type="button" class="px-button @(_panel == WorldPanel.Hero && _hero == hero.Name ? "on" : "")" data-world-hero="@hero.Name"
                                     data-testid="@($"world-party-{Slug(hero.Name)}")" @onclick="() => TapHero(hero.Name)">
-                                <strong>@hero.Label</strong>
-                                <small>@(_panel == WorldPanel.Cadences ? CadencesOf(hero.Name) : hero.Status)</small>
+                                <span><HeroPortrait Hero="Find(hero.Name)" /><strong>@hero.Label</strong></span>
+                                <small><em>@(_panel == WorldPanel.Cadences ? CadencesOf(hero.Name) : hero.Status)</em></small>
                             </button>
                         }
                     </div>
@@ -137,25 +137,25 @@ else if (ViewModel.Ending is { } ending)
                     {
                         <p data-testid="world-empty">There is nothing left to do here for now.</p>
                     }
-                    <ul class="world-list">
+                    <ul class="world-list px-scroll">
                         @foreach (var quest in Quests)
                         {
                             var workers = WorkersOn(quest);
                             var taken = workers.Count > 0 && quest.Type is QuestType.Single or QuestType.Unlock && !(quest.IsParty && ViewModel.Resources.HasRoomInParty(quest));
                             var picked = _pick.IsPicked(quest);
-                            <li @key="quest.Name" class="@(taken ? "taken" : "")" data-world-pick="@(taken ? null : _pick.Offer(quest))">
-                                <button type="button" disabled="@taken" class="@(picked ? "selected" : "")" aria-pressed="@(picked ? "true" : "false")"
+                            <li @key="quest.Name" class="px-frame @(taken ? "off" : picked ? "on" : "")" data-world-pick="@(taken ? null : _pick.Offer(quest))">
+                                <button type="button" disabled="@taken" aria-pressed="@(picked ? "true" : "false")"
                                         data-testid="@($"world-quest-{Slug(quest.Name)}")" @onclick="() => _pick.Toggle(quest)">
                                     <QuestDetails Quest="quest" />
                                     @if (workers.Count > 0 && !quest.IsParty)
                                     {
-                                        <small class="world-workers">In progress: @string.Join(" · ", workers)</small>
+                                        <small class="world-workers px-news">In progress: @string.Join(" · ", workers)</small>
                                     }
                                 </button>
                                 <PinButton Goal="quest" />
                                 @if (!taken)
                                 {
-                                    <span class="world-grip" data-world-grip data-testid="@($"world-grip-{Slug(quest.Name)}")" title="Drag onto a hero">⠿</span>
+                                    <span class="world-grip" data-world-grip data-testid="@($"world-grip-{Slug(quest.Name)}")" title="Drag onto a hero"><PixelIcon Name="grip" Scale="2" /></span>
                                 }
                             </li>
                         }
@@ -163,16 +163,16 @@ else if (ViewModel.Ending is { } ending)
                     break;
 
                 case WorldPanel.Locations:
-                    <ul class="world-list">
+                    <ul class="world-list world-places px-scroll">
                         @foreach (var location in ViewModel.Resources.UsableLocations.Where(ViewModel.Resources.IsOpen))
                         {
                             <li @key="location.Name">
-                                <button type="button" data-testid="@($"world-list-{Slug(location.Name)}")" @onclick="() => OpenLocation(location.Name)">
+                                <button type="button" class="px-button" data-testid="@($"world-list-{Slug(location.Name)}")" @onclick="() => OpenLocation(location.Name)">
                                     <strong>
                                         @location.Name
                                         @if (location.Quests.Any() && ViewModel.Resources.HasUnseenContent(location))
                                         {
-                                            <span class="world-new">New</span>
+                                            <span class="px-news"><PixelIcon Name="new" Scale="2" /> New</span>
                                         }
                                     </strong>
                                     <small>@Describe(location)</small>
@@ -213,7 +213,7 @@ else if (ViewModel.Ending is { } ending)
                     break;
 
                 case WorldPanel.Feedback:
-                    <div class="world-feedback">
+                    <div class="world-feedback px-scroll">
                         <FeedbackPanel />
                     </div>
                     break;
@@ -221,7 +221,7 @@ else if (ViewModel.Ending is { } ending)
         </section>
     }
 
-    <div class="world-foot">
+    <div class="world-foot pixel">
     @if (_panel != WorldPanel.None)
     {
         <PinnedGoals Goals="ViewModel.Resources.GetPinnedGoals()" OnOpen="OpenGoal" />
@@ -229,19 +229,19 @@ else if (ViewModel.Ending is { } ending)
     <nav class="world-nav" aria-label="Panels">
         @if (ViewModel.Version.IsUpdateAvailable)
         {
-            <button type="button" class="world-button world-update" data-testid="world-update"
+            <button type="button" class="px-button on world-update" data-testid="world-update"
                     @onclick="() => ReloadAsync(Navigation.Uri)">
                 A new version is ready. Tap to load it.
             </button>
         }
         @foreach (var (panel, label, isNew) in Tabs)
         {
-            <button @key="panel" type="button" class="world-button @(_panel == panel ? "selected" : "")" aria-pressed="@(_panel == panel ? "true" : "false")"
+            <button @key="panel" type="button" class="px-button @(_panel == panel ? "on" : "")" aria-pressed="@(_panel == panel ? "true" : "false")"
                     data-testid="@($"world-open-{Slug(label)}")" @onclick="() => Open(_panel == panel ? WorldPanel.None : panel)">
-                @label
+                <PixelIcon Name="@Slug(label)" />@label
                 @if (isNew)
                 {
-                    <span class="world-dot" title="Something new"></span>
+                    <span class="world-dot" title="Something new"><PixelIcon Name="new" Scale="2" /></span>
                 }
             </button>
         }

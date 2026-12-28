@@ -1,0 +1,92 @@
+.px-button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    user-select: none;
+}
+
+    .px-button:not(.on):not(:hover) {
+        --frame: var(--px-card);
+    }
+
+    .px-button[data-world-grip] {
+        cursor: grab;
+        touch-action: none;
+    }
+
+img {
+    margin: -2px;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+/* The amount, with a dark edge so that it can be read on any picture. */
+strong,
+.change,
+.lost {
+    position: absolute;
+    text-shadow: 1px 0 var(--px-ink), -1px 0 var(--px-ink), 0 1px var(--px-ink), 0 -1px var(--px-ink), 1px 1px var(--px-ink), -1px -1px var(--px-ink), 1px -1px var(--px-ink), -1px 1px var(--px-ink);
+}
+
+strong {
+    right: -2px;
+    bottom: -4px;
+}
+
+.full {
+    color: var(--px-bright);
+}
+
+.pin {
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    color: var(--px-bright);
+    line-height: 0;
+}
+
+/* Who has the magic on, and on which stat. */
+.owner {
+    position: absolute;
+    left: -2px;
+    top: -3px;
+    padding: 0 2px;
+    background: var(--px-blue);
+    color: var(--px-ink);
+    font: var(--px-text);
+    line-height: 12px;
+    white-space: nowrap;
+}
+
+.change,
+.lost {
+    top: -12px;
+    z-index: 1;
+    color: var(--px-green);
+    animation: rise 1s steps(8) both;
+}
+
+.less,
+.lost {
+    color: var(--px-red);
+}
+
+.lost {
+    animation-duration: 2s;
+}
+
+@keyframes rise {
+    from { transform: translateY(12px); }
+    50% { transform: none; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .change,
+    .lost {
+        animation: none;
+    }
+}

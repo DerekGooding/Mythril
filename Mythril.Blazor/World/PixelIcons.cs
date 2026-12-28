@@ -381,6 +381,24 @@ public static class PixelIcons
             .oo...oo.
             o..o.o..o
             """,
+        ["ending"] = """
+            ................
+            ...........kkkk.
+            ....kkkk...kddk.
+            ...krrrrkkkkddk.
+            ..krrrrrrrrkddk.
+            .krrRrrrrrrrkkk.
+            krrrrrrrrrrrrrk.
+            kkkkkkkkkkkkkkk.
+            .kbbbbkkkbbbbk..
+            .knnnkggyknnnk..
+            .kbbkgywygkbbk..
+            .knnkywwwyknnk..
+            .kbbkywwwykbbk..
+            .knnkywwwyknnk..
+            .kkkkkkkkkkkkk..
+            ................
+            """,
     }.ToFrozenDictionary(i => i.Key, i => Draw(i.Value));
 
     /// <param name="Shapes">What goes into an svg element: a path for each colour.</param>

@@ -1,30 +1,12 @@
-.journal {
-    min-height: 0;
-    overflow-y: auto;
+.tabs {
+    display: flex;
 }
 
 article {
-    margin-bottom: 1rem;
-}
-
-h3 {
-    margin: 0 0 0.25rem;
-    color: #ffd166;
-    font-size: 0.95rem;
+    margin-bottom: 10px;
 }
 
 p {
-    margin: 0.35rem 0 0;
-    font-size: 0.9rem;
-}
-
-.tabs {
-    display: flex;
-    gap: 8px;
-}
-
-ul {
-    margin: 0;
-    padding: 4px 0 0;
-    list-style: none;
+    margin-top: 6px;
+    color: var(--px-soft);
 }

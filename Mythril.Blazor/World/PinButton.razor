@@ -8,9 +8,7 @@
     <button type="button" class="pin-button @(isPinned ? "on" : "")" aria-pressed="@(isPinned ? "true" : "false")"
             data-testid="@($"goal-pin-{WorldPick.IdOf(Goal)}")" title="@(isPinned ? "Unpin" : "Pin what it needs")"
             aria-label="@($"Pin what {Goal.Name} needs")" @onclick="() => ViewModel.TogglePin(Goal)" @onclick:stopPropagation="true">
-        <svg viewBox="0 0 9 11" shape-rendering="crispEdges" aria-hidden="true">
-            <path d="M2 0h5v1H2zM3 1h3v3H3zM2 4h5v1H2zM1 5h7v2H1zM4 7h1v4H4z" />
-        </svg>
+        <PixelIcon Name="pin" Scale="2" />
     </button>
 }
 
