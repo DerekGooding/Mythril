@@ -28,6 +28,8 @@ public sealed class BalanceReport(GameContent content)
         text.AppendLine($"Equipped at the end: {string.Join("; ", run.FinalEquipment)}.");
         text.AppendLine($"Restarted most by hand: {string.Join(", ", pace.GetRestarts().OrderByDescending(r => r.Value).Take(8).Select(r => $"{r.Key} {r.Value}"))}.");
         AppendMeasures(text, "Whole game", pace.WholeGame);
+        text.AppendLine("\n| Minute | Hero | One-time quest | Minutes |\n|---|---|---|---|");
+        foreach (var s in pace.QuestStarts) text.AppendLine($"| {Minutes(s.Seconds)} | {s.Character} | {s.Task} | {Minutes(s.DurationSeconds)} |");
         foreach (var stage in pace.Stages) AppendMeasures(text, $"Stage {stage.Name}, minutes {Minutes(stage.From)} to {Minutes(stage.To)}", stage.Measures);
     }
 

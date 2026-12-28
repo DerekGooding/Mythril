@@ -67,10 +67,13 @@ public sealed class PaceMeasures
         return list.Zip(list.Skip(1), (a, b) => b - a).DefaultIfEmpty(0).Max();
     }
 
+    /// <summary>Who did each one-time quest, and when.</summary>
+    public IEnumerable<TaskStart> QuestStarts => _run.Starts.Where(s => s.Seconds < _end && _oneTimeQuests.Contains(s.Task));
+
     /// <summary>The share of one-time quest time that each hero spent, busiest first.</summary>
     public IReadOnlyList<(string Hero, double Percent)> GetQuestShares(double from = 0, double to = double.PositiveInfinity)
     {
-        var perHero = _run.Starts.Where(s => s.Seconds >= from && s.Seconds < to && _oneTimeQuests.Contains(s.Task))
+        var perHero = QuestStarts.Where(s => s.Seconds >= from && s.Seconds < to)
             .GroupBy(s => s.Character).Select(g => (Hero: g.Key, Seconds: g.Sum(s => (double)s.DurationSeconds))).ToList();
         return [.. perHero.OrderByDescending(h => h.Seconds).Select(h => (h.Hero, Percent(h.Seconds, perHero.Sum(p => p.Seconds))))];
     }
