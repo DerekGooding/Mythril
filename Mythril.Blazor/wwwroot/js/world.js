@@ -582,7 +582,7 @@ function showFocused({ target }) {
 // Dragging the map. A drag can start on a place or a hero, which a finger can hardly avoid.
 
 function beginPan(event) {
-    if (pan || snapshot?.scene || isFar || event.button !== 0 || !event.target.closest('.world-stage > canvas, .world-stage > .world-hotspot')) return;
+    if (pan || snapshot?.scene || isFar || event.button !== 0 || !event.target.closest('.world-stage > canvas, .world-stage .world-hotspot')) return;
     pan = { id: event.pointerId, x: event.clientX, y: event.clientY, from: null };
 }
 
@@ -770,13 +770,15 @@ function placeButtons(heroes) {
     for (const [name, button] of buttons) if (!heroes.some(hero => hero.name === name)) place(button, null);
     const names = [];
     if (isMap && isFar) placeFaces(near, buttons, toScreen);
-    else for (const hero of near) placeHero(buttons.get(hero.name), hero, names);
+    else for (const hero of near) placeHero(buttons.get(hero.name), hero, names, area.width);
 
-    const labels = [];
+    const labels = [], corner = toScreen(0, 0);
+    const places = stage.querySelector('.world-places');
+    if (places) places.style.transform = `translate(${corner.left}px, ${corner.top}px)`;
     for (const button of stage.querySelectorAll('[data-world-place]')) {
         const name = button.dataset.worldPlace;
         if (discoveries.includes(name)) place(button, null);
-        else labels.push(coverPlace(button, placeOf(name)));
+        else labels.push(coverPlace(button, placeOf(name), ratio, corner, area.width));
     }
 
     const bodies = near.map(bodyOf);
@@ -795,7 +797,7 @@ function placeButtons(heroes) {
     notices.place(ratio, bodies, faces);
 }
 
-function placeHero(button, hero, names) {
+function placeHero(button, hero, names, stageWidth) {
     if (!button) return;
     markers.remove(button);
     // A finger needs about 48 pixels, even where the hero is drawn smaller.
@@ -805,7 +807,7 @@ function placeHero(button, hero, names) {
     button.style.width = `${snapshot.scene ? size : drawn}px`;
     button.style.height = `${size}px`;
     place(button, hero);
-    placeName(button, hero, names);
+    placeName(button, hero, names, stageWidth);
 }
 
 /** Puts the faces of the heroes over the overview, side by side where they would cover each other. */
@@ -834,21 +836,20 @@ function placeFaces(heroes, buttons, toScreen) {
 
 /**
  * Puts the button of a place over what is drawn there, with its name at the top. It ends where the heroes stand, whose
- * own buttons would cover it. Returns the rectangle of the name.
+ * own buttons would cover it. Returns the rectangle of the name on the screen.
+ * @param corner Where the corner of the world is on the screen, from which all places are measured.
  */
-function coverPlace(button, { label: [x, y], spots }) {
+function coverPlace(button, { label: [x, y], spots }, ratio, corner, stageWidth) {
     const name = button.firstElementChild;
     if (!nameSizes.has(name)) nameSizes.set(name, [name.offsetWidth, name.offsetHeight]);
     const [width, height] = nameSizes.get(name);
-    const toScreen = value => (view.y + value * view.scale) / devicePixelRatio;
-    const top = toScreen(y) - height;
-    const middle = (view.x + x * view.scale) / devicePixelRatio;
-    const centre = isFar ? Math.max(width / 2 + 2, Math.min(stage.clientWidth - width / 2 - 2, middle)) : middle;
-    button.style.width = `${PLACE_WIDTH * view.scale / devicePixelRatio}px`;
-    button.style.height = `${toScreen(spots[0][1] - FEET_ON_MAP - HERO_ON_MAP / 2) - top}px`;
+    const top = y * ratio - height;
+    const shown = isFar ? Math.max(width / 2 + 2 - corner.left, Math.min(stageWidth - width / 2 - 2 - corner.left, x * ratio)) : x * ratio;
+    button.style.width = `${PLACE_WIDTH * ratio}px`;
+    button.style.height = `${(spots[0][1] - FEET_ON_MAP - HERO_ON_MAP / 2) * ratio - top}px`;
     button.style.visibility = 'visible';
-    button.style.transform = `translate(${centre}px, ${top}px) translate(-50%, 0)`;
-    return { left: centre - width / 2, top, width, height };
+    button.style.transform = `translate(${shown}px, ${top}px) translate(-50%, 0)`;
+    return { left: corner.left + shown - width / 2, top: corner.top + top, width, height };
 }
 
 function place(button, point) {
@@ -860,7 +861,7 @@ function place(button, point) {
 }
 
 /** Raises a name that would cover another one, and keeps it inside the screen. */
-function placeName(button, hero, names) {
+function placeName(button, hero, names, stageWidth) {
     // The name goes above the progress bar, which ends 5 art pixels above the hero.
     const height = (hero.lift + 6) * view.scale / devicePixelRatio;
     button.style.setProperty('--name-height', `${height}px`);
@@ -869,7 +870,7 @@ function placeName(button, hero, names) {
     if (!nameSizes.has(text)) nameSizes.set(text, [label.offsetWidth, label.offsetHeight]);
     const [width, line] = nameSizes.get(text);
     const centre = (view.x + hero.x * view.scale) / devicePixelRatio;
-    const left = Math.max(2, Math.min(stage.clientWidth - width - 2, centre - width / 2));
+    const left = Math.max(2, Math.min(stageWidth - width - 2, centre - width / 2));
     let lift = 0;
     const bottom = (view.y + hero.y * view.scale) / devicePixelRatio - height;
     while (names.some(n => Math.abs(n.bottom - bottom + lift) < line && left < n.right + 4 && n.left < left + width + 4)) lift++;

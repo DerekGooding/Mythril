@@ -56,6 +56,13 @@ canvas {
     will-change: transform;
 }
 
+.world-places {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform; /* A layer of its own, so that nothing in it is painted again when the map moves. */
+}
+
 .world-place {
     display: flex;
     align-items: flex-start;

@@ -11,14 +11,16 @@
 
         @if (_location is null)
         {
-            @* A place that isn't found yet is nowhere in the page. *@
-            @foreach (var location in _snapshot.Unlocked.Where(OnMap.ContainsKey))
-            {
-                <button @key="location" type="button" class="world-hotspot world-place" data-world-place="@location"
-                        data-testid="@($"world-location-{Slug(location)}")" @onclick="() => OpenLocation(location)">
-                    <span>@location</span>
-                </button>
-            }
+            @* world.js moves them all at once. A place that isn't found yet is nowhere in the page. *@
+            <div class="world-places">
+                @foreach (var location in _snapshot.Unlocked.Where(OnMap.ContainsKey))
+                {
+                    <button @key="location" type="button" class="world-hotspot world-place" data-world-place="@location"
+                            data-testid="@($"world-location-{Slug(location)}")" @onclick="() => OpenLocation(location)">
+                        <span>@location</span>
+                    </button>
+                }
+            </div>
         }
 
         @foreach (var hero in _snapshot.Heroes)

@@ -225,7 +225,7 @@ function drawLandmark(g, { name, x, y }) {
 export function* paintWorld(canvas, area, names, landmarks) {
     canvas.width = area.width;
     canvas.height = area.height;
-    const g = canvas.getContext('2d');
+    const g = canvas.getContext('2d', { alpha: false }); // Copying it to the screen takes less time without.
     const pools = poolsOf(names), ways = waysTo(names, pools);
     for (let row = 0; row < area.height; row += STRIP) {
         // One more line above and below, because the edges of roads and water depend on what is next to them.
