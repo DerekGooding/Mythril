@@ -53,9 +53,7 @@ public class JunctionManager(
     }
 
     public IEnumerable<Cadence> CurrentlyAssigned(Character character)
-        => _gameStore.State.AssignedCadences.Where(x => x.Value == character.Name)
-            .Select(x => _cadences.All.FirstOrDefault(c => c.Name == x.Key))
-            .Where(c => c.Name != null);
+        => _cadences.All.Where(c => _gameStore.State.AssignedCadences.GetValueOrDefault(c.Name) == character.Name);
 
     public Junction? GetSpellOwner(string magicName) =>
         _gameStore.State.Junctions.FirstOrDefault(j => j.Magic.Name == magicName);

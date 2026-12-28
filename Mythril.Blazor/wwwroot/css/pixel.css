@@ -1,0 +1,324 @@
+/* The look of the panels, cards and buttons of the world screen: the frames, colours and fonts of its pixel art.
+   One pixel of a frame is 2 CSS pixels, and one of a letter is 1. Put "pixel" on the outermost element, and inside it use
+
+   px-frame            a card              with on, off or drop
+   px-button           a button            with on, main, danger or drop; it needs a height of 44px, which it has by itself
+   px-field            a text field
+   px-search           around a PixelIcon and a text field
+   px-list             cards below each other
+   px-scroll           the part of a panel that scrolls
+   px-shade            behind a card that lies over everything, whose frame is also px-dialog
+   px-title            the heading of a section, with a line behind it
+   px-name             text in Jersey 10; headings, strong and buttons have it by themselves
+   px-row              things beside each other, such as items with their pictures (ItemSprite)
+   px-good, px-bad, px-gain, px-news, px-dim    colours for met, missing, given, new, and less important */
+
+@font-face {
+    font-family: "Ark Pixel";
+    src: url("../assets/fonts/ark-pixel-12.woff2") format("woff2");
+    font-display: swap;
+}
+
+:root {
+    /* Frames as pictures of 5 x 5 pixels: a line inside a dark line, both with open corners. The middle pixel fills the frame. */
+    --px-card: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAMElEQVR42mNggAIebqH/MDYTTMDaOhIuwQQTuHplHwOyBAMPt9B/d7fs/8hGYJgJACk2EBDjyHRWAAAAAElFTkSuQmCC"); /* a card: #47466b on #1c1a29 */
+    --px-button: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAJ0lEQVR42mNggAIebqH/DMiAh1vof1fXiv9wCZiAnrYTdgmsRsDYAGgBFcfccrfcAAAAAElFTkSuQmCC"); /* a button: #8a8aa8 on #2e2b42 */
+    --px-lit: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAJ0lEQVR42mNggAIebqH/DMiAh1vo//+Laf/hEjABGSlN7BJYjYCxAcOAF3MSlwQeAAAAAElFTkSuQmCC"); /* pointed at: #ffd166 on #1c1a29 */
+    --px-press: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAJElEQVR42mNggAIebqH/DMiAh1vo//+Laf/hEsgCOCUwjICxAbhZFz3Nb11QAAAAAElFTkSuQmCC"); /* pressed: #ffd166 on #0c0b12 */
+    --px-on: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAJ0lEQVR42mNggAIebqH/DMiAh1vo//+Laf/hEjABKx057BJYjYCxActSF5jEwkt0AAAAAElFTkSuQmCC"); /* chosen: #ffd166 on #3a2c1e */
+    --px-off: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAMElEQVR42mNggAIebqH/MDYTTEBJwQAuwQQTePHyLgOyBAMPt9B/PW2n/8hGYJgJAOsKDuN3Opp0AAAAAElFTkSuQmCC"); /* not now: #2e2b42 on #16141f */
+    --px-danger: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAMElEQVR42mNggAIebqH/MDYTTOCwnztCgodb6P/5yMj/WlJK/89HRv7HkEA2AsNMANulE4Dd1pawAAAAAElFTkSuQmCC"); /* can't be undone: #cf5959 on #2a1a22 */
+    --px-drop: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAJ0lEQVR42mNggAIebqH/DMiAh1vo/4qTzf/hEjABeS0l7BJYjYCxAY2OFnfu1+BqAAAAAElFTkSuQmCC"); /* what is picked fits here: #a8c983 on #1f2a22 */
+    --px-field: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAKUlEQVR42mNggAIebqH/MDYTTMDaOhIhwcMt9N/dLfs/Mo0hwYAMkAUAWxoRH1TyZ6IAAAAASUVORK5CYII="); /* for typing: #47466b on #0c0b12 */
+    --px-main: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAKElEQVR42mNggAIebqH/DMiAh1vo/5XZFv/hEjCB/xfTsEtgNQLGBgCvSRcOVnci1QAAAABJRU5ErkJggg=="); /* the button that closes a card: #d49b38 on #ffd166 */
+
+    --px-ink: #0c0b12;
+    --px-floor: #14121c;
+    --px-raised: #2e2b42;
+    --px-edge: #47466b;
+    --px-quiet: #9b9bb5;
+    --px-soft: #cfcfe0;
+    --px-white: #f2f0e6;
+    --px-gold: #d49b38;
+    --px-bright: #ffd166;
+    --px-sand: #e8c79b;
+    --px-green: #a8c983;
+    --px-red: #ff8a8a;
+    --px-blue: #9cc5e0;
+    /* The sizes at which a pixel of each font is a whole pixel. A letter that a font lacks, such as in a hero's name, comes from the next one. */
+    --px-name: 18.667px / 18px "Jersey 10", "Ark Pixel", sans-serif;
+    --px-title: 37.333px / 32px "Jersey 10", "Ark Pixel", sans-serif;
+    --px-text: 12px / 16px "Ark Pixel", sans-serif;
+}
+
+.pixel {
+    /* What the old screen's components in here take their colours from. */
+    --text-color: var(--px-white);
+    --text-muted: var(--px-quiet);
+    --primary-color: var(--px-bright);
+    --accent-color: var(--px-bright);
+    --card-bg: transparent;
+    --panel-bg: transparent;
+    --panel-border: transparent;
+    color: var(--px-white);
+    font: var(--px-text);
+    font-synthesis: none;
+}
+
+    /* Windows gives text coloured edges, which tint letters of one pixel. Text in a layer of its own has none. */
+    .pixel > *,
+    .pixel > .world-head > * {
+        will-change: opacity;
+    }
+
+    .pixel :where(h2, h3, h4, h5, h6, strong, b, button, input, select, textarea) {
+        font: var(--px-name);
+    }
+
+    .pixel :where(p, h2, h3, h4, h5, h6, ul, ol, dl, dd) {
+        margin: 0;
+    }
+
+    .pixel :where(ul, ol) {
+        padding: 0;
+        list-style: none;
+    }
+
+    .pixel :where(small) {
+        font: var(--px-text);
+    }
+
+    .pixel :where(em) {
+        font-style: normal;
+    }
+
+.px-frame,
+.px-button,
+.px-field,
+.pixel .form-control,
+.pixel .form-select {
+    --frame: var(--px-card);
+    border: 4px solid transparent;
+    border-radius: 0;
+    border-image: var(--frame) 2 fill / 4px stretch;
+    background: none;
+    color: var(--px-white);
+    image-rendering: pixelated;
+}
+
+.px-frame.off {
+    --frame: var(--px-off);
+}
+
+.px-button {
+    --frame: var(--px-button);
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    font: var(--px-name);
+}
+
+@media (hover: hover) {
+    .px-button:hover {
+        --frame: var(--px-lit);
+    }
+}
+
+.px-frame.on,
+.px-button.on {
+    --frame: var(--px-on);
+}
+
+.px-button.on {
+    color: var(--px-bright);
+}
+
+.px-button.danger {
+    --frame: var(--px-danger);
+    color: var(--px-red);
+}
+
+.px-button.main {
+    --frame: var(--px-main);
+    padding: 0 24px;
+    color: #1c1a29;
+}
+
+.px-frame.drop,
+.px-button.drop,
+.px-button[data-world-target] {
+    --frame: var(--px-drop);
+}
+
+.px-button:active {
+    --frame: var(--px-press);
+    color: var(--px-white);
+}
+
+.px-button:disabled {
+    --frame: var(--px-off);
+    color: var(--px-quiet);
+}
+
+.px-button:focus-visible {
+    outline: 2px solid var(--px-white);
+    outline-offset: -6px;
+}
+
+.px-field,
+.pixel .form-control,
+.pixel .form-select {
+    --frame: var(--px-field);
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 8px;
+    box-shadow: none;
+    font: var(--px-name); /* A phone zooms in on text of less than 16px. */
+}
+
+    .px-field::placeholder,
+    .pixel .form-control::placeholder {
+        color: var(--px-quiet);
+        font: var(--px-text);
+        opacity: 1;
+    }
+
+    .px-field:focus,
+    .pixel .form-control:focus,
+    .pixel .form-select:focus {
+        --frame: var(--px-press);
+        outline: 0;
+        box-shadow: none;
+    }
+
+    .pixel .form-select option {
+        background: var(--px-ink);
+    }
+
+.px-search {
+    --frame: var(--px-field);
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 120px;
+    padding-left: 8px;
+    border: 4px solid transparent;
+    border-image: var(--frame) 2 fill / 4px stretch;
+    color: var(--px-quiet);
+}
+
+    .px-search:focus-within {
+        --frame: var(--px-press);
+    }
+
+    .px-search .px-field {
+        flex: 1;
+        min-height: 36px;
+        border: 0;
+        outline: 0;
+    }
+
+.px-list,
+.px-scroll {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content; /* In a full list, a row would otherwise be only as high as the min-height of its card. */
+    align-content: start;
+    gap: 6px;
+}
+
+.px-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 8px;
+}
+
+.px-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--px-gold);
+}
+
+    .px-title::after {
+        content: "";
+        flex: 1;
+        height: 2px;
+        background: var(--px-raised);
+    }
+
+.px-name {
+    font: var(--px-name);
+}
+
+/* A card over everything else. */
+.px-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    background: #0c0b12cc;
+}
+
+.px-dialog {
+    display: grid;
+    gap: 8px;
+    width: min(500px, 100%);
+    max-height: 100%;
+    padding: 8px 14px 12px;
+    overflow-y: auto;
+    color: var(--px-soft);
+}
+
+    .px-dialog h2 {
+        color: var(--px-gold);
+        font: var(--px-title);
+    }
+
+    .px-dialog b {
+        color: var(--px-white);
+        font: inherit;
+    }
+
+    .px-dialog .main {
+        justify-self: center;
+        margin-top: 4px;
+    }
+
+.px-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 10px;
+}
+
+    .px-row > span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 18px;
+    }
+
+.px-good { color: var(--px-green); }
+.px-bad { color: var(--px-red); }
+.px-gain { color: var(--px-sand); }
+.px-news { color: var(--px-bright); }
+.px-dim { color: var(--px-quiet); }
+
+/* The name of what is being dragged, beside the pointer. world.js adds it to the page. */
+.px-dragged {
+    --frame: var(--px-on);
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 3000;
+    padding: 4px 8px;
+    border: 4px solid transparent;
+    border-image: var(--frame) 2 fill / 4px stretch;
+    color: var(--px-bright);
+    font: var(--px-name);
+    pointer-events: none;
+}

@@ -5,6 +5,55 @@
 @inject SnackbarService SnackbarService
 @inject PanelFilters Filters
 
+@if (Pick is not null)
+{
+    var known = Groups();
+    var shown = Filter(known);
+    <div class="px-scroll" data-testid="workshop-panel">
+        <div class="d-flex flex-wrap">
+            <FilterButton Label="Affordable only" TestId="workshop-afford-toggle" HasBox="true" IsOn="Filters.Current.ShowsAffordableOnly"
+                          OnPress="() => Filters.Current = Filters.Current with { ShowsAffordableOnly = !Filters.Current.ShowsAffordableOnly }" />
+            @foreach (var type in _outputFilters)
+            {
+                <FilterButton @key="type" Label="@type" TestId="@($"workshop-filter-{type.ToLower()}")" IsOn="Filters.Current.Recipes == type"
+                              OnPress="() => Filters.Current = Filters.Current with { Recipes = type }" />
+            }
+        </div>
+        @if (shown.SelectMany(g => g.Recipes).Where(IsStarred).ToList() is { Count: > 0 } favorites)
+        {
+            <h3 class="px-title"><PixelIcon Name="star" /> Favorites</h3>
+            @foreach (var recipe in favorites)
+            {
+                <RecipeCard @key="@("star-" + recipe.Name)" Recipe="recipe" />
+            }
+        }
+        @foreach (var (ability, recipes) in shown)
+        {
+            var isUsable = resourceManager.Characters.Any(c => resourceManager.HasAbility(c, ability));
+            <h3 @key="@("title-" + ability.Name)" class="@(isUsable ? "" : "px-dim") recipe-title">
+                @ability.Name
+                @if (isUsable)
+                {
+                    <small class="px-dim">@recipes.Count @(recipes.Count == 1 ? "recipe" : "recipes")</small>
+                }
+                else
+                {
+                    <small data-testid="refinement-needs-cadence"><PixelIcon Name="lock" />Equip @string.Join(" or ", CadencesTeaching(ability)) to craft</small>
+                }
+            </h3>
+            @foreach (var recipe in recipes.Where(r => !IsStarred(r)))
+            {
+                <RecipeCard @key="recipe.Name" Recipe="recipe" />
+            }
+        }
+        @if (shown.Count == 0)
+        {
+            <p class="px-dim">@(known.Count == 0 ? "No refinements discovered" : "No recipes match your filters.")</p>
+        }
+    </div>
+    return;
+}
+
 <div class="workshop-panel shadow-theme" data-testid="workshop-panel">
     <div class="workshop-controls d-flex gap-2 p-2 border-bottom align-items-center">
         <FilterButton Label="Affordable only" TestId="workshop-afford-toggle" HasBox="true" IsOn="Filters.Current.ShowsAffordableOnly"
@@ -21,48 +70,12 @@
 
     <div class="workshop-content overflow-auto p-2" style="max-height: 600px;">
         @{
-            var discoveredRefinements = refinements.ByKey
-                .Where(r => UnlockedAbilities?.Any(ua => ua.EndsWith($":{r.Key.Name}")) == true)
-                .ToList();
-
-            // Apply Filters
-            var filteredGroups = discoveredRefinements.Select(g => new {
-                Ability = g.Key,
-                Recipes = g.Value.Recipes.Select(r => new RefinementData(g.Key, r.Key, r.Value, g.Value.PrimaryStat))
-                    .Where(rd => !Filters.Current.ShowsAffordableOnly || (resourceManager.Inventory.Has(rd.InputItem, rd.Recipe.InputQuantity) && (rd.Recipe.AdditionalInputs == null || rd.Recipe.AdditionalInputs.All(i => resourceManager.Inventory.GetQuantity(i.Item) >= i.Quantity))))
-                    .Where(rd => {
-                        if (Filters.Current.Recipes == "All") return true;
-                        
-                        // Map filter to ItemType string
-                        var filterType = Filters.Current.Recipes switch {
-                            "Magic" => "Spell",
-                            "Materials" => "Material",
-                            var other => other
-                        };
-
-                        var outType = rd.Recipe.OutputItem.ItemType.ToString();
-                        if (outType.Equals(filterType, StringComparison.OrdinalIgnoreCase)) return true;
-                        
-                        // If output is NOT a standard Material/Spell category (e.g. Currency like Gold)
-                        // then check if the INPUT matches the filter.
-                        bool outputIsStandard = outType.Equals("Material", StringComparison.OrdinalIgnoreCase) || 
-                                              outType.Equals("Spell", StringComparison.OrdinalIgnoreCase);
-                                              
-                        if (!outputIsStandard)
-                        {
-                            var inType = rd.InputItem.ItemType.ToString();
-                            return inType.Equals(filterType, StringComparison.OrdinalIgnoreCase);
-                        }
-                        
-                        return false;
-                    })
-                    .ToList(),
-                PrimaryStat = g.Value.PrimaryStat
-            }).Where(g => g.Recipes.Any()).ToList();
+            var discoveredRefinements = Groups();
+            var filteredGroups = Filter(discoveredRefinements);
 
             // Separate Starred
             var allRecipes = filteredGroups.SelectMany(g => g.Recipes).ToList();
-            var starredRecipes = allRecipes.Where(r => resourceManager.StarredRecipes.Contains(r.Name)).ToList();
+            var starredRecipes = allRecipes.Where(IsStarred).ToList();
         }
 
         @if (starredRecipes.Any())
@@ -100,7 +113,7 @@
                     </h6>
                     
                     <div class="recipe-grid">
-                        @foreach (var recipe in group.Recipes.Where(r => !resourceManager.StarredRecipes.Contains(r.Name)))
+                        @foreach (var recipe in group.Recipes.Where(r => !IsStarred(r)))
                         {
                             <RefinementCard Refinement="@recipe" @key="@recipe.Name" />
                         }
@@ -128,7 +141,35 @@
     [Parameter]
     public HashSet<string>? UnlockedAbilities { get; set; }
 
+    /// <summary>What the world screen has picked up. The old screen has none, and shows its own cards.</summary>
+    [CascadingParameter] public WorldPick? Pick { get; set; }
+
     private string[] _outputFilters = ["All", "Magic", "Materials"];
+
+    private sealed record Group(CadenceAbility Ability, List<RefinementData> Recipes);
+
+    /// <summary>What the player can make, for each ability.</summary>
+    private List<Group> Groups() => [.. refinements.ByKey
+        .Where(r => UnlockedAbilities?.Any(a => a.EndsWith($":{r.Key.Name}")) == true)
+        .Select(g => new Group(g.Key, [.. g.Value.Recipes.Select(r => new RefinementData(g.Key, r.Key, r.Value, g.Value.PrimaryStat))]))];
+
+    private List<Group> Filter(IEnumerable<Group> groups) => [.. groups
+        .Select(g => g with { Recipes = [.. g.Recipes.Where(r => (!Filters.Current.ShowsAffordableOnly || IsAffordable(r)) && IsOfChosenKind(r))] })
+        .Where(g => g.Recipes.Count > 0)];
+
+    private bool IsStarred(RefinementData recipe) => resourceManager.StarredRecipes.Contains(recipe.Name);
+
+    private bool IsAffordable(RefinementData recipe) => resourceManager.Inventory.Has(recipe.InputItem, recipe.Recipe.InputQuantity)
+        && (recipe.Recipe.AdditionalInputs ?? []).All(i => resourceManager.Inventory.GetQuantity(i.Item) >= i.Quantity);
+
+    private bool IsOfChosenKind(RefinementData recipe)
+    {
+        if (Filters.Current.Recipes == "All") return true;
+        var chosen = Filters.Current.Recipes == "Magic" ? ItemType.Spell : ItemType.Material;
+        var made = recipe.Recipe.OutputItem.ItemType;
+        // What makes something else, such as gold, belongs to what it is made from.
+        return made == chosen || (made is not (ItemType.Spell or ItemType.Material) && recipe.InputItem.ItemType == chosen);
+    }
 
     // Only cadences with which the ability is learned let a hero use it.
     private IEnumerable<string> CadencesTeaching(CadenceAbility ability) =>

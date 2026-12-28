@@ -3,6 +3,11 @@
 The owner's rulings on game design. Newer entries win over older ones.
 
 ---
+## [2026-12-27] Auto-quest is earned
+
+- **AutoQuest**: It doesn't cover all of a hero's slots by itself. Repeating quests in more slots takes a cadence ability that the player has unlocked.
+
+---
 ## [2026-12-27] New panels and the full map
 
 The owner approved both mock-ups.

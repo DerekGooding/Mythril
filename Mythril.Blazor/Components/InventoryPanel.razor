@@ -4,6 +4,49 @@
 @inject PanelFilters Filters
 @implements IDisposable
 
+@if (Pick is not null)
+{
+    var pinned = PinnedItems.ToList();
+    var rest = FilteredItems.ToList();
+    <div class="px-scroll" data-testid="inventory-panel">
+        <div class="d-flex flex-wrap">
+            @foreach (var category in _categories)
+            {
+                <FilterButton @key="category" Label="@category" TestId="@($"inventory-tab-{category.Replace(" ", "-").ToLower()}")" IsOn="Filters.Current.Items == category"
+                              OnPress="() => Filters.Current = Filters.Current with { Items = category }" />
+            }
+        </div>
+        <div class="d-flex align-items-center">
+            <label class="px-search">
+                <PixelIcon Name="search" Scale="2" />
+                <input type="text" class="px-field" placeholder="Search..." aria-label="Search items" data-testid="inventory-search" @bind="_searchTerm" @bind:event="oninput" />
+            </label>
+            <FilterButton Label="@(Filters.Current.SortsItemsByName ? "Sorted by name" : "Sorted by amount")" TestId="inventory-sort-toggle"
+                          OnPress="() => Filters.Current = Filters.Current with { SortsItemsByName = !Filters.Current.SortsItemsByName }" />
+        </div>
+        @if (pinned.Count > 0)
+        {
+            <div class="slots pinned">
+                @foreach (var item in pinned)
+                {
+                    <ItemSlot @key="@("pinned-" + item.Item.Name)" Stack="item" />
+                }
+            </div>
+        }
+        <div class="slots">
+            @foreach (var item in rest)
+            {
+                <ItemSlot @key="item.Item.Name" Stack="item" />
+            }
+        </div>
+        @if (rest.Count + pinned.Count == 0)
+        {
+            <p class="px-dim">Empty</p>
+        }
+    </div>
+    return;
+}
+
 <div class="inventory-panel shadow-theme">
     <div class="inventory-header d-flex align-items-center gap-2 mb-2 p-1">
         <div class="inventory-tabs d-flex flex-wrap">

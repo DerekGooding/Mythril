@@ -2,27 +2,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    gap: 6px;
     max-width: 420px;
-    padding: 0.4rem 0.6rem;
+    padding: 6px 10px;
     background: #1c1a29;
     box-shadow: var(--pixel-frame);
-    color: #f2f0e6;
-    font: calc(var(--text-pixel, 1px) * 56 / 3) / calc(var(--text-pixel, 1px) * 12) "Jersey 10", monospace;
     pointer-events: none;
 }
 
 .names-offer ::deep button,
 .names-offer ::deep input {
     pointer-events: auto;
-}
-
-.names-offer > button {
-    min-height: 44px;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid #ffd166;
-    border-radius: 6px;
-    background: transparent;
-    color: #ffd166;
-    font: inherit;
 }

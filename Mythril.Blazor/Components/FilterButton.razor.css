@@ -1,59 +1,34 @@
 /* The button is large enough for a finger, and the frame inside it as small as its text allows. */
 .filter-button {
-    --line: #6b6b8a;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 4px;
+    padding: 0 4px 0 0;
     border: 0;
     background: transparent;
-    color: #cfcfe0;
 }
 
-    .filter-button.on {
-        --line: #d49b38;
-        color: #ffd166;
-    }
-
-    /* The frame of the notices: a line with a dark one around it, both with open corners. */
     .filter-button span {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
-        min-height: 26px;
-        padding: 0 8px;
-        background: #1c1a29;
-        box-shadow: 0 -2px var(--line), 0 2px var(--line), -2px 0 var(--line), 2px 0 var(--line),
-            0 -4px #0c0b12, 0 4px #0c0b12, -4px 0 #0c0b12, 4px 0 #0c0b12,
-            -2px -2px #0c0b12, 2px 2px #0c0b12, -2px 2px #0c0b12, 2px -2px #0c0b12;
-        font: 18.667px / 1 "Jersey 10", monospace;
+        height: 34px;
+        padding: 0 7px;
+        font: var(--px-name);
         white-space: nowrap;
     }
 
-    .filter-button.on span {
-        background: #3a2c1e;
+    .filter-button .on {
+        color: var(--px-bright);
     }
 
-svg {
-    flex: none;
-    width: 16px;
-    height: 16px;
-}
-
-.box {
-    fill: var(--line);
-}
-
-.tick {
-    fill: #ffd166;
-}
-
-.filter-button:focus-visible {
-    outline: 2px solid #ffd166;
-}
+    .filter-button:focus-visible {
+        outline: 2px solid var(--px-white);
+        outline-offset: -2px;
+    }
 
 @media (hover: hover) {
     .filter-button:hover {
-        --line: #ffd166;
+        filter: brightness(1.2);
     }
 }

@@ -5,7 +5,7 @@
 @if (Quest.IsParty)
 {
     <small class="party" data-testid="party-status">
-        <span>⚔ Takes all three heroes. Each covers one stat:</span>
+        <span>@if (Pick is null) {<text>⚔</text>} else {<PixelIcon Name="swords" />} Takes all three heroes. Each covers one stat:</span>
         @foreach (var role in Resources.GetPartyRoles(Quest))
         {
             var presence = Resources.GetPartyPresence(Quest, role.Hero);
@@ -23,5 +23,6 @@
 }
 
 @code {
+    [CascadingParameter] public WorldPick? Pick { get; set; } // The old screen has none.
     [Parameter, EditorRequired] public QuestData Quest { get; set; } = null!;
 }

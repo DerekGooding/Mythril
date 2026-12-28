@@ -1,10 +1,10 @@
-.party {
-    display: block;
-    font-size: 0.8rem;
-}
-
+.party,
 span {
     display: block;
+}
+
+.party:not(.pixel *) {
+    font-size: 0.8rem;
 }
 
 span + span {

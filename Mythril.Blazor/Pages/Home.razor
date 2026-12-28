@@ -4,11 +4,11 @@
 
 @if (ViewModel.IsOpenElsewhere)
 {
-    <OpenElsewhere OnPlayHere="RefreshPage" />
+    <OpenElsewhere IsWorld="ShowWorld" OnPlayHere="RefreshPage" />
     return;
 }
 
-<PaceNote IsVisible="!ViewModel.Resources.HasSeenPaceNote" OnClose="ViewModel.ClosePaceNoteAsync" />
+<PaceNote IsVisible="!ViewModel.Resources.HasSeenPaceNote" OnClose="ViewModel.ClosePaceNoteAsync" IsWorld="ShowWorld" />
 
 @if (ShowWorld)
 {

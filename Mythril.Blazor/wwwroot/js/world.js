@@ -10,6 +10,7 @@ import { along, lastShared, lengthOf, load as loadPlaces, placeOf, route } from 
 import { paintWorld, propsOf } from './world-ground.js';
 import { paintMist } from './world-mist.js';
 import * as markers from './world-markers.js';
+import * as portraits from './portraits.js';
 import { paintPlainScene } from './world-plain.js';
 
 const FRAME_MS = 1000 / 30;
@@ -51,7 +52,7 @@ const CATCH_UP = 2.5; // How much faster a hero walks after waiting for the othe
 
 const BEYOND = '#2e2b42'; // The colour of the map until its art is there, and past what is painted.
 const IN_VIEW = 24; // How far inside the edges a hero must be, in CSS pixels, not to need a marker.
-const FACE = 40; // How far apart the faces of heroes are in the overview, in CSS pixels.
+const FACE = 44; // How far apart the faces of heroes are in the overview, in CSS pixels.
 const PLACE_WIDTH = 110; // Of the button over a place, in art pixels.
 
 let root, stage, canvas, ctx, dotnet, resizer, listeners;
@@ -114,6 +115,7 @@ export function start(element, callback, places) {
     root.addEventListener('click', tapMap, { ...options, capture: true });
     stage.addEventListener('focusin', showFocused, options);
 
+    portraits.start(root);
     notices.start(stage, () => {
         nameSizes.clear(); // The font may have changed them.
         markers.forget();
@@ -160,6 +162,7 @@ export function update(next) {
 export function stop() {
     sound.stop();
     notices.stop();
+    portraits.stop();
     listeners?.abort();
     resizer?.disconnect();
     stopDrawing();
@@ -911,7 +914,7 @@ function moveDrag(event) {
         if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < DRAG_START) return;
         drag.label = document.createElement('div');
         drag.label.textContent = drag.key.split(':').slice(2).join(':');
-        drag.label.style.cssText = 'position:fixed;left:0;top:0;z-index:3000;pointer-events:none;padding:4px 8px;border-radius:6px;background:#ffd166;color:#222';
+        drag.label.className = 'px-dragged';
         document.body.append(drag.label);
         dotnet.invokeMethodAsync('PickUp', drag.key);
     }

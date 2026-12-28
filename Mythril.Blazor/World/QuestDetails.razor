@@ -13,49 +13,55 @@
         @Quest.Name
         @if (isDone)
         {
-            <span class="done" title="Done before">✓</span>
+            <span class="px-good" title="Done before"><PixelIcon Name="tick" Scale="1.5" /></span>
         }
         <em>@(Quest.Kind is { } kind ? $"{kind.ToLowerInvariant()}, " : "")@(Quest.Type switch { QuestType.Recurring => "repeats", QuestType.Surge => "surge", _ => "once" })</em>
     </strong>
     <small>@Quest.Description</small>
-    <small><span data-testid="quest-duration">@time</span>@(Quest.IsParty ? " for your party · the slowest hero decides" : $"{who} · uses {Quest.PrimaryStat}")</small>
+    <small class="time"><span data-testid="quest-duration">@time</span>@(Quest.IsParty ? " for your party · the slowest hero decides" : $"{who} · uses ")@if (!Quest.IsParty) {<span>@Quest.PrimaryStat</span>}</small>
     <SurgeStatus Quest="Quest" />
     <PartyStatus Quest="Quest" />
     @foreach (var bonus in Resources.DescribeBonuses(Quest))
     {
-        <small @key="bonus" class="done" data-testid="hero-bonus">@bonus</small>
+        <small @key="bonus" class="px-good" data-testid="hero-bonus">@bonus</small>
     }
     @if (Quest.Requirements.Length > 0 || soloStats.Count > 0)
     {
-        <small data-testid="quest-needs">
-            Needs
+        <small class="px-row" data-testid="quest-needs">
+            <span class="px-dim">Needs</span>
             @foreach (var need in Quest.Requirements)
             {
                 var have = Resources.Inventory.GetQuantity(need.Item);
                 var isMissing = have < need.Quantity && !isPaid;
-                <span @key="need.Item.Name" class="@(isMissing ? "missing" : "")">@need.Quantity @need.Item.Name@(isMissing ? $" (you have {have}{LimitOf(need)})" : "")</span>
+                <span @key="need.Item.Name" class="@(isMissing ? "missing px-bad" : "px-good")"><PixelIcon Name="@(isMissing ? "box-missing" : "box-on")" Scale="1.5" /><ItemSprite Name="@need.Item.Name" Size="16" />@need.Quantity @need.Item.Name@(isMissing ? $" (you have {have}{LimitOf(need)})" : "")</span>
             }
             @foreach (var need in soloStats)
             {
-                <span @key="need.Stat" class="@(need.IsMet ? "" : "missing")">@need.Required @need.Stat@(need.IsMet ? "" : $" (your best is {need.Best})")</span>
+                <span @key="need.Stat" class="@(need.IsMet ? "px-good" : "missing px-bad")"><PixelIcon Name="@(need.IsMet ? "box-on" : "box-missing")" Scale="1.5" />@need.Required @need.Stat@(need.IsMet ? "" : $" (your best is {need.Best})")</span>
             }
             @if (soloStats.Count > 1 && soloStats.All(n => n.IsMet) && !Resources.Characters.Any(c => Resources.MeetsRequirements(Quest, c)))
             {
-                <span class="missing">all on one hero</span>
+                <span class="missing px-bad"><PixelIcon Name="box-missing" Scale="1.5" />all on one hero</span>
             }
         </small>
     }
     @if (Quest.Rewards.Length > 0)
     {
-        <small>Gives @string.Join(", ", Quest.Rewards.Select(r => $"{r.Quantity} {r.Item.Name}"))</small>
+        <small class="px-row px-gain">
+            <span class="px-dim">Gives</span>
+            @foreach (var reward in Quest.Rewards)
+            {
+                <span @key="reward.Item.Name"><ItemSprite Name="@reward.Item.Name" Size="16" />@reward.Quantity @reward.Item.Name</span>
+            }
+        </small>
     }
     @if (!isDone && Unlocks.Length > 0)
     {
-        <small class="unlocks" data-testid="quest-unlocks">✨ Opens a new @Unlocks</small>
+        <small class="px-news" data-testid="quest-unlocks"><PixelIcon Name="spark" /> Opens a new @Unlocks</small>
     }
     @foreach (var junction in ViewModel.Junctions.GetAffectedJunctions(Quest.Requirements))
     {
-        <small @key="(junction.Character.Name, junction.Stat.Name)" class="missing">Spends @junction.Magic.Name, which raises @(Resources.GetHeroName(junction.Character))'s @junction.Stat.Name</small>
+        <small @key="(junction.Character.Name, junction.Stat.Name)" class="missing px-bad"><PixelIcon Name="warn" Scale="1.5" /> Spends @junction.Magic.Name, which raises @(Resources.GetHeroName(junction.Character))'s @junction.Stat.Name</small>
     }
 </span>
 

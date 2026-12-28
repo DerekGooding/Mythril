@@ -101,7 +101,7 @@ Good to know:
 
 ## The story
 
-Finishing a one-time quest tells you a little more about the Great Forge. **Story**, in the **Journal**, keeps all of it, newest first. The Journal is in the **Menu**.
+Finishing a one-time quest tells you a little more about the Great Forge. **Story**, in the **Journal**, keeps all of it, newest first. The Journal is in the **Menu**. Once you have finished the story, the Menu also shows its end again.
 
 ## Sound
 
