@@ -1,0 +1,44 @@
+@using Mythril.Data
+@inject Items Items
+
+@* An item, and the quests and recipes that give it. Each leads to where it is done. *@
+@{ var sources = Resources.GetSources(Name); }
+<div class="item" data-testid="item-panel">
+    @if (Items.All.FirstOrDefault(i => i.Name == Name) is { Name: not null } item)
+    {
+        <p class="about"><ItemSprite Name="@Name" /><span>@item.Description You have @Resources.Inventory.GetQuantity(item).</span></p>
+    }
+    <h3>Where to get it</h3>
+    <ul>
+        @foreach (var source in sources)
+        {
+            <li @key="source.Task.Name">
+                <button type="button" data-testid="@($"item-source-{WorldPick.IdOf(source.Task)}")" @onclick="() => OnOpen.InvokeAsync(source)">
+                    <strong>@NameOf(source)</strong>
+                    <small>@Describe(source)</small>
+                </button>
+            </li>
+        }
+    </ul>
+    @if (sources.Count == 0)
+    {
+        <p data-testid="item-no-source">Nothing that you have found so far gives it.</p>
+    }
+</div>
+
+@code {
+    /// <summary>A parameter, because Blazor renders the panel again only if something is passed to it that may have changed.</summary>
+    [Parameter, EditorRequired] public ResourceManager Resources { get; set; } = null!;
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public EventCallback<ItemSource> OnOpen { get; set; }
+
+    private static string NameOf(ItemSource source) => source.Task is RefinementData recipe ? $"{recipe.Ability.Name} from {recipe.InputItem.Name}" : source.Task.Name;
+
+    private string Describe(ItemSource source) => source.Task switch
+    {
+        RefinementData recipe when source.IsKnown => $"Workshop, with {source.Place} · {recipe.Recipe.InputQuantity} {recipe.InputItem.Name} gives {source.Quantity}",
+        RefinementData recipe => $"Research {recipe.Ability.Name} in {source.Place} first · {recipe.Recipe.InputQuantity} {recipe.InputItem.Name} gives {source.Quantity}",
+        QuestData { Type: QuestType.Single or QuestType.Unlock } => $"{source.Place} · gives {source.Quantity}, once",
+        _ => $"{source.Place} · gives {source.Quantity} each time",
+    };
+}

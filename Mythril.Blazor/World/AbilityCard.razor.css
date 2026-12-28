@@ -1,0 +1,76 @@
+/* The frame and the font of the notices, as on the goals. */
+.ability {
+    --line: #cfcfe0;
+    margin: 12px 4px;
+    padding: 4px 10px 8px;
+    background: #1c1a29;
+    box-shadow: 0 -2px var(--line), 0 2px var(--line), -2px 0 var(--line), 2px 0 var(--line),
+        0 -4px #0c0b12, 0 4px #0c0b12, -4px 0 #0c0b12, 4px 0 #0c0b12,
+        -2px -2px #0c0b12, 2px 2px #0c0b12, -2px 2px #0c0b12, 2px -2px #0c0b12;
+    color: #f2f0e6;
+    font: 18.667px / 1 "Jersey 10", monospace;
+    user-select: none;
+}
+
+    .ability.learned {
+        --line: #6b6b8a;
+    }
+
+    .ability.unknown {
+        --line: #47466b;
+        background: #16141f;
+        color: #a0a0b8;
+    }
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+}
+
+h4 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: #d49b38;
+    font: inherit;
+}
+
+.unknown h4 {
+    color: inherit;
+}
+
+p {
+    margin: 0 0 6px;
+}
+
+.time {
+    color: #cfcfe0;
+}
+
+ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 0;
+    padding: 0;
+    color: #e8c79b;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+}
+
+.done {
+    color: #a8c983;
+}
+
+/* One size for everything on the card, at which a pixel of the font is a whole pixel. */
+header ::deep .pick-handle {
+    font: inherit;
+}

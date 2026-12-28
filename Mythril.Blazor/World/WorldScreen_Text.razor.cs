@@ -18,7 +18,7 @@ public sealed partial class WorldScreen
 
     private string TitleOf(WorldView view) => view.Panel switch
     {
-        WorldPanel.Location => view.Name!,
+        WorldPanel.Location or WorldPanel.Item => view.Name!,
         WorldPanel.Hero => ViewModel.Resources.GetHeroName(view.Name!),
         _ => view.Panel.ToString(),
     };
@@ -63,16 +63,30 @@ public sealed partial class WorldScreen
     private string CadencesOf(string hero) =>
         string.Join(", ", ViewModel.Junctions.CurrentlyAssigned(Find(hero)).Select(c => c.Name)) is { Length: > 0 } names ? names : "No cadence";
 
-    /// <summary>The heroes who are on this quest or on their way to it.</summary>
+    /// <summary>The heroes who are on this quest or on their way to it, and how long that still takes.</summary>
     private List<string> WorkersOn(QuestData quest) => [.. ViewModel.Resources.ActiveQuests
         .Where(t => (t.Item is TravelTask travel ? travel.PendingQuest : t.Item as QuestData)?.Name == quest.Name)
-        .Select(t => ViewModel.Resources.GetHeroName(t.Character))];
+        .Select(t => $"{ViewModel.Resources.GetHeroName(t.Character)}{(t.Item is TravelTask ? ", walking" : t.IsWaiting ? "" : $", {DescribeTime(t.SecondsLeft)} left")}")];
+
+    internal static string DescribeTime(int seconds) => seconds switch
+    {
+        < 120 => $"{seconds} s",
+        < 3600 => $"{seconds / 60} min {seconds % 60:00} s",
+        _ => $"{seconds / 3600} h {seconds % 3600 / 60:00} min",
+    };
+
+    /// <summary>How long a task takes, and who that is about unless all heroes are equally fast.</summary>
+    internal static (string Time, string For) DescribeFastest(ResourceManager resources, IGameTask task)
+    {
+        var seconds = resources.Characters.Select(c => resources.GetTaskDurationSeconds(task, c)).ToList();
+        return (DescribeTime(seconds.Min()), seconds.Min() == seconds.Max() ? "" : " for your fastest hero");
+    }
 
     internal static string Slug(string name) => name.ToLowerInvariant().Replace(' ', '-').Replace("'", "");
 
     private string Describe(LocationData location)
     {
-        var quests = location.Quests.Count() switch { 1 => "1 quest", var n => $"{n} quests" };
+        var quests = location.Quests.Count() switch { 0 => "Nothing to do now", 1 => "1 quest", var n => $"{n} quests" };
         var here = _snapshot.Heroes.Where(h => h.Location == location.Name).Select(h => h.Label).ToList();
         return here.Count == 0 ? quests : $"{quests} · {string.Join(", ", here)} here";
     }
