@@ -37,7 +37,7 @@ public class ReadmeScreenshots : WorldTestBase
         ("map", false, At("Village"), []),
         ("forest", false, $"{At(Forest)}, \"ActiveQuests\": [{Task("Protagonist", "Hunt Goblins", 20, 60)}, {Task("Wifu", "Gather Moonberries", 30, 60)}, {Task("Himbo", "Chop Wood", 25, 60)}]",
             ["world-location-greenwood-forest"]),
-        ("treant", false, $"{At("Sacred Grove")}, \"ActiveQuests\": [{Task("Protagonist", "Defeat Treant Guardian", 200, 480)}, {Task("Himbo", "Hunt Thornlings", 20, 60)}]",
+        ("treant", false, $"{At("Sacred Grove")}, \"ActiveQuests\": [{Task("Protagonist", "Defeat Treant Guardian", 200, 480)}, {Task("Wifu", "Defeat Treant Guardian", 200, 480)}, {Task("Himbo", "Defeat Treant Guardian", 200, 480)}]",
             ["world-open-locations", "world-list-sacred-grove"]),
         ("map-phone", true, At("Village"), []),
         ("quests-phone", true, At("Village"), ["world-location-greenwood-forest"]),
