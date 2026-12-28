@@ -39,13 +39,18 @@ public sealed class DashboardViewModel(
     /// <summary>Whether the game is open in another page. This one no longer plays or saves it.</summary>
     public bool IsOpenElsewhere => persistenceService.IsOpenElsewhere;
 
+    /// <summary>Whether the save is still being read, so that the state is that of a new game.</summary>
+    public bool IsLoading { get; private set; }
+
     public bool ShowHelp { get; private set; }
     public event Action? OnChanged;
     public event Action<GameSound>? OnSound;
 
     public async Task InitializeAsync()
     {
+        IsLoading = true;
         await persistenceService.LoadAsync();
+        IsLoading = false;
         Story.Restart();
         _cues.Restart(Story.Current);
         persistenceService.OnOpenedElsewhere += NotifyChanged;

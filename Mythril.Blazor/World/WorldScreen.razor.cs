@@ -222,7 +222,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
 
     private async Task SendAsync()
     {
-        if (_canvas is null) return;
+        if (_canvas is null || ViewModel.IsLoading) return; // The map would show the places of the save as new ones.
         _lastSent = Stopwatch.GetTimestamp();
         await _canvas.InvokeVoidAsync("update", _snapshot);
     }

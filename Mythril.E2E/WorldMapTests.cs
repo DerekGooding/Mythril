@@ -144,6 +144,17 @@ public class WorldMapTests : WorldTestBase
     }
 
     [TestMethod]
+    public async Task PlacesOfTheSave_AreNotShownAsNew()
+    {
+        var page = await OpenMapAsync(phone: true, "\"Prologue\", \"Tutorial Section\", \"Learn about the Mines\"");
+        await Assertions.Expect(page.GetByTestId("world-location-forgotten-mines")).ToBeVisibleAsync();
+        await page.WaitForTimeoutAsync(1000);
+        await Assertions.Expect(page.GetByTestId("world-hero-protagonist")).Not.ToHaveAttributeAsync("data-away", new Regex("."));
+        await Assertions.Expect(page.GetByTestId("world-hero-protagonist")).ToBeInViewportAsync(new() { Ratio = 0.9f });
+        await AssertHealthyAsync(page);
+    }
+
+    [TestMethod]
     public async Task OnAPhone_TheStripAboveAPanel_ShowsTheChosenHerosPlace()
     {
         var page = await OpenMapAsync(phone: true, extra: At("Quiet Fields", "Drowned Belfry", "Stormspire"));
