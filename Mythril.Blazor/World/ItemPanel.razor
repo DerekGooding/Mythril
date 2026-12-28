@@ -3,17 +3,17 @@
 
 @* An item, and the quests and recipes that give it. Each leads to where it is done. *@
 @{ var sources = Resources.GetSources(Name); }
-<div class="item" data-testid="item-panel">
+<div class="px-scroll" data-testid="item-panel">
     @if (Items.All.FirstOrDefault(i => i.Name == Name) is { Name: not null } item)
     {
         <p class="about"><ItemSprite Name="@Name" /><span>@item.Description You have @Resources.Inventory.GetQuantity(item).</span></p>
     }
-    <h3>Where to get it</h3>
-    <ul>
+    <h3 class="px-title">Where to get it</h3>
+    <ul class="px-list">
         @foreach (var source in sources)
         {
             <li @key="source.Task.Name">
-                <button type="button" data-testid="@($"item-source-{WorldPick.IdOf(source.Task)}")" @onclick="() => OnOpen.InvokeAsync(source)">
+                <button type="button" class="px-button" data-testid="@($"item-source-{WorldPick.IdOf(source.Task)}")" @onclick="() => OnOpen.InvokeAsync(source)">
                     <strong>@NameOf(source)</strong>
                     <small>@Describe(source)</small>
                 </button>
