@@ -4,7 +4,7 @@ Status: approved by the owner on 2026-12-26. All three steps are built. The game
 
 ## What is built
 
-The formula, the research and workshop steps, both timing rules and all six stages. The new quests are in [story-and-content.md](story-and-content.md). Every quest meets the target time of its stage. The cost and reward targets are only enforced for stages 1 to 4 so far.
+The formula, the research and workshop steps, both timing rules and all six stages. The new quests are in [story-and-content.md](story-and-content.md). Every quest meets the target time of its stage. So does every cost and reward.
 
 | | Before | Built | Goal |
 |---|---|---|---|
@@ -156,16 +156,29 @@ One quest also misbehaved. The Mythril Construct took 71 minutes instead of the 
 
 Each quest gets a stage and a target time **at the stats it requires**. The base time is calculated from that, so nobody picks it by hand. Costs and rewards are counted in **hero-minutes**: how long one hero at that stage needs to gather them.
 
-| Stage | One-time quest | Boss | Repeatable run | Cost of a quest or ability | Reward of a one-time quest |
+| Stage | One-time quest | Boss | Repeatable run | Cost limit | Reward of a one-time quest |
 |---|---|---|---|---|---|
-| 1 | 5–45s | – | 20–40s | 0–4 | 1–2 |
-| 2 | 1–4 min | – | 30–60s | 3–10 | 2–4 |
-| 3 | 3–8 min | 8–12 min | 45–75s | 6–20 | 3–8 |
-| 4 | 5–10 min | 10–15 min | 45–75s | 10–30 | 5–12 |
-| 5 | 7–12 min | 12–15 min | 60–90s | 15–40 | 8–16 |
-| 6 | 10–15 min | 15 min | 60–90s | 20–60 | 10–25 |
+| 1 | 5–45 s | – | 20–40 s | 4 | 1–2 |
+| 2 | 1–4 min | – | 30–60 s | 10 | 2–4 |
+| 3 | 3–8 min | 8–12 min, a party fight | 45–75 s | 20 | 3–8 |
+| 4 | 5–10 min | 10–15 min | 45–75 s | 20 | 5–12 |
+| 5 | 5–9 min | 10–12 min | 60–90 s | 15 | 3–10 |
+| 6 | 5–9 min | 10–12 min | 60–90 s | 15 | 3–10 |
 
-Quest times are close to those in the trial, except that its last two bosses were set to 20 and 30 minutes. The cost and reward ranges are starting points that the trial did not measure, so expect them to move during tuning. Every one-time quest should also open something: a place, a cadence, a recipe or another quest.
+The owner approved these on 2026-12-27, as part of [progression-review.md](progression-review.md), which gives the reasons. Stages 1 to 4 are Act 1, stage 5 is Act 2 and stage 6 is Act 3. Every quest belongs to a stage. The last quest, Tune the Great Forge, is an epilogue of 2 to 3 minutes outside the ranges. Every one-time quest should also open something: a place, a cadence, a recipe or another quest.
+
+### Pace of each stage
+
+Measured on the simulated run with pauses. "Now" is the game before the review. Waits, starts and the busiest hero's share are upper limits; the rest are lower limits.
+
+| Stage | Minutes | One-time quests | Longest time without one finishing | One-time quests open, typical | Starts by hand per 10 min | Busiest hero's share of quest time | Weakest hero's best stat at the end |
+|---|---|---|---|---|---|---|---|
+| 1 Village | 0–10 | 5 (now 5) | 4 min (now 6.5) | 2 (now 2) | 30 (now 29) | – | 10 |
+| 2 Forest and mines | 10–25 | 4 or more (now 1) | 5 min (now 9.5) | 2 (now 2) | 25 (now 21) | – | 10 |
+| 3 Library and grove | 25–80 | 10 or more (now 9) | 8 min (now 10.7) | 3 (now 2) | 25 (now 14) | 50% (now 81%) | 25 (now 10) |
+| 4 Plains to the Sanctum | 80–155 | 12 or more (now 7) | 10 min (now 35.6) | 3 (now 4) | 30 (now 17) | 45% (now 53%) | 45 (now 10) |
+| 5 Act 2 | 155–265 | 23 (now 23) | 10 min (now 10.0) | 3 (now 3) | 40 (now 83) | 45% (now 69%) | 100 (now 114) |
+| 6 Act 3 | 265–400 or so | 25 (now 25) | 10 min (now 13.4) | 3 (now 2) | 40 (now 100) | 45% (now 61%) | 150 (now 210) |
 
 ### How tests enforce this
 
@@ -174,7 +187,7 @@ Each test names the quest or ability at fault.
 1. No quest or research uses a stat before the simulated player can raise it. Stage 1 is the only exception, and may use only Strength.
 2. Every quest's time at its required stats, cost and reward fall inside its stage's range.
 3. No wait is longer than 15 minutes, with pauses.
-4. The whole game takes 6 to 8 hours, with pauses.
+4. The whole game takes 6 to 8 hours, with pauses, for a player who buys first and for one who does quests first.
 5. The fastest hero stays under a limit for each stage: 2×, 2×, 3×, 5×, 6× and 8×.
 6. One-time tasks take 25% to 40% of the heroes' time.
 7. No loop produces unlimited goods. The simulator already finds the Cure I and Ancient Bark loop, which has to be fixed in the content.

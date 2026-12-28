@@ -99,7 +99,7 @@ public class GameTests : GameTestBase
         await page.ReloadAsync();
         await WaitUntilVisibleAsync(page, Playable);
         await Assertions.Expect(page.GetByTestId("inventory-item-gold").First).ToContainTextAsync("300");
-        await Assertions.Expect(village.Locator(".card", new() { HasText = "Tutorial Section" })).ToBeVisibleAsync();
+        await Assertions.Expect(village.Locator(".card", new() { HasText = "Help Around the Village" })).ToBeVisibleAsync();
         await AssertHealthyAsync(page);
     }
 }

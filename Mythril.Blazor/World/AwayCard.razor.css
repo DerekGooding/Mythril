@@ -1,0 +1,61 @@
+header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+}
+
+.heroes,
+.goods {
+    padding-top: 8px;
+    border-top: 2px solid var(--px-raised);
+}
+
+.heroes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+    .heroes li {
+        display: grid;
+        justify-items: center;
+        align-content: start;
+        gap: 2px;
+        text-align: center;
+    }
+
+canvas {
+    width: 80px;
+    height: 132px;
+    margin-top: -12px;
+    image-rendering: pixelated;
+}
+
+b {
+    font: var(--px-name);
+}
+
+em,
+.goods {
+    color: var(--px-sand);
+}
+
+.goods {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 6px 8px;
+}
+
+    .goods li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+/* A phone held sideways has no room for whole heroes. */
+@media (max-height: 500px) {
+    canvas {
+        display: none;
+    }
+}

@@ -12,7 +12,7 @@ public class UnknownAbilityTests : WorldTestBase
     public async Task Ability_ShowsItself_WhenTheLastItemIsFound(bool phone)
     {
         var page = await OpenAsync("", "world-hero-himbo", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Visit Starting Town", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
+            { "CompletedQuests": ["Prologue", "Help Around the Village", "Visit Starting Town", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
               "UnlockedCadences": ["Student"], "HasSeenPaceNote": true, "SeenContent": ["hero-names"], "CharacterLocations": { "Protagonist": "Greenwood Forest" },
               "Inventory": { "Gold": 100 }, "LastSaveTime": "{{SaveTime}}",
               "ActiveQuests": [{ "ItemName": "Forage for Reagents", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 45, "DurationSeconds": 60, "StartTime": "2026-12-26T12:00:00", "Description": "" }] }

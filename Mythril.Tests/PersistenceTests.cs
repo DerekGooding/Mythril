@@ -244,7 +244,7 @@ public class PersistenceTests : BunitTestBase
 
         return GameState.Initial with
         {
-            Inventory = GameState.Initial.Inventory.Add(SandboxContent.Gold, 123).Add(SandboxContent.FireI, 7),
+            Inventory = GameState.Initial.Inventory.Add(SandboxContent.Gold, 123).Add(SandboxContent.FireI, 7).Add(SandboxContent.FireII, 3),
             MagicCapacity = 60,
             PinnedItems = [SandboxContent.Gold],
             AssignedCadences = GameState.Initial.AssignedCadences.Add(SandboxContent.Recruit, hero.Name),
@@ -265,6 +265,7 @@ public class PersistenceTests : BunitTestBase
             AutoQuestEnabled = GameState.Initial.AutoQuestEnabled.Add(hero.Name, true),
             LastFinishedActivity = GameState.Initial.LastFinishedActivity.Add($"{hero.Name}_0", SandboxContent.ChopWood),
             HasSeenPaceNote = false,
+            HasSeenSpellNote = false,
             StarredRecipes = ["a starred recipe"],
             UnlockedLocationNames = ["Starting Area", "Forest"],
             UnlockedCadenceNames = [SandboxContent.Recruit],

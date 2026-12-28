@@ -7,10 +7,10 @@ public sealed partial class PartySimulator
 {
     private readonly Dictionary<(string Task, string Hero), (int Seconds, bool IsAllowed, ItemQuantity[]? Rewards)> _answers = [];
     private int[] _answeredStats = [];
-    private (object Cadences, object Abilities, object Locations) _answeredState;
+    private (object Cadences, object Abilities, object Locations, object Quests) _answeredState;
 
     private readonly Dictionary<string, bool> _opensContent = [];
-    private object? _questsKnownFor;
+    private (object? Quests, object? Abilities) _questsKnownFor;
     private List<QuestData> _openQuests = [];
     private List<Activity> _repeatable = [];
 
@@ -39,8 +39,9 @@ public sealed partial class PartySimulator
 
     private void LookUpQuests()
     {
-        if (ReferenceEquals(_questsKnownFor, _store.State.CompletedQuests)) return;
-        _questsKnownFor = _store.State.CompletedQuests;
+        var (completed, abilities) = (_store.State.CompletedQuests, _store.State.UnlockedAbilities);
+        if (ReferenceEquals(_questsKnownFor.Quests, completed) && ReferenceEquals(_questsKnownFor.Abilities, abilities)) return;
+        _questsKnownFor = (completed, abilities);
         _opensContent.Clear();
         _openQuests = [.. Game.UsableLocations.SelectMany(l => l.Quests).Select(q => new QuestData(q, Game.GetQuestDetails(q))).Where(q => q.Type != QuestType.Surge)];
         _repeatable = [.. _openQuests.Where(q => q.Type == QuestType.Recurring).Select(q => new Activity(q, q.Requirements, q.Rewards)), .. _recipes];
@@ -70,11 +71,12 @@ public sealed partial class PartySimulator
         var isSame = ReferenceEquals(_answeredState.Cadences, state.AssignedCadences)
             && ReferenceEquals(_answeredState.Abilities, state.UnlockedAbilities)
             && ReferenceEquals(_answeredState.Locations, state.CharacterLocations)
+            && ReferenceEquals(_answeredState.Quests, state.CompletedQuests)
             && stats.AsSpan().SequenceEqual(_answeredStats);
         if (isSame) return;
         _answers.Clear();
         _answeredStats = stats;
-        _answeredState = (state.AssignedCadences, state.UnlockedAbilities, state.CharacterLocations);
+        _answeredState = (state.AssignedCadences, state.UnlockedAbilities, state.CharacterLocations, state.CompletedQuests);
     }
 
     /// <summary>What a run of the activity gives when this hero does it.</summary>

@@ -30,7 +30,7 @@ public static class SurgeQuests
     }
 
     /// <summary>Lets time pass, whether the game was open or closed.</summary>
-    public static GameState Recharge(GameState state, double seconds)
+    internal static GameState Recharge(GameState state, double seconds)
     {
         if (state.SurgeRecharge.IsEmpty) return state;
         return state with

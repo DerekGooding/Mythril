@@ -19,7 +19,7 @@ public abstract class WorldTestBase : GameTestBase
     protected async Task<IPage> OpenWorldAsync(int width, int height, bool phone, string extra = "", string items = "")
     {
         var page = await OpenAsync("", "world-screen", width, height, phone, $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
+            { "CompletedQuests": ["Prologue", "Help Around the Village", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"],
               {{extra}} "HasSeenPaceNote": true, "Inventory": { "Gold": 100{{items}} }, "LastSaveTime": "{{SaveTime}}" }
             """);
         // The heroes are hidden until the art is there and they have their places.

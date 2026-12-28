@@ -137,58 +137,79 @@ public partial class ResourceManager
         return rest is > 0 and <= 1 ? rest : 0;
     }
 
+    /// <summary>Whether finished work waits for the player, who has been away for too long.</summary>
+    internal bool AreRepeatsPaused { get; set; }
+
+    /// <summary>
+    /// Whether the task starts again when it finishes in this slot. Recipes do for every hero, and repeating quests for a
+    /// hero with auto-quest.
+    /// </summary>
+    public bool RepeatsByItself(IGameTask task, Character hero, int slot) => task switch
+    {
+        RefinementData => slot < GetTaskLimit(hero),
+        QuestData { Type: QuestType.Recurring } => IsAutoQuestEnabled(hero) && IsAutoQuestSlot(hero, slot),
+        _ => false
+    };
+
+    /// <summary>What this empty slot starts again as soon as it can, or null.</summary>
+    public IGameTask? GetWaitingRepeat(Character hero, int slot)
+    {
+        if (ActiveQuests.Any(p => p.Character.Name == hero.Name && p.SlotIndex == slot)) return null;
+        if (_gameStore.State.LastFinishedActivity.GetValueOrDefault($"{hero.Name}_{slot}") is not { } name) return null;
+        return FindRepeatable(name) is { } task && RepeatsByItself(task, hero, slot) ? task : null;
+    }
+
+    private IGameTask? FindRepeatable(string name)
+    {
+        var quest = _quests.All.FirstOrDefault(q => q.Name == name);
+        if (quest.Name != null) return _questDetails[quest] is { Type: QuestType.Recurring } detail ? new QuestData(quest, detail) : null;
+        return _refinements.ByKey.SelectMany(r => r.Value.Recipes.Select(rec => new RefinementData(r.Key, rec.Key, rec.Value, r.Value.PrimaryStat)))
+            .FirstOrDefault(r => r.Name == name) is { Name: not null } recipe ? recipe : null;
+    }
+
+    /// <summary>Lets a slot forget what it would start again.</summary>
+    public void StopRepeating(Character hero, int slot) => _gameStore.Dispatch(new ForgetLastActivityAction(hero.Name, slot));
+
+    /// <summary>
+    /// The first spell a recipe would take from somebody who has it equipped, or null. The player is warned before they
+    /// start such a recipe, so it may go on by itself, but a slot that waited never begins to take equipped magic.
+    /// </summary>
+    private Item? GetEquippedSpellSpentBy(IGameTask task) =>
+        task is RefinementData && JunctionManager.GetAffectedJunctions(GetCosts(task)) is [var junction, ..] ? junction.Magic : null;
+
+    /// <summary>What a task that wants to start again is waiting for.</summary>
+    public string DescribeWait(IGameTask task, Character hero)
+    {
+        if (task is RefinementData recipe)
+        {
+            if (!HasAbility(hero, recipe.Ability)) return $"waiting for a cadence with {recipe.Ability.Name}";
+            if (recipe.Recipe.OutputItem is { ItemType: ItemType.Spell } spell && Inventory.GetQuantity(spell) >= Inventory.MagicCapacity) return $"waiting for room for {spell.Name}";
+        }
+        return GetCosts(task).FirstOrDefault(c => !Inventory.Has(c.Item, c.Quantity)) is { Item.Name: not null } cost
+            ? $"waiting for {cost.Quantity} {cost.Item.Name}"
+            : GetEquippedSpellSpentBy(task) is { } spent ? $"waiting, because {spent.Name} is equipped. Start it in the workshop to spend it anyway" : "starting again";
+    }
+
+    private static bool IsNextRun(QuestProgress? finished, IGameTask task, Character hero, int slot) =>
+        finished != null && finished.Name == task.Name && finished.Character.Name == hero.Name && finished.SlotIndex == slot;
+
     private void CheckAutoQuestTick(QuestProgress? finished = null)
     {
-        foreach (var character in Characters)
+        if (AreRepeatsPaused) return;
+        foreach (var hero in Characters)
         {
-            if (IsAutoQuestEnabled(character))
+            var limit = GetTaskLimit(hero);
+            for (var slot = 0; slot < limit; slot++)
             {
-                var limit = GetTaskLimit(character);
-                var autoLimit = GetAutoQuestLimit(character);
-                
-                // Get all active quests for this character
-                var activeForChar = ActiveQuests.Where(p => p.Character.Name == character.Name).ToList();
-
-                // Evaluate each slot independently up to the autoLimit (and bounded by max taskLimit)
-                for (int slot = 0; slot < autoLimit && slot < limit; slot++)
+                if (GetWaitingRepeat(hero, slot) is not { } task) continue;
+                if (task is QuestData quest && !MeetsRequirements(quest, hero))
                 {
-                    // If the slot is currently empty, we can try to auto-restart its last activity
-                    if (!activeForChar.Any(p => p.SlotIndex == slot))
-                    {
-                        if (_gameStore.State.LastFinishedActivity.TryGetValue($"{character.Name}_{slot}", out var lastTaskName) && lastTaskName != null)
-                        {
-                            // Check if it's a recurring quest
-                            var quest = _quests.All.FirstOrDefault(q => q.Name == lastTaskName);
-                            if (quest.Name != null)
-                            {
-                                var detail = _questDetails[quest];
-                                if (detail.Type == QuestType.Recurring)
-                                {
-                                    var questData = new QuestData(quest, detail);
-                                    if (!MeetsRequirements(questData, character))
-                                    {
-                                        _gameStore.Dispatch(new ForgetLastActivityAction(character.Name, slot));
-                                        ReportMissingStat(questData, character);
-                                    }
-                                    else if (CanAfford(questData, character))
-                                    {
-                                        StartQuest(questData, character, GetTimeLeftOver(finished, character, slot), slot, isRepeat: true);
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                // Check if it's a refinement
-                                var refData = _refinements.ByKey.SelectMany(r => r.Value.Recipes.Select(rec => new RefinementData(r.Key, rec.Key, rec.Value, r.Value.PrimaryStat)))
-                                    .FirstOrDefault(rd => rd.Name == lastTaskName);
-
-                                if (refData.Name != null && CanAfford(refData, character))
-                                {
-                                    StartQuest(refData, character, GetTimeLeftOver(finished, character, slot), slot, isRepeat: true);
-                                }
-                            }
-                        }
-                    }
+                    StopRepeating(hero, slot);
+                    ReportMissingStat(quest, hero);
+                }
+                else if (CanAfford(task, hero) && (IsNextRun(finished, task, hero, slot) || GetEquippedSpellSpentBy(task) is null))
+                {
+                    StartQuest(task, hero, GetTimeLeftOver(finished, hero, slot), slot, isRepeat: true);
                 }
             }
         }

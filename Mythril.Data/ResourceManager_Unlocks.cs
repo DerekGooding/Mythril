@@ -39,5 +39,5 @@ public partial class ResourceManager
 
     private bool HasQuestAfter(Location location, ImmutableHashSet<string> completed) =>
         (string.IsNullOrEmpty(location.RequiredQuest) || completed.Contains(location.RequiredQuest))
-        && location.Quests.Any(q => _questUnlocks[q].All(required => completed.Contains(required.Name)));
+        && location.Quests.Any(q => _questUnlocks[q].All(required => completed.Contains(required.Name)) && IsOpenedByAbility(_questDetails[q]));
 }

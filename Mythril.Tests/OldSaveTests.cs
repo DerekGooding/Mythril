@@ -20,7 +20,7 @@ public class OldSaveTests
     private async Task LoadAsync(string file, Action<SaveData>? change = null, bool stopLoop = true)
     {
         _save = JsonSerializer.Deserialize<SaveData>(File.ReadAllText(Path.Combine(RepoPaths.Root, "Mythril.Tests", "Saves", file)))!;
-        _save.LastSaveTime = DateTime.Now;
+        _save.LastSaveTime = DateTime.Now.AddMinutes(1); // So that no time passes while it loads.
         change?.Invoke(_save);
 
         var content = new GameContent();
@@ -41,6 +41,8 @@ public class OldSaveTests
 
     private readonly List<QuestStopped> _stopped = [];
 
+    private List<string> CompletedByCurrentName() => [.. _save.CompletedQuests.Select(q => _game.Content.FormerNames.GetCurrent("Quest", q)).Distinct()];
+
     private List<string> Messages()
     {
         var messages = new List<string>();
@@ -56,9 +58,11 @@ public class OldSaveTests
         await LoadAsync(file);
 
         var state = _game.Store.State;
+        // The last quest of the Spirit line gives a Tuning Fork now, also to those who had finished it.
+        if (state.CompletedQuests.Contains("Master the Void")) _save.Inventory["Tuning Fork"] = 1;
         CollectionAssert.AreEquivalent(_save.Inventory, state.Inventory.ToDictionary());
         Assert.AreEqual(_save.MagicCapacity, state.MagicCapacity);
-        CollectionAssert.AreEquivalent(_save.CompletedQuests, state.CompletedQuests.ToList());
+        CollectionAssert.AreEquivalent(CompletedByCurrentName(), state.CompletedQuests.ToList());
         CollectionAssert.AreEquivalent(_save.UnlockedAbilities, state.UnlockedAbilities.ToList());
         CollectionAssert.AreEquivalent(_save.UnlockedCadences, state.UnlockedCadenceNames.ToList());
         CollectionAssert.IsSubsetOf(_save.UnlockedLocations, state.UnlockedLocationNames.ToList());
@@ -75,7 +79,7 @@ public class OldSaveTests
         await LoadAsync(file);
 
         var content = _game.Content;
-        CollectionAssert.IsSubsetOf(_save.CompletedQuests, content.Quests.All.Select(q => q.Name).ToList());
+        CollectionAssert.IsSubsetOf(CompletedByCurrentName(), content.Quests.All.Select(q => q.Name).ToList());
         CollectionAssert.IsSubsetOf(_save.UnlockedAbilities, content.Cadences.All.SelectMany(c => c.Abilities).Select(a => $"{a.CadenceName}:{a.Name}").ToList());
         CollectionAssert.IsSubsetOf(_save.Inventory.Keys.ToList(), content.Items.All.Select(i => i.Name).ToList());
     }
@@ -90,7 +94,33 @@ public class OldSaveTests
         for (var i = 0; i < 600; i++) await _dashboard.TickOnceAsync(1);
 
         Assert.IsNotEmpty(_game.Store.State.ActiveQuests);
-        CollectionAssert.IsSubsetOf(_save.CompletedQuests, _game.Store.State.CompletedQuests.ToList());
+        CollectionAssert.IsSubsetOf(CompletedByCurrentName(), _game.Store.State.CompletedQuests.ToList());
+    }
+
+    [TestMethod]
+    [DataRow("Tutorial Section", "Help Around the Village")]
+    [DataRow("Harvest Geodes", "Shatter the Crystals")]
+    public async Task RenamedQuest_StaysDone(string before, string now)
+    {
+        await LoadAsync("end-game.json", save => save.CompletedQuests = ["Prologue", before]);
+        Assert.IsTrue(_game.Resources.IsCompleted(now));
+    }
+
+    [TestMethod]
+    [DataRow(true, DisplayName = "Already won")]
+    [DataRow(false, DisplayName = "Under way, with one hero")]
+    public async Task TreantGuardian_WonByOneHero_StaysWon(bool isWon)
+    {
+        const string Treant = "Defeat Treant Guardian";
+        await LoadAsync("mid-game.json", save =>
+        {
+            save.CompletedQuests.Remove(Treant);
+            if (isWon) save.CompletedQuests.Add(Treant);
+            else save.ActiveQuests = [new QuestProgressDTO { ItemName = Treant, ItemType = "Quest", CharacterName = "Protagonist", DurationSeconds = 5, Description = "", StartTime = DateTime.Now }];
+        });
+        for (var i = 0; i < 20; i++) await _dashboard.TickOnceAsync(1);
+
+        Assert.IsTrue(_game.Resources.IsCompleted(Treant));
     }
 
     /// <summary>The Sovereign is beaten and the Aegis forged in this save, both long before Act 3 existed.</summary>
@@ -126,6 +156,18 @@ public class OldSaveTests
 
         await _dashboard.ClosePaceNoteAsync();
         Assert.IsTrue(_game.Resources.HasSeenPaceNote);
+    }
+
+    [TestMethod]
+    [DataRow("mid-game.json", true, DisplayName = "Without Tier II spells")]
+    [DataRow("end-game.json", false, DisplayName = "With Tier II spells")]
+    public async Task OldSave_IsToldOnceThatStrongSpellsChanged(string file, bool hasNothingToRead)
+    {
+        await LoadAsync(file);
+        Assert.AreEqual(hasNothingToRead, _game.Resources.HasSeenSpellNote);
+
+        await _dashboard.CloseSpellNoteAsync();
+        Assert.IsTrue(_game.Resources.HasSeenSpellNote);
     }
 
     [TestMethod]

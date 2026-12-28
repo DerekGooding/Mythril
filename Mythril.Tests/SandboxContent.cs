@@ -13,6 +13,7 @@ public static class SandboxContent
     public const string AncientBark = "Ancient Bark";
     public const string BasicGem = "Basic Gem";
     public const string FireI = "Fire I";
+    public const string FireII = "Fire II";
     public const string Slime = "Slime";
     public const string Web = "Web";
     public const string Log = "Log";
@@ -69,6 +70,7 @@ public static class SandboxContent
             new(AncientBark, "Material", ItemType.Material),
             new(BasicGem, "Material", ItemType.Material),
             new(FireI, "Fire Spell", ItemType.Spell),
+            new(FireII, "Strong Fire Spell", ItemType.Spell),
             new(Slime, "Material", ItemType.Material),
             new(Web, "Material", ItemType.Material),
             new(Log, "Material", ItemType.Material)

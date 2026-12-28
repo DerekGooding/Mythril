@@ -78,13 +78,25 @@ public class ContentGraphTests
         var kinds = OfType("Quest").Where(q => q.GetProperty("data").TryGetProperty("kind", out _))
             .Select(q => q.GetProperty("data").GetProperty("kind").GetString()!).ToHashSet();
         AssertNone(
-            from ability in OfType("Ability")
+            from ability in OfType("Ability").Concat(OfType("Quest"))
             where ability.TryGetProperty("effects", out _)
             from effect in ability.GetProperty("effects").EnumerateArray()
             where effect.GetProperty("Type").GetString() is nameof(EffectType.QuestSpeed) or nameof(EffectType.MaterialBonus)
             let target = effect.TryGetProperty("Target", out var t) ? t.GetString() : null
             where target == null || !kinds.Contains(target)
             select $"{Id(ability)} helps with \"{target}\", which no quest is");
+    }
+
+    [TestMethod]
+    public void QuestEffects_AreThoseThatHelpTheWholeParty()
+    {
+        string[] known = [nameof(EffectType.QuestSpeed), nameof(EffectType.MaterialBonus), nameof(EffectType.WorkshopSpeed), nameof(EffectType.TravelReduction)];
+        AssertNone(
+            from quest in OfType("Quest")
+            where quest.TryGetProperty("effects", out _)
+            from effect in quest.GetProperty("effects").EnumerateArray()
+            where !known.Contains(effect.GetProperty("Type").GetString()) || quest.GetProperty("data").GetProperty("quest_type").GetString() != nameof(QuestType.Single)
+            select $"{Id(quest)} has the effect {effect}, which does nothing or comes from work that repeats");
     }
 
     private static IEnumerable<string> StatKeys(JsonElement data, string property) =>

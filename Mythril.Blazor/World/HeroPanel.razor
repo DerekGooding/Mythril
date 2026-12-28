@@ -1,6 +1,6 @@
 @using Mythril.Data
 
-@{ var loss = Magic is { } picked ? ViewModel.Junctions.GetPredictedLoss(picked) : null; }
+@{ var loss = Magic is { } picked ? ViewModel.Junctions.GetPredictedLoss(Hero, picked) : null; }
 <div class="hero-stats" data-testid="hero-stats">
     @foreach (var stat in Stats.All)
     {
@@ -46,7 +46,7 @@
     @if (loss is { } taken)
     {
         <p data-testid="world-stat-loss">
-            @(taken.From.Character.Name == Hero.Name ? "" : $"{ViewModel.Resources.GetHeroName(taken.From.Character)}'s ")@taken.From.Stat.Name has it now and would change by
+            @taken.From.Stat.Name has it now and would change by
             <span class="@(taken.Delta < 0 ? "loss" : "gain")">@(taken.Delta < 0 ? "−" : "+")@Math.Abs(taken.Delta)</span>.
         </p>
     }
@@ -101,7 +101,17 @@
             }
         </div>
     }
-    @if (!Tasks.Any())
+    @foreach (var (slot, task) in Waiting)
+    {
+        <div @key="slot" class="hero-row" data-testid="@($"world-waiting-{slot}")">
+            <div>
+                <strong>@task.Name</strong>
+                <small class="hero-wait">@ViewModel.Resources.DescribeWait(task, Hero)</small>
+            </div>
+            <button type="button" class="px-button" data-testid="@($"world-stop-{slot}")" @onclick="() => ViewModel.StopRepeating(Hero, slot)">Stop</button>
+        </div>
+    }
+    @if (!Tasks.Any() && !Waiting.Any())
     {
         <p>Nothing to do. Pick a quest from a location.</p>
     }

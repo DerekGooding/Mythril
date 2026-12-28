@@ -240,7 +240,7 @@ public class PartyQuestTests : BunitTestBase
 
         await SaveAndLoadAsync(save => save.LastSaveTime = DateTime.Now.AddHours(-1));
         Assert.AreEqual("Waiting Travelling Absent", Presence);
-        await PassAsync(0.1);
+        await new AwayProgress(ResourceManager).PlayAsync(3600);
         Assert.AreEqual("Waiting Waiting Absent", Presence, "Rowan arrived while the game was closed.");
 
         ResourceManager.StartQuest(Party, Wren);

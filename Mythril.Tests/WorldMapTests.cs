@@ -91,13 +91,12 @@ public class WorldMapTests
     }
 
     [TestMethod]
-    public void Props_HaveArtOrAStandIn()
+    public void Props_HaveArt()
     {
         var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepoPaths.WwwRoot, "assets", "world", "manifest.json"))).RootElement;
-        var standIns = File.ReadAllText(Path.Combine(RepoPaths.WwwRoot, "js", "world-standins.js"));
         AssertNone(Places.SelectMany(p => p.Place.Props).SelectMany(p => new[] { p.Name, p.Before ?? p.Name }).Distinct()
             .Where(name => !manifest.GetProperty("sprites").TryGetProperty(name, out _) && !manifest.GetProperty("sheets").TryGetProperty(name, out _)
-                && !standIns.Contains($"    {name}(") && name != "pool")); // The pool is water, which is part of the ground.
+                && name != "pool")); // The pool is water, which is part of the ground.
     }
 
     private static int Distance(int n, int a, int b) => Math.Max(0, Math.Max(Math.Min(a, b) - n, n - Math.Max(a, b)));

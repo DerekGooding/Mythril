@@ -152,6 +152,21 @@ public class PartySimulatorTests
         Assert.IsLessThan(StartOf("Tease"), StartOf("Hurry"));
     }
 
+    // Something to save up for, and a long quest that leads nowhere.
+    [TestMethod]
+    [DataRow(PlayerStyle.BuysFirst, false)]
+    [DataRow(PlayerStyle.QuestsFirst, true)]
+    public void Style_DecidesWhetherAReadyQuestOrASavingGoalComesFirst(PlayerStyle style, bool startsTheQuestAtOnce)
+    {
+        var content = Build(
+        [
+            new("Dig", 10, Rewards: Of(_ore, 5), Type: QuestType.Recurring), new("Buy", 10, Of(_ore, 50)), new("Sell", 10, Of(_ore, 50)), new("End", 10, Of(_ore, 50)),
+            new("Long", 1000)
+        ]);
+        var run = new PartySimulator(content) { EndQuest = "Long", Style = style }.Run();
+        Assert.AreEqual(startsTheQuestAtOnce, run.Starts.First(s => s.Task == "Long").Seconds == 0);
+    }
+
     [TestMethod]
     public void ImpossibleGate_IsReportedAsUnfinished()
     {
@@ -194,5 +209,19 @@ public class PartySimulatorTests
     {
         var content = Build([new("Dig", 10, Rewards: Of(_ore, 5))], [(_ore, new Recipe(1, _gold, 1))]);
         CollectionAssert.AreEqual(new[] { "Smelt (Ore)" }, Economy.FindActivitiesThatRunDry(content));
+        Assert.IsEmpty(Economy.FindTreasures(content));
+    }
+
+    [TestMethod]
+    public void RareFinds_ThatMakeMoreOfSomethingCommon_AreTreasures()
+    {
+        QuestSpec[] quests = [new("Dig", 10, Rewards: Of(_ore, 5)), new("Work", 10, Rewards: Of(_gold, 1), Type: QuestType.Recurring)];
+        var content = Build(quests, [(_ore, new Recipe(1, _gold, 1))]);
+        Assert.IsEmpty(Economy.FindActivitiesThatRunDry(content));
+        CollectionAssert.AreEqual(new[] { "Smelt (Ore)" }, Economy.FindTreasures(content));
+
+        // A repeatable quest that needs the find isn't a treasure, whatever it pays.
+        content = Build([.. quests, new("Trade", 10, Of(_ore, 1), Of(_gold, 1), QuestType.Recurring)]);
+        CollectionAssert.AreEqual(new[] { "Trade" }, Economy.FindActivitiesThatRunDry(content));
     }
 }

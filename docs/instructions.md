@@ -35,6 +35,7 @@ The five stats are Strength, Vitality, Magic, Speed and Spirit. Every hero start
 - **Once**: moves the game forward. Look for "Opens a new…".
 - **Repeats**: do it as often as you like.
 - **Surge**: pays more than other work, but each run takes one of its three charges. A charge comes back every 10 minutes, also while the game is closed. You never need these quests to get further.
+- **Village offers**: the quests that begin with "Tune the". Each costs a Tuning Fork, which some quests give, and helps all your heroes for good.
 
 Cancel a task in the hero's panel and you get back everything it cost.
 
@@ -54,7 +55,7 @@ Tap the pin on a quest, in its place or in **Goals**, or on an ability in Cadenc
 
 ### Party quests
 
-Some big fights take all three heroes at once, and each of them has to cover a different stat. The quest shows who covers which one.
+Some big fights and heavy jobs take all three heroes at once, and each of them has to cover a different stat. The quest shows who covers which one.
 
 Pick the quest and tap every hero. Each walks there and waits for the others. The fight starts when all three are there, every stat is high enough and you own what the quest costs. The cost is paid at that moment, not before.
 
@@ -82,8 +83,8 @@ There are no levels and no equipment. Heroes get stronger through the magic you 
 
 Good to know:
 
-- The more you own of a spell, the more it adds. If you spend it, the stat drops until you make more.
-- Each spell can be on one stat of one hero. Put it somewhere else and it leaves the old place.
+- The more you own of a spell, the more it adds. If you spend it, the stat drops for every hero who has it, until you make more.
+- Heroes can share a spell, so two of them can be strong with the same Fire. Each hero can put it on only one of their own stats.
 - Spells suit different stats. Fire is good for Strength, and Ice for Magic.
 - A stat with a lock can't take magic yet. Tap it to see what opens it.
 - If you unequip a cadence, the hero loses the junctions it allowed.
@@ -93,10 +94,11 @@ Good to know:
 
 ## Letting it run
 
-- With an **AutoQuest** ability, a hero can repeat a quest or recipe on their own. Turn on **Auto-quest** in the hero's panel. If the ingredients run out, the hero waits for more.
-- **Logistics** abilities let a hero do more than one task at once. AutoQuest I repeats only the first of them.
+- A recipe goes on by itself until the ingredients run out or you can't carry more, and starts again when it can. **Cancel** or **Stop** in the hero's panel ends it.
+- With an **AutoQuest** ability, a hero can repeat a quest on their own. Turn on **Auto-quest** in the hero's panel. If the quest costs something and you run out, the hero waits for more.
+- **Logistics** abilities let a hero do more than one task at once. Only one of them can be a quest that is done once; the others are for work that repeats, research and the workshop. AutoQuest I repeats only the first of them.
 - Some abilities are **auras**. They help every hero in the same place, so it can pay to work together.
-- The game saves by itself. While it is closed, tasks under way go on, but no new ones start until you come back.
+- The game saves by itself. Heroes keep working while it is closed or in the background: tasks under way finish, and recipes and AutoQuest go on for up to an hour. After a minute or more, a card tells you what everyone did.
 - If you open the game in a second tab, that one takes over with everything you did.
 
 ## The story

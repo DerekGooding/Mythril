@@ -17,8 +17,8 @@
                         <option value="">None</option>
                         @foreach (var spell in Spells)
                         {
-                            var owner = Junctions.FirstOrDefault(j => j.Magic.Name == spell.Item.Name && (j.Character.Name != Character.Name || j.Stat.Name != stat.Name));
-                            var ownerTag = owner != null ? $" [{ResourceManager.GetHeroName(owner.Character)} {owner.Stat.Name[..Math.Min(3, owner.Stat.Name.Length)].ToUpperInvariant()}]" : "";
+                            var others = Junctions.Where(j => j.Magic.Name == spell.Item.Name && (j.Character.Name != Character.Name || j.Stat.Name != stat.Name));
+                            var ownerTag = string.Concat(others.Select(o => $" [{ResourceManager.GetHeroName(o.Character)} {o.Stat.Name[..Math.Min(3, o.Stat.Name.Length)].ToUpperInvariant()}]"));
                             <option @key="spell.Item.Name" value="@spell.Item.Name" selected="@(currentJ?.Magic.Name == spell.Item.Name)">
                                 @spell.Item.Name (@spell.Quantity)@ownerTag
                             </option>

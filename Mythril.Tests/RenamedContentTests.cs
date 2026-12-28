@@ -22,7 +22,7 @@ public class RenamedContentTests
             var name = (string)node!["name"]!;
             if (!_renamedTypes.Contains((string)node["type"]!) || name.StartsWith("J-")) continue;
             node["name"] = Prefix + name;
-            node["former_names"] = new JsonArray("An even older " + name, name);
+            node["former_names"] = new JsonArray([.. node["former_names"]?.AsArray().Select(n => (JsonNode)(string)n!) ?? [], "An even older " + name, name]);
         }
         return nodes.ToJsonString();
     }

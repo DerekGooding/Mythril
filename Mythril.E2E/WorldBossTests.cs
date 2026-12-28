@@ -28,7 +28,7 @@ public class WorldBossTests : WorldTestBase
             { "ItemName": "{{pair.Second}}", "ItemType": "Quest", "CharacterName": "{{pair.First}}", "SecondsElapsed": 1, "DurationSeconds": 1800,
               "StartTime": "2026-12-26T12:00:0{{i}}", "Description": "" }
             """);
-        string[] done = ["Prologue", "Tutorial Section", "Finding the Hearth", "Rekindling the Spark", "Power the Forge", "Shatter the Crystals",
+        string[] done = ["Prologue", "Help Around the Village", "Finding the Hearth", "Rekindling the Spark", "Power the Forge", "Shatter the Crystals",
             .. place == "Crystal Peaks" ? Array.Empty<string>() : [Warden], .. completed.Split(',', StringSplitOptions.RemoveEmptyEntries)];
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
             { "CompletedQuests": ["{{string.Join("\", \"", done)}}"], "HasSeenPaceNote": true, "LastSaveTime": "{{SaveTime}}",

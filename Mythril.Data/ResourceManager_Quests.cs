@@ -10,6 +10,8 @@ public partial class ResourceManager
         lock (_questLock)
         {
             if (ActiveQuests.Count(p => p.Character.Name == character.Name) >= GetTaskLimit(character)) return;
+            // Who arrives somewhere has set out on that adventure already.
+            if (!skipCostPayment && !IsFreeFor(item, character)) return;
 
             if (item is QuestData { IsParty: true } party)
             {
@@ -66,12 +68,46 @@ public partial class ResourceManager
         }
     }
 
+    /// <summary>The one-time quest that the hero is on or on the way to, or null.</summary>
+    public QuestData? GetAdventure(Character hero) => ActiveQuests.Where(p => p.Character.Name == hero.Name)
+        .Select(p => p.Item is TravelTask travel ? travel.PendingQuest : p.Item as QuestData).FirstOrDefault(q => q is { IsAdventure: true });
+
+    /// <summary>Whether the hero may take this on beside what they do now. They can be on one adventure at a time.</summary>
+    public bool IsFreeFor(IGameTask task, Character hero) => task is not QuestData { IsAdventure: true } || GetAdventure(hero) is null;
+
     private int GetFreeSlot(Character character)
     {
         var usedSlots = ActiveQuests.Where(p => p.Character.Name == character.Name).Select(p => p.SlotIndex).ToHashSet();
         var slot = 0;
         while (usedSlots.Contains(slot)) slot++;
         return slot;
+    }
+
+    private static IEnumerable<ItemQuantity> GetCosts(IGameTask item) => item switch
+    {
+        QuestData quest => quest.Requirements ?? [],
+        CadenceUnlock unlock => unlock.Requirements ?? [],
+        RefinementData refinement => [new ItemQuantity(refinement.InputItem, refinement.Recipe.InputQuantity), .. refinement.Recipe.AdditionalInputs ?? []],
+        _ => []
+    };
+
+    /// <summary>For each spell the task spends that heroes have equipped, whose stats fall, and from what to what.</summary>
+    public IReadOnlyList<string> DescribeSpentSpells(IGameTask item) =>
+    [
+        .. JunctionManager.GetAffectedJunctions(GetCosts(item))
+            .Select(j => (j.Magic.Name, Loss: DescribeLoss(j, item))).Where(j => j.Loss is not null).GroupBy(j => j.Name)
+            .Select(spell => $"Spends {spell.Key}, which raises {JoinWords([.. spell.Select(j => j.Loss!)])}")
+    ];
+
+    /// <summary>"a", "a and b" or "a, b and c".</summary>
+    private static string JoinWords(IReadOnlyList<string> words) =>
+        words.Count < 2 ? string.Concat(words) : $"{string.Join(", ", words.SkipLast(1))} and {words[^1]}";
+
+    private string? DescribeLoss(Junction junction, IGameTask item)
+    {
+        var after = JunctionManager.GetStatAfterSpending(junction, GetCosts(item).Where(c => c.Item.Name == junction.Magic.Name).Sum(c => c.Quantity));
+        var now = JunctionManager.GetStatValue(junction.Character, junction.Stat.Name);
+        return after < now ? $"{GetHeroName(junction.Character)}'s {junction.Stat.Name} ({now} → {after})" : null;
     }
 
     private bool SpendsSpellsOf(QuestData quest, Character character) =>
@@ -89,6 +125,7 @@ public partial class ResourceManager
     {
         var duration = TaskScaling.GetDurationSeconds(item, JunctionManager.GetStatValue(character, stat));
         duration = TaskBonusService.Shorten(item, duration, TaskBonusService.GetTimeBonus(_gameStore.State, _content, character.Name, item).Percent);
+        duration = TaskBonusService.Shorten(item, duration, TaskBonusService.GetPartyTimeBonus(_gameStore.State, _content, item).Percent);
         if (item is not QuestData quest) return duration;
 
         var location = GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character);
@@ -100,7 +137,7 @@ public partial class ResourceManager
     public ItemQuantity[] GetRewards(QuestData quest, Character character) => TaskBonusService.GetRewards(
         _gameStore.State, _content, character.Name, quest, GetLocationForQuest(quest.Quest) ?? GetCharacterLocation(character));
 
-    /// <summary>For each hero whose abilities help with this task, what it takes or gives them.</summary>
+    /// <summary>For each hero whose abilities help with this task, what it takes or gives them, and what helps the whole party.</summary>
     public IReadOnlyList<string> DescribeBonuses(IGameTask task)
     {
         var notes = new List<string>();
@@ -111,6 +148,10 @@ public partial class ResourceManager
             if (task is QuestData quest && TaskBonusService.GetMaterialBonus(_gameStore.State, _content, hero.Name, task) is { Percent: > 0 } more)
                 notes.Add($"{GetHeroName(hero)}: {string.Join(", ", GetRewards(quest, hero).Select(r => $"{r.Quantity} {r.Item.Name}"))} with {more.Ability}");
         }
+        if (TaskBonusService.GetPartyTimeBonus(_gameStore.State, _content, task) is { Percent: > 0 } sooner)
+            notes.Add($"Everyone: {(task is RefinementData ? $"{sooner.Percent}% more batches in the same time" : $"{sooner.Percent}% sooner")} since {JoinWords([.. sooner.Quests])}");
+        if (TaskBonusService.GetPartyMaterialBonus(_gameStore.State, _content, task) is { Percent: > 0 } richer)
+            notes.Add($"Everyone: {richer.Percent}% more materials since {JoinWords([.. richer.Quests])}");
         return notes;
     }
 
@@ -179,6 +220,10 @@ public partial class ResourceManager
 
     public void PayCosts(IGameTask item)
     {
+        // Spending a spell weakens every hero who has it equipped, but not for what they have already started.
+        var weakened = JunctionManager.GetAffectedJunctions(GetCosts(item)).Select(j => j.Character.Name).ToHashSet();
+        if (weakened.Count > 0) _gameStore.Dispatch(new KeepRequirementsAction(weakened));
+
         if (item is QuestData { Type: QuestType.Surge }) _gameStore.Dispatch(new SpendSurgeAction(item.Name, 1));
         if (item is QuestData quest && quest.Requirements != null)
         {

@@ -59,15 +59,20 @@ public class SimulatedPartyQuestTests
         Assert.Contains("End", GameReplay.Play(content, run, game => Prepare(game.Resources)).CompletedQuests);
     }
 
-    // The first hero carries everything, so nobody else can cover a stat until the spells and cadences are shared out.
+    // The heroes have one cadence each, so one of them has to borrow another before anybody has both stats.
+    [TestMethod]
+    public void Hero_BorrowsACadence_ForAQuestThatNeedsTwoStats() => AssertFinishes(Build(
+        new() { ["Guard"] = Work(5), ["End"] = Work(10) with { RequiredStats = new() { ["Strength"] = 25, ["Magic"] = 25 } } },
+        new() { ["End"] = "Guard" }, away: "End"));
+
     [TestMethod]
     public void Heroes_ShareTheirEquipment_BeforeTheyGather() => AssertFinishes(Build(
         new() { ["Guard"] = Work(100, strength: 25), ["Boss"] = Party(25), ["End"] = Work(5) },
         new() { ["End"] = "Boss" }, away: "Boss"));
 
-    // Each hero could raise every stat, but the first one has equipped all three spells.
+    // Each hero could raise every stat, so they have to divide them.
     [TestMethod]
-    public void Hero_GivesUpTheSpellsThatTheOthersNeed() => AssertFinishes(Build(
+    public void Heroes_WhoCanRaiseEverything_DivideTheStats() => AssertFinishes(Build(
         new() { ["Guard"] = Work(100, strength: 25), ["Boss"] = Party(25), ["End"] = Work(5) },
         new() { ["End"] = "Boss" }, away: "Boss", cadencesRaiseAll: true));
 

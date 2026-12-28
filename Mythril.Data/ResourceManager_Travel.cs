@@ -31,7 +31,8 @@ public partial class ResourceManager
         var originType = GetLocation(origin).Type;
         var destType = GetLocation(destinationLocation).Type;
         var assigned = JunctionManager.CurrentlyAssigned(character);
-        return TravelService.GetTravelSeconds(_content.TravelRoutes, origin, destinationLocation, originType, destType, assigned, UnlockedAbilities);
+        return TravelService.GetTravelSeconds(_content.TravelRoutes, origin, destinationLocation, originType, destType, assigned, UnlockedAbilities,
+            TaskBonusService.GetPartyBonus(_gameStore.State, _content, EffectType.TravelReduction).Percent);
     }
 
     public IReadOnlyList<ActiveLocationAura> GetActiveAurasAtLocation(string locationName) =>

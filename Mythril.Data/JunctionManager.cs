@@ -55,8 +55,12 @@ public class JunctionManager(
     public IEnumerable<Cadence> CurrentlyAssigned(Character character)
         => _cadences.All.Where(c => _gameStore.State.AssignedCadences.GetValueOrDefault(c.Name) == character.Name);
 
-    public Junction? GetSpellOwner(string magicName) =>
-        _gameStore.State.Junctions.FirstOrDefault(j => j.Magic.Name == magicName);
+    /// <summary>Every stat the spell is junctioned to, at most one for each hero.</summary>
+    public IReadOnlyList<Junction> GetJunctionsOf(string magicName) => [.. _gameStore.State.Junctions.Where(j => j.Magic.Name == magicName)];
+
+    /// <summary>The stat of this hero that has the spell.</summary>
+    public Junction? FindJunction(Character character, string magicName) =>
+        _gameStore.State.Junctions.FirstOrDefault(j => j.Character.Name == character.Name && j.Magic.Name == magicName);
 
     public IReadOnlyList<Junction> GetAffectedJunctions(IEnumerable<ItemQuantity> costs)
     {
@@ -72,6 +76,10 @@ public class JunctionManager(
             a.Ability.Name == abilityName && _gameStore.State.UnlockedAbilities.Contains($"{c.Name}:{abilityName}")));
     }
 
+    /// <summary>
+    /// Junctions a spell to a stat, or clears the stat when there is no spell. Several heroes can have the same spell, but
+    /// each on one stat only: returns the junction the spell was moved from, if the hero had it on another stat.
+    /// </summary>
     public Junction? JunctionMagic(Character character, Stat stat, Item magic, HashSet<string> unlockedAbilities)
     {
         var abilityName = GetJunctionAbilityName(stat.Name);
@@ -80,14 +88,10 @@ public class JunctionManager(
 
         if (!cadencesWithAbility.Any()) return null;
 
-        Junction? previousOwner = null;
+        Junction? movedFrom = null;
         if (magic.Name != null)
         {
-            var existing = GetSpellOwner(magic.Name);
-            if (existing != null && (existing.Character.Name != character.Name || existing.Stat.Name != stat.Name))
-            {
-                previousOwner = existing;
-            }
+            movedFrom = FindJunction(character, magic.Name) is { } existing && existing.Stat.Name != stat.Name ? existing : null;
             _gameStore.Dispatch(new JunctionMagicAction(character, stat, magic));
         }
         else
@@ -95,12 +99,8 @@ public class JunctionManager(
             _gameStore.Dispatch(new UnjunctionAction(character, stat));
         }
 
-        if (previousOwner != null && previousOwner.Character.Name != character.Name)
-        {
-            OnJunctionChanged?.Invoke(previousOwner.Character);
-        }
         OnJunctionChanged?.Invoke(character);
-        return previousOwner;
+        return movedFrom;
     }
 
     public static string GetJunctionAbilityName(string statName) => statName switch
@@ -118,7 +118,10 @@ public class JunctionManager(
         CalculateStat(character, statName,
             _gameStore.State.Junctions.FirstOrDefault(j => j.Character.Name == character.Name && j.Stat.Name == statName)?.Magic);
 
-    private int CalculateStat(Character character, string statName, Item? magic)
+    /// <summary>What the junctioned stat falls to when this much of its spell is spent.</summary>
+    public int GetStatAfterSpending(Junction junction, int quantity) => CalculateStat(junction.Character, junction.Stat.Name, junction.Magic, quantity);
+
+    private int CalculateStat(Character character, string statName, Item? magic, int spent = 0)
     {
         var baseValue = 10;
 
@@ -149,7 +152,7 @@ public class JunctionManager(
 
         if (magic is { Name: not null } spell)
         {
-            baseValue += GetJunctionBonus(spell, statName, _inventory.GetQuantity(spell));
+            baseValue += GetJunctionBonus(spell, statName, Math.Max(0, _inventory.GetQuantity(spell) - spent));
         }
 
         return Math.Min(255, baseValue);
@@ -164,17 +167,17 @@ public class JunctionManager(
 
     /// <summary>
     /// How much this stat changes when the spell is junctioned to it, replacing the one there. A spell taken from another
-    /// stat or hero brings its whole stack; <see cref="GetPredictedLoss"/> tells what that other stat loses.
+    /// stat brings its whole stack; <see cref="GetPredictedLoss"/> tells what that other stat loses.
     /// </summary>
     public int GetPredictedStatDelta(Character character, Stat stat, Item magic) =>
         CalculateStat(character, stat.Name, magic) - GetStatValue(character, stat.Name);
 
     /// <summary>
-    /// How much the stat that has the spell now changes when the spell is junctioned to another one, or null when no
-    /// stat has it.
+    /// How much the hero's stat that has the spell now changes when the spell is junctioned to another of their stats, or
+    /// null when none has it.
     /// </summary>
-    public (Junction From, int Delta)? GetPredictedLoss(Item magic) => GetSpellOwner(magic.Name) is { } from
-        ? (from, CalculateStat(from.Character, from.Stat.Name, null) - GetStatValue(from.Character, from.Stat.Name))
+    public (Junction From, int Delta)? GetPredictedLoss(Character character, Item magic) => FindJunction(character, magic.Name) is { } from
+        ? (from, CalculateStat(character, from.Stat.Name, null) - GetStatValue(character, from.Stat.Name))
         : null;
 
     public void RestoreAssignment(Cadence cadence, Character character) => _gameStore.Dispatch(new AssignCadenceAction(cadence.Name, character.Name));

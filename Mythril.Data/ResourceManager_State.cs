@@ -44,6 +44,9 @@ public partial class ResourceManager
 
     private readonly Lock _questLock = new();
 
+    internal GameStore Store => _gameStore;
+    internal GameContent Content => _content;
+
     public QuestDetail GetQuestDetails(Quest quest) => _questDetails[quest];
 
     public readonly Character[] Characters = [new Character("Protagonist"), new Character("Wifu"), new Character("Himbo")];
@@ -70,9 +73,11 @@ public partial class ResourceManager
                 var meetsPrereqs = _questUnlocks[q].All(req => _gameStore.State.CompletedQuests.Contains(req.Name));
                 var alreadyCompleted = _gameStore.State.CompletedQuests.Contains(q.Name);
                 var isSingle = detail.Type is QuestType.Single or QuestType.Unlock;
-                return meetsPrereqs && !(isSingle && alreadyCompleted);
+                return meetsPrereqs && IsOpenedByAbility(detail) && !(isSingle && alreadyCompleted);
             })
         ))];
+
+    private bool IsOpenedByAbility(QuestDetail quest) => quest.OpenedByAbilities is not { } openers || openers.Any(_gameStore.State.UnlockedAbilities.Contains);
 
     public HashSet<string> UnlockedLocationNames => [.. _gameStore.State.UnlockedLocationNames];
 
@@ -102,6 +107,10 @@ public partial class ResourceManager
     public bool HasSeenPaceNote => _gameStore.State.HasSeenPaceNote;
 
     public void MarkPaceNoteSeen() => _gameStore.Dispatch(new MarkPaceNoteSeenAction());
+
+    public bool HasSeenSpellNote => _gameStore.State.HasSeenSpellNote;
+
+    public void MarkSpellNoteSeen() => _gameStore.Dispatch(new MarkSpellNoteSeenAction());
 
     public bool IsTestMode
     {

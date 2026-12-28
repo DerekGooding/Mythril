@@ -7,7 +7,7 @@ namespace Mythril.E2E;
 public class GoalListTests : WorldTestBase
 {
     private Task<IPage> OpenAsync(bool phone, string more = "") => OpenAsync("", "world-hero-himbo", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-        { "CompletedQuests": ["Prologue", "Tutorial Section", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Recover the Ancient Tome", "Gather Moonberries", "Hunt Goblins"],
+        { "CompletedQuests": ["Prologue", "Help Around the Village", "Visit Starting Town", "Learn about Greenwood Forest", "Learn about the Mines", "Recover the Ancient Tome", "Gather Moonberries", "Hunt Goblins"],
           "UnlockedLocations": ["Village", "Greenwood Forest", "Forgotten Mines", "Sacred Grove", "Ancient Ruins"], "UnlockedCadences": ["Recruit", "Student"],
           "HasSeenPaceNote": true, "SeenContent": ["hero-names"], {{more}} "Inventory": { "Gold": 100, "Log": 4, "Potion": 2 }, "LastSaveTime": "{{SaveTime}}" }
         """);
@@ -107,7 +107,7 @@ public class GoalListTests : WorldTestBase
             await route.ContinueAsync();
         });
         await page.AddInitScriptAsync("localStorage.setItem('mythril_save_v3', JSON.stringify(" + $$"""
-            { "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"], "HasSeenPaceNote": true,
+            { "CompletedQuests": ["Prologue", "Help Around the Village", "Learn about Greenwood Forest"], "UnlockedLocations": ["Village", "Greenwood Forest"], "HasSeenPaceNote": true,
               "SeenContent": ["hero-names"], "CharacterLocations": { "Protagonist": "Greenwood Forest" }, "Inventory": { "Gold": 100 }, "LastSaveTime": "{{SaveTime}}",
               "ActiveQuests": [{ "ItemName": "Chop Wood", "ItemType": "Quest", "CharacterName": "Protagonist", "SecondsElapsed": 50, "DurationSeconds": 60, "StartTime": "2026-12-26T12:00:00", "Description": "" }] }
             """ + "));");

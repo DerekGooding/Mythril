@@ -122,16 +122,14 @@ public class WorldPanelTests : WorldTestBase
     {
         var page = await OpenWorldAsync(phone, """
             "UnlockedCadences": ["Recruit", "The Sentinel"], "UnlockedAbilities": ["Recruit:J-Str", "The Sentinel:J-Vit"],
-            "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Himbo" }, { "CadenceName": "The Sentinel", "CharacterName": "Wifu" }],
+            "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Himbo" }, { "CadenceName": "The Sentinel", "CharacterName": "Himbo" }],
             "Junctions": [{ "CharacterName": "Himbo", "StatName": "Strength", "MagicName": "Fire I" }],
             """, """, "Fire I": 20""");
-        await PressAsync(page.GetByTestId("world-hero-wifu"), phone);
+        await PressAsync(page.GetByTestId("world-hero-himbo"), phone);
         var loss = page.GetByTestId("world-stat-loss");
         await Assertions.Expect(loss).ToHaveCountAsync(0);
         await PressAsync(page.GetByTestId("inventory-item-fire-i"), phone);
-        await Assertions.Expect(loss).ToContainTextAsync("Wren's Strength has it now and would change by −");
-
-        await PressAsync(page.GetByTestId("world-party-himbo"), phone);
+        await Assertions.Expect(loss).ToContainTextAsync("Strength has it now and would change by −");
         await Assertions.Expect(page.GetByTestId("world-stat-strength").GetByTestId("world-stat-delta")).ToHaveClassAsync("loss");
         await AssertHealthyAsync(page);
     }
@@ -329,7 +327,7 @@ public class WorldPanelTests : WorldTestBase
     public async Task LocationList_ReachesPlacesThatAreNotDrawn(bool phone)
     {
         var page = await OpenAsync("", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone, $$"""
-            { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Tutorial Section", "Learn about the Mines"], "LastSaveTime": "{{SaveTime}}" }
+            { "HasSeenPaceNote": true, "CompletedQuests": ["Prologue", "Help Around the Village", "Learn about the Mines"], "LastSaveTime": "{{SaveTime}}" }
             """);
         await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await ExpectTextAsync(page, "world-list-village", "Ash, Rowan, Wren here");

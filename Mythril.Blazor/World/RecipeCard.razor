@@ -24,11 +24,9 @@
         {
             <p @key="bonus" class="px-good" data-testid="hero-bonus">@bonus</p>
         }
-        @foreach (var junction in Resources.JunctionManager.GetAffectedJunctions([new ItemQuantity(Recipe.InputItem, Recipe.Recipe.InputQuantity), .. Recipe.Recipe.AdditionalInputs ?? []]))
+        @foreach (var spent in Resources.DescribeSpentSpells(Recipe))
         {
-            <p @key="(junction.Character.Name, junction.Stat.Name)" class="px-bad" data-testid="spend-to-weaken-warning">
-                <PixelIcon Name="warn" Scale="1.5" /> Spends @junction.Magic.Name, which raises @(Resources.GetHeroName(junction.Character))'s @junction.Stat.Name
-            </p>
+            <p @key="spent" class="px-bad" data-testid="spend-to-weaken-warning"><PixelIcon Name="warn" Scale="1.5" /> @spent</p>
         }
     </div>
     <div class="crew">

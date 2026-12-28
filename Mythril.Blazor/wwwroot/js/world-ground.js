@@ -4,7 +4,6 @@
 import * as art from './world-art.js';
 import { doorOf, pathsTo, placeOf } from './world-map.js';
 import { colour, noise, waveAt, waves } from './world-noise.js';
-import { drawStandIn, hasStandIn } from './world-standins.js';
 
 // How far the edge of a road wanders from its straight line, in art pixels, over 16 of them.
 const WOBBLE = [0, 0, 1, 1, 0, -1, -1, 0, 0, 1, 1, 0, -1, 0, 0, 0];
@@ -234,14 +233,10 @@ export function* paintWorld(canvas, area, names, landmarks) {
         yield;
     }
     g.setTransform(1, 0, 0, 1, -area.left, -area.top);
-    const props = [...landmarks, ...scatter(area, names, pools)].filter(p => art.hasProp(p.name) || hasStandIn(p.name) && !art.clip(p.name, 'idle'));
+    const props = [...landmarks, ...scatter(area, names, pools)].filter(p => art.hasProp(p.name));
     yield;
     for (const prop of props.sort((a, b) => a.y - b.y)) {
         const { name, x, y } = prop;
-        if (!art.hasProp(name)) {
-            drawStandIn(g, name, x, y);
-            continue;
-        }
         g.fillStyle = LANDS[landOf(x, y)].shade;
         for (let dy = -2; dy <= 2; dy++) { // By hand, because a canvas would smooth the edge of an ellipse.
             const half = Math.round(art.sizeOf(name)[0] * 0.45 * Math.sqrt(1 - dy * dy / 7));

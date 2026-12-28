@@ -30,14 +30,16 @@ Saves refer to content by name. To rename something, change its `name` and add t
 |---|---|---|
 | Item | `description`, `item_type`: Currency, Consumable, Material, Spell or KeyItem; `augments` for spells; `wakes`, on one of the lost notes, the `region_type` whose music changes when a quest has given it | none |
 | Stat | `description` | none |
-| Quest | `description`; `story`, what the player is told when it is first finished; `duration` in seconds, `quest_type`: Single, Recurring, Unlock or Surge; `kind`, such as Hunt or Mining, if an ability helps with it; `primary_stat`, `required_stats`, `stat_rewards`; `party`: true for a quest that takes all three heroes; `boss`: true for a fight that has the boss's sounds and music | in: `requires_quest`; out: `consumes`, `rewards`, `unlocks_cadence` |
+| Quest | `description`; `story`, what the player is told when it is first finished; `duration` in seconds, `quest_type`: Single, Recurring, Unlock or Surge; `kind`, such as Hunt or Mining, if something helps with it; `primary_stat`, `required_stats`, `stat_rewards`; `party`: true for a quest that takes all three heroes; `boss`: true for a fight that has the boss's sounds and music | in: `requires_quest`, all of which must be done, and `requires_ability`, one of which must be learned; out: `consumes`, `rewards`, `unlocks_cadence` |
 | Location | `region_type`; `map`, where it is in the world (see below) | in: `requires_quest`; out: `contains` (its quests), `leads_to` (roads, with the seconds they take as the quantity) |
 | Cadence | `description` | in: `requires_stat` for hidden cadences, with the value a hero needs as the quantity; out: `provides_ability` |
 | Ability | `description`, `primary_stat`, `metadata` | out: `consumes` (its research cost) |
 | Refinement | `primary_stat` | in: `requires_ability`; out: `consumes`, `produces` |
 | Act | `opening` and `closing`, one to four short lines each; `song`: true if the closing is told with the music of the ending | in: `requires_quest`, unless it opens with the game; out: `ends_with` (the quest that closes it) |
 
-Quests and abilities can also have a top-level `effects` list, such as `[{ "Type": "MagicCapacity", "Value": 60 }]`. The types are in the `EffectType` enum. `QuestSpeed` and `MaterialBonus` name the `kind` of quest they help with in `Target`, and `WorkshopSpeed` has none. All three help only the hero who has the cadence equipped.
+Quests and abilities can also have a top-level `effects` list, such as `[{ "Type": "MagicCapacity", "Value": 60 }]`. The types are in the `EffectType` enum. `QuestSpeed` and `MaterialBonus` name the `kind` of quest they help with in `Target`, and `WorkshopSpeed` has none. On an ability, all three help only the hero who has the cadence equipped.
+
+On a one-time quest, the same three and `TravelReduction` (without a `Target`) help every hero for good once the quest is done. They come on top of what a hero's abilities give, and several quests add up. No other effect does anything on a quest.
 
 ## The map
 
@@ -46,7 +48,7 @@ Every location has a `map`. All positions are `[x, y]` in art pixels of one worl
 - `at`: where the landmark stands. `label`: the middle of the lower edge of the name.
 - `spots`: the feet of each of the three heroes. Keep them 32 pixels apart, and 37 above the middle of the road, so that nobody walks over a hero.
 - `road`: the corners of the road from the location that has it in `leads_to`, without slopes. It starts where that location's own road ends. Village has only the point where the roads begin.
-- `props`: what stands there, each with `name`, and `x` and `y` from `at` to the middle of its lower edge. The name is a sprite in `assets/world/manifest.json`, or a sheet with an `idle` clip. A prop can have `before`, what stands there until the story of the place is done. `world-standins.js` draws a few that have no art yet.
+- `props`: what stands there, each with `name`, and `x` and `y` from `at` to the middle of its lower edge. The name is a sprite in `assets/world/manifest.json`, or a sheet with an `idle` clip. A prop can have `before`, what stands there until the story of the place is done.
 
 The tests in `WorldMapTests` check that names, roads and heroes don't cover each other.
 

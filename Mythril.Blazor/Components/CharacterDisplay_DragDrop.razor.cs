@@ -45,7 +45,8 @@ public partial class CharacterDisplay
     {
         if (!CanJunction(stat)) return;
 
-        if (DragDropService.Data is Junction sourceJunction)
+        // Another hero's spell is shared, not taken, so only a hero's own stats swap theirs.
+        if (DragDropService.Data is Junction sourceJunction && sourceJunction.Character.Name == Character.Name)
         {
             var sourceChar = sourceJunction.Character;
             var sourceStat = sourceJunction.Stat;
@@ -64,6 +65,7 @@ public partial class CharacterDisplay
             Item? droppedMagic = null;
             if (DragDropService.Data is ItemQuantity iq && iq.Item.ItemType == ItemType.Spell) droppedMagic = iq.Item;
             if (DragDropService.Data is Item i && i.ItemType == ItemType.Spell) droppedMagic = i;
+            if (DragDropService.Data is Junction shared) droppedMagic = shared.Magic;
 
             if (droppedMagic != null)
             {
@@ -71,7 +73,7 @@ public partial class CharacterDisplay
                 var prevOwner = JunctionManager.JunctionMagic(Character, stat, magic, resourceManager.UnlockedAbilities);
                 if (prevOwner != null)
                 {
-                    SnackbarService.Show($"Moved {magic.Name} from {resourceManager.GetHeroName(prevOwner.Character)} ({prevOwner.Stat.Name}) to {resourceManager.GetHeroName(Character)} ({stat.Name})", "info");
+                    SnackbarService.Show($"{resourceManager.GetHeroName(Character)} moved {magic.Name} from {prevOwner.Stat.Name} to {stat.Name}", "info");
                 }
             }
         }
