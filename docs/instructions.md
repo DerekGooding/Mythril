@@ -63,6 +63,7 @@ A cadence is a job. Most come from quests. A few appear when one hero's stats ar
 
 - **Equip** a cadence to let a hero use its abilities. A hero can have several, but each cadence can be with only one hero at a time.
 - **Research** its abilities with the items they cost. Any free hero can do the research, but only the hero with the cadence equipped can use the ability.
+- An ability called **???** costs something you haven't found yet. Once you have found all of it, you can read what it does.
 - The newest of a hero's cadences decides their outfit.
 
 ## The Workshop
@@ -98,7 +99,7 @@ Good to know:
 
 ## The story
 
-Finishing a one-time quest tells you a little more about the Great Forge. **Story**, in the **Journal**, keeps all of it, newest first. The Journal is in the **Menu**.
+Finishing a one-time quest tells you a little more about the Great Forge. **Story**, in the **Journal**, keeps all of it, newest first. The Journal is in the **Menu**. Once you have finished the story, the Menu also shows its end again.
 
 ## Sound
 

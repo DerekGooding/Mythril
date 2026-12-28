@@ -1,0 +1,11 @@
+@using Mythril.Data
+@inject ResourceManager Resources
+
+@* The head of a hero in the outfit they have on. js/portraits.js paints it. *@
+<canvas width="24" height="22" title="@Title" data-portrait="@Hero.Name" data-cadences="@string.Join('|', Resources.JunctionManager.CurrentlyAssigned(Hero).Select(c => c.Name))"></canvas>
+
+@code {
+    [Parameter, EditorRequired] public Character Hero { get; set; }
+    /// <summary>For a portrait without the name beside it.</summary>
+    [Parameter] public string? Title { get; set; }
+}

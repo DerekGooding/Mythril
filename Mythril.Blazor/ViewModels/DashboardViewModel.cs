@@ -18,6 +18,7 @@ public sealed class DashboardViewModel(
     private CancellationTokenSource? _loopCts;
     private Task? _loopTask;
     private int _saveCounter;
+    private bool _isEndingOpen;
     private int _versionClicks;
     private readonly List<(string Item, int Amount)> _lost = [];
     private readonly Dictionary<string, bool> _pins = []; // Whether the player knows that a pinned goal is ready.
@@ -154,6 +155,25 @@ public sealed class DashboardViewModel(
         NotifyChanged();
     }
 
+    /// <summary>The end of the story while its screen is open: when it is told, and when the menu opens it again.</summary>
+    public StoryEntry? Ending => Story.Current is { HasSong: true } told ? told : _isEndingOpen ? KnownEnding : null;
+
+    /// <summary>The end of the story, once the player has reached it.</summary>
+    public StoryEntry? KnownEnding => resourceManager.Journal.LastOrDefault(e => e.HasSong);
+
+    public void OpenEnding()
+    {
+        _isEndingOpen = true;
+        NotifyChanged();
+    }
+
+    public void CloseEnding()
+    {
+        _isEndingOpen = false;
+        if (Story.Current is { HasSong: true }) Story.Close();
+        NotifyChanged();
+    }
+
     public void CloseStory()
     {
         Story.Close();
@@ -174,6 +194,7 @@ public sealed class DashboardViewModel(
         Away = null;
         resourceManager.Initialize(); // First, so that nothing can save the old game after its save is gone.
         await persistenceService.ClearSaveAsync();
+        _isEndingOpen = false;
         Story.Restart();
         _cues.Restart(null); // The new story opens with its sound.
         snackbarService.Clear();

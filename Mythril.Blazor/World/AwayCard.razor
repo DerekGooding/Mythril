@@ -4,8 +4,8 @@
 @inject IJSRuntime JS
 
 @* What the heroes did while the player was away. It stays until the player closes it. *@
-<div class="shade">
-    <section class="away" role="dialog" aria-modal="true" aria-labelledby="away-title" data-testid="away-card" @ref="_root">
+<div class="px-shade pixel">
+    <section class="px-frame px-dialog" role="dialog" aria-modal="true" aria-labelledby="away-title" data-testid="away-card" @ref="_root">
         <header>
             <h2 id="away-title">While you were away</h2>
             <span data-testid="away-time">Away @Describe(Report.Seconds)@(Report.HasRepeatingWorkStopped ? $", worked {Describe(AwayProgress.RepeatSeconds)}" : "")</span>
@@ -26,8 +26,8 @@
             <ul class="goods" data-testid="away-goods">
                 @foreach (var (item, amount, isFull) in Goods)
                 {
-                    <li @key="item.Name" class="@(isFull ? "full" : "")" title="@item.Name">
-                        <ItemSprite Name="@item.Name" /><span class="spoken">@item.Name</span>
+                    <li @key="item.Name" class="@(isFull ? "px-bad" : "")" title="@item.Name">
+                        <ItemSprite Name="@item.Name" /><span class="visually-hidden">@item.Name</span>
                         @(isFull ? $"{Format(Resources.Inventory.GetQuantity(item))} full" : amount > 0 ? $"+{Format(amount)}" : $"−{Format(-amount)}")
                     </li>
                 }
@@ -35,9 +35,9 @@
         }
         @foreach (var (label, names) in News)
         {
-            <p @key="label" class="news">@label: @string.Join(", ", names)</p>
+            <p @key="label" class="px-good">@label: @string.Join(", ", names)</p>
         }
-        <button type="button" data-testid="away-close" @onclick="OnClose">Carry on</button>
+        <button type="button" class="px-button main" data-testid="away-close" @onclick="OnClose">Carry on</button>
     </section>
 </div>
 

@@ -48,6 +48,10 @@ public sealed partial class HeroPanel
         var teachers = ViewModel.Resources.UnlockedCadences.Where(c => c.Abilities.Any(a => a.Ability.Name == ability)).Select(c => c.Name).ToList();
         var ready = teachers.Where(c => ViewModel.Resources.UnlockedAbilities.Contains($"{c}:{ability}")).ToList();
         if (ready.Count > 0) return $"{stat.Name} is locked. {ability} opens it: equip {string.Join(" or ", ready)}.";
+        if (teachers.Count > 0 && ViewModel.Resources.UnlockedCadences.SelectMany(c => c.Abilities).Where(a => a.Ability.Name == ability).All(ViewModel.Resources.IsUnknown))
+        {
+            return $"{stat.Name} is locked. {string.Join(" or ", teachers)} can open it, but you haven't found everything it needs.";
+        }
         return teachers.Count > 0
             ? $"{stat.Name} is locked. {ability} opens it: research it with {string.Join(" or ", teachers)}."
             : $"{stat.Name} is locked. What opens it is not discovered yet.";

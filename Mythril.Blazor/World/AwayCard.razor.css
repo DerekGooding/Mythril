@@ -1,48 +1,14 @@
-.shade {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: grid;
-    place-items: center;
-    padding: 14px;
-    background: #0c0b12a6;
-}
-
-/* The frame and the font of the notices, at one CSS pixel for each pixel of the font. */
-.away {
-    --line: #cfcfe0;
-    width: min(560px, 100%);
-    max-height: 100%;
-    padding: 14px 18px 18px;
-    overflow-y: auto;
-    background: #1c1a29;
-    box-shadow: 0 -2px var(--line), 0 2px var(--line), -2px 0 var(--line), 2px 0 var(--line),
-        0 -4px #0c0b12, 0 4px #0c0b12, -4px 0 #0c0b12, 4px 0 #0c0b12,
-        -2px -2px #0c0b12, 2px 2px #0c0b12, -2px 2px #0c0b12, 2px -2px #0c0b12;
-    color: #f2f0e6;
-    font: 18.667px / 18px "Jersey 10", monospace;
-}
-
 header {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
     justify-content: space-between;
-    padding-bottom: 10px;
-    color: #cfcfe0;
 }
 
-h2 {
-    margin: 0;
-    color: #d49b38;
-    font: 37.333px / 32px "Jersey 10", monospace;
-}
-
-ul {
-    margin: 0;
-    padding: 12px 0;
-    border-top: 2px solid #47466b;
-    list-style: none;
+.heroes,
+.goods {
+    padding-top: 8px;
+    border-top: 2px solid var(--px-raised);
 }
 
 .heroes {
@@ -67,59 +33,24 @@ canvas {
 }
 
 b {
-    font-weight: 400;
+    font: var(--px-name);
 }
 
-em {
-    color: #e8c79b;
-    font-style: normal;
+em,
+.goods {
+    color: var(--px-sand);
 }
 
 .goods {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
     gap: 6px 8px;
-    color: #e8c79b;
 }
 
     .goods li {
         display: flex;
         align-items: center;
         gap: 6px;
-    }
-
-    .goods .full {
-        color: #e87a6e;
-    }
-
-.spoken {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-}
-
-.news {
-    margin: 0 0 4px;
-    color: #a8c983;
-}
-
-button {
-    display: block;
-    min-height: 44px;
-    margin: 14px auto 2px;
-    padding: 0 28px;
-    border: 0;
-    background: #ffd166;
-    box-shadow: 0 -2px #0c0b12, 0 2px #976237, -2px 0 #0c0b12, 2px 0 #0c0b12, 0 4px #0c0b12;
-    color: #1c1a29;
-    font: inherit;
-}
-
-    button:focus-visible {
-        outline: 2px solid #f2f0e6;
-        outline-offset: 4px;
     }
 
 /* A phone held sideways has no room for whole heroes. */

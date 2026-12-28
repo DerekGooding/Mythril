@@ -33,6 +33,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private bool _hasUpdate;
     private StoryEntry? _story;
     private AwayReport? _away;
+    private StoryEntry? _ending;
     private long _lastSent;
 
     private IReadOnlyList<WorldView> _trail = [];
@@ -86,14 +87,20 @@ public sealed partial class WorldScreen : IAsyncDisposable
     [JSInvokable]
     public void PressKey(string key)
     {
-        if (ViewModel.Away is not null && key != "Escape") return; // The card is in front of everything.
+        // A card is in front of everything.
+        if (ViewModel.Away is not null || ViewModel.Ending is not null)
+        {
+            if (key != "Escape") return;
+            if (ViewModel.Away is not null) ViewModel.CloseAway();
+            else ViewModel.CloseEnding();
+            return;
+        }
         switch (key)
         {
             case "1": Open(WorldPanel.Locations); break;
             case "2": Open(WorldPanel.Cadences); break;
             case "3": Open(WorldPanel.Workshop); break;
             case "Escape" when ViewModel.ShowHelp: ViewModel.CloseHelp(); break;
-            case "Escape" when ViewModel.Away is not null: ViewModel.CloseAway(); break;
             case "Escape": Show(WorldTrail.Back(_trail)); break;
             default: ViewModel.HandleKeyDown(key); break;
         }
@@ -147,6 +154,13 @@ public sealed partial class WorldScreen : IAsyncDisposable
 
     private void OpenJournal() =>
         Show(WorldTrail.Open(_trail, new(WorldPanel.Journal, ViewModel.Resources.HasUnseenStory ? JournalPanel.Story : JournalPanel.Goals)));
+
+    /// <summary>Leaves the screen of the ending for the story in the journal.</summary>
+    private void OpenStory()
+    {
+        ViewModel.CloseEnding();
+        Show([new(WorldPanel.Menu), new(WorldPanel.Journal, JournalPanel.Story)]);
+    }
 
     private void OpenGoals() => Show([new(WorldPanel.Menu), new(WorldPanel.Journal, JournalPanel.Goals)]);
 
@@ -211,12 +225,14 @@ public sealed partial class WorldScreen : IAsyncDisposable
     private bool Refresh()
     {
         var before = _snapshot?.Key;
-        _snapshot = WorldSnapshot.Create(ViewModel.Resources, _location) with { IsEnding = ViewModel.Story.Current is { HasSong: true } };
+        _snapshot = WorldSnapshot.Create(ViewModel.Resources, _location) with { IsEnding = ViewModel.Ending is not null };
         ViewModel.Notices.SetScene(_location);
         // The snapshot's key covers the tasks. Every other part of the state keeps its reference until it changes.
         var state = Store.State with { CurrentTime = 0, ActiveQuests = [], SurgeRecharge = ImmutableDictionary<string, double>.Empty };
-        var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate || ViewModel.Story.Current != _story || ViewModel.Away != _away;
+        var changed = _snapshot.Key != before || state != _rendered || ViewModel.Version.IsUpdateAvailable != _hasUpdate || ViewModel.Story.Current != _story
+            || ViewModel.Away != _away || ViewModel.Ending?.Id != _ending?.Id;
         _away = ViewModel.Away;
+        _ending = ViewModel.Ending;
         _rendered = state;
         _hasUpdate = ViewModel.Version.IsUpdateAvailable;
         if (ViewModel.Story.Current is { } story && story != _story) ViewModel.Notices.Announce($"{story.Title}. {string.Join(" ", story.Lines)}");
