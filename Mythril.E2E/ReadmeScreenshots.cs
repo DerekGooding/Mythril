@@ -19,7 +19,7 @@ public class ReadmeScreenshots : WorldTestBase
           "AssignedCadences": [{ "CadenceName": "Recruit", "CharacterName": "Protagonist" }, { "CadenceName": "Student", "CharacterName": "Wifu" },
             { "CadenceName": "Arcanist", "CharacterName": "Himbo" }],
           "Junctions": [{ "CharacterName": "Protagonist", "StatName": "Strength", "MagicName": "Fire I" }],
-          "CharacterStatBoosts": { "Wifu": { "Speed": 30 }, "Himbo": { "Strength": 30, "Magic": 40, "Speed": 30 } },
+          "CharacterStatBoosts": { "Protagonist": { "Strength": 20 }, "Wifu": { "Speed": 30 }, "Himbo": { "Strength": 30, "Magic": 40, "Speed": 30 } },
           "HasSeenPaceNote": true, "CurrentTime": 5400, "LastSaveTime": "{{SaveTime}}",
           "Inventory": { "Gold": 4200, "Fire I": 26, "Ice I": 18, "Basic Gem": 9, "Log": 34, "Iron Ore": 22, "Moonberry": 40, "Mana Leaf": 17, "Potion": 6, "Web": 25, "Herb": 12 },
         """;
@@ -58,7 +58,7 @@ public class ReadmeScreenshots : WorldTestBase
         var (_, phone, state, presses) = _pictures.Single(p => p.File == file);
         var page = await OpenAsync("", "world-hero-himbo", phone ? 390 : 1280, phone ? 780 : 720, phone, $"{Save} {state} }}");
         foreach (var press in presses) await PressAsync(page.GetByTestId(press), phone);
-        await page.WaitForTimeoutAsync(4000); // The art is loaded, and a hero is in the middle of the work.
+        await page.WaitForTimeoutAsync(4500); // The art is loaded, and a hero is in the middle of the work, not at the hit, which turns a monster white.
         await page.ScreenshotAsync(new() { Path = Path.Combine(root, folder, $"{file}.png") });
         await AssertHealthyAsync(page);
     }
