@@ -128,14 +128,22 @@ public partial record struct Cadence(string Name, string Description, CadenceUnl
 
 public partial record struct Location(string Name, IEnumerable<Quest> Quests, string? RequiredQuest = null, string? Type = null) : INamed
 {
-    /// <summary>Where the world screen draws it in each of its layouts, or null while the map doesn't show it.</summary>
-    public IReadOnlyDictionary<string, MapPlace>? Map { get; init; }
+    /// <summary>Where the map draws it, or null when the map doesn't show it.</summary>
+    public MapPlace? Map { get; init; }
 }
 
-/// <summary>A location on the map, in art pixels.</summary>
-/// <param name="Road">The height of the road that leads there.</param>
-/// <param name="Spots">Where each of the three heroes stands.</param>
-public sealed record MapPlace(int X, int Y, int Road, int[][] Spots);
+/// <summary>A location on the map of the world. Every point is an x and a y in art pixels.</summary>
+/// <param name="At">Where its landmark stands.</param>
+/// <param name="Label">The middle of the lower edge of its name.</param>
+/// <param name="Spots">The feet of each of the three heroes. The road passes far enough below them that nobody walks over a hero who stands there.</param>
+/// <param name="Road">The corners of the road from the location that leads here, or only the point where the first location's roads start.</param>
+/// <param name="Props">What stands there.</param>
+public sealed record MapPlace(int[] At, int[] Label, int[][] Spots, int[][] Road, MapProp[] Props);
+
+/// <summary>A sprite, or a sheet with an "idle" clip, from the art of the world.</summary>
+/// <param name="X">From the landmark to the middle of its lower edge.</param>
+/// <param name="Before">What stands there instead until the story of the location is done.</param>
+public sealed record MapProp(string Name, int X, int Y, string? Before = null);
 
 public partial record struct Character(string Name)
 {

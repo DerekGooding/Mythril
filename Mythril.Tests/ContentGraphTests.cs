@@ -261,19 +261,4 @@ public class ContentGraphTests
             foreach (var (from, to, _) in roads.Where(r => reached.Contains(r.From) || reached.Contains(r.To)).ToList()) reached.UnionWith([from, to]);
         AssertNone(OfType("Location").Select(Id).Except(reached).Select(l => $"No road leads to {l}"));
     }
-
-    [TestMethod]
-    public void MapPlaces_HaveBothLayoutsAndRoomForThreeHeroes()
-    {
-        var content = new GameContent();
-        new ContentLoader(content).LoadFromGraphJson(File.ReadAllText(RepoPaths.ContentGraph));
-        var onMap = content.Locations.All.Where(l => l.Map != null).ToList();
-
-        Assert.IsNotEmpty(onMap);
-        foreach (var location in onMap)
-        {
-            CollectionAssert.AreEquivalent(new[] { "landscape", "portrait" }, location.Map!.Keys.ToList(), location.Name);
-            Assert.IsTrue(location.Map.Values.All(p => p.Road > 0 && p.Spots.Length == 3 && p.Spots.All(s => s.Length == 2)), location.Name);
-        }
-    }
 }

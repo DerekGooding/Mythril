@@ -43,13 +43,13 @@ public sealed partial class WorldScreen : IAsyncDisposable
     /// <summary>The place whose scene is on screen. It stays there while the panel shows a hero.</summary>
     private string? _location => _trail.LastOrDefault(v => v.Panel == WorldPanel.Location).Name;
 
-    /// <summary>The locations that the map draws, with their place in each layout.</summary>
-    private Dictionary<string, IReadOnlyDictionary<string, MapPlace>> OnMap =>
-        Locations.All.Where(l => l.Map is not null).ToDictionary(l => l.Name, l => l.Map!);
+    /// <summary>The locations that the map draws.</summary>
+    private Dictionary<string, MapPlace> OnMap { get; set; } = [];
 
     protected override void OnInitialized()
     {
         _pick = new WorldPick(StateHasChanged);
+        OnMap = Locations.All.Where(l => l.Map is not null).ToDictionary(l => l.Name, l => l.Map!);
         Refresh();
         ViewModel.OnChanged += HandleChanged;
         ViewModel.OnSound += HandleSound;
@@ -64,6 +64,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
             _canvas = await JS.InvokeAsync<IJSObjectReference>("import", "./js/world.js");
             await _canvas.InvokeVoidAsync("start", _root, _self, OnMap);
             _sound = await JS.InvokeAsync<IJSObjectReference>("import", "./js/sound.js");
+            if (Refresh()) StateHasChanged(); // The save may have been read in the meantime.
         }
         await SendAsync();
     }
@@ -243,7 +244,7 @@ public sealed partial class WorldScreen : IAsyncDisposable
 
     private async Task SendAsync()
     {
-        if (_canvas is null) return;
+        if (_canvas is null || ViewModel.IsLoading) return; // The map would show the places of the save as new ones.
         _lastSent = Stopwatch.GetTimestamp();
         await _canvas.InvokeVoidAsync("update", _snapshot);
     }

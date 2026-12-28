@@ -135,7 +135,7 @@ public class ContentLoader(GameContent content, HttpClient? http = null)
                 var reqQuest = node.InEdges.TryGetValue("requires_quest", out var inEdges) && inEdges.Count != 0 ? nodeMap[inEdges[0].TargetId].Name : null;
                 locationList.Add(new Location(node.Name, questsInLoc, reqQuest, node.Data["region_type"].ToString())
                 {
-                    Map = node.Data.TryGetValue("map", out var map) && map is JsonElement places ? places.Deserialize<Dictionary<string, MapPlace>>(_options) : null
+                    Map = node.Data.TryGetValue("map", out var map) && map is JsonElement places ? places.Deserialize<MapPlace>(_options) : null
                 });
             }
             else if (node.Type == "Cadence")

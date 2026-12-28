@@ -94,7 +94,7 @@ public class WorldMenuTests : WorldTestBase
         await PressAsync(page.GetByTestId("reset-game"), phone);
         await Assertions.Expect(page.GetByTestId("notice-banner")).ToHaveTextAsync("A new game begins");
         await Assertions.Expect(page.GetByTestId("world-panel")).ToHaveCountAsync(0);
-        await Assertions.Expect(forest).ToBeDisabledAsync();
+        await Assertions.Expect(forest).ToHaveCountAsync(0);
         await AssertHealthyAsync(page);
     }
 
@@ -156,7 +156,7 @@ public class WorldMenuTests : WorldTestBase
     {
         // This address is from when the new screen was a prototype.
         var page = await OpenAsync("?world=1", "world-screen", phone ? 390 : 1366, phone ? 844 : 768, phone);
-        await PressAsync(page.GetByTestId("world-elsewhere"), phone);
+        await PressAsync(page.GetByTestId("world-open-locations"), phone);
         await PressAsync(page.GetByTestId("world-list-village"), phone);
         await PressAsync(page.GetByTestId("world-quest-prologue"), phone);
         await PressAsync(page.GetByTestId("world-party-wifu"), phone);

@@ -43,6 +43,9 @@ public sealed class DashboardViewModel(
     /// <summary>Whether the game is open in another page. This one no longer plays or saves it.</summary>
     public bool IsOpenElsewhere => persistenceService.IsOpenElsewhere;
 
+    /// <summary>Whether the save is still being read, so that the state is that of a new game.</summary>
+    public bool IsLoading { get; private set; }
+
     /// <summary>Whether a note about a change to the game waits to be read. It comes before every other card.</summary>
     public bool HasNote => !resourceManager.HasSeenPaceNote || !resourceManager.HasSeenSpellNote;
 
@@ -64,7 +67,9 @@ public sealed class DashboardViewModel(
 
     public async Task InitializeAsync()
     {
+        IsLoading = true;
         await persistenceService.LoadAsync();
+        IsLoading = false;
         Story.Restart();
         _cues.Restart(Story.Current);
         persistenceService.OnOpenedElsewhere += NotifyChanged;

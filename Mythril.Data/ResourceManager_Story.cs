@@ -13,7 +13,7 @@ public partial class ResourceManager
     /// always has them.
     /// </summary>
     public bool IsRestored(LocationData place) => place.AllQuests.All(q =>
-        _content.QuestDetails[q] is not { Type: QuestType.Single, Story: not null } || _gameStore.State.CompletedQuests.Contains(q.Name));
+        _gameStore.State.CompletedQuests.Contains(q.Name) || _content.QuestDetails[q] is not { Type: QuestType.Single, Story: not null });
 
     public bool HasUnseenStory => Journal.Any(e => !_gameStore.State.SeenContent.Contains(e.Id));
 

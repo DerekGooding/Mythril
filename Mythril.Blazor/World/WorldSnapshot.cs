@@ -10,6 +10,9 @@ public sealed record WorldSnapshot(string? Scene, string? Region, bool IsRestore
     /// <summary>How many notes the player has recovered. The music of the map gains a part with each.</summary>
     public int Notes { get; init; }
 
+    /// <summary>The open places whose story is done, which look different on the map.</summary>
+    public string[] Restored { get; init; } = [];
+
     /// <summary>Whether the note of the scene's region is among them, which adds to the music there.</summary>
     public bool IsAwake { get; init; }
 
@@ -35,6 +38,7 @@ public sealed record WorldSnapshot(string? Scene, string? Region, bool IsRestore
                 tasks.Any(t => t.Character.Name == c.Name && t.IsWaiting)))],
             [.. resources.UsableLocations.Where(resources.IsOpen).Select(l => l.Name)])
         {
+            Restored = [.. resources.UsableLocations.Where(resources.IsRestored).Select(l => l.Name)],
             Notes = notes.Count,
             IsAwake = notes.Any(n => n.Region == region),
         };

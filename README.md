@@ -13,7 +13,7 @@ Mythril is an incremental RPG that runs in the browser. Three heroes walk betwee
 
 | | |
 |---|---|
-| ![The map with the Village and Greenwood Forest](docs/screenshots/map.png) | ![Heroes facing the Treant Guardian in the Sacred Grove](docs/screenshots/treant.png) |
+| ![The map around the Village, with mist over the land that is still unknown](docs/screenshots/map.png) | ![Heroes facing the Treant Guardian in the Sacred Grove](docs/screenshots/treant.png) |
 
 It plays the same on a phone:
 

@@ -6,7 +6,7 @@ import * as art from './world-art.js';
 const BELOW = 4; // The place below the feet in besideHero, before which all are above the name.
 const GAP = 3; // Art pixels between a notice and what it keeps clear of.
 const SPRITES = new URL('../assets/sprites/', import.meta.url);
-const KEEP_CLEAR = '.world-name, .world-place > span, .story-card, .world-tip, .names-offer, .pins';
+const KEEP_CLEAR = '.world-name, .world-place > span, .world-overview, .story-card, .world-tip, .names-offer, .pins';
 
 let stage, layer, observer;
 const icons = new Map(); // Promises of small pictures of the items, by the name of their file.
@@ -47,7 +47,7 @@ export function place(ratio, heroes, faces) {
         const box = label.getBoundingClientRect();
         return { left: box.left - from.left, top: box.top - from.top, width: box.width, height: box.height, hero: label.closest('[data-world-hero]')?.dataset.worldHero };
     });
-    const taken = [...labels, ...faces, ...heroes];
+    const taken = [...labels.filter(label => label.width), ...faces, ...heroes];
     const gap = GAP * ratio;
     const width = stage.clientWidth, height = stage.clientHeight;
     const snap = value => Math.round(value / ratio) * ratio;
@@ -59,7 +59,7 @@ export function place(ratio, heroes, faces) {
         const hero = heroes.find(h => h.hero === notice.dataset.noticeAt);
         fit(notice, ratio);
         const w = notice.offsetWidth, h = notice.offsetHeight;
-        const places = hero ? besideHero(hero, labels.find(l => l.hero === hero.hero), w, h, gap) : atEdge(notice, heroes, w, h, gap, width, height);
+        const places = hero ? besideHero(hero, labels.find(l => l.width && l.hero === hero.hero), w, h, gap) : atEdge(notice, heroes, w, h, gap, width, height);
         if (notice.dataset.noticeAt && !hero) {
             notice.style.visibility = 'hidden';
             continue;
